@@ -17,8 +17,8 @@ export const RallyIntro: React.FC<RallyIntroProps> = ({
   defaultHollowMode = 'base-only',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const overlayBgRef = useRef<HTMLDivElement>(null);
   const wordmarkSvgRef = useRef<SVGSVGElement>(null);
-  const courtSvgRef = useRef<SVGSVGElement>(null);
   const rallyRef = useRef<SVGGElement>(null);
   const baseRef = useRef<SVGGElement>(null);
   const comRef = useRef<SVGGElement>(null);
@@ -43,8 +43,8 @@ export const RallyIntro: React.FC<RallyIntroProps> = ({
   const { stage, isCompleted, play, skip } = useRallyIntroTimeline({
     refs: {
       containerRef,
+      overlayBgRef,
       wordmarkSvgRef,
-      courtSvgRef,
       rallyRef,
       baseRef,
       comRef,
@@ -124,7 +124,7 @@ export const RallyIntro: React.FC<RallyIntroProps> = ({
         position: 'fixed',
         inset: 0,
         zIndex: 9999,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'transparent',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -133,17 +133,16 @@ export const RallyIntro: React.FC<RallyIntroProps> = ({
         pointerEvents: 'auto',
       }}
     >
-      {/* Full-viewport court blueprint SVG painted live in black ink by the ball */}
-      <svg
-        ref={courtSvgRef}
+      {/* Dedicated white backdrop layer that fades independently when revealing the workspace */}
+      <div
+        ref={overlayBgRef}
         aria-hidden="true"
         style={{
           position: 'absolute',
           inset: 0,
-          width: '100%',
-          height: '100%',
+          backgroundColor: '#FFFFFF',
+          zIndex: 1,
           pointerEvents: 'none',
-          zIndex: 32,
         }}
       />
 
@@ -435,7 +434,7 @@ export const RallyIntro: React.FC<RallyIntroProps> = ({
             {stage === 'mitosis' && '· Mitosis ·'}
             {stage === 'flank-bounce' && '· Side Bounce ·'}
             {stage === 'word-impact' && '· Impact & Slide ·'}
-            {stage === 'court-draw' && '· Court Blueprint ·'}
+            {stage === 'logo-handoff' && '· Transition ·'}
             {stage === 'smash-impact' && '· SMASH ·'}
           </div>
         )}

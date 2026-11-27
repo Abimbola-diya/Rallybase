@@ -25,6 +25,7 @@ import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspace
 import { getUserTimezone, getTimezoneAbbreviation } from '../../utils/dateUtils';
 import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import { PlatformRole } from '../../types';
+import { BrandBadgeMark } from '../intro/BrandBallLogo';
 
 interface SidebarProps {
   onOpenVault: () => void;
@@ -216,12 +217,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               to={activeRole === 'organizer' ? '/organizer' : '/discover'}
               className="flex items-center gap-2.5 rounded-lg py-1 group active:scale-[0.96] transition-transform duration-150"
             >
-              <div
-                aria-hidden="true"
-                className="w-6 h-6 rounded-[5px] bg-[#DECAFF] flex items-center justify-center flex-shrink-0 text-[#18181B] font-bold text-xs leading-none"
-              >
-                H
-              </div>
+              <BrandBadgeMark sizeClass="w-6 h-6" roundedClass="rounded-[5px]" ballClass="w-[18px] h-[18px]" />
               <span className="text-[13px] font-semibold text-[#18181B] tracking-tight">
                 HackWorkspace
               </span>
@@ -243,12 +239,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => setIsCollapsed(false)}
-              className="w-8 h-8 rounded-lg bg-[#DECAFF] hover:opacity-90 flex items-center justify-center text-[#18181B] font-bold text-xs active:scale-[0.96] transition-[transform,opacity] duration-150"
+              className="rounded-lg hover:opacity-90 flex items-center justify-center active:scale-[0.96] transition-[transform,opacity] duration-150"
               title="Expand sidebar (HackWorkspace)"
               aria-label="Expand sidebar"
               aria-expanded={false}
             >
-              H
+              <BrandBadgeMark sizeClass="w-8 h-8" roundedClass="rounded-lg" ballClass="w-[22px] h-[22px]" />
             </button>
           </div>
         )}

@@ -7,14 +7,14 @@ export type AnimationStage =
   | 'mitosis'
   | 'flank-bounce'
   | 'word-impact'
-  | 'court-draw'
+  | 'logo-handoff'
   | 'smash-impact'
   | 'completed';
 
 export interface WordmarkRefs {
   containerRef: RefObject<HTMLDivElement | null>;
+  overlayBgRef: RefObject<HTMLDivElement | null>;
   wordmarkSvgRef: RefObject<SVGSVGElement | null>;
-  courtSvgRef: RefObject<SVGSVGElement | null>;
   rallyRef: RefObject<SVGGElement | null>;
   baseRef: RefObject<SVGGElement | null>;
   comRef: RefObject<SVGGElement | null>;

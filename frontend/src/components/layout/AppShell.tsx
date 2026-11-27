@@ -19,6 +19,7 @@ import { ReusableVaultModal } from '../vault/ReusableVaultModal';
 import { CreateOpportunityModal } from '../organizer/CreateOpportunityModal';
 import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { PlatformRole } from '../../types';
+import { BrandBadgeMark } from '../intro/BrandBallLogo';
 
 export const AppShell: React.FC = () => {
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
@@ -163,12 +164,7 @@ export const AppShell: React.FC = () => {
               to={activeRole === 'organizer' ? '/organizer' : '/discover'}
               className="flex items-center gap-1.5 min-w-0 rounded-lg py-1 active:scale-[0.96] transition-transform duration-150"
             >
-              <div
-                aria-hidden="true"
-                className="w-6 h-6 rounded-[4px] bg-[#DECAFF] flex items-center justify-center text-[#18181B] font-bold text-xs flex-shrink-0"
-              >
-                H
-              </div>
+              <BrandBadgeMark sizeClass="w-6 h-6" roundedClass="rounded-[4px]" ballClass="w-[18px] h-[18px]" />
               <span className="text-[13px] font-semibold tracking-tight text-[#18181B] truncate">
                 HackWorkspace
               </span>

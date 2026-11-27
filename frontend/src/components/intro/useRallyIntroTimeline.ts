@@ -397,76 +397,6 @@ function wordEdgeShift(
 }
 
 /**
- * Moves a ball along a straight 2D viewport segment (spinning seams proportionally) while painting
- * a razor-sharp, high-resolution black court line strictly behind the rolling ball.
- */
-function rollCourtSegment(
-  tl: gsap.core.Timeline,
-  b: StrikeBall,
-  containerRect: DOMRect,
-  radius: number,
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  duration: number,
-  startTime: number,
-  ease: string,
-  paintSvg?: SVGSVGElement | null,
-  strokeWidth = 4.2,
-  lineStartY?: number,
-): number {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const dist = Math.hypot(dx, dy);
-  const lx1 = x1 - containerRect.left;
-  const ly1 = y1 - containerRect.top;
-  const lx2 = x2 - containerRect.left;
-  const ly2 = y2 - containerRect.top;
-
-  if (paintSvg && dist > 1) {
-    const sy1 = lineStartY ?? y1;
-    const fullDist = Math.hypot(x2 - x1, y2 - sy1);
-    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    line.setAttribute('x1', String(x1));
-    line.setAttribute('y1', String(sy1));
-    line.setAttribute('x2', String(x2));
-    line.setAttribute('y2', String(y2));
-    line.setAttribute('stroke', INTRO_COLORS.black);
-    line.setAttribute('stroke-width', String(strokeWidth));
-    line.setAttribute('stroke-linecap', 'butt');
-    line.setAttribute('shape-rendering', 'geometricPrecision');
-    line.setAttribute('opacity', '0');
-    line.setAttribute('stroke-dasharray', String(fullDist));
-    line.setAttribute('stroke-dashoffset', String(fullDist));
-    paintSvg.appendChild(line);
-
-    tl.set(line, { opacity: 1 }, startTime);
-    tl.to(line, { strokeDashoffset: 0, duration, ease }, startTime);
-  }
-
-  tl.set(b.ball, { x: lx1, y: ly1, force3D: false }, startTime);
-  tl.to(b.ball, { x: lx2, y: ly2, duration, ease, force3D: false }, startTime);
-  tl.to(b.shadow, {
-    x: lx2,
-    y: ly2 + radius + 1,
-    scaleX: 0.85,
-    scaleY: 0.85,
-    opacity: 0.42,
-    duration,
-    ease,
-  }, startTime);
-
-  if (b.seams && dist > 0.5) {
-    const dir = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 1 : -1) : (dy >= 0 ? 1 : -1);
-    const spinDeg = (dist / (Math.PI * BALL_SPECS.diameter)) * 360 * dir;
-    tl.to(b.seams, { rotation: `+=${spinDeg}`, duration, ease }, startTime);
-  }
-
-  return startTime + duration;
-}
-
-/**
  * Triggers ball squash, optional word recoil, sound, and SVG turbulent dye dispersion
  * at `hitTime` without stalling the ball's parabolic motion.
  */
@@ -623,8 +553,8 @@ export function useRallyIntroTimeline({
   const buildTimeline = useCallback(() => {
     const {
       containerRef,
+      overlayBgRef,
       wordmarkSvgRef,
-      courtSvgRef,
       rallyRef,
       baseRef,
       comRef,
@@ -665,8 +595,8 @@ export function useRallyIntroTimeline({
 
     const splitBridge = splitBridgeRef.current;
     const bridgePath = splitBridge.querySelector<SVGPathElement>('[data-bridge-path]');
+    const overlayBg = overlayBgRef.current;
     const wordmarkSvg = wordmarkSvgRef.current;
-    const courtSvg = courtSvgRef.current;
 
     const rallyWord = rallyRef.current;
     const baseWord = baseRef.current;
@@ -684,20 +614,22 @@ export function useRallyIntroTimeline({
       );
     });
 
+    const hPlaceholders = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-brand-placeholder-h]')
+    );
+
     // ── RESET FIRST (before measuring bounding boxes!) ───────────────────
     gsap.killTweensOf(
       [
         ball, ballBody, ballFill, ballSeams, shadow,
         ball2, ball2Body, ball2Fill, ball2Seams, ball2Occlusion, shadow2,
-        splitBridge, bridgePath, wordmarkSvg, container, ...dyeTargets,
+        splitBridge, bridgePath, overlayBg, wordmarkSvg, container, ...hPlaceholders, ...dyeTargets,
       ].filter(Boolean)
     );
 
-    if (courtSvg) {
-      gsap.killTweensOf([courtSvg, ...Array.from(courtSvg.children)]);
-      courtSvg.replaceChildren();
-      gsap.set(courtSvg, { opacity: 1 });
-    }
+    if (overlayBg) gsap.set(overlayBg, { opacity: 1 });
+    gsap.set(shadow, { visibility: 'visible' });
+    if (hPlaceholders.length) gsap.set(hPlaceholders, { opacity: 1, scale: 1 });
 
     gsap.set(wordmarkSvg, { x: 0, skewX: 0, opacity: 1 });
     [rallyWord, baseWord, comWord].forEach((w) => {
@@ -1305,114 +1237,102 @@ export function useRallyIntroTimeline({
     tl.to(wordmarkSvg, { opacity: 0, duration: 0.28, ease: 'power1.in' }, hit3T + slideDur - 0.28);
     const slideDoneT = hit3T + slideDur;
 
-    // Brief beat as the wordmark clears, then the black ball skates down the sidebar seam and stops
-    const courtStart = Math.max(slideDoneT, s3EndT) + 0.16;
-    const vpH = typeof window !== 'undefined' ? window.innerHeight : 800;
-    if (courtSvg) {
-      courtSvg.setAttribute('viewBox', `0 0 ${vpW} ${vpH}`);
-    }
-
-    tl.add(() => setStage('court-draw'), courtStart);
+    // ── ACT 6: CENTER HOP & LEAP INTO WORKSPACE LOGO SLOT ──────────────
+    const handoffStart = Math.max(slideDoneT, s3EndT) + 0.14;
+    tl.add(() => setStage('logo-handoff'), handoffStart);
     if (ballFill) {
-      tl.to(ballFill, { attr: { fill: INTRO_COLORS.black }, duration: 0.14, ease: 'power1.out' }, courtStart);
+      tl.to(ballFill, { attr: { fill: INTRO_COLORS.black }, duration: 0.14, ease: 'power1.out' }, handoffStart);
     }
 
-    // Expanded sidebar seam (~19% width matching DiscoveryFeed's sidebar divider)
-    const xSidebar = Math.round(Math.min(256, Math.max(195, vpW * 0.19)));
-    const sidebarBallStartY = radius;
-    const sidebarEndY = vpH - 28;
-
-    // 1. Arc cleanly from left rest up onto the top of the sidebar line
-    let ct = addParabolicArc(
+    // 1. Hop cleanly from left rebound spot into center of screen
+    let ht = addParabolicArc(
       tl, ball, ballBody, ballFill, shadow,
-      leftRes.restX, baselineFloorY,
-      xSidebar - containerRect.left, sidebarBallStartY - containerRect.top,
-      58, 0.38, courtStart,
-      undefined,
-      sidebarBallStartY + radius + 1 - containerRect.top
-    );
-    tl.add(() => soundFx.playBallHit(0.95), ct);
-
-    // 2. Roll straight down the sidebar edge painting a crisp, solid black court line, then stop
-    ct = rollCourtSegment(
-      tl, leftSide.b, containerRect, radius,
-      xSidebar, sidebarBallStartY, xSidebar, sidebarEndY,
-      0.54, ct, 'power2.inOut', courtSvg, 4.2, 0
-    );
-    tl.add(() => soundFx.playBallHit(0.75), ct);
-    if (ballBody) {
-      tl.to(ballBody, { scaleX: 1.06, scaleY: 0.94, duration: 0.04, ease: 'power2.out', force3D: false }, ct);
-      tl.to(ballBody, { scaleX: 1, scaleY: 1, duration: 0.16, ease: 'power2.out', force3D: false }, ct + 0.04);
-    }
-
-    // Freeze on the painted sidebar line + stopped ball unless loop mode is explicitly enabled
-    if (!loopRef.current) {
-      tl.add(() => {
-        setStage('completed');
-        setIsCompleted(true);
-      }, ct + 0.22);
-      return tl;
-    }
-
-    // Optional Smash finale only when loop={true}
-    t = ct + 0.60;
-
-    // ── ACT 6: SCREEN SMASH FINALE ───────────────────────────────────────
-    tl.add(() => setStage('smash-impact'), t);
-    t = addParabolicArc(
-      tl, ball, ballBody, ballFill, shadow,
-      xSidebar - containerRect.left, sidebarEndY - containerRect.top, centerStageX, centerStageY,
-      54, 0.42, t,
+      leftRes.restX, baselineFloorY, centerStageX, centerStageY,
+      54, 0.36, handoffStart,
       undefined,
       centerStageY + d * 0.55
     );
-
-    t += 0.12;
-
-    tl.add(() => soundFx.playSmash(), t + 0.04);
-    tl.set(ball, { zIndex: 95, force3D: false }, t + 0.04);
-    if (ballBody) tl.set(ballBody, { scaleX: 1, scaleY: 1, force3D: false }, t + 0.04);
-    tl.to(shadow, { opacity: 0, duration: 0.12, ease: 'none' }, t + 0.04);
-
-    tl.to(ball, {
-      scale: BALL_SPECS.maxSmashScale,
-      duration: INTRO_TIMINGS.smashDuration,
-      ease: 'expo.in',
-      force3D: false,
-    }, t + 0.04);
-
-    const shakeStart = t + 0.04 + INTRO_TIMINGS.smashDuration - 0.18;
-    tl.to(container, {
-      keyframes: [
-        { x: -6, y: 4, duration: 0.04 },
-        { x: 7, y: -4, duration: 0.04 },
-        { x: -4, y: 2, duration: 0.04 },
-        { x: 2, y: -1, duration: 0.04 },
-        { x: 0, y: 0, duration: 0.04 },
-      ],
-    }, shakeStart);
-
-    const fadeStart = t + 0.04 + INTRO_TIMINGS.smashDuration - 0.08;
-    if (courtSvg) {
-      tl.to(courtSvg, { opacity: 0, duration: 0.28, ease: 'power2.out' }, fadeStart);
+    tl.add(() => soundFx.playBallHit(0.92), ht);
+    if (ballBody) {
+      tl.to(ballBody, { scaleX: 1.09, scaleY: 0.91, duration: 0.045, ease: 'power2.out', force3D: false }, ht);
+      tl.to(ballBody, { scaleX: 1, scaleY: 1, duration: 0.055, ease: 'power1.inOut', force3D: false }, ht + 0.045);
     }
-    tl.to(container, {
-      opacity: 0,
-      duration: 0.28,
+    ht += 0.09;
+
+    // 2. Dynamically measure whichever [data-rally-brand-slot] is currently visible (sidebar or mobile)
+    const brandSlots = Array.from(document.querySelectorAll<HTMLElement>('[data-rally-brand-slot]'));
+    const visibleSlot = brandSlots.find((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+    const badgeRect = visibleSlot?.getBoundingClientRect();
+    const targetScreenX = badgeRect ? badgeRect.left + badgeRect.width * 0.5 : 38;
+    const targetScreenY = badgeRect ? badgeRect.top + badgeRect.height * 0.5 : 32;
+    const targetX = targetScreenX - containerRect.left;
+    const targetY = targetScreenY - containerRect.top;
+    const targetBallPx = badgeRect && badgeRect.width >= 30 ? 22 : 18;
+    const targetScale = targetBallPx / d;
+    const safeLift = Math.max(10, Math.min(24, targetScreenY - radius - 8));
+
+    // Fade white backdrop independently so live HackWorkspace reveals underneath the leaping ball
+    if (overlayBg) {
+      tl.to(overlayBg, { opacity: 0, duration: 0.40, ease: 'power2.out' }, ht);
+    }
+    tl.to(shadow, { opacity: 0, duration: 0.14, ease: 'power1.out' }, ht);
+
+    const leapDur = 0.52;
+    if (ballSeams) {
+      tl.to(ballSeams, { rotation: '-=240', duration: leapDur, ease: 'power1.out' }, ht);
+    }
+    tl.to(ball, { scale: targetScale, duration: leapDur, ease: 'power2.inOut', force3D: false }, ht);
+
+    const leapEndT = addParabolicArc(
+      tl, ball, ballBody, ballFill, shadow,
+      centerStageX, centerStageY, targetX, targetY,
+      safeLift, leapDur, ht,
+      undefined,
+      targetY + radius
+    );
+    // Keep shadow hidden once airborne toward the sidebar badge
+    tl.set(shadow, { visibility: 'hidden' }, ht + 0.12);
+
+    // Dissolve the static 'H' right as the ball drops onto the lavender square
+    if (hPlaceholders.length) {
+      tl.to(hPlaceholders, {
+        opacity: 0,
+        scale: 0.5,
+        duration: 0.08,
+        ease: 'power2.in',
+      }, Math.max(ht, leapEndT - 0.07));
+    }
+
+    // Touchdown tap & quick settle into the logo slot before handoff
+    tl.add(() => soundFx.playBallHit(1.12), leapEndT);
+    tl.to(ball, {
+      scale: targetScale * 1.1,
+      duration: 0.04,
       ease: 'power2.out',
-      onComplete: () => {
-        if (loopRef.current) {
-          setStage('idle');
-          loopTimerRef.current = setTimeout(() => {
-            playRef.current();
-          }, 300);
-        } else {
-          setStage('completed');
-          setIsCompleted(true);
-          onCompleteRef.current?.();
-        }
-      },
-    }, fadeStart);
+      force3D: false,
+    }, leapEndT);
+    tl.to(ball, {
+      scale: targetScale,
+      duration: 0.06,
+      ease: 'power2.out',
+      force3D: false,
+    }, leapEndT + 0.04);
+
+    tl.add(() => {
+      if (loopRef.current) {
+        setStage('idle');
+        loopTimerRef.current = setTimeout(() => {
+          playRef.current();
+        }, 500);
+      } else {
+        setStage('completed');
+        setIsCompleted(true);
+        onCompleteRef.current?.();
+      }
+    }, leapEndT + 0.11);
 
     return tl;
   }, []);
@@ -1439,8 +1359,8 @@ export function useRallyIntroTimeline({
       loopTimerRef.current = null;
     }
     timelineRef.current?.kill();
-    const { wordmarkSvgRef, courtSvgRef, rallyRef, baseRef, comRef } = refsRef.current;
-    if (courtSvgRef.current) courtSvgRef.current.replaceChildren();
+    const { overlayBgRef, wordmarkSvgRef, rallyRef, baseRef, comRef } = refsRef.current;
+    if (overlayBgRef.current) gsap.set(overlayBgRef.current, { opacity: 0 });
     if (wordmarkSvgRef.current) gsap.set(wordmarkSvgRef.current, { x: 0, skewX: 0, opacity: 1 });
     [rallyRef.current, baseRef.current, comRef.current].forEach((w) => {
       if (!w) return;
