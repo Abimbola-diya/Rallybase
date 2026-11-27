@@ -164,7 +164,7 @@ export const AppShell: React.FC = () => {
               to={activeRole === 'organizer' ? '/organizer' : '/discover'}
               className="flex items-center gap-1.5 min-w-0 rounded-lg py-1 active:scale-[0.96] transition-transform duration-150"
             >
-              <BrandBadgeMark sizeClass="w-6 h-6" roundedClass="rounded-[4px]" ballClass="w-[18px] h-[18px]" />
+              <BrandBadgeMark sizeClass="w-6 h-6" roundedClass="rounded-[4px]" ballClass="w-6 h-6" />
               <span className="text-[13px] font-semibold tracking-tight text-[#18181B] truncate">
                 HackWorkspace
               </span>

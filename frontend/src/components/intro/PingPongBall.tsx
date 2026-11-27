@@ -78,11 +78,22 @@ export const PingPongBall = forwardRef<HTMLDivElement, PingPongBallProps>(
                 </clipPath>
 
                 {/* Universal 3D spherical lighting overlay (works over Pink, Black, or Purple) */}
-                <radialGradient id={shadeId} cx="32%" cy="28%" r="72%">
-                  <stop offset="0%" stopColor="rgba(255, 255, 255, 0.34)" />
-                  <stop offset="48%" stopColor="rgba(255, 255, 255, 0)" />
-                  <stop offset="85%" stopColor="rgba(0, 0, 0, 0.14)" />
-                  <stop offset="100%" stopColor="rgba(0, 0, 0, 0.28)" />
+                <radialGradient id={shadeId} cx="34%" cy="29%" r="68%">
+                  <stop offset="0%" stopColor="rgba(255, 255, 255, 0.36)" />
+                  <stop offset="46%" stopColor="rgba(255, 255, 255, 0)" />
+                  <stop offset="82%" stopColor="rgba(3, 1, 12, 0.36)" />
+                  <stop offset="100%" stopColor="rgba(2, 0, 10, 0.64)" />
+                </radialGradient>
+
+                <radialGradient id={`${uid}-tennis-key`} cx="32%" cy="25%" r="36%">
+                  <stop offset="0%" stopColor="rgba(255, 255, 255, 0.52)" />
+                  <stop offset="48%" stopColor="rgba(255, 255, 255, 0.14)" />
+                  <stop offset="100%" stopColor="rgba(255, 255, 255, 0)" />
+                </radialGradient>
+
+                <radialGradient id={`${uid}-tennis-purple-lobe`} cx="35%" cy="30%" r="75%">
+                  <stop offset="0%" stopColor={INTRO_COLORS.pink} />
+                  <stop offset="100%" stopColor={INTRO_COLORS.pink} />
                 </radialGradient>
 
                 {/* 3D emergence contact shadow on left hemisphere when splitting out */}
@@ -103,25 +114,30 @@ export const PingPongBall = forwardRef<HTMLDivElement, PingPongBallProps>(
                   fill={INTRO_COLORS.ballCore}
                 />
 
-                {/* 3D spherical lighting */}
-                <circle cx="50" cy="50" r="50" fill={`url(#${shadeId})`} />
-
-                {/* Spinning white tennis stripes */}
+                {/* Spinning white tennis stripes & optional dark-purple opposite end */}
                 <g data-ball-seams style={{ transformOrigin: '50px 50px' }}>
+                  {/* Dark purple opposite lobe revealed smoothly when morphing into the 3D brand mark */}
+                  <path
+                    data-ball-purple-lobe
+                    d="M 38 -6 C 38 34, 56 52, 106 54 L 106 -6 Z"
+                    fill={`url(#${uid}-tennis-purple-lobe)`}
+                    opacity={0}
+                  />
+
                   {/* Subtle dark edge outline for crisp contrast against light backgrounds */}
                   <path
                     d="M 38 -4 C 38 34, 56 52, 104 54"
                     fill="none"
-                    stroke="#090319"
-                    strokeOpacity={0.22}
+                    stroke="#03010A"
+                    strokeOpacity={0.42}
                     strokeWidth={8.5}
                     strokeLinecap="round"
                   />
                   <path
                     d="M -4 46 C 44 48, 62 66, 62 104"
                     fill="none"
-                    stroke="#090319"
-                    strokeOpacity={0.22}
+                    stroke="#03010A"
+                    strokeOpacity={0.42}
                     strokeWidth={8.5}
                     strokeLinecap="round"
                   />
@@ -143,15 +159,9 @@ export const PingPongBall = forwardRef<HTMLDivElement, PingPongBallProps>(
                   />
                 </g>
 
-                {/* Fixed overhead sheen */}
-                <ellipse
-                  cx="34"
-                  cy="24"
-                  rx="17"
-                  ry="10"
-                  transform="rotate(-28 34 24)"
-                  fill="rgba(255, 255, 255, 0.24)"
-                />
+                {/* Over-seam spherical terminator shadow + feathered specular key-light */}
+                <circle cx="50" cy="50" r="50" fill={`url(#${shadeId})`} />
+                <circle cx="50" cy="50" r="50" fill={`url(#${uid}-tennis-key)`} />
 
                 {/* 3D contact occlusion shadow (active only during mitosis emergence) */}
                 <circle

@@ -584,6 +584,7 @@ export function useRallyIntroTimeline({
     const ballBody = ball.querySelector<HTMLElement>('[data-ball-body]');
     const ballFill = ball.querySelector<SVGCircleElement>('[data-ball-fill]');
     const ballSeams = ball.querySelector<SVGGElement>('[data-ball-seams]');
+    const ballPurpleLobe = ball.querySelector<SVGPathElement>('[data-ball-purple-lobe]');
     const shadow = ballShadowRef.current;
 
     const ball2 = ball2Ref.current;
@@ -617,19 +618,25 @@ export function useRallyIntroTimeline({
     const hPlaceholders = Array.from(
       document.querySelectorAll<HTMLElement>('[data-brand-placeholder-h]')
     );
+    const slotBoxes = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-brand-slot-box]')
+    );
 
     // ── RESET FIRST (before measuring bounding boxes!) ───────────────────
     gsap.killTweensOf(
       [
-        ball, ballBody, ballFill, ballSeams, shadow,
+        ball, ballBody, ballFill, ballSeams, ballPurpleLobe, shadow,
         ball2, ball2Body, ball2Fill, ball2Seams, ball2Occlusion, shadow2,
-        splitBridge, bridgePath, overlayBg, wordmarkSvg, container, ...hPlaceholders, ...dyeTargets,
+        splitBridge, bridgePath, overlayBg, wordmarkSvg, container,
+        ...hPlaceholders, ...slotBoxes, ...dyeTargets,
       ].filter(Boolean)
     );
 
     if (overlayBg) gsap.set(overlayBg, { opacity: 1 });
     gsap.set(shadow, { visibility: 'visible' });
+    if (ballPurpleLobe) gsap.set(ballPurpleLobe, { opacity: 0 });
     if (hPlaceholders.length) gsap.set(hPlaceholders, { opacity: 1, scale: 1 });
+    if (slotBoxes.length) gsap.set(slotBoxes, { backgroundColor: '#DECAFF' });
 
     gsap.set(wordmarkSvg, { x: 0, skewX: 0, opacity: 1 });
     [rallyWord, baseWord, comWord].forEach((w) => {
@@ -1270,7 +1277,7 @@ export function useRallyIntroTimeline({
     const targetScreenY = badgeRect ? badgeRect.top + badgeRect.height * 0.5 : 32;
     const targetX = targetScreenX - containerRect.left;
     const targetY = targetScreenY - containerRect.top;
-    const targetBallPx = badgeRect && badgeRect.width >= 30 ? 22 : 18;
+    const targetBallPx = badgeRect && badgeRect.width >= 30 ? 28 : 24;
     const targetScale = targetBallPx / d;
     const safeLift = Math.max(10, Math.min(24, targetScreenY - radius - 8));
 
@@ -1282,7 +1289,12 @@ export function useRallyIntroTimeline({
 
     const leapDur = 0.52;
     if (ballSeams) {
-      tl.to(ballSeams, { rotation: '-=240', duration: leapDur, ease: 'power1.out' }, ht);
+      // Align stripes cleanly to BrandBallLogo's resting angle on touchdown
+      tl.to(ballSeams, { rotation: 0, duration: leapDur, ease: 'power2.out' }, ht);
+    }
+    if (ballPurpleLobe) {
+      // Reveal dark-purple opposite end in flight so the sphere morphs into the 3D two-tone logo
+      tl.to(ballPurpleLobe, { opacity: 1, duration: leapDur * 0.65, ease: 'power1.inOut' }, ht + 0.08);
     }
     tl.to(ball, { scale: targetScale, duration: leapDur, ease: 'power2.inOut', force3D: false }, ht);
 
@@ -1296,14 +1308,21 @@ export function useRallyIntroTimeline({
     // Keep shadow hidden once airborne toward the sidebar badge
     tl.set(shadow, { visibility: 'hidden' }, ht + 0.12);
 
-    // Dissolve the static 'H' right as the ball drops onto the lavender square
+    // Dissolve both the static 'H' and the lavender square enclosure as the 3D ball drops in
     if (hPlaceholders.length) {
       tl.to(hPlaceholders, {
         opacity: 0,
         scale: 0.5,
         duration: 0.08,
         ease: 'power2.in',
-      }, Math.max(ht, leapEndT - 0.07));
+      }, Math.max(ht, leapEndT - 0.08));
+    }
+    if (slotBoxes.length) {
+      tl.to(slotBoxes, {
+        backgroundColor: 'rgba(222, 202, 255, 0)',
+        duration: 0.10,
+        ease: 'power2.in',
+      }, Math.max(ht, leapEndT - 0.10));
     }
 
     // Touchdown tap & quick settle into the logo slot before handoff

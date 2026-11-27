@@ -217,7 +217,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               to={activeRole === 'organizer' ? '/organizer' : '/discover'}
               className="flex items-center gap-2.5 rounded-lg py-1 group active:scale-[0.96] transition-transform duration-150"
             >
-              <BrandBadgeMark sizeClass="w-6 h-6" roundedClass="rounded-[5px]" ballClass="w-[18px] h-[18px]" />
+              <BrandBadgeMark sizeClass="w-6 h-6" roundedClass="rounded-[5px]" ballClass="w-6 h-6" />
               <span className="text-[13px] font-semibold text-[#18181B] tracking-tight">
                 HackWorkspace
               </span>
@@ -244,7 +244,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               aria-label="Expand sidebar"
               aria-expanded={false}
             >
-              <BrandBadgeMark sizeClass="w-8 h-8" roundedClass="rounded-lg" ballClass="w-[22px] h-[22px]" />
+              <BrandBadgeMark sizeClass="w-8 h-8" roundedClass="rounded-lg" ballClass="w-7 h-7" />
             </button>
           </div>
         )}
