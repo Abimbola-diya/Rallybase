@@ -1,0 +1,369 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   SELF-HOSTED INTRO BRAND FONTS — woff files in /public/fonts/
+   ============================================================ */
+
+/* PP Neue Montreal */
+@font-face {
+  font-family: 'PP Neue Montreal';
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/ppneuemontreal-book.woff') format('woff');
+}
+@font-face {
+  font-family: 'PP Neue Montreal';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/ppneuemontreal-medium.woff') format('woff');
+}
+@font-face {
+  font-family: 'PP Neue Montreal';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/ppneuemontreal-bold.woff') format('woff');
+}
+
+/* Clash Display */
+@font-face {
+  font-family: 'Clash Display';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/clashdisplay-medium.woff') format('woff');
+}
+@font-face {
+  font-family: 'Clash Display';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/clashdisplay-semibold.woff') format('woff');
+}
+@font-face {
+  font-family: 'Clash Display';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/clashdisplay-bold.woff') format('woff');
+}
+
+/* Satoshi */
+@font-face {
+  font-family: 'Satoshi';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/satoshi-medium.woff') format('woff');
+}
+@font-face {
+  font-family: 'Satoshi';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/satoshi-bold.woff') format('woff');
+}
+
+/* General Sans */
+@font-face {
+  font-family: 'General Sans';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/generalsans-medium.woff') format('woff');
+}
+@font-face {
+  font-family: 'General Sans';
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/generalsans-semibold.woff') format('woff');
+}
+
+/* Cabinet Grotesk */
+@font-face {
+  font-family: 'Cabinet Grotesk';
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/cabinetgrotesk-medium.woff') format('woff');
+}
+@font-face {
+  font-family: 'Cabinet Grotesk';
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/cabinetgrotesk-bold.woff') format('woff');
+}
+
+@layer base {
+  :root {
+    /* Emil Kowalski custom motion curves */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+    /* Surface & Ink tokens (Flat borderless & shadowless planar hierarchy) */
+    --bg-canvas: #F3F3F6;
+    --bg-card: #FFFFFF;
+    --bg-subtle: #EFEFF2;
+    --bg-hover: #E5E5EA;
+    --bg-active: #DCDCE2;
+
+    --text-primary: #18181B;
+    --text-secondary: #52525B;
+    --text-muted: #63636B;
+
+    --focus-ring: #18181B;
+
+    /* Intro brand tokens */
+    --color-rally: #6B35EC;
+    --color-base: #090319;
+    --color-com: #FF2E93;
+    --color-ball: #FF6B1A;
+    --font-brand: 'PP Neue Montreal', system-ui, sans-serif;
+  }
+
+  html {
+    font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+  }
+
+  body {
+    font-family: inherit;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overscroll-behavior: none;
+  }
+
+  code, pre, kbd, samp {
+    font-family: inherit;
+  }
+
+  /* Headings: optical negative tracking & balanced multi-line wrap */
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  p {
+    text-wrap: pretty;
+    line-height: 1.55;
+  }
+
+  /* Visible keyboard focus ring everywhere; preserve system colors in forced-colors */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline: 2px solid Highlight;
+    }
+  }
+
+  /* Skip to content link */
+  .skip-link {
+    position: fixed;
+    inset-inline-start: 16px;
+    top: -96px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: 10px;
+    background: #18181B;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    transition: top 140ms var(--ease-out);
+  }
+  .skip-link:focus-visible {
+    top: 16px;
+    outline: 2px solid #DECAFF;
+    outline-offset: 2px;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  [role="button"],
+  nav a,
+  [role="tab"],
+  .btn-tactile-primary,
+  .btn-tactile-secondary,
+  .btn-tactile-ghost,
+  .btn-tactile-accent {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Prevent iOS Safari zoom on touch inputs */
+  @media (pointer: coarse) {
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Reduced motion fallback */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Tactile Primary CTA - Obsidian ink */
+.btn-tactile-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #18181B;
+  color: #FFFFFF;
+  font-weight: 600;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, opacity 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-tactile-primary:hover {
+    background: #27272A;
+  }
+}
+.btn-tactile-primary:active {
+  transform: scale(0.96);
+  background: #09090B;
+}
+
+/* Tactile Secondary CTA - Subtle recessed surface */
+.btn-tactile-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-weight: 500;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-tactile-secondary:hover {
+    background: var(--bg-hover);
+  }
+}
+.btn-tactile-secondary:active {
+  transform: scale(0.96);
+  background: var(--bg-active);
+}
+
+/* Tactile Ghost Button */
+.btn-tactile-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 500;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-tactile-ghost:hover {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+  }
+}
+.btn-tactile-ghost:active {
+  transform: scale(0.96);
+  background: var(--bg-hover);
+}
+
+/* Tactile Lavender Accent Button */
+.btn-tactile-accent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #DECAFF;
+  color: #18181B;
+  font-weight: 600;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-tactile-accent:hover {
+    background: #D3BCFF;
+  }
+}
+.btn-tactile-accent:active {
+  transform: scale(0.96);
+  background: #C5A6FD;
+}
+
+/* Flat Planar Paper Surface Card (no borders, no shadows) */
+.surface-card {
+  background-color: var(--bg-card);
+  transition: background-color 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .surface-card-interactive:hover {
+    background-color: #FAFAFC;
+  }
+}
+
+/* Flat Form Input Surface */
+.field-surface {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  transition: background-color 150ms ease;
+}
+.field-surface::placeholder {
+  color: var(--text-muted);
+}
+.field-surface:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  background-color: #FFFFFF;
+}
+
+/* Keep toast overlays clear of sticky mobile header, notched status bars, and bottom home indicators */
+[data-sonner-toaster] {
+  top: max(16px, env(safe-area-inset-top)) !important;
+  right: max(16px, env(safe-area-inset-right)) !important;
+}
+@media (max-width: 767px) {
+  [data-sonner-toaster] {
+    top: calc(4.25rem + env(safe-area-inset-top, 0px)) !important;
+    left: max(12px, env(safe-area-inset-left)) !important;
+    right: max(12px, env(safe-area-inset-right)) !important;
+  }
+}

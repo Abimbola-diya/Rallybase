@@ -1,0 +1,66 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build & TypeScript/Vite caches
+dist/
+dist-ssr/
+**/dist/
+build/
+out/
+coverage/
+.vite/
+**/.vite/
+.turbo/
+.cache/
+.eslintcache
+*.tsbuildinfo
+*.local
+
+# Environment variables & sensitive files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.secret
+*.secrets.*
+secrets/
+credentials*.json
+*service-account*.json
+*firebase-adminsdk*.json
+
+# Backend / Python caches (when backend is added)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Logs & temp files
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.tmp
+*.bak
+*.orig
+tmp/
+
+# OS & Editor directories/files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
