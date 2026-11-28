@@ -207,7 +207,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <aside
       aria-label="Primary Sidebar Navigation"
-      className={`hidden md:flex flex-col flex-shrink-0 min-h-[100dvh] bg-[#EAEAEF] select-none transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] z-20 ${
+      className={`hidden md:flex flex-col flex-shrink-0 min-h-[100dvh] bg-[#D6D6DF] select-none transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] z-20 ${
         isCollapsed ? 'w-16' : 'w-60'
       }`}
     >
@@ -228,7 +228,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               type="button"
               onClick={() => setIsCollapsed(true)}
-              className="w-8 h-8 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#E7E7EB] active:scale-[0.96] transition-[transform,background-color,color] duration-150 flex items-center justify-center"
+              className="w-8 h-8 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-white/60 active:scale-[0.96] transition-[transform,background-color,color] duration-150 flex items-center justify-center"
               title="Collapse sidebar"
               aria-label="Collapse sidebar"
               aria-expanded={true}
@@ -258,7 +258,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div
             role="group"
             aria-label="Platform role workspace switcher"
-            className="bg-[#DFDFE6] p-1 rounded-xl grid grid-cols-2 gap-1"
+            className="bg-[#C8C8D4] p-1 rounded-xl grid grid-cols-2 gap-1"
           >
             <button
               type="button"
@@ -414,7 +414,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* 3. Action Tools Section */}
       <div className="px-2.5 py-2 flex flex-col gap-1">
         {!isCollapsed && (
-          <div className="px-3 pt-3.5 pb-1 text-xs font-semibold text-[#63636B]">
+          <div className="px-3 pt-3.5 pb-1 text-xs font-semibold text-[#52525B]">
             Tools
           </div>
         )}
@@ -459,7 +459,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               onClick={() => setPinnedExpanded(!pinnedExpanded)}
               aria-expanded={pinnedExpanded}
-              className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg text-xs font-semibold text-[#63636B] hover:text-[#18181B] transition-colors"
+              className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg text-xs font-semibold text-[#52525B] hover:text-[#18181B] transition-colors"
             >
               <span>{activeRole === 'organizer' ? 'Live Listings' : 'Pinned'}</span>
               {pinnedExpanded ? (
