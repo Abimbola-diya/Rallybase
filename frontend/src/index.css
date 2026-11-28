@@ -108,7 +108,7 @@
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
     /* Surface & Ink tokens (Flat borderless & shadowless planar hierarchy) */
-    --bg-canvas: #F3F3F6;
+    --bg-canvas: #FFFFFF;
     --bg-card: #FFFFFF;
     --bg-subtle: #EFEFF2;
     --bg-hover: #E5E5EA;
