@@ -319,8 +319,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           if (isCollapsed) {
             const collapsedClasses = `relative flex items-center justify-center w-10 h-10 mx-auto rounded-xl transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
               isActive
-                ? 'bg-[#D4B8FF] text-[#18181B] font-semibold'
-                : 'text-[#52525B] hover:bg-white hover:text-[#18181B]'
+                ? 'bg-[#DEC8FF] text-[#18181B] font-semibold'
+                : 'text-[#52525B] hover:bg-white/60 hover:text-[#18181B]'
             }`;
             const collapsedContent = (
               <>
@@ -364,8 +364,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           const expandedClasses = `group flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
             isActive
-              ? 'bg-[#D4B8FF] text-[#18181B] font-semibold'
-              : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-white'
+              ? 'bg-[#DEC8FF] text-[#18181B] font-semibold'
+              : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-white/60'
           }`;
           const expandedContent = (
             <>
@@ -430,7 +430,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={tool.action}
                 title={tool.label}
                 aria-label={tool.label}
-                className="flex items-center justify-center w-10 h-10 mx-auto rounded-xl text-[#52525B] hover:text-[#18181B] hover:bg-white transition-[transform,background-color,color] duration-150 active:scale-[0.96]"
+                className="flex items-center justify-center w-10 h-10 mx-auto rounded-xl text-[#52525B] hover:text-[#18181B] hover:bg-white/60 transition-[transform,background-color,color] duration-150 active:scale-[0.96]"
               >
                 <Icon aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
               </button>
@@ -442,7 +442,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               type="button"
               key={tool.label}
               onClick={tool.action}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-[#52525B] hover:text-[#18181B] hover:bg-white transition-[transform,background-color,color] duration-150 text-start active:scale-[0.96]"
+              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-[#52525B] hover:text-[#18181B] hover:bg-white/60 transition-[transform,background-color,color] duration-150 text-start active:scale-[0.96]"
             >
               <Icon aria-hidden="true" className="w-4 h-4 stroke-[1.75] text-[#52525B]" />
               <span className="truncate">{tool.label}</span>
@@ -490,8 +490,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           aria-current={isPinActive ? 'page' : undefined}
                           className={`group flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
                             isPinActive
-                              ? 'bg-[#D4B8FF] text-[#18181B] font-semibold'
-                              : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-white'
+                              ? 'bg-[#DEC8FF] text-[#18181B] font-semibold'
+                              : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-white/60'
                           }`}
                         >
                           <div
