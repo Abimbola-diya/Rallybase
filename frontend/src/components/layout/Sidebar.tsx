@@ -3,6 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Compass,
+  History,
   FolderKanban,
   Bell,
   FolderArchive,
@@ -117,6 +118,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           },
         ]
       : [
+          {
+            label: 'Recents',
+            path: '/recents',
+            icon: History,
+            exact: true,
+          },
           {
             label: 'Home',
             path: '/discover',

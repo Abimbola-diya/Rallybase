@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Compass,
+  History,
   FolderKanban,
   Bell,
   Calendar,
@@ -56,6 +57,8 @@ export const AppShell: React.FC = () => {
       const slug = path.replace('/opportunities/', '');
       const opp = allOpportunities.find((o) => o.slug === slug);
       pageTitle = opp ? `${opp.title} · HackWorkspace` : 'Opportunity Details · HackWorkspace';
+    } else if (path === '/recents') {
+      pageTitle = 'Recents · HackWorkspace';
     } else if (path === '/saved') {
       pageTitle = 'Saved Queue · HackWorkspace';
     } else if (path.startsWith('/workspaces/')) {
@@ -86,33 +89,39 @@ export const AppShell: React.FC = () => {
   }> =
     activeRole === 'organizer'
       ? [
-          {
-            label: 'Overview',
-            path: '/organizer',
-            icon: LayoutDashboard,
-            exact: true,
-          },
-          {
-            label: 'Events',
-            path: '/organizer/events',
-            icon: CalendarDays,
-            exact: true,
-          },
-          {
-            label: 'Inbox',
-            path: '/organizer/submissions',
-            icon: Inbox,
-            badge: pendingSubmissionsCount > 0 ? pendingSubmissionsCount : undefined,
-            exact: true,
-          },
-          {
-            label: 'Feed',
-            path: '/discover',
-            icon: Compass,
-            exact: true,
-          },
-        ]
+        {
+          label: 'Overview',
+          path: '/organizer',
+          icon: LayoutDashboard,
+          exact: true,
+        },
+        {
+          label: 'Events',
+          path: '/organizer/events',
+          icon: CalendarDays,
+          exact: true,
+        },
+        {
+          label: 'Inbox',
+          path: '/organizer/submissions',
+          icon: Inbox,
+          badge: pendingSubmissionsCount > 0 ? pendingSubmissionsCount : undefined,
+          exact: true,
+        },
+        {
+          label: 'Feed',
+          path: '/discover',
+          icon: Compass,
+          exact: true,
+        },
+      ]
       : [
+          {
+            label: 'Recents',
+            path: '/recents',
+            icon: History,
+            exact: true,
+          },
           {
             label: 'Home',
             path: '/discover',
@@ -186,11 +195,10 @@ export const AppShell: React.FC = () => {
                   onClick={() => handleMobileRoleSwitch('developer')}
                   aria-pressed={activeRole === 'developer'}
                   aria-label="Developer role"
-                  className={`px-1.5 py-1 rounded-[10px] text-[11px] leading-none min-h-[30px] transition-[background-color,color,transform] duration-150 active:scale-[0.96] ${
-                    activeRole === 'developer'
-                      ? 'bg-white text-[#18181B] font-semibold'
-                      : 'text-[#52525B] font-medium'
-                  }`}
+                  className={`px-1.5 py-1 rounded-[10px] text-[11px] leading-none min-h-[30px] transition-[background-color,color,transform] duration-150 active:scale-[0.96] ${activeRole === 'developer'
+                    ? 'bg-white text-[#18181B] font-semibold'
+                    : 'text-[#52525B] font-medium'
+                    }`}
                 >
                   Dev
                 </button>
@@ -199,11 +207,10 @@ export const AppShell: React.FC = () => {
                   onClick={() => handleMobileRoleSwitch('organizer')}
                   aria-pressed={activeRole === 'organizer'}
                   aria-label="Organizer role"
-                  className={`px-1.5 py-1 rounded-[10px] text-[11px] leading-none min-h-[30px] transition-[background-color,color,transform] duration-150 active:scale-[0.96] ${
-                    activeRole === 'organizer'
-                      ? 'bg-[#18181B] text-white font-semibold'
-                      : 'text-[#52525B] font-medium'
-                  }`}
+                  className={`px-1.5 py-1 rounded-[10px] text-[11px] leading-none min-h-[30px] transition-[background-color,color,transform] duration-150 active:scale-[0.96] ${activeRole === 'organizer'
+                    ? 'bg-[#18181B] text-white font-semibold'
+                    : 'text-[#52525B] font-medium'
+                    }`}
                 >
                   Org
                 </button>
@@ -263,19 +270,17 @@ export const AppShell: React.FC = () => {
                 : location.pathname.startsWith(item.path)
               : false;
 
-            const navClasses = `flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-[transform,background-color,color] duration-150 relative active:scale-[0.96] ${
-              isActive
-                ? 'text-[#18181B] font-semibold bg-[#F4F4F6]'
-                : 'text-[#52525B] hover:text-[#18181B]'
-            }`;
+            const navClasses = `flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-[transform,background-color,color] duration-150 relative active:scale-[0.96] ${isActive
+              ? 'text-[#18181B] font-semibold bg-[#F4F4F6]'
+              : 'text-[#52525B] hover:text-[#18181B]'
+              }`;
             const navContent = (
               <>
                 <div className="relative">
                   <Icon
                     aria-hidden="true"
-                    className={`w-[18px] h-[18px] ${
-                      isActive ? 'text-[#18181B] stroke-[2.1]' : 'text-[#52525B] stroke-[1.75]'
-                    }`}
+                    className={`w-[18px] h-[18px] ${isActive ? 'text-[#18181B] stroke-[2.1]' : 'text-[#52525B] stroke-[1.75]'
+                      }`}
                   />
                   {item.badge !== undefined && (
                     <span className="absolute -top-1.5 -end-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#18181B] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
