@@ -1,4 +1,14 @@
-import React, { createContext, useContext, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
+import {
+  HERO_QUAT,
+  LANDING_START_QUAT,
+  quatFromAxisAngle,
+  quatMul,
+  quatNormalize,
+  quatToInvMat3,
+  stepBallPhysics,
+  type Quat,
+} from './brandBallPhysics.ts';
 
 const BrandLogoContext = createContext<boolean>(true);
 
@@ -35,124 +45,81 @@ const FRAG_SRC = `
   uniform float uPixelScale;
 
   void main() {
-    float r2 = dot(vUv, vUv);
-    float r = sqrt(r2);
+    // Centered sphere framing with a crisp, separate hard-edged offset shadow
+    vec2 ballCenter = vec2(-0.03, 0.03);
+    vec2 shadowCenter = vec2(0.085, -0.085);
+    float sphereRadius = 0.85;
+    float edgeAA = uPixelScale * 1.35;
 
-    // Analytic outer circle anti-aliasing
-    float sphereRadius = 0.94;
-    float edgeAlpha = 1.0 - smoothstep(sphereRadius - uPixelScale * 1.4, sphereRadius + uPixelScale * 1.4, r);
-    if (edgeAlpha <= 0.001) {
+    float rShadow = length(vUv - shadowCenter);
+    float shadowAlpha = (1.0 - smoothstep(sphereRadius - edgeAA, sphereRadius + edgeAA, rShadow)) * 0.28;
+
+    vec2 ballUv = vUv - ballCenter;
+    float rBall = length(ballUv);
+    float ballAlpha = 1.0 - smoothstep(sphereRadius - edgeAA, sphereRadius + edgeAA, rBall);
+
+    if (ballAlpha <= 0.001 && shadowAlpha <= 0.001) {
       gl_FragColor = vec4(0.0);
       return;
     }
 
-    vec2 p2 = vUv / sphereRadius;
-    float z = sqrt(max(0.0, 1.0 - dot(p2, p2)));
-    vec3 nView = normalize(vec3(p2.x, p2.y, z));
+    vec3 inkCol = vec3(0.035, 0.012, 0.098); // #090319 crisp neobrutalist outline ink
+    vec3 shadowCol = vec3(0.04, 0.04, 0.06); // Clean dark neutral offset drop shadow
+    vec3 ballCol = inkCol;
 
-    // Transform view normal into ball's local 3D rotated coordinate space
-    vec3 p = normalize(uInvRot * nView);
+    if (ballAlpha > 0.001) {
+      float rNorm = rBall / sphereRadius;
+      vec2 p2 = ballUv / sphereRadius;
+      float z = sqrt(max(0.0, 1.0 - dot(p2, p2)));
+      vec3 nView = normalize(vec3(p2.x, p2.y, z));
 
-    // Congruent interlocking 3D tennis ball seam: f(p) = pz - k * (px^2 - py^2)
-    float k = 1.45;
-    float s = p.z - k * (p.x * p.x - p.y * p.y);
-    vec3 grad = vec3(-2.0 * k * p.x, 2.0 * k * p.y, 1.0);
-    vec3 surfGrad = grad - dot(grad, p) * p;
-    float seamDist = abs(s) / max(length(surfGrad), 0.001);
+      // Transform view normal into ball's local 3D rotated coordinate space
+      vec3 p = normalize(uInvRot * nView);
 
-    // Crisp analytic anti-aliasing width scaled cleanly in radians
-    float aa = uPixelScale * 1.05;
-    float seamHalfW = 0.072;
+      // Congruent interlocking 3D tennis ball seam: f(p) = pz - k * (px^2 - py^2)
+      float k = 1.45;
+      float s = p.z - k * (p.x * p.x - p.y * p.y);
+      vec3 grad = vec3(-2.0 * k * p.x, 2.0 * k * p.y, 1.0);
+      vec3 surfGrad = grad - dot(grad, p) * p;
+      float seamDist = abs(s) / max(length(surfGrad), 0.001);
 
-    // Two distinct solid lobe colors using exact brand hexes: #FF2E93 (pink) and #090319 (black)
-    vec3 pinkLobe  = vec3(1.000, 0.180, 0.576); // #FF2E93
-    vec3 blackLobe = vec3(0.035, 0.012, 0.098); // #090319
-    float lobeMask = smoothstep(-aa * 0.6, aa * 0.6, s);
-    vec3 baseAlbedo = mix(blackLobe, pinkLobe, lobeMask);
+      float aa = uPixelScale * 1.15;
 
-    // Subtle recessed groove right alongside the white stripe
-    float grooveMask = smoothstep(seamHalfW + 0.024, seamHalfW, seamDist);
-    baseAlbedo *= mix(1.0, 0.52, grooveMask);
+      // Clean 2-step cartoon cel shading (zero blurry falloff or jagged highlights)
+      vec3 lightDir = normalize(vec3(-0.48, 0.58, 0.72));
+      float ndl = dot(nView, lightDir);
+      float shadeStep = smoothstep(0.05 - aa * 0.8, 0.05 + aa * 0.8, ndl);
 
-    // Crisp white seam inlaid cleanly between the two lobes
-    float whiteMask = 1.0 - smoothstep(seamHalfW - aa, seamHalfW + aa, seamDist);
-    vec3 albedo = mix(baseAlbedo, vec3(0.99, 0.99, 1.0), whiteMask);
+      // Full vibrant brand Pink (#FF2E93) with rich #C31168 cel-shadow band
+      vec3 pinkLit    = vec3(1.000, 0.180, 0.576); // #FF2E93
+      vec3 pinkShadow = vec3(0.765, 0.067, 0.408); // #C31168
+      vec3 lobeCol = mix(pinkShadow, pinkLit, shadeStep);
 
-    // Studio 3D lighting in view space (key light upper-left, wrap diffuse, satin specular, subtle rim)
-    vec3 lightDir = normalize(vec3(-0.52, 0.62, 0.78));
-    vec3 viewDir = vec3(0.0, 0.0, 1.0);
-    vec3 halfVec = normalize(lightDir + viewDir);
+      // Bold white stripe flanked cleanly by crisp #090319 comic outlines
+      float seamHalfW = 0.088;
+      float outlineHalfW = seamHalfW + 0.038;
 
-    float ndl = dot(nView, lightDir);
-    float wrapDiff = clamp((ndl + 0.38) / 1.38, 0.0, 1.0);
-    float diffuse = 0.34 + 0.76 * pow(wrapDiff, 1.15);
+      float seamInkMask = 1.0 - smoothstep(outlineHalfW - aa, outlineHalfW + aa, seamDist);
+      float whiteMask = 1.0 - smoothstep(seamHalfW - aa, seamHalfW + aa, seamDist);
+      vec3 whiteCol = mix(vec3(0.92, 0.90, 0.95), vec3(1.0), shadeStep);
 
-    // Tight crisp satin specular highlight
-    float spec = pow(max(dot(nView, halfVec), 0.0), 46.0) * 0.34;
+      vec3 fillCol = mix(lobeCol, inkCol, seamInkMask);
+      fillCol = mix(fillCol, whiteCol, whiteMask);
 
-    // Subtle pink-tinted rim bounce separating the dark black lobe cleanly from light backgrounds
-    vec3 rimDir = normalize(vec3(0.65, -0.58, 0.18));
-    float fresnel = pow(1.0 - max(nView.z, 0.0), 3.0);
-    float rim = fresnel * max(dot(nView, rimDir), 0.0) * 0.32;
+      // Crisp uniform comic outline framing the round ball silhouette
+      float borderW = 0.085;
+      float borderStart = 1.0 - borderW;
+      float aaNorm = edgeAA / sphereRadius;
+      float outerInkMask = smoothstep(borderStart - aaNorm, borderStart + aaNorm, rNorm);
+      ballCol = mix(fillCol, inkCol, outerInkMask);
+    }
 
-    vec3 lit = albedo * diffuse + vec3(1.0) * spec + vec3(1.0, 0.42, 0.72) * rim;
-    lit *= mix(0.76, 1.0, smoothstep(0.0, 0.32, nView.z));
-
-    gl_FragColor = vec4(clamp(lit, 0.0, 1.0) * edgeAlpha, edgeAlpha);
+    // Premultiplied alpha composite: distinct outlined sphere in front of crisp hard-edge shadow
+    vec3 outRgb = ballCol * ballAlpha + shadowCol * shadowAlpha * (1.0 - ballAlpha);
+    float outAlpha = ballAlpha + shadowAlpha * (1.0 - ballAlpha);
+    gl_FragColor = vec4(clamp(outRgb, 0.0, 1.0), clamp(outAlpha, 0.0, 1.0));
   }
 `;
-
-// Quaternion utilities [x, y, z, w]
-type Quat = [number, number, number, number];
-
-function quatFromAxisAngle(ax: number, ay: number, az: number, angle: number): Quat {
-  const half = angle * 0.5;
-  const s = Math.sin(half);
-  return [ax * s, ay * s, az * s, Math.cos(half)];
-}
-
-function quatMul(a: Quat, b: Quat): Quat {
-  const [ax, ay, az, aw] = a;
-  const [bx, by, bz, bw] = b;
-  return [
-    aw * bx + ax * bw + ay * bz - az * by,
-    aw * by - ax * bz + ay * bw + az * bx,
-    aw * bz + ax * by - ay * bx + az * bw,
-    aw * bw - ax * bx - ay * by - az * bz,
-  ];
-}
-
-function quatNormalize(q: Quat): Quat {
-  const len = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
-  return [q[0] / len, q[1] / len, q[2] / len, q[3] / len];
-}
-
-/** Inverse rotation 3x3 matrix (transpose of rotation matrix for unit quaternion). */
-function quatToInvMat3(q: Quat): Float32Array {
-  const [x, y, z, w] = q;
-  const x2 = x + x, y2 = y + y, z2 = z + z;
-  const xx = x * x2, xy = x * y2, xz = x * z2;
-  const yy = y * y2, yz = y * z2, zz = z * z2;
-  const wx = w * x2, wy = w * y2, wz = w * z2;
-
-  // Column-major transpose of standard rotation matrix
-  return new Float32Array([
-    1 - (yy + zz), xy - wz,       xz + wy,
-    xy + wz,       1 - (xx + zz), yz - wx,
-    xz - wy,       yz + wx,       1 - (xx + yy),
-  ]);
-}
-
-// Initial orientation framing both Pink (#FF2E93) and Black (#090319) lobes balanced across the front
-const INITIAL_QUAT: Quat = quatNormalize(
-  quatMul(
-    quatFromAxisAngle(0, 0, 1, 0.78),
-    quatMul(
-      quatFromAxisAngle(1, 0, 0, 0.38),
-      quatFromAxisAngle(0, 1, 0, -0.28)
-    )
-  )
-);
 
 interface BrandBallLogoProps {
   className?: string;
@@ -161,21 +128,24 @@ interface BrandBallLogoProps {
 
 /**
  * Interactive real-time 3D WebGL tennis ball logo:
- * - Two solid interlocking lobes (dark purple & black) split cleanly by white seams
+ * - Vibrant brand pink (#FF2E93) cel-shaded sphere with bold inked white tennis stripes
  * - True X and Y axis rolling via pointer hover, drag, or click without leaving its anchored slot
  * - Damped harmonic spring squash-and-stretch physics on click or intro landing handoff
+ * - Graceful neobrutalist SVG fallback when WebGL is disabled on ultra-constrained browsers
  */
 export const BrandBallLogo: React.FC<BrandBallLogoProps> = ({
   className = 'w-6 h-6',
   triggerLandingImpact = true,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [webglUnsupported, setWebglUnsupported] = useState(false);
+  const fallbackClipId = useId().replace(/:/g, '') + '-fallback-clip';
 
   // Physics state kept strictly off React render cycle for 60fps zero-GC performance
   const physRef = useRef({
-    q: [...INITIAL_QUAT] as Quat,
-    wx: triggerLandingImpact ? 4.2 : 0, // angular vel around X (vertical roll)
-    wy: triggerLandingImpact ? -6.8 : 0, // angular vel around Y (horizontal roll)
+    q: [...(triggerLandingImpact ? LANDING_START_QUAT : HERO_QUAT)] as Quat,
+    wx: 0, // settles strictly onto HERO_QUAT without residual X drift
+    wy: triggerLandingImpact ? -6.8 : 0, // brisk landing Y-spin settling onto HERO_QUAT
     squash: triggerLandingImpact ? -0.22 : 0, // impact deformation displacement
     squashV: triggerLandingImpact ? 1.8 : 0,
     dragging: false,
@@ -197,7 +167,10 @@ export const BrandBallLogo: React.FC<BrandBallLogoProps> = ({
       antialias: true,
       premultipliedAlpha: true,
     });
-    if (!gl) return;
+    if (!gl) {
+      setWebglUnsupported(true);
+      return;
+    }
 
     const compile = (type: number, src: string) => {
       const sh = gl.createShader(type);
@@ -270,40 +243,15 @@ export const BrandBallLogo: React.FC<BrandBallLogoProps> = ({
       s.lastTime = performance.now();
 
       const tick = (now: number) => {
-        const dt = Math.min(0.033, Math.max(0.001, (now - s.lastTime) / 1000));
+        const rawDt = (now - s.lastTime) / 1000;
         s.lastTime = now;
 
-        // Apply X and Y angular velocities into the 3D quaternion
-        if (Math.abs(s.wx) > 0.005) {
-          s.q = quatNormalize(quatMul(quatFromAxisAngle(1, 0, 0, s.wx * dt), s.q));
-        }
-        if (Math.abs(s.wy) > 0.005) {
-          s.q = quatNormalize(quatMul(quatFromAxisAngle(0, 1, 0, s.wy * dt), s.q));
-        }
-
-        // Smooth rotational friction
-        const spinDamp = Math.exp(-3.4 * dt);
-        s.wx *= spinDamp;
-        s.wy *= spinDamp;
-
-        // Damped harmonic spring for impact physics in place
-        const kSpring = 240;
-        const cDamp = 14;
-        const acc = -kSpring * s.squash - cDamp * s.squashV;
-        s.squashV += acc * dt;
-        s.squash += s.squashV * dt;
-
+        const keepRunning = stepBallPhysics(s, rawDt);
         drawFrame();
 
-        const spinning = Math.abs(s.wx) > 0.02 || Math.abs(s.wy) > 0.02;
-        const bouncing = Math.abs(s.squash) > 0.002 || Math.abs(s.squashV) > 0.01;
-        if (spinning || bouncing || s.dragging) {
+        if (keepRunning) {
           s.rafId = requestAnimationFrame(tick);
         } else {
-          s.wx = 0;
-          s.wy = 0;
-          s.squash = 0;
-          s.squashV = 0;
           drawFrame();
           s.rafId = 0;
         }
@@ -422,6 +370,46 @@ export const BrandBallLogo: React.FC<BrandBallLogoProps> = ({
       canvas.removeEventListener('click', onClick, true);
     };
   }, [triggerLandingImpact]);
+
+  if (webglUnsupported) {
+    return (
+      <svg
+        viewBox="0 0 100 100"
+        className={`${className} shrink-0`}
+        data-ball-fallback="svg"
+        aria-hidden="true"
+      >
+        <defs>
+          <clipPath id={fallbackClipId}>
+            <circle cx="48" cy="48" r="40" />
+          </clipPath>
+        </defs>
+        <circle cx="54" cy="54" r="42" fill="#090319" fillOpacity="0.28" />
+        <circle cx="48" cy="48" r="42" fill="#FF2E93" />
+        <path
+          d="M 86 30 A 42 42 0 0 1 28 84 A 42 42 0 0 0 86 30 Z"
+          fill="#C31168"
+        />
+        <g clipPath={`url(#${fallbackClipId})`}>
+          <path
+            d="M 18 16 C 38 38, 42 62, 24 88"
+            fill="none"
+            stroke="#090319"
+            strokeWidth="12"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 18 16 C 38 38, 42 62, 24 88"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+        </g>
+        <circle cx="48" cy="48" r="40.5" fill="none" stroke="#090319" strokeWidth="4" />
+      </svg>
+    );
+  }
 
   return (
     <canvas

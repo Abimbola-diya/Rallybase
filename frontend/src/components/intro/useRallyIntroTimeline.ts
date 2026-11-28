@@ -1248,7 +1248,7 @@ export function useRallyIntroTimeline({
     const handoffStart = Math.max(slideDoneT, s3EndT) + 0.14;
     tl.add(() => setStage('logo-handoff'), handoffStart);
     if (ballFill) {
-      tl.to(ballFill, { attr: { fill: INTRO_COLORS.black }, duration: 0.14, ease: 'power1.out' }, handoffStart);
+      tl.to(ballFill, { attr: { fill: INTRO_COLORS.pink }, duration: 0.16, ease: 'power1.out' }, handoffStart);
     }
 
     // 1. Hop cleanly from left rebound spot into center of screen
@@ -1293,8 +1293,8 @@ export function useRallyIntroTimeline({
       tl.to(ballSeams, { rotation: 0, duration: leapDur, ease: 'power2.out' }, ht);
     }
     if (ballPurpleLobe) {
-      // Reveal dark-purple opposite end in flight so the sphere morphs into the 3D two-tone logo
-      tl.to(ballPurpleLobe, { opacity: 1, duration: leapDur * 0.65, ease: 'power1.inOut' }, ht + 0.08);
+      // Full-pink body matches BrandBallLogo cleanly on touchdown
+      tl.to(ballPurpleLobe, { opacity: 0, duration: leapDur * 0.3, ease: 'power1.out' }, ht);
     }
     tl.to(ball, { scale: targetScale, duration: leapDur, ease: 'power2.inOut', force3D: false }, ht);
 

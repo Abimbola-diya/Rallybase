@@ -3,9 +3,8 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Compass,
-  BookmarkCheck,
+  FolderKanban,
   Bell,
-  Trophy,
   FolderArchive,
   Calendar,
   ChevronDown,
@@ -35,7 +34,8 @@ interface SidebarProps {
 
 interface SidebarNavItem {
   label: string;
-  path: string;
+  path?: string;
+  onClick?: () => void;
   icon: typeof Compass;
   exact: boolean;
   badge?: number;
@@ -72,10 +72,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       // Ignore storage errors
     }
   }, [isCollapsed]);
-
-  const activeSavedCount = Object.values(savedWorkspaces).filter(
-    (w) => w.stage === 'saved' || w.stage === 'preparing'
-  ).length;
 
   const pendingSubmissionsCount = organizerSubmissions.filter(
     (s) => s.status === 'pending'
@@ -128,10 +124,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             exact: false,
           },
           {
-            label: 'Saved Queue',
+            label: 'Workspace',
             path: '/saved',
-            icon: BookmarkCheck,
-            badge: activeSavedCount > 0 ? activeSavedCount : undefined,
+            icon: FolderKanban,
             exact: true,
           },
           {
@@ -141,9 +136,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
             exact: true,
           },
           {
-            label: 'Winners',
-            path: '/winners',
-            icon: Trophy,
+            label: 'Calendar',
+            onClick: onOpenCalendar,
+            icon: Calendar,
             exact: true,
           },
         ];
@@ -308,24 +303,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <nav aria-label="Primary pages" className="px-2.5 py-2 flex flex-col gap-1">
         {primaryNavItems.map((item) => {
           const Icon = item.icon;
-          const isActive = item.exact
-            ? location.pathname === item.path
-            : location.pathname.startsWith(item.path);
+          const isActive = item.path
+            ? item.exact
+              ? location.pathname === item.path
+              : location.pathname.startsWith(item.path)
+            : false;
 
           if (isCollapsed) {
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                title={`${item.label}${item.badge ? ` (${item.badge})` : ''}`}
-                aria-label={`${item.label}${item.badge ? `, ${item.badge} active` : ''}`}
-                aria-current={isActive ? 'page' : undefined}
-                className={`relative flex items-center justify-center w-10 h-10 mx-auto rounded-xl transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
-                  isActive
-                    ? 'bg-white text-[#18181B] font-semibold'
-                    : 'text-[#52525B] hover:bg-[#EBECEF] hover:text-[#18181B]'
-                }`}
-              >
+            const collapsedClasses = `relative flex items-center justify-center w-10 h-10 mx-auto rounded-xl transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
+              isActive
+                ? 'bg-white text-[#18181B] font-semibold'
+                : 'text-[#52525B] hover:bg-[#EBECEF] hover:text-[#18181B]'
+            }`;
+            const collapsedContent = (
+              <>
                 <Icon
                   aria-hidden="true"
                   className={`w-4 h-4 ${isActive ? 'stroke-[2]' : 'stroke-[1.75]'}`}
@@ -336,21 +327,41 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     className="absolute top-2 end-2 w-2 h-2 rounded-full bg-[#18181B]"
                   />
                 )}
+              </>
+            );
+
+            return item.path ? (
+              <NavLink
+                key={item.label}
+                to={item.path}
+                title={`${item.label}${item.badge ? ` (${item.badge})` : ''}`}
+                aria-label={`${item.label}${item.badge ? `, ${item.badge} active` : ''}`}
+                aria-current={isActive ? 'page' : undefined}
+                className={collapsedClasses}
+              >
+                {collapsedContent}
               </NavLink>
+            ) : (
+              <button
+                type="button"
+                key={item.label}
+                onClick={item.onClick}
+                title={item.label}
+                aria-label={item.label}
+                className={collapsedClasses}
+              >
+                {collapsedContent}
+              </button>
             );
           }
 
-          return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              aria-current={isActive ? 'page' : undefined}
-              className={`group flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
-                isActive
-                  ? 'bg-white text-[#18181B] font-semibold'
-                  : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-[#EBECEF]/80'
-              }`}
-            >
+          const expandedClasses = `group flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
+            isActive
+              ? 'bg-white text-[#18181B] font-semibold'
+              : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-[#EBECEF]/80'
+          }`;
+          const expandedContent = (
+            <>
               <div className="flex items-center gap-2.5 min-w-0">
                 <Icon
                   aria-hidden="true"
@@ -368,7 +379,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {item.badge}
                 </span>
               )}
+            </>
+          );
+
+          return item.path ? (
+            <NavLink
+              key={item.label}
+              to={item.path}
+              aria-current={isActive ? 'page' : undefined}
+              className={expandedClasses}
+            >
+              {expandedContent}
             </NavLink>
+          ) : (
+            <button
+              type="button"
+              key={item.label}
+              onClick={item.onClick}
+              className={`${expandedClasses} text-start w-full`}
+            >
+              {expandedContent}
+            </button>
           );
         })}
       </nav>

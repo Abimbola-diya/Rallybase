@@ -2,10 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Compass,
-  BookmarkCheck,
+  FolderKanban,
   Bell,
   Calendar,
-  Trophy,
   FolderArchive,
   LayoutDashboard,
   CalendarDays,
@@ -31,12 +30,7 @@ export const AppShell: React.FC = () => {
   const allOpportunities = useAllOpportunities();
   const activeRole = useWorkspaceStore((state) => state.activeRole);
   const setRole = useWorkspaceStore((state) => state.setRole);
-  const savedWorkspaces = useWorkspaceStore((state) => state.savedWorkspaces);
   const organizerSubmissions = useWorkspaceStore((state) => state.organizerSubmissions);
-
-  const activeSavedCount = Object.values(savedWorkspaces).filter(
-    (w) => w.stage === 'saved' || w.stage === 'preparing'
-  ).length;
 
   const pendingSubmissionsCount = organizerSubmissions.filter(
     (s) => s.status === 'pending'
@@ -82,7 +76,14 @@ export const AppShell: React.FC = () => {
     document.title = pageTitle;
   }, [location.pathname, allOpportunities]);
 
-  const mobileNavLinks =
+  const mobileNavLinks: Array<{
+    label: string;
+    path?: string;
+    onClick?: () => void;
+    icon: typeof Compass;
+    exact: boolean;
+    badge?: number;
+  }> =
     activeRole === 'organizer'
       ? [
           {
@@ -113,16 +114,15 @@ export const AppShell: React.FC = () => {
         ]
       : [
           {
-            label: 'Discover',
+            label: 'Home',
             path: '/discover',
             icon: Compass,
             exact: false,
           },
           {
-            label: 'Saved',
+            label: 'Workspace',
             path: '/saved',
-            icon: BookmarkCheck,
-            badge: activeSavedCount > 0 ? activeSavedCount : undefined,
+            icon: FolderKanban,
             exact: true,
           },
           {
@@ -132,9 +132,9 @@ export const AppShell: React.FC = () => {
             exact: true,
           },
           {
-            label: 'Winners',
-            path: '/winners',
-            icon: Trophy,
+            label: 'Calendar',
+            onClick: () => setCalendarModalOpen(true),
+            icon: Calendar,
             exact: true,
           },
         ];
@@ -257,21 +257,19 @@ export const AppShell: React.FC = () => {
         >
           {mobileNavLinks.map((item) => {
             const Icon = item.icon;
-            const isActive = item.exact
-              ? location.pathname === item.path
-              : location.pathname.startsWith(item.path);
+            const isActive = item.path
+              ? item.exact
+                ? location.pathname === item.path
+                : location.pathname.startsWith(item.path)
+              : false;
 
-            return (
-              <NavLink
-                key={item.path}
-                to={item.path}
-                aria-current={isActive ? 'page' : undefined}
-                className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-[transform,background-color,color] duration-150 relative active:scale-[0.96] ${
-                  isActive
-                    ? 'text-[#18181B] font-semibold bg-[#F4F4F6]'
-                    : 'text-[#52525B] hover:text-[#18181B]'
-                }`}
-              >
+            const navClasses = `flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-[transform,background-color,color] duration-150 relative active:scale-[0.96] ${
+              isActive
+                ? 'text-[#18181B] font-semibold bg-[#F4F4F6]'
+                : 'text-[#52525B] hover:text-[#18181B]'
+            }`;
+            const navContent = (
+              <>
                 <div className="relative">
                   <Icon
                     aria-hidden="true"
@@ -288,7 +286,27 @@ export const AppShell: React.FC = () => {
                 <span className="text-[11px] leading-tight tracking-tight truncate max-w-full">
                   {item.label}
                 </span>
+              </>
+            );
+
+            return item.path ? (
+              <NavLink
+                key={item.label}
+                to={item.path}
+                aria-current={isActive ? 'page' : undefined}
+                className={navClasses}
+              >
+                {navContent}
               </NavLink>
+            ) : (
+              <button
+                type="button"
+                key={item.label}
+                onClick={item.onClick}
+                className={navClasses}
+              >
+                {navContent}
+              </button>
             );
           })}
         </nav>
