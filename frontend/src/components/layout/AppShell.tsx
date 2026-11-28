@@ -271,8 +271,8 @@ export const AppShell: React.FC = () => {
               : false;
 
             const navClasses = `flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-[transform,background-color,color] duration-150 relative active:scale-[0.96] ${isActive
-              ? 'text-[#18181B] font-semibold bg-[#EFE6FF]'
-              : 'text-[#52525B] hover:text-[#18181B]'
+              ? 'text-[#18181B] font-semibold bg-[#D4B8FF]'
+              : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#F3F3F6]'
               }`;
             const navContent = (
               <>
