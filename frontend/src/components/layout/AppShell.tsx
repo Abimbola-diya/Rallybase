@@ -116,37 +116,37 @@ export const AppShell: React.FC = () => {
         },
       ]
       : [
-          {
-            label: 'Recents',
-            path: '/recents',
-            icon: History,
-            exact: true,
-          },
-          {
-            label: 'Home',
-            path: '/discover',
-            icon: Compass,
-            exact: false,
-          },
-          {
-            label: 'Workspace',
-            path: '/saved',
-            icon: FolderKanban,
-            exact: true,
-          },
-          {
-            label: 'Reminders',
-            path: '/notifications',
-            icon: Bell,
-            exact: true,
-          },
-          {
-            label: 'Calendar',
-            onClick: () => setCalendarModalOpen(true),
-            icon: Calendar,
-            exact: true,
-          },
-        ];
+        {
+          label: 'Recents',
+          path: '/recents',
+          icon: History,
+          exact: true,
+        },
+        {
+          label: 'Home',
+          path: '/discover',
+          icon: Compass,
+          exact: false,
+        },
+        {
+          label: 'Workspace',
+          path: '/saved',
+          icon: FolderKanban,
+          exact: true,
+        },
+        {
+          label: 'Reminders',
+          path: '/notifications',
+          icon: Bell,
+          exact: true,
+        },
+        {
+          label: 'Calendar',
+          onClick: () => setCalendarModalOpen(true),
+          icon: Calendar,
+          exact: true,
+        },
+      ];
 
   return (
     <>
@@ -271,7 +271,7 @@ export const AppShell: React.FC = () => {
               : false;
 
             const navClasses = `flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-[transform,background-color,color] duration-150 relative active:scale-[0.96] ${isActive
-              ? 'text-[#18181B] font-semibold bg-[#F4F4F6]'
+              ? 'text-[#18181B] font-semibold bg-[#EFE6FF]'
               : 'text-[#52525B] hover:text-[#18181B]'
               }`;
             const navContent = (
