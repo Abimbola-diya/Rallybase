@@ -367,3 +367,28 @@
     right: max(12px, env(safe-area-inset-right)) !important;
   }
 }
+
+/* ============================================================
+   ORGANIC MULTIPLAYER SWARM REVEAL — Blank-canvas initial state
+   Elements wait cleanly invisible (zero grey wireframes) until
+   the local swarm orchestrator types/draws them into view.
+   ============================================================ */
+[data-swarm-phase="idle"] [data-swarm-box],
+[data-swarm-phase="idle"] [data-swarm-text],
+[data-swarm-phase="idle"] [data-swarm-media],
+[data-swarm-phase="idle"] [data-swarm-pop],
+[data-swarm-phase="idle"] [data-swarm-line] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-swarm-phase] [data-swarm-box],
+  [data-swarm-phase] [data-swarm-text],
+  [data-swarm-phase] [data-swarm-media],
+  [data-swarm-phase] [data-swarm-pop],
+  [data-swarm-phase] [data-swarm-line] {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}

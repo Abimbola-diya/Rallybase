@@ -114,19 +114,20 @@ export const DiscoverPage: React.FC = () => {
 
   return (
     <div className="space-y-8 sm:space-y-10 min-w-0">
-      {/* Page Header & Controls */}
-      <div className="space-y-4">
+      {/* Page Header & Controls (Eager above-the-fold Swarm) */}
+      <CursorRevealSection eager className="space-y-4">
         <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight">
+          <h1 data-swarm-text className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight">
             Go for everything worth going for.
           </h1>
           <p className="text-sm text-[#52525B] max-w-[65ch] leading-relaxed">
             <span className="inline-flex items-baseline whitespace-nowrap">
-              <span className="font-bold text-[#090319]">
+              <span data-swarm-text className="font-bold text-[#090319]">
                 Rally
               </span>
               {/* Scaled Chowdeck-yellow (#FFC501) 5-arm tilted vector asterisk sitting beside top edge of Rally */}
               <svg
+                data-swarm-pop
                 viewBox="0 0 100 100"
                 aria-hidden="true"
                 className="w-[8.5px] h-[8.5px] self-start mt-[1px] ms-[1.5px] me-[3.5px] flex-shrink-0"
@@ -139,7 +140,9 @@ export const DiscoverPage: React.FC = () => {
                 <line x1="50" y1="50" x2="61.6" y2="90.4" stroke="#FFC501" strokeWidth="20" strokeLinecap="butt" />
               </svg>
             </span>{' '}
-            gives techies one place to bring it all together and see things through, without losing track along the way.
+            <span data-swarm-text>
+              gives techies one place to bring it all together and see things through, without losing track along the way.
+            </span>
           </p>
         </div>
 
@@ -154,7 +157,7 @@ export const DiscoverPage: React.FC = () => {
 
         {/* Domain Filter Strip */}
         <InterestBoostBar />
-      </div>
+      </CursorRevealSection>
 
       {/* Active Tab Panel */}
       <div
@@ -178,6 +181,7 @@ export const DiscoverPage: React.FC = () => {
                 <div data-cursor-header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div data-cursor-header-title className="flex items-start gap-3 min-w-0">
                     <div
+                      data-swarm-pop
                       aria-hidden="true"
                       className={`w-9 h-9 rounded-xl ${theme.badgeClasses} flex items-center justify-center flex-shrink-0 mt-0.5`}
                     >
@@ -185,12 +189,12 @@ export const DiscoverPage: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                       <h2 className="text-lg font-semibold tracking-tight text-[#18181B] flex items-center gap-2 flex-wrap">
-                        <span>{section.title}</span>
-                        <span className="text-xs font-medium text-[#63636B] font-mono tabular-nums">
+                        <span data-swarm-text>{section.title}</span>
+                        <span data-swarm-pop className="text-xs font-medium text-[#63636B] font-mono tabular-nums">
                           ({rawItems.length})
                         </span>
                       </h2>
-                      <p className="text-[13px] text-[#52525B] mt-0.5 max-w-[65ch]">
+                      <p data-swarm-text className="text-[13px] text-[#52525B] mt-0.5 max-w-[65ch]">
                         {section.description}
                       </p>
                     </div>
@@ -200,11 +204,13 @@ export const DiscoverPage: React.FC = () => {
                     <button
                       type="button"
                       data-cursor-header-action
+                      data-swarm-box="purple"
                       onClick={() => handleSelectGroup(section.type)}
                       className="btn-tactile-secondary inline-flex items-center gap-1.5 ps-3.5 pe-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap self-start sm:self-auto min-h-[36px] group/rail"
                     >
-                      <span>View all {section.title.split(' ')[1] || ''}</span>
+                      <span data-swarm-text>View all {section.title.split(' ')[1] || ''}</span>
                       <ArrowRight
+                        data-swarm-pop
                         aria-hidden="true"
                         className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75] rtl:-scale-x-100 transition-transform duration-150 group-hover/rail:translate-x-0.5"
                       />
@@ -213,10 +219,11 @@ export const DiscoverPage: React.FC = () => {
                     <button
                       type="button"
                       data-cursor-header-action
+                      data-swarm-box="purple"
                       onClick={() => handleSelectGroup('all')}
                       className="btn-tactile-secondary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap self-start sm:self-auto min-h-[36px]"
                     >
-                      <span>Show all groups</span>
+                      <span data-swarm-text>Show all groups</span>
                     </button>
                   )}
                 </div>

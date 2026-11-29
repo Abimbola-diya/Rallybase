@@ -206,6 +206,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
+      data-chrome-swarm
       aria-label="Primary Sidebar Navigation"
       className={`hidden md:flex flex-col flex-shrink-0 min-h-[100dvh] bg-[#EAEAEF] select-none transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] z-20 ${
         isCollapsed ? 'w-16' : 'w-60'
@@ -219,14 +220,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
               to={activeRole === 'organizer' ? '/organizer' : '/discover'}
               className="flex items-center gap-2.5 rounded-lg py-1 group active:scale-[0.96] transition-transform duration-150"
             >
-              <BrandBadgeMark sizeClass="w-6 h-6" roundedClass="rounded-[5px]" ballClass="w-6 h-6" />
-              <span className="text-[13px] font-semibold text-[#18181B] tracking-tight">
+              <span data-swarm-pop className="inline-flex">
+                <BrandBadgeMark sizeClass="w-6 h-6" roundedClass="rounded-[5px]" ballClass="w-6 h-6" />
+              </span>
+              <span data-swarm-text className="text-[13px] font-semibold text-[#18181B] tracking-tight">
                 HackWorkspace
               </span>
             </NavLink>
 
             <button
               type="button"
+              data-swarm-pop
               onClick={() => setIsCollapsed(true)}
               className="w-8 h-8 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#E7E7EB] active:scale-[0.96] transition-[transform,background-color,color] duration-150 flex items-center justify-center"
               title="Collapse sidebar"
@@ -240,6 +244,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="flex flex-col items-center justify-center w-full">
             <button
               type="button"
+              data-swarm-pop
               onClick={() => setIsCollapsed(false)}
               className="rounded-lg hover:opacity-90 flex items-center justify-center active:scale-[0.96] transition-[transform,opacity] duration-150"
               title="Expand sidebar (HackWorkspace)"
@@ -256,6 +261,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="px-2.5 pb-2">
         {!isCollapsed ? (
           <div
+            data-swarm-box="purple"
             role="group"
             aria-label="Platform role workspace switcher"
             className="bg-[#DFDFE6] p-1 rounded-xl grid grid-cols-2 gap-1"
@@ -270,8 +276,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'text-[#52525B] font-medium hover:text-[#18181B]'
               }`}
             >
-              <Code2 aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.8]" />
-              <span>Developer</span>
+              <Code2 data-swarm-pop aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.8]" />
+              <span data-swarm-text>Developer</span>
             </button>
             <button
               type="button"
@@ -283,13 +289,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   : 'text-[#52525B] font-medium hover:text-[#18181B]'
               }`}
             >
-              <Megaphone aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.8]" />
-              <span>Organizer</span>
+              <Megaphone data-swarm-pop aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.8]" />
+              <span data-swarm-text>Organizer</span>
             </button>
           </div>
         ) : (
           <button
             type="button"
+            data-swarm-pop
             onClick={() =>
               handleRoleSwitch(activeRole === 'developer' ? 'organizer' : 'developer')
             }
@@ -325,6 +332,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             const collapsedContent = (
               <>
                 <Icon
+                  data-swarm-pop
                   aria-hidden="true"
                   className={`w-4 h-4 ${isActive ? 'stroke-[2]' : 'stroke-[1.75]'}`}
                 />
@@ -371,6 +379,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <>
               <div className="flex items-center gap-2.5 min-w-0">
                 <Icon
+                  data-swarm-pop
                   aria-hidden="true"
                   className={`w-4 h-4 flex-shrink-0 ${
                     isActive
@@ -378,11 +387,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       : 'text-[#52525B] stroke-[1.75] group-hover:text-[#18181B]'
                   }`}
                 />
-                <span className="truncate">{item.label}</span>
+                <span data-swarm-text className="truncate">{item.label}</span>
               </div>
 
               {item.badge !== undefined && (
-                <span className="px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-[#DECAFF] text-[#18181B] tabular-nums">
+                <span
+                  data-swarm-pop
+                  className="px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-[#DECAFF] text-[#18181B] tabular-nums"
+                >
                   {item.badge}
                 </span>
               )}
@@ -414,7 +426,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* 3. Action Tools Section */}
       <div className="px-2.5 py-2 flex flex-col gap-1">
         {!isCollapsed && (
-          <div className="px-3 pt-3.5 pb-1 text-xs font-semibold text-[#63636B]">
+          <div data-swarm-text className="px-3 pt-3.5 pb-1 text-xs font-semibold text-[#63636B]">
             Tools
           </div>
         )}
@@ -426,6 +438,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             return (
               <button
                 type="button"
+                data-swarm-pop
                 key={tool.label}
                 onClick={tool.action}
                 title={tool.label}
@@ -444,8 +457,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={tool.action}
               className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-[#52525B] hover:text-[#18181B] hover:bg-white/60 transition-[transform,background-color,color] duration-150 text-start active:scale-[0.96]"
             >
-              <Icon aria-hidden="true" className="w-4 h-4 stroke-[1.75] text-[#52525B]" />
-              <span className="truncate">{tool.label}</span>
+              <Icon data-swarm-pop aria-hidden="true" className="w-4 h-4 stroke-[1.75] text-[#52525B]" />
+              <span data-swarm-text className="truncate">{tool.label}</span>
             </button>
           );
         })}
@@ -461,11 +474,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               aria-expanded={pinnedExpanded}
               className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg text-xs font-semibold text-[#63636B] hover:text-[#18181B] transition-colors"
             >
-              <span>{activeRole === 'organizer' ? 'Live Listings' : 'Pinned'}</span>
+              <span data-swarm-text>{activeRole === 'organizer' ? 'Live Listings' : 'Pinned'}</span>
               {pinnedExpanded ? (
-                <ChevronDown aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
+                <ChevronDown data-swarm-pop aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
               ) : (
-                <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
+                <ChevronRight data-swarm-pop aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
               )}
             </button>
 
@@ -495,12 +508,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           }`}
                         >
                           <div
+                            data-swarm-pop
                             aria-hidden="true"
                             className={`w-5 h-5 rounded-md ${badgeStyle} font-bold text-[10px] flex items-center justify-center flex-shrink-0`}
                           >
                             {pin.initial}
                           </div>
-                          <span className="truncate">{pin.title}</span>
+                          <span data-swarm-text className="truncate">{pin.title}</span>
                         </NavLink>
                       );
                     })
@@ -509,8 +523,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       to="/discover"
                       className="px-3 py-2 text-[13px] text-[#52525B] hover:text-[#18181B] transition-colors flex items-center gap-1.5"
                     >
-                      <Sparkles aria-hidden="true" className="w-3.5 h-3.5" />
-                      <span>Pin a workspace</span>
+                      <Sparkles data-swarm-pop aria-hidden="true" className="w-3.5 h-3.5" />
+                      <span data-swarm-text>Pin a workspace</span>
                     </NavLink>
                   )}
                 </motion.div>
@@ -525,6 +539,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               return (
                 <NavLink
                   key={pin.id}
+                  data-swarm-pop
                   to={pin.to}
                   title={pin.title}
                   aria-label={pin.title}
@@ -545,17 +560,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="p-3 flex flex-col gap-2">
         {!isCollapsed ? (
           <div
+            data-swarm-box="emerald"
             title={`Timezone: ${tzName} (${tzAbbr})`}
             className="px-3 py-2 rounded-xl bg-white text-[11px] text-[#52525B] flex items-center gap-2 min-w-0"
           >
-            <Clock aria-hidden="true" className="w-3.5 h-3.5 text-[#63636B] flex-shrink-0" />
-            <span className="font-mono font-semibold text-[#18181B] flex-shrink-0">{tzAbbr}</span>
-            <span aria-hidden="true" className="text-[#63636B]">·</span>
-            <span className="truncate text-[#52525B] font-mono">{tzName}</span>
+            <Clock data-swarm-pop aria-hidden="true" className="w-3.5 h-3.5 text-[#63636B] flex-shrink-0" />
+            <span data-swarm-text className="font-mono font-semibold text-[#18181B] flex-shrink-0">{tzAbbr}</span>
+            <span data-swarm-pop aria-hidden="true" className="text-[#63636B]">·</span>
+            <span data-swarm-text className="truncate text-[#52525B] font-mono">{tzName}</span>
           </div>
         ) : (
           <button
             type="button"
+            data-swarm-pop
             onClick={() => setIsCollapsed(false)}
             className="flex items-center justify-center w-10 h-10 mx-auto rounded-xl text-[#52525B] hover:text-[#18181B] hover:bg-[#EBECEF] active:scale-[0.96] transition-[transform,background-color,color] duration-150"
             title="Expand sidebar"
