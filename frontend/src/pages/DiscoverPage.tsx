@@ -121,26 +121,12 @@ export const DiscoverPage: React.FC = () => {
           </h1>
           <p className="text-sm text-[#52525B] max-w-[65ch] leading-relaxed">
             <span className="inline-flex items-baseline whitespace-nowrap">
-              <span className="relative inline-block px-1.5 text-[#18181B] font-semibold">
-                {/* Uneven organic marker brush highlight behind Rally only */}
-                <svg
-                  viewBox="0 0 120 36"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -inset-x-0.5 -inset-y-[2px] w-[calc(100%+4px)] h-[calc(100%+4px)] z-0"
-                >
-                  <path
-                    d="M 3 5 L 18 4 L 24 2.5 L 32 4.2 L 56 3.5 L 63 2 L 71 3.8 L 94 3 L 101 1.6 L 108 3.2 L 117 2.8 C 119 9, 119 22, 117.5 31 L 103 31.6 L 96 33.2 L 89 31.8 L 65 32.4 L 58 34 L 51 32.5 L 25 33.2 L 18 34.8 L 12 33.4 L 4 34 C 2 25, 2 13, 3 5 Z"
-                    fill="#C49BFF"
-                  />
-                </svg>
-                <span className="relative z-10">Rally</span>
-              </span>
+              <span className="font-semibold text-[#18181B]">Rally</span>
               {/* Scaled pure-black 5-arm tilted vector asterisk sitting beside top edge of Rally */}
               <svg
                 viewBox="0 0 100 100"
                 aria-hidden="true"
-                className="w-[8.5px] h-[8.5px] self-start mt-[1px] ms-[2px] me-[3px] flex-shrink-0"
+                className="w-[8.5px] h-[8.5px] self-start mt-[1px] ms-[1.5px] me-[3.5px] flex-shrink-0"
               >
                 <circle cx="50" cy="50" r="12" fill="#000000" />
                 <line x1="50" y1="50" x2="92" y2="51.5" stroke="#000000" strokeWidth="20" strokeLinecap="butt" />
