@@ -120,9 +120,8 @@ export const DiscoverPage: React.FC = () => {
             Go for everything worth going for.
           </h1>
           <p className="text-sm text-[#52525B] max-w-[65ch] leading-relaxed">
-            There&apos;s money to be won, ideas to be built, places to be and opportunities to chase.{' '}
             <span className="inline-flex items-baseline whitespace-nowrap">
-              <span className="relative inline-block px-1.5 ms-0.5 text-[#18181B] font-semibold">
+              <span className="relative inline-block px-1.5 text-[#18181B] font-semibold">
                 {/* Uneven organic marker brush highlight behind Rally only */}
                 <svg
                   viewBox="0 0 120 36"
