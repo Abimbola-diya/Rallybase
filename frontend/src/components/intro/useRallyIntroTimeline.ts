@@ -859,10 +859,10 @@ export function useRallyIntroTimeline({
       rect: DOMRect;
       startT: number;
     }> = [
-      { cursor: cRally, word: rallyWord, rect: rallyRect, startT: 0.22 },
-      { cursor: cBase, word: baseWord, rect: baseRect, startT: 0.34 },
-      { cursor: cCom, word: comWord, rect: comRect, startT: 0.46 },
-    ];
+        { cursor: cRally, word: rallyWord, rect: rallyRect, startT: 0.22 },
+        { cursor: cBase, word: baseWord, rect: baseRect, startT: 0.34 },
+        { cursor: cCom, word: comWord, rect: comRect, startT: 0.46 },
+      ];
 
     wordDrawSpecs.forEach(({ cursor, word, rect, startT }) => {
       const wx = rect.left - containerRect.left;

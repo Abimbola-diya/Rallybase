@@ -4,7 +4,7 @@ import { BrandLogoProvider } from './components/intro/BrandBallLogo';
 import { WorkspaceApp } from './WorkspaceApp';
 
 export const App: React.FC = () => {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(false);
 
   return (
     <BrandLogoProvider introCompleted={!showIntro}>
