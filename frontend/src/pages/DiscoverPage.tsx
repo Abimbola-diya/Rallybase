@@ -119,7 +119,7 @@ export const DiscoverPage: React.FC = () => {
           <h1 className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight">
             Go for everything worth going for.
           </h1>
-          <p className="text-sm text-[#52525B] max-w-[65ch] leading-relaxed">
+          <p className="text-sm text-[#52525B] leading-relaxed">
             There&apos;s money to be won, ideas to be built, places to be and opportunities to chase. Rally gives techies one place to bring it all together and see things through, without losing track along the way.
           </p>
         </div>
