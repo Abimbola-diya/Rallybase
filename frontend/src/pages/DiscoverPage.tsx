@@ -120,7 +120,39 @@ export const DiscoverPage: React.FC = () => {
             Go for everything worth going for.
           </h1>
           <p className="text-sm text-[#52525B] leading-relaxed">
-            There&apos;s money to be won, ideas to be built, places to be and opportunities to chase. Rally gives techies one place to bring it all together and see things through, without losing track along the way.
+            There&apos;s money to be won, ideas to be built, places to be and opportunities to chase.{' '}
+            <span className="relative inline-block px-1.5 mx-0.5 text-[#18181B] font-semibold whitespace-nowrap">
+              {/* Uneven organic marker brush highlight */}
+              <svg
+                viewBox="0 0 220 36"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-0.5 -inset-y-[2px] w-[calc(100%+4px)] h-[calc(100%+4px)] z-0"
+              >
+                <path
+                  d="M 4 5 L 22 4 L 27 2.5 L 34 4.2 L 66 3.5 L 72 2.2 L 79 3.8 L 116 3.2 L 122 1.8 L 129 3.4 L 172 2.8 L 178 1.5 L 185 3 L 216 2.5 C 218.5 9, 219 22, 217 31 L 194 31.5 L 188 33 L 181 31.6 L 146 32.2 L 140 33.8 L 133 32.3 L 86 32.8 L 80 34.2 L 73 32.8 L 28 33.5 L 21 35 L 15 33.5 L 5 34 C 2.5 25, 2.5 13, 4 5 Z"
+                  fill="#DEC8FF"
+                />
+              </svg>
+              <span className="relative z-10 inline-flex items-baseline">
+                <span>Rally</span>
+                {/* Scaled pure-black 5-arm tilted vector asterisk sitting beside top edge of Rally */}
+                <svg
+                  viewBox="0 0 100 100"
+                  aria-hidden="true"
+                  className="w-[8.5px] h-[8.5px] self-start mt-[1px] ms-[1.5px] me-[3.5px] flex-shrink-0"
+                >
+                  <circle cx="50" cy="50" r="12" fill="#000000" />
+                  <line x1="50" y1="50" x2="92" y2="51.5" stroke="#000000" strokeWidth="20" strokeLinecap="butt" />
+                  <line x1="50" y1="50" x2="64.4" y2="10.5" stroke="#000000" strokeWidth="20" strokeLinecap="butt" />
+                  <line x1="50" y1="50" x2="16.9" y2="24.1" stroke="#000000" strokeWidth="20" strokeLinecap="butt" />
+                  <line x1="50" y1="50" x2="15.2" y2="73.5" stroke="#000000" strokeWidth="20" strokeLinecap="butt" />
+                  <line x1="50" y1="50" x2="61.6" y2="90.4" stroke="#000000" strokeWidth="20" strokeLinecap="butt" />
+                </svg>
+                <span>gives techies</span>
+              </span>
+            </span>{' '}
+            one place to bring it all together and see things through, without losing track along the way.
           </p>
         </div>
 
