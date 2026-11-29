@@ -425,7 +425,7 @@ export const WorkspacePage: React.FC = () => {
       </div>
 
       {/* Workspace Tabs Navigation (Wraps cleanly on desktop so zero tabs ever hide at 1440px) */}
-      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] md:top-0 z-20 bg-[#FFFFFF]/95 backdrop-blur-xl py-3 flex items-start md:items-center justify-between gap-3">
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] md:top-0 z-20 bg-[#F3F3F6]/95 backdrop-blur-xl py-3 flex items-start md:items-center justify-between gap-3">
         <div className="relative flex-1 min-w-0">
           <div
             role="tablist"
@@ -498,7 +498,7 @@ export const WorkspacePage: React.FC = () => {
           {/* Mobile scroll affordance cue when horizontally scrolling */}
           <div
             aria-hidden="true"
-            className="md:hidden pointer-events-none absolute inset-y-0 end-0 w-8 bg-gradient-to-l from-[#FFFFFF] via-[#FFFFFF]/85 to-transparent flex items-center justify-end"
+            className="md:hidden pointer-events-none absolute inset-y-0 end-0 w-8 bg-gradient-to-l from-[#F3F3F6] via-[#F3F3F6]/85 to-transparent flex items-center justify-end"
           >
             <ChevronRight className="w-4 h-4 text-[#52525B] stroke-[2]" />
           </div>

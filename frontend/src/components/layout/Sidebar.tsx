@@ -319,7 +319,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           if (isCollapsed) {
             const collapsedClasses = `relative flex items-center justify-center w-10 h-10 mx-auto rounded-xl transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
               isActive
-                ? 'bg-[#CBB0FF] text-[#18181B] font-semibold'
+                ? 'bg-white text-[#18181B] font-semibold'
                 : 'text-[#52525B] hover:bg-white/60 hover:text-[#18181B]'
             }`;
             const collapsedContent = (
@@ -364,7 +364,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           const expandedClasses = `group flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
             isActive
-              ? 'bg-[#CBB0FF] text-[#18181B] font-semibold'
+              ? 'bg-white text-[#18181B] font-semibold'
               : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-white/60'
           }`;
           const expandedContent = (
@@ -490,7 +490,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           aria-current={isPinActive ? 'page' : undefined}
                           className={`group flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
                             isPinActive
-                              ? 'bg-[#CBB0FF] text-[#18181B] font-semibold'
+                              ? 'bg-white text-[#18181B] font-semibold'
                               : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-white/60'
                           }`}
                         >

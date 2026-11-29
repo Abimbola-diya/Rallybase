@@ -11,6 +11,7 @@ import {
   OpportunityGroupTabs,
 } from '../components/discovery/OpportunityGroupTabs';
 import { OpportunityCard } from '../components/discovery/OpportunityCard';
+import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 
 interface SectionConfig {
@@ -172,9 +173,9 @@ export const DiscoverPage: React.FC = () => {
             const SectionIcon = theme.icon;
 
             return (
-              <section key={section.type} className="space-y-5 min-w-0">
+              <CursorRevealSection key={`${section.type}-${activeGroup}`} className="space-y-5 min-w-0">
                 {/* Rail Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div data-cursor-header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
                     <div
                       aria-hidden="true"
@@ -234,7 +235,7 @@ export const DiscoverPage: React.FC = () => {
                     );
                   })}
                 </motion.div>
-              </section>
+              </CursorRevealSection>
             );
           })}
         </LayoutGroup>

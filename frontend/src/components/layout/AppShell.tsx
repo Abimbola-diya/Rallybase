@@ -156,7 +156,7 @@ export const AppShell: React.FC = () => {
 
       <div
         id="app-shell-root"
-        className="min-h-[100dvh] bg-[#FFFFFF] text-[#18181B] flex flex-col md:flex-row antialiased"
+        className="min-h-[100dvh] bg-[#F3F3F6] text-[#18181B] flex flex-col md:flex-row antialiased"
       >
         {/* Desktop & Tablet Sidebar (>= 768px) */}
         <Sidebar
@@ -166,7 +166,7 @@ export const AppShell: React.FC = () => {
         />
 
         {/* Main Content Area */}
-        <div className="flex-1 flex flex-col min-w-0 min-h-[100dvh] bg-[#FFFFFF]">
+        <div className="flex-1 flex flex-col min-w-0 min-h-[100dvh] bg-[#F3F3F6]">
           {/* Mobile Top Header (< 768px) - Reflows safely down to 320px and clears safe-area notch */}
           <header className="md:hidden flex items-center justify-between gap-1.5 min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top)] ps-[max(0.625rem,env(safe-area-inset-left))] pe-[max(0.625rem,env(safe-area-inset-right))] bg-white/95 backdrop-blur-xl sticky top-0 z-30">
             <NavLink
@@ -271,7 +271,7 @@ export const AppShell: React.FC = () => {
               : false;
 
             const navClasses = `flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl transition-[transform,background-color,color] duration-150 relative active:scale-[0.96] ${isActive
-              ? 'text-[#18181B] font-semibold bg-[#CBB0FF]'
+              ? 'text-[#18181B] font-semibold bg-[#F4F4F6]'
               : 'text-[#52525B] hover:text-[#18181B] hover:bg-[#F3F3F6]'
               }`;
             const navContent = (

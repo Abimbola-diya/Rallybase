@@ -13,6 +13,7 @@ import { getRelativeDeadline } from '../../utils/dateUtils';
 import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { EventBanner } from '../ui/EventBanner';
+import { useCursorRevealPhase } from './CursorRevealSection';
 import { toast } from 'sonner';
 
 interface OpportunityCardProps {
@@ -28,6 +29,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   const isSaved = useWorkspaceStore((state) => state.isSaved(opportunity.id));
   const saveOpportunity = useWorkspaceStore((state) => state.saveOpportunity);
   const unsaveOpportunity = useWorkspaceStore((state) => state.unsaveOpportunity);
+  const revealPhase = useCursorRevealPhase();
 
   const deadline = getRelativeDeadline(opportunity.applicationDeadline);
   const theme = CATEGORY_THEMES[opportunity.type] || CATEGORY_THEMES.hackathon;
@@ -66,9 +68,63 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   return (
     <motion.article
       layout
+      data-cursor-card
       transition={{ type: 'spring', duration: 0.32, bounce: 0.05 }}
-      className="group surface-card surface-card-interactive rounded-2xl overflow-hidden flex flex-col min-w-0"
+      className="relative group surface-card surface-card-interactive rounded-2xl overflow-hidden flex flex-col min-w-0"
     >
+      {/* Wireframe skeleton + Figma marquee overlay (active only while section is being assembled) */}
+      {revealPhase !== 'done' && (
+        <>
+          <div
+            data-cursor-wireframe
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-20 rounded-2xl bg-[#F4F4F6] flex flex-col justify-between overflow-hidden"
+          >
+            <div data-wf-top className="flex flex-col">
+              <div className="h-[132px] w-full bg-[#E5E5EA]" />
+              <div className="p-5 sm:p-6 pb-2 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="h-5 w-24 rounded-lg bg-[#E5E5EA]" />
+                  <div className="h-3.5 w-16 rounded-md bg-[#E5E5EA]" />
+                </div>
+                <div className="space-y-2">
+                  <div className="h-4 w-4/5 rounded-md bg-[#E0E0E7]" />
+                  <div className="h-3 w-full rounded-md bg-[#E5E5EA]" />
+                  <div className="h-3 w-2/3 rounded-md bg-[#E5E5EA]" />
+                </div>
+              </div>
+            </div>
+
+            <div className="px-5 sm:px-6 pb-5 sm:pb-6 space-y-4">
+              <div data-wf-well className="space-y-3">
+                <div className="h-10 w-full rounded-xl bg-[#E5E5EA]" />
+                <div className="flex items-center gap-1.5">
+                  <div className="h-5 w-14 rounded-md bg-[#E5E5EA]" />
+                  <div className="h-5 w-16 rounded-md bg-[#E5E5EA]" />
+                  <div className="h-5 w-12 rounded-md bg-[#E5E5EA]" />
+                </div>
+              </div>
+
+              <div data-wf-cta className="pt-1 flex items-center justify-between gap-2.5">
+                <div className="h-9 w-20 rounded-xl bg-[#E5E5EA]" />
+                <div className="h-9 w-28 rounded-xl bg-[#DCDCE4]" />
+              </div>
+            </div>
+          </div>
+
+          <div
+            data-cursor-marquee
+            aria-hidden="true"
+            style={{ transformOrigin: 'top left', opacity: 0 }}
+            className="pointer-events-none absolute inset-0 z-20 rounded-2xl border-[1.5px] border-[#6B35EC]/75"
+          >
+            <span className="absolute -top-1 -start-1 w-2 h-2 bg-white border border-[#6B35EC]" />
+            <span className="absolute -top-1 -end-1 w-2 h-2 bg-white border border-[#6B35EC]" />
+            <span className="absolute -bottom-1 -start-1 w-2 h-2 bg-white border border-[#6B35EC]" />
+            <span className="absolute -bottom-1 -end-1 w-2 h-2 bg-white border border-[#6B35EC]" />
+          </div>
+        </>
+      )}
       <EventBanner
         title={opportunity.title}
         type={opportunity.type}
@@ -110,7 +166,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
         </div>
 
         {/* Title & Summary */}
-        <div className="space-y-2">
+        <div data-cursor-title className="space-y-2">
           <Link
             to={`/opportunities/${opportunity.slug}`}
             className="block rounded-md focus-visible:outline-2 group/link"
@@ -126,7 +182,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
         </div>
 
         {/* Prize Pool & Location Well */}
-        <div className="p-3 rounded-xl bg-[#F4F4F6] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div data-cursor-well className="p-3 rounded-xl bg-[#F4F4F6] flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="font-semibold text-[#18181B] tracking-tight font-mono tabular-nums">
             {opportunity.prizePool}
           </span>
@@ -158,7 +214,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
       </div>
 
       {/* Footer Actions */}
-      <div className="pt-5 mt-4 flex items-center justify-between gap-2.5 flex-wrap">
+      <div data-cursor-cta className="pt-5 mt-4 flex items-center justify-between gap-2.5 flex-wrap">
         <button
           type="button"
           onClick={handleSaveToggle}
