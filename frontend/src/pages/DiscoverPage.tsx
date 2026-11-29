@@ -114,19 +114,14 @@ export const DiscoverPage: React.FC = () => {
   return (
     <div className="space-y-8 sm:space-y-10 min-w-0">
       {/* Page Header & Controls */}
-      <div className="space-y-5">
-        <div className="space-y-2.5">
+      <div className="space-y-4">
+        <div className="space-y-2">
           <h1 className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight">
             Go for everything worth going for.
           </h1>
-          <div className="space-y-2 text-sm text-[#52525B] max-w-[68ch] leading-relaxed">
-            <p>
-              There&apos;s money to be won, ideas to be built, places to be and opportunities to chase.
-            </p>
-            <p>
-              But finding an opportunity is only the first step. There&apos;s research to do, plans to make, people to bring together and work to be done. Rally gives techies one place to bring it all together and see things through, without losing track along the way.
-            </p>
-          </div>
+          <p className="text-sm text-[#52525B] max-w-[65ch] leading-relaxed">
+            There&apos;s money to be won, ideas to be built, places to be and opportunities to chase. Rally gives techies one place to bring it all together and see things through, without losing track along the way.
+          </p>
         </div>
 
         {/* Group Tab Selector */}
