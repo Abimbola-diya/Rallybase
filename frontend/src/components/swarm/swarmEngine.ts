@@ -41,6 +41,8 @@ export interface SwarmRunOptions {
   scopeRoots?: HTMLElement[];
   /** Base stagger step between DOM order wave beats (seconds). */
   wavePace?: number;
+  /** Optional delay (seconds) after mount before cursors rush in so initial blank canvas settles. */
+  startDelay?: number;
   /** Maximum simultaneous cursors to recruit for this root. */
   maxCursors?: number;
   onComplete?: () => void;
@@ -198,7 +200,8 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     overlayEl,
     cursorEls,
     scopeRoots,
-    wavePace = 0.055,
+    wavePace = 0.065,
+    startDelay = 0.04,
     maxCursors = SWARM_CURSOR_PALETTE.length,
     onComplete,
   } = options;
@@ -254,19 +257,19 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     const spatialOrder = (y / 140) * 1.15 + (x / 520) * 0.55 + roleBias;
     const order = Number.isFinite(customOrder) ? customOrder : spatialOrder;
 
-    // Adaptive durations that feel snappy & natural
-    let dur = 0.2;
+    // Readable organic pacing matching reference video (~28-40ms per char so text visibly streams)
+    let dur = 0.34;
     if (kind === 'box') {
-      dur = clamp(0.15 + (r.width + r.height) / 2100, 0.16, 0.28);
+      dur = clamp(0.32 + (r.width + r.height) / 1450, 0.34, 0.56);
     } else if (kind === 'media') {
-      dur = 0.26;
+      dur = 0.54;
     } else if (kind === 'text') {
-      const charCount = (el.textContent ?? '').trim().length;
-      dur = clamp(0.13 + charCount * 0.006, 0.14, 0.44);
+      const charCount = (el.textContent ?? '').replace(/\s+/g, ' ').trim().length;
+      dur = clamp(0.24 + charCount * 0.022, 0.28, 1.35);
     } else if (kind === 'line') {
-      dur = 0.18;
+      dur = 0.34;
     } else if (kind === 'pop') {
-      dur = 0.12;
+      dur = 0.18;
     }
 
     const hintAttr = el.getAttribute('data-swarm-cursor');
@@ -301,8 +304,8 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
   const minOrder = validTargets[0].order;
 
   validTargets.forEach((task) => {
-    const jitter = ((task.seed % 11) - 5) * 0.011;
-    task.startT = Math.max(0.02, (task.order - minOrder) * (wavePace * 4.2) + jitter);
+    const jitter = ((task.seed % 11) - 5) * 0.016;
+    task.startT = Math.max(startDelay, startDelay + (task.order - minOrder) * (wavePace * 4.4) + jitter);
   });
 
   // Dynamically size cursor pool based on workload
@@ -495,12 +498,31 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         tl.to(ghost, { opacity: 0, duration: 0.22, ease: 'power1.out' }, revealT + 0.08);
         maxEndTime = Math.max(maxEndTime, revealT + 0.3);
       } else if (task.kind === 'text') {
-        const fullText = task.el.textContent ?? '';
-        const textLen = fullText.length;
+        const rawFull = (task.el.textContent ?? '').replace(/\s+/g, ' ').trim();
+        const textLen = rawFull.length;
 
         if (textLen === 0) {
           tl.set(task.el, { opacity: 1 }, actualStart);
           return;
+        }
+
+        // Preserve first-glyph horizontal indent for wrapped inline spans (e.g. "gives techies..." after Rally*)
+        let inlineIndent = 0;
+        const origNode = task.el.firstChild;
+        if (origNode && origNode.nodeType === Node.TEXT_NODE && task.h > 26) {
+          try {
+            const firstNonSpace = Math.max(0, (origNode.textContent ?? '').search(/\S/));
+            if (firstNonSpace >= 0 && firstNonSpace < (origNode.textContent ?? '').length) {
+              typingRange.setStart(origNode, firstNonSpace);
+              typingRange.setEnd(origNode, firstNonSpace + 1);
+              const firstRect = typingRange.getBoundingClientRect();
+              if (firstRect.left - task.rect.left > 4) {
+                inlineIndent = firstRect.left - task.rect.left;
+              }
+            }
+          } catch {
+            // Fallback without indent
+          }
         }
 
         const mirror = document.createElement('div');
@@ -509,12 +531,15 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         mirror.style.top = `${task.y}px`;
         mirror.style.opacity = '0';
         copyMirrorTypography(task.el, mirror, task.w, task.h);
+        if (inlineIndent > 0) {
+          mirror.style.textIndent = `${inlineIndent}px`;
+        }
         mirror.textContent = '';
         overlayEl.appendChild(mirror);
         createdNodes.push(mirror);
 
-        const startX = task.x + 1;
-        const startY = task.y + Math.min(14, task.h * 0.52);
+        const startX = task.x + inlineIndent;
+        const startY = task.y + Math.min(14, task.h * 0.42);
 
         if (cursor) {
           moveCursorTo(tl, cursor, startX, startY, actualStart, task.seed);
@@ -533,7 +558,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
             ease: 'none',
             onUpdate: () => {
               const count = Math.max(1, Math.round(typeProxy.progress * textLen));
-              const slice = fullText.slice(0, count);
+              const slice = rawFull.slice(0, count);
               if (mirror.textContent !== slice) {
                 mirror.textContent = slice;
               }
@@ -545,10 +570,11 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
                   typingRange.setEnd(mirror.firstChild, idx + 1);
                   const gr = typingRange.getBoundingClientRect();
                   if (gr.width > 0 || gr.height > 0) {
-                    const cx = clamp(gr.right - rootRect.left + 1.5, task.x, task.x + task.w + 3);
+                    // Align pointer tip directly at the trailing edge & cap height of the live typed character
+                    const cx = clamp(gr.right - rootRect.left - 1.5, task.x, task.x + task.w + 4);
                     const cy = clamp(
-                      gr.top - rootRect.top + gr.height * 0.56,
-                      task.y + 2,
+                      gr.top - rootRect.top + gr.height * 0.42 - 1.5,
+                      task.y,
                       task.y + task.h + 2
                     );
                     lastTrackedX = cx;

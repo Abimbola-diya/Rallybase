@@ -32,26 +32,25 @@ export const CursorRevealSection: React.FC<CursorRevealSectionProps> = ({
   const cursorRefs = useRef<Array<HTMLDivElement | null>>([]);
   const shouldReduceMotion = useReducedMotion();
 
-  const [phase, setPhase] = useState<CursorRevealPhase>(() =>
-    shouldReduceMotion ? 'done' : 'idle'
-  );
+  const [phase, setPhase] = useState<CursorRevealPhase>('idle');
   const effectivePhase: CursorRevealPhase = shouldReduceMotion ? 'done' : phase;
-  const hasTriggeredRef = useRef(false);
+  const completedRef = useRef(false);
 
   useLayoutEffect(() => {
-    if (shouldReduceMotion || hasTriggeredRef.current) return;
+    if (shouldReduceMotion || completedRef.current) return;
 
     const sectionEl = sectionRef.current;
     const overlayEl = overlayRef.current;
     if (!sectionEl || !overlayEl) return;
 
     let cancelled = false;
+    let hasTriggered = false;
     let teardown: (() => void) | null = null;
     let observer: IntersectionObserver | null = null;
 
     const triggerBuild = () => {
-      if (hasTriggeredRef.current || cancelled) return;
-      hasTriggeredRef.current = true;
+      if (hasTriggered || completedRef.current || cancelled) return;
+      hasTriggered = true;
       observer?.disconnect();
       window.removeEventListener('scroll', handleScrollFallback);
 
@@ -59,10 +58,14 @@ export const CursorRevealSection: React.FC<CursorRevealSectionProps> = ({
         rootEl: sectionEl,
         overlayEl,
         cursorEls: cursorRefs.current,
-        wavePace: eager ? 0.036 : 0.034,
+        wavePace: eager ? 0.065 : 0.056,
+        startDelay: eager ? 0.14 : 0.04,
         maxCursors: 12,
         onComplete: () => {
-          if (!cancelled) setPhase('done');
+          if (!cancelled) {
+            completedRef.current = true;
+            setPhase('done');
+          }
         },
       });
 
@@ -70,7 +73,7 @@ export const CursorRevealSection: React.FC<CursorRevealSectionProps> = ({
     };
 
     const handleScrollFallback = () => {
-      if (hasTriggeredRef.current || cancelled) return;
+      if (hasTriggered || completedRef.current || cancelled) return;
       const rect = sectionEl.getBoundingClientRect();
       const nearPageBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 28;

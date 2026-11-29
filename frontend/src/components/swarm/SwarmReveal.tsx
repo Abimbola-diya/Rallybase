@@ -25,11 +25,11 @@ export const SwarmCursorLayer: React.FC<{
           className="absolute top-0 left-0 will-change-transform"
         >
           <svg
-            width="15"
-            height="15"
+            width="17"
+            height="17"
             viewBox="0 0 18 18"
             fill="none"
-            className="drop-shadow-[0_1px_1.5px_rgba(9,3,25,0.18)]"
+            className="drop-shadow-[0_1px_1.5px_rgba(9,3,25,0.2)]"
           >
             <path
               d="M2.5 2L14.5 8.5L9.2 10.2L7.3 15.5L2.5 2Z"
@@ -65,18 +65,18 @@ export const ChromeSwarmContainer: React.FC<ChromeSwarmContainerProps> = ({
   const cursorRefs = useRef<Array<HTMLDivElement | null>>([]);
   const shouldReduceMotion = useReducedMotion();
   const [phase, setPhase] = useState<SwarmPhase>(() => (shouldReduceMotion ? 'done' : 'idle'));
-  const hasPlayedRef = useRef(false);
+  const completedRef = useRef(false);
   const effectivePhase: SwarmPhase = shouldReduceMotion ? 'done' : phase;
 
   useLayoutEffect(() => {
-    if (shouldReduceMotion || hasPlayedRef.current) return;
+    if (shouldReduceMotion || completedRef.current) return;
     const rootEl = rootRef.current;
     const overlayEl = overlayRef.current;
     if (!rootEl || !overlayEl) return;
 
-    hasPlayedRef.current = true;
     const scopes = Array.from(rootEl.querySelectorAll<HTMLElement>(scopeSelector));
     if (scopes.length === 0) {
+      completedRef.current = true;
       setPhase('done');
       return;
     }
@@ -87,10 +87,14 @@ export const ChromeSwarmContainer: React.FC<ChromeSwarmContainerProps> = ({
       overlayEl,
       cursorEls: cursorRefs.current,
       scopeRoots: scopes,
-      wavePace: 0.036,
+      wavePace: 0.068,
+      startDelay: 0.14,
       maxCursors: 12,
       onComplete: () => {
-        if (!cancelled) setPhase('done');
+        if (!cancelled) {
+          completedRef.current = true;
+          setPhase('done');
+        }
       },
     });
 
