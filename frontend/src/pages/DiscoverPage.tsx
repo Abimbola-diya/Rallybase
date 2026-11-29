@@ -114,15 +114,26 @@ export const DiscoverPage: React.FC = () => {
   return (
     <div className="space-y-8 sm:space-y-10 min-w-0">
       {/* Page Header & Controls */}
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight">
-            Discover Opportunities
-          </h1>
-          <p className="text-sm text-[#52525B] max-w-[65ch] leading-relaxed">
-            Inspect application questions upfront, verify sponsor judging criteria, and organize your preparation inside a persistent workspace.
-          </p>
-        </div>
+      <div className="space-y-5">
+        <header className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 lg:items-end pt-1">
+          <div className="lg:col-span-7 space-y-2.5">
+            <h1 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-bold text-[#18181B] tracking-[-0.03em] leading-[1.1] max-w-[20ch]">
+              Go for everything worth going for.
+            </h1>
+            <p className="text-[14.5px] sm:text-[15.5px] font-medium text-[#27272A] leading-snug max-w-[48ch]">
+              There&apos;s money to be won, ideas to be built, places to be and opportunities to chase.
+            </p>
+          </div>
+
+          <div className="lg:col-span-5 lg:border-s-2 lg:border-[#DEC8FF] lg:ps-5">
+            <p className="text-[13.5px] text-[#52525B] leading-[1.6] max-w-[54ch]">
+              But finding an opportunity is only the first step. There&apos;s research to do, plans to make, people to bring together and work to be done.{' '}
+              <span className="font-semibold text-[#18181B]">
+                Rally gives techies one place to bring it all together and see things through, without losing track along the way.
+              </span>
+            </p>
+          </div>
+        </header>
 
         {/* Group Tab Selector */}
         <OpportunityGroupTabs
