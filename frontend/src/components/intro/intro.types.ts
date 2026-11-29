@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 
 export type AnimationStage =
   | 'idle'
+  | 'cursor-draw'
   | 'forward-rally'
   | 'reverse-rally'
   | 'mitosis'

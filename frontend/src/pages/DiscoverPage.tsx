@@ -176,7 +176,7 @@ export const DiscoverPage: React.FC = () => {
               <CursorRevealSection key={`${section.type}-${activeGroup}`} className="space-y-5 min-w-0">
                 {/* Rail Header */}
                 <div data-cursor-header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start gap-3 min-w-0">
+                  <div data-cursor-header-title className="flex items-start gap-3 min-w-0">
                     <div
                       aria-hidden="true"
                       className={`w-9 h-9 rounded-xl ${theme.badgeClasses} flex items-center justify-center flex-shrink-0 mt-0.5`}
@@ -199,6 +199,7 @@ export const DiscoverPage: React.FC = () => {
                   {activeGroup === 'all' ? (
                     <button
                       type="button"
+                      data-cursor-header-action
                       onClick={() => handleSelectGroup(section.type)}
                       className="btn-tactile-secondary inline-flex items-center gap-1.5 ps-3.5 pe-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap self-start sm:self-auto min-h-[36px] group/rail"
                     >
@@ -211,6 +212,7 @@ export const DiscoverPage: React.FC = () => {
                   ) : (
                     <button
                       type="button"
+                      data-cursor-header-action
                       onClick={() => handleSelectGroup('all')}
                       className="btn-tactile-secondary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap self-start sm:self-auto min-h-[36px]"
                     >
@@ -220,7 +222,11 @@ export const DiscoverPage: React.FC = () => {
                 </div>
 
                 {/* Grid Cards */}
-                <motion.div layout className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
+                <motion.div
+                  layout
+                  data-cursor-grid
+                  className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6"
+                >
                   {displayItems.map((opportunity) => {
                     const isMatched =
                       selectedInterests.length > 0 &&

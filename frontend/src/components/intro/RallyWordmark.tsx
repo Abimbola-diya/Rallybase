@@ -84,7 +84,7 @@ const SvgDyeWord: React.FC<SvgDyeWordProps> = ({
       transform={`translate(${xOffset}, 0)`}
       data-max-r={maxR}
       data-cx={cx}
-      style={{ willChange: 'transform' }}
+      style={{ willChange: 'transform', opacity: 0 }}
     >
       <defs>
         <clipPath id={clipId}>

@@ -386,6 +386,72 @@ export const RallyIntro: React.FC<RallyIntroProps> = ({
           comColor={activeColor.start.com}
         />
 
+        {/* Act 0: Multiplayer Cursors & Figma Marquee Drawing the Rallybase.com Lettermark */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            zIndex: 45,
+          }}
+        >
+          <div
+            data-intro-marquee
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              opacity: 0,
+              transformOrigin: 'top left',
+              borderRadius: 14,
+              border: '1.5px solid rgba(107, 53, 236, 0.78)',
+              backgroundColor: 'rgba(244, 244, 246, 0.72)',
+            }}
+          >
+            <span style={{ position: 'absolute', top: -4, left: -4, width: 8, height: 8, background: '#FFFFFF', border: '1.5px solid #6B35EC' }} />
+            <span style={{ position: 'absolute', top: -4, right: -4, width: 8, height: 8, background: '#FFFFFF', border: '1.5px solid #6B35EC' }} />
+            <span style={{ position: 'absolute', bottom: -4, left: -4, width: 8, height: 8, background: '#FFFFFF', border: '1.5px solid #6B35EC' }} />
+            <span style={{ position: 'absolute', bottom: -4, right: -4, width: 8, height: 8, background: '#FFFFFF', border: '1.5px solid #6B35EC' }} />
+          </div>
+
+          {[
+            { fill: '#6B35EC', stroke: '#FFFFFF' }, // Outer lettermark box
+            { fill: '#FF2E93', stroke: '#FFFFFF' }, // Rally
+            { fill: '#090319', stroke: '#FFFFFF' }, // base
+            { fill: '#FFC501', stroke: '#090319' }, // .com
+          ].map((c, idx) => (
+            <div
+              key={c.fill}
+              data-intro-cursor={idx}
+              style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                opacity: 0,
+                transformOrigin: 'top left',
+                willChange: 'transform, opacity',
+              }}
+            >
+              <svg
+                width="28"
+                height="28"
+                viewBox="0 0 24 24"
+                fill="none"
+                style={{ filter: 'drop-shadow(0 2px 5px rgba(9, 3, 25, 0.22))' }}
+              >
+                <path
+                  d="M4 3L19.5 11.2L12.6 13.4L10.2 20.5L4 3Z"
+                  fill={c.fill}
+                  stroke={c.stroke}
+                  strokeWidth="1.75"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </div>
+          ))}
+        </div>
+
         {/* Gooey SVG Mitosis Bridge (connects Ball 1 & Ball 2 while pinching apart) */}
         <svg
           ref={splitBridgeRef}

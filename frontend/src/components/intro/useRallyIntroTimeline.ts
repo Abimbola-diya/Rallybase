@@ -621,6 +621,10 @@ export function useRallyIntroTimeline({
     const slotBoxes = Array.from(
       document.querySelectorAll<HTMLElement>('[data-brand-slot-box]')
     );
+    const introMarquee = container.querySelector<HTMLElement>('[data-intro-marquee]');
+    const introCursors = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-intro-cursor]')
+    );
 
     // ── RESET FIRST (before measuring bounding boxes!) ───────────────────
     gsap.killTweensOf(
@@ -628,9 +632,13 @@ export function useRallyIntroTimeline({
         ball, ballBody, ballFill, ballSeams, ballPurpleLobe, shadow,
         ball2, ball2Body, ball2Fill, ball2Seams, ball2Occlusion, shadow2,
         splitBridge, bridgePath, overlayBg, wordmarkSvg, container,
+        introMarquee, ...introCursors,
         ...hPlaceholders, ...slotBoxes, ...dyeTargets,
       ].filter(Boolean)
     );
+
+    if (introMarquee) gsap.set(introMarquee, { opacity: 0, scaleX: 0, scaleY: 0 });
+    if (introCursors.length) gsap.set(introCursors, { opacity: 0, scale: 0.8 });
 
     if (overlayBg) gsap.set(overlayBg, { opacity: 1 });
     gsap.set(shadow, { visibility: 'visible' });
@@ -671,7 +679,7 @@ export function useRallyIntroTimeline({
       }
     };
 
-    gsap.set([rallyWord, baseWord, comWord], { y: 0 });
+    gsap.set([rallyWord, baseWord, comWord], { y: 0, opacity: 0 });
     applyInitialWord(rallyWord, 'rally', combo.start.rally);
     applyInitialWord(baseWord, 'base', combo.start.base);
     applyInitialWord(comWord, 'com', combo.start.com);
@@ -794,14 +802,95 @@ export function useRallyIntroTimeline({
     });
     gsap.set(shadow, { x: startX, y: pR.y + d * 0.55, scaleX: 0.3, scaleY: 0.3, opacity: 0 });
 
-    const tl = gsap.timeline({ paused: true, onStart: () => setStage('forward-rally') });
+    const tl = gsap.timeline({ paused: true, onStart: () => setStage('cursor-draw') });
 
     const fDur = INTRO_TIMINGS.arcDuration;
     const rDur = INTRO_TIMINGS.returnArcDuration;
     const lift = BALL_SPECS.arcHeight;
 
-    // ── ACT 1: FORWARD RALLY (Rally -> base -> .com, 1 Ball Only) ────────
+    // ── ACT 0: MULTIPLAYER CURSORS DRAW THE RALLYBASE.COM LETTERMARK ─────
     let t = 0;
+    const wmLeft = rallyRect.left - containerRect.left - 16;
+    const wmTop = Math.min(rallyRect.top, baseRect.top, comRect.top) - containerRect.top - 10;
+    const wmRight = comRect.right - containerRect.left + 16;
+    const wmBottom = Math.max(rallyRect.bottom, baseRect.bottom, comRect.bottom) - containerRect.top + 8;
+    const wmW = Math.max(100, wmRight - wmLeft);
+    const wmH = Math.max(44, wmBottom - wmTop);
+
+    const boxDrawDur = 0.42;
+    const cBox = introCursors[0];
+    const cRally = introCursors[1];
+    const cBase = introCursors[2];
+    const cCom = introCursors[3];
+
+    if (introMarquee) {
+      tl.set(
+        introMarquee,
+        { left: wmLeft, top: wmTop, width: wmW, height: wmH, scaleX: 0, scaleY: 0, opacity: 1 },
+        t
+      );
+      tl.to(
+        introMarquee,
+        { scaleX: 1, scaleY: 1, duration: boxDrawDur, ease: 'power2.out' },
+        t
+      );
+    }
+
+    // Cursor 0 starts strictly at top-left (wmLeft, wmTop) and drags corner-to-corner
+    if (cBox) {
+      tl.set(cBox, { x: wmLeft, y: wmTop, opacity: 0, scale: 0.78 }, t);
+      tl.to(cBox, { opacity: 1, scale: 1, duration: 0.08, ease: 'power2.out' }, t);
+      tl.to(
+        cBox,
+        { x: wmLeft + wmW, y: wmTop + wmH, duration: boxDrawDur, ease: 'power2.out' },
+        t
+      );
+      tl.to(
+        cBox,
+        { x: wmLeft + wmW + 24, y: wmTop + wmH + 16, opacity: 0, scale: 0.8, duration: 0.22, ease: 'power2.in' },
+        0.74
+      );
+    }
+
+    // Cursors 1, 2, 3 assemble 'Rally', 'base', and '.com' from each word's top-left corner
+    const wordDrawSpecs: Array<{
+      cursor: HTMLElement | undefined;
+      word: SVGGElement;
+      rect: DOMRect;
+      startT: number;
+    }> = [
+      { cursor: cRally, word: rallyWord, rect: rallyRect, startT: 0.22 },
+      { cursor: cBase, word: baseWord, rect: baseRect, startT: 0.34 },
+      { cursor: cCom, word: comWord, rect: comRect, startT: 0.46 },
+    ];
+
+    wordDrawSpecs.forEach(({ cursor, word, rect, startT }) => {
+      const wx = rect.left - containerRect.left;
+      const wy = rect.top - containerRect.top + 6;
+      const wEndX = wx + rect.width * 0.85;
+      const wEndY = wy + rect.height * 0.45;
+
+      if (cursor) {
+        tl.set(cursor, { x: wx, y: wy, opacity: 0, scale: 0.78 }, startT);
+        tl.to(cursor, { opacity: 1, scale: 1, duration: 0.08, ease: 'power2.out' }, startT);
+        tl.to(cursor, { x: wEndX, y: wEndY, duration: 0.22, ease: 'power2.out' }, startT);
+        tl.to(
+          cursor,
+          { x: wEndX + 18, y: wEndY - 22, opacity: 0, scale: 0.8, duration: 0.2, ease: 'power2.in' },
+          0.74
+        );
+      }
+
+      tl.to(word, { opacity: 1, duration: 0.14, ease: 'power1.out' }, startT + 0.14);
+    });
+
+    if (introMarquee) {
+      tl.to(introMarquee, { opacity: 0, duration: 0.18, ease: 'power1.out' }, 0.72);
+    }
+
+    // ── ACT 1: FORWARD RALLY (Rally -> base -> .com, 1 Ball Only) ────────
+    t = 0.96;
+    tl.add(() => setStage('forward-rally'), t);
     const entryDur = fDur * 0.65;
 
     tl.to([ball, shadow], { opacity: 1, duration: 0.08, ease: 'none' }, t);
@@ -1378,11 +1467,18 @@ export function useRallyIntroTimeline({
       loopTimerRef.current = null;
     }
     timelineRef.current?.kill();
-    const { overlayBgRef, wordmarkSvgRef, rallyRef, baseRef, comRef } = refsRef.current;
+    const { containerRef: cRef, overlayBgRef, wordmarkSvgRef, rallyRef, baseRef, comRef } = refsRef.current;
     if (overlayBgRef.current) gsap.set(overlayBgRef.current, { opacity: 0 });
     if (wordmarkSvgRef.current) gsap.set(wordmarkSvgRef.current, { x: 0, skewX: 0, opacity: 1 });
+    if (cRef.current) {
+      const m = cRef.current.querySelector<HTMLElement>('[data-intro-marquee]');
+      const cs = Array.from(cRef.current.querySelectorAll<HTMLElement>('[data-intro-cursor]'));
+      if (m) gsap.set(m, { opacity: 0 });
+      if (cs.length) gsap.set(cs, { opacity: 0 });
+    }
     [rallyRef.current, baseRef.current, comRef.current].forEach((w) => {
       if (!w) return;
+      gsap.set(w, { opacity: 1 });
       const { impactCharsGroup, impactChars } = getDyeElements(w);
       if (impactCharsGroup) gsap.set(impactCharsGroup, { opacity: 0 });
       if (impactChars.length) gsap.set(impactChars, { x: 0, y: 0, scaleX: 1, scaleY: 1, skewX: 0 });

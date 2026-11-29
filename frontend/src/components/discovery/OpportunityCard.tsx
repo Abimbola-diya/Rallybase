@@ -72,7 +72,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
       transition={{ type: 'spring', duration: 0.32, bounce: 0.05 }}
       className="relative group surface-card surface-card-interactive rounded-2xl overflow-hidden flex flex-col min-w-0"
     >
-      {/* Wireframe skeleton + Figma marquee overlay (active only while section is being assembled) */}
+      {/* Wireframe skeleton + Figma marquee overlays (active only while section is being assembled) */}
       {revealPhase !== 'done' && (
         <>
           <div
@@ -80,9 +80,9 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-20 rounded-2xl bg-[#F4F4F6] flex flex-col justify-between overflow-hidden"
           >
-            <div data-wf-top className="flex flex-col">
-              <div className="h-[132px] w-full bg-[#E5E5EA]" />
-              <div className="p-5 sm:p-6 pb-2 space-y-4">
+            <div className="flex flex-col">
+              <div data-wf-banner className="h-[132px] w-full bg-[#E5E5EA]" />
+              <div data-wf-lettering className="p-5 sm:p-6 pb-2 space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <div className="h-5 w-24 rounded-lg bg-[#E5E5EA]" />
                   <div className="h-3.5 w-16 rounded-md bg-[#E5E5EA]" />
@@ -113,6 +113,18 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
           </div>
 
           <div
+            data-cursor-banner-marquee
+            aria-hidden="true"
+            style={{ transformOrigin: 'top left', opacity: 0 }}
+            className="pointer-events-none absolute top-0 inset-x-0 h-[132px] z-20 rounded-t-2xl border-[1.5px] border-[#FF2E93]/80"
+          >
+            <span className="absolute -top-1 -start-1 w-2 h-2 bg-white border border-[#FF2E93]" />
+            <span className="absolute -top-1 -end-1 w-2 h-2 bg-white border border-[#FF2E93]" />
+            <span className="absolute -bottom-1 -start-1 w-2 h-2 bg-white border border-[#FF2E93]" />
+            <span className="absolute -bottom-1 -end-1 w-2 h-2 bg-white border border-[#FF2E93]" />
+          </div>
+
+          <div
             data-cursor-marquee
             aria-hidden="true"
             style={{ transformOrigin: 'top left', opacity: 0 }}
@@ -125,61 +137,65 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
           </div>
         </>
       )}
-      <EventBanner
-        title={opportunity.title}
-        type={opportunity.type}
-        bannerUrl={opportunity.bannerUrl}
-        bannerTheme={opportunity.bannerTheme}
-        organizerName={opportunity.organizerName}
-        variant="card"
-        badgeSlot={
-          isMatched ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-100 text-orange-950 text-[11px] font-semibold">
-              <Sparkles aria-hidden="true" className="w-3 h-3 stroke-[2]" />
-              <span>Matched</span>
-            </span>
-          ) : undefined
-        }
-      />
+      <div data-cursor-banner className="relative">
+        <EventBanner
+          title={opportunity.title}
+          type={opportunity.type}
+          bannerUrl={opportunity.bannerUrl}
+          bannerTheme={opportunity.bannerTheme}
+          organizerName={opportunity.organizerName}
+          variant="card"
+          badgeSlot={
+            isMatched ? (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-100 text-orange-950 text-[11px] font-semibold">
+                <Sparkles aria-hidden="true" className="w-3 h-3 stroke-[2]" />
+                <span>Matched</span>
+              </span>
+            ) : undefined
+          }
+        />
+      </div>
 
       <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between min-w-0">
-        {/* Top Meta Header */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2 flex-wrap min-w-0">
-              <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${theme.badgeClasses}`}
-              >
-                <CategoryIcon aria-hidden="true" className="w-3 h-3 stroke-[2]" />
-                <span>{theme.label}</span>
-              </span>
+          {/* Top Meta Header & Lettering */}
+          <div data-cursor-lettering className="space-y-4">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 flex-wrap min-w-0">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${theme.badgeClasses}`}
+                >
+                  <CategoryIcon aria-hidden="true" className="w-3 h-3 stroke-[2]" />
+                  <span>{theme.label}</span>
+                </span>
 
-              <span className="text-[11px] font-medium text-[#63636B] capitalize">
-                {opportunity.format}
-              </span>
+                <span className="text-[11px] font-medium text-[#63636B] capitalize">
+                  {opportunity.format}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 text-[#52525B] text-[11px] font-mono font-medium tabular-nums flex-shrink-0">
+                <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
+                <span>{deadline.label}</span>
+              </div>
             </div>
 
-          <div className="flex items-center gap-1.5 text-[#52525B] text-[11px] font-mono font-medium tabular-nums flex-shrink-0">
-            <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
-            <span>{deadline.label}</span>
+            {/* Title & Summary */}
+            <div data-cursor-title className="space-y-2">
+              <Link
+                to={`/opportunities/${opportunity.slug}`}
+                className="block rounded-md focus-visible:outline-2 group/link"
+              >
+                <h3 className="text-base font-semibold text-[#18181B] group-hover/link:text-[#52525B] transition-colors tracking-tight leading-snug line-clamp-2">
+                  {opportunity.title}
+                </h3>
+              </Link>
+
+              <p className="text-[13px] text-[#52525B] line-clamp-2 leading-relaxed">
+                {opportunity.summary}
+              </p>
+            </div>
           </div>
-        </div>
-
-        {/* Title & Summary */}
-        <div data-cursor-title className="space-y-2">
-          <Link
-            to={`/opportunities/${opportunity.slug}`}
-            className="block rounded-md focus-visible:outline-2 group/link"
-          >
-            <h3 className="text-base font-semibold text-[#18181B] group-hover/link:text-[#52525B] transition-colors tracking-tight leading-snug line-clamp-2">
-              {opportunity.title}
-            </h3>
-          </Link>
-
-          <p className="text-[13px] text-[#52525B] line-clamp-2 leading-relaxed">
-            {opportunity.summary}
-          </p>
-        </div>
 
         {/* Prize Pool & Location Well */}
         <div data-cursor-well className="p-3 rounded-xl bg-[#F4F4F6] flex flex-wrap items-center justify-between gap-2 text-xs">
