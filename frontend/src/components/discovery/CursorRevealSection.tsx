@@ -66,7 +66,7 @@ export const CursorRevealSection: React.FC<CursorRevealSectionProps> = ({
       cursorEls: cursorRefs.current,
       beatStep: 0.34,
       startDelay: 0.16,
-      maxCursors: 6,
+      maxCursors: 8,
       onComplete: () => {
         if (!cancelled) {
           completedRef.current = true;
@@ -96,7 +96,7 @@ export const CursorRevealSection: React.FC<CursorRevealSectionProps> = ({
         {children}
 
         {!isInitialDelegated && effectivePhase !== 'done' && (
-          <SwarmCursorLayer cursorRefs={cursorRefs} overlayRef={overlayRef} count={6} />
+          <SwarmCursorLayer cursorRefs={cursorRefs} overlayRef={overlayRef} count={8} />
         )}
       </section>
     </CursorSectionContext.Provider>

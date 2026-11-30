@@ -12,9 +12,11 @@ export const SWARM_CURSOR_PALETTE: readonly SwarmCursorToken[] = [
   { fill: '#10B981', stroke: '#FFFFFF' }, // Emerald
   { fill: '#EC4899', stroke: '#FFFFFF' }, // Rose Pink
   { fill: '#0EA5E9', stroke: '#FFFFFF' }, // Cyan
+  { fill: '#F59E0B', stroke: '#FFFFFF' }, // Amber Gold
+  { fill: '#6366F1', stroke: '#FFFFFF' }, // Indigo
 ] as const;
 
-type MarqueeTone = 'blue' | 'orange' | 'emerald' | 'purple';
+type MarqueeTone = 'blue' | 'orange' | 'emerald' | 'purple' | 'pink' | 'cyan';
 
 const MARQUEE_TONES: Record<MarqueeTone, { border: string; bg: string; glow: string }> = {
   blue: {
@@ -37,9 +39,19 @@ const MARQUEE_TONES: Record<MarqueeTone, { border: string; bg: string; glow: str
     bg: 'rgba(139, 92, 246, 0.10)',
     glow: '0 0 0 1px rgba(139, 92, 246, 0.14)',
   },
+  pink: {
+    border: 'rgba(236, 72, 153, 0.72)',
+    bg: 'rgba(236, 72, 153, 0.10)',
+    glow: '0 0 0 1px rgba(236, 72, 153, 0.14)',
+  },
+  cyan: {
+    border: 'rgba(14, 165, 233, 0.72)',
+    bg: 'rgba(14, 165, 233, 0.10)',
+    glow: '0 0 0 1px rgba(14, 165, 233, 0.14)',
+  },
 };
 
-const TONE_LIST: MarqueeTone[] = ['blue', 'emerald', 'purple', 'orange'];
+const TONE_LIST: MarqueeTone[] = ['blue', 'emerald', 'purple', 'orange', 'pink', 'cyan'];
 
 export type SwarmPhase = 'idle' | 'animating' | 'done';
 
@@ -420,7 +432,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     scopeRoots,
     beatStep = 0.34,
     startDelay = 0.14,
-    maxCursors = 6,
+    maxCursors = 8,
     onComplete,
   } = options;
 
@@ -669,9 +681,9 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
 
     const availableCursors = cursorEls.filter(Boolean).length;
     const poolSize = clamp(
-      Math.min(maxCursors, availableCursors, Math.max(3, Math.ceil(activeTasks.length / 1.8))),
+      Math.min(maxCursors, availableCursors, Math.max(4, Math.ceil(activeTasks.length / 1.5))),
       1,
-      Math.min(6, availableCursors)
+      Math.min(8, availableCursors)
     );
 
     const cursors: CursorState[] = [];
