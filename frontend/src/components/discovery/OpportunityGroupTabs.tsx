@@ -183,7 +183,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
         </div>
 
         {/* 2x2 Avatar-paired Category Bento Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 pt-1">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
           {GROUP_CARDS.map((card, idx) => {
             const isActive = activeGroup === card.id;
             const Icon = card.icon;
@@ -206,7 +206,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                 onClick={() => onSelectGroup(isActive ? 'all' : card.id)}
                 data-swarm-box="card"
                 data-swarm-beat={beat}
-                className={`group relative overflow-hidden rounded-2xl border-[2.5px] border-[#090319] shadow-[0_-4px_0_0_#090319] p-4 sm:p-5 flex items-stretch justify-between gap-3 text-start text-white transition-[transform,filter,box-shadow,opacity] duration-150 hover:brightness-[1.06] active:translate-y-[1px] active:shadow-[0_-2px_0_0_#090319] min-w-0 min-h-[138px] ${card.backlayClass} ${
+                className={`group relative overflow-hidden rounded-2xl border-[2.5px] border-[#090319] p-4 sm:p-5 flex items-stretch justify-between gap-3 text-start text-white transition-[transform,filter,opacity] duration-150 hover:brightness-[1.06] active:scale-[0.99] min-w-0 min-h-[138px] ${card.backlayClass} ${
                   !isActive && activeGroup !== 'all' ? 'opacity-85 hover:opacity-100' : ''
                 }`}
               >
