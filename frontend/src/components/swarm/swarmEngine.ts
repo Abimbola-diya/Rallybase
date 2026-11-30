@@ -78,6 +78,7 @@ interface CursorState {
   freeAt: number;
   hasEntered: boolean;
   lastUseEnd: number;
+  hasExitedInWave?: boolean;
 }
 
 interface TaskSpec {
@@ -814,7 +815,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         const waveTotal = tl.duration();
 
         cursors.forEach((c) => {
-          if (!c.hasEntered) return;
+          if (!c.hasEntered || c.hasExitedInWave) return;
           const sinceEnd = Math.max(0, waveTotal - c.lastUseEnd);
           const targetLinger = 0.44 + (c.index % 3) * 0.07;
           const remainingLinger = Math.max(0.14, targetLinger - sinceEnd * 0.5);
@@ -869,6 +870,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
 
         if (cursor) {
           moveCursorTo(tl, cursor, task.x, task.y, actualStart, task.seed, () => {
+            if (!task.el.isConnected) return { x: cursor.x, y: cursor.y };
             const b = getLiveBox(task.el, overlayEl);
             return { x: b.x, y: b.y };
           });
@@ -882,6 +884,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
               duration: task.dur,
               ease: 'power2.out',
               onStart: () => {
+                if (!task.el.isConnected) return;
                 const b = getLiveBox(task.el, overlayEl);
                 liveX = b.x;
                 liveY = b.y;
@@ -893,6 +896,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
                 marquee.style.height = `${liveH}px`;
               },
               onUpdate: () => {
+                if (!task.el.isConnected) return;
                 gsap.set(cursor.el, {
                   x: liveX + liveW * dragProxy.u,
                   y: liveY + liveH * dragProxy.u,
@@ -1006,6 +1010,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
 
         if (cursor) {
           moveCursorTo(tl, cursor, task.x, task.y, actualStart, task.seed, () => {
+            if (!task.el.isConnected) return { x: cursor.x, y: cursor.y };
             const b = getLiveBox(task.el, overlayEl);
             return { x: b.x, y: b.y };
           });
@@ -1019,6 +1024,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
               duration: drawDur,
               ease: 'power2.out',
               onStart: () => {
+                if (!task.el.isConnected) return;
                 const b = getLiveBox(task.el, overlayEl);
                 const scaledFactor = Number(gsap.getProperty(task.el, 'scaleX')) || 1;
                 liveW = b.w / scaledFactor;
@@ -1031,6 +1037,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
                 ghost.style.height = `${liveH}px`;
               },
               onUpdate: () => {
+                if (!task.el.isConnected) return;
                 gsap.set(cursor.el, {
                   x: liveX + liveW * dragProxy.u,
                   y: liveY + liveH * dragProxy.u,
@@ -1158,6 +1165,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
 
         if (cursor) {
           moveCursorTo(tl, cursor, startX, startY, actualStart, task.seed, () => {
+            if (!task.el.isConnected) return { x: cursor.x, y: cursor.y };
             const live = getLiveBox(task.el, overlayEl);
             let indent = 0;
             const origNode = task.el.firstChild;
@@ -1196,12 +1204,14 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
             duration: streamDur,
             ease: 'none',
             onStart: () => {
+              if (!task.el.isConnected) return;
               const setup = computeLiveTextSetup();
               liveVisibleLimit = setup.limit;
               lastTrackedX = setup.live.x + setup.inlineIndent;
               lastTrackedY = setup.live.y + Math.min(14, setup.live.h * 0.42);
             },
             onUpdate: () => {
+              if (!task.el.isConnected) return;
               const live = getLiveBox(task.el, overlayEl);
               mirror.style.left = `${live.x}px`;
               mirror.style.top = `${live.y}px`;
@@ -1266,6 +1276,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
       } else if (task.kind === 'line') {
         if (cursor) {
           moveCursorTo(tl, cursor, task.x, task.y + task.h * 0.5, actualStart, task.seed, () => {
+            if (!task.el.isConnected) return { x: cursor.x, y: cursor.y };
             const b = getLiveBox(task.el, overlayEl);
             return { x: b.x, y: b.y + b.h * 0.5 };
           });
@@ -1279,6 +1290,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
             task.seed % 2 === 0 ? 1 : -1,
             false,
             () => {
+              if (!task.el.isConnected) return { x: cursor.x, y: cursor.y };
               const b = getLiveBox(task.el, overlayEl);
               return { x: b.x + b.w, y: b.y + b.h * 0.5 };
             }
@@ -1294,6 +1306,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         const clickY = task.y + task.h * 0.52;
         if (cursor) {
           moveCursorTo(tl, cursor, clickX, clickY, actualStart, task.seed, () => {
+            if (!task.el.isConnected) return { x: cursor.x, y: cursor.y };
             const b = getLiveBox(task.el, overlayEl);
             return { x: b.x + b.w * 0.52, y: b.y + b.h * 0.52 };
           });
@@ -1347,6 +1360,20 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           finishT
         );
         tl.call(() => resolvedCardEls.add(task.el), [], finishT);
+      }
+    });
+
+    // 4. Fade out any cursor that finishes its last task well before the wave ends so it never sits frozen
+    const waveTotal = tl.duration();
+    cursors.forEach((c) => {
+      if (!c.hasEntered) return;
+      if (c.lastUseEnd === 0 || waveTotal - c.lastUseEnd > 0.55) {
+        const exitT = c.lastUseEnd === 0 ? 0.12 : c.lastUseEnd + 0.42;
+        const driftDx = (c.index % 2 === 0 ? 1 : -1) * 18 + 5;
+        const driftDy = (c.index % 3 === 0 ? -1 : 1) * 14;
+        addCurvedGlide(tl, c, driftDx, driftDy, exitT, 0.32, c.index % 2 === 0 ? 1 : -1, true);
+        tl.to(c.el, { opacity: 0, scale: 0.84, duration: 0.32, ease: 'power2.out' }, exitT);
+        c.hasExitedInWave = true;
       }
     });
   };
