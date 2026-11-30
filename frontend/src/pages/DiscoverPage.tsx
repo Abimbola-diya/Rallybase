@@ -147,13 +147,14 @@ export const DiscoverPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Group Tab Selector */}
+        {/* Group Category Bento Cards */}
         <OpportunityGroupTabs
           activeGroup={activeGroup}
           onSelectGroup={handleSelectGroup}
           counts={groupCounts}
           idPrefix="discover-groups"
           layoutId="discover-group-active-pill"
+          variant="cards"
         />
 
         {/* Domain Filter Strip */}

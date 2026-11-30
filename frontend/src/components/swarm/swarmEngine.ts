@@ -85,6 +85,7 @@ interface TaskSpec {
   kind: 'box' | 'media' | 'text' | 'pop' | 'line' | 'quiet';
   boxStyle: 'card' | 'btn' | 'tray' | 'chip';
   finalBg: string;
+  initialInlineBg: string;
   beat: number;
   seed: number;
   rect: DOMRect;
@@ -511,6 +512,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
             ? 'chip'
             : 'tray';
 
+    const initialInlineBg = el.style.backgroundColor || '';
     const finalBg = kind === 'box' ? window.getComputedStyle(el).backgroundColor : '';
 
     let dur = 0.34;
@@ -558,6 +560,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
       kind,
       boxStyle,
       finalBg,
+      initialInlineBg,
       beat,
       seed,
       rect: r,
@@ -616,13 +619,18 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
   let settleTimer: ReturnType<typeof setTimeout> | null = null;
   let observer: IntersectionObserver | null = null;
 
+  const restoreElementProps = (t: TaskSpec) => {
+    gsap.set(t.el, { clearProps: 'opacity,filter,transform,backgroundColor' });
+    if (t.initialInlineBg) {
+      t.el.style.backgroundColor = t.initialInlineBg;
+    }
+  };
+
   const finishIfAllDone = () => {
     if (cancelled || isActionBusy || activeExitTl?.isActive()) return;
     if (startedTargets.size >= validTargets.length) {
       cleanupListeners();
-      validTargets.forEach((t) => {
-        gsap.set(t.el, { clearProps: 'opacity,filter,transform,backgroundColor' });
-      });
+      validTargets.forEach(restoreElementProps);
       rowIconEls.forEach((iconEl) => {
         gsap.set(iconEl, { clearProps: 'opacity,transform' });
       });
@@ -753,7 +761,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         waveTargets.forEach((t) => {
           if (t.kind === 'box') readyGateEls.add(t.el);
           if (t.kind === 'box' && t.boxStyle === 'card') resolvedCardEls.add(t.el);
-          gsap.set(t.el, { clearProps: 'opacity,filter,transform,backgroundColor' });
+          restoreElementProps(t);
           if (t.rowIconEl) gsap.set(t.rowIconEl, { clearProps: 'opacity,transform' });
         });
 
@@ -903,18 +911,30 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         tl.to(marquee, { opacity: 0, duration: 0.2, ease: 'power1.out' }, surfaceT + 0.04);
         tl.call(() => readyGateEls.add(task.el), [], surfaceT + 0.04);
 
-        // Non-card skeletons (buttons, well trays, tag chips) fill cleanly into their real CSS surface right before text streams
-        if (task.boxStyle !== 'card' && task.finalBg) {
+        const isColoredCard =
+          task.boxStyle === 'card' &&
+          task.finalBg &&
+          task.finalBg !== 'rgb(255, 255, 255)' &&
+          task.finalBg !== 'rgba(0, 0, 0, 0)';
+
+        // Non-white cards, buttons, trays, and chips resolve into their real CSS surface right before text streams
+        if ((task.boxStyle !== 'card' || isColoredCard) && task.finalBg) {
           tl.to(
             task.el,
             {
               backgroundColor: task.finalBg,
               duration: 0.2,
               ease: 'power1.out',
-              clearProps: 'backgroundColor',
+              onComplete: () => {
+                gsap.set(task.el, { clearProps: 'backgroundColor' });
+                if (task.initialInlineBg) task.el.style.backgroundColor = task.initialInlineBg;
+              },
             },
-            surfaceT + 0.08
+            surfaceT + 0.06
           );
+          if (isColoredCard) {
+            tl.call(() => resolvedCardEls.add(task.el), [], surfaceT + 0.06);
+          }
         }
 
         parentSurfaceReadyT.set(task.el, surfaceT + (task.boxStyle === 'card' ? 0.08 : 0.14));
@@ -1293,7 +1313,12 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         );
         tl.to(
           task.el,
-          { backgroundColor: '#FFFFFF', duration: 0.3, ease: 'power1.out', clearProps: 'backgroundColor' },
+          {
+            backgroundColor: task.finalBg || '#FFFFFF',
+            duration: 0.3,
+            ease: 'power1.out',
+            clearProps: 'backgroundColor',
+          },
           finishT
         );
         tl.call(() => resolvedCardEls.add(task.el), [], finishT);
@@ -1351,7 +1376,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
       t.el.style.opacity = '';
       t.el.style.filter = '';
       t.el.style.transform = '';
-      t.el.style.backgroundColor = '';
+      t.el.style.backgroundColor = t.initialInlineBg;
     });
     rowIconEls.forEach((iconEl) => {
       iconEl.style.opacity = '';
