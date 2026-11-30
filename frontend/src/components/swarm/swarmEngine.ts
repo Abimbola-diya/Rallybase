@@ -618,6 +618,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
   let waveCount = 0;
   let settleTimer: ReturnType<typeof setTimeout> | null = null;
   let observer: IntersectionObserver | null = null;
+  let domObserver: MutationObserver | null = null;
 
   const restoreElementProps = (t: TaskSpec) => {
     gsap.set(t.el, { clearProps: 'opacity,filter,transform,backgroundColor' });
@@ -626,13 +627,25 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     }
   };
 
+  const pruneDisconnectedTargets = () => {
+    for (const t of validTargets) {
+      if (!startedTargets.has(t) && !t.el.isConnected) {
+        startedTargets.add(t);
+        observer?.unobserve(t.el);
+      }
+    }
+  };
+
   const finishIfAllDone = () => {
     if (cancelled || isActionBusy || activeExitTl?.isActive()) return;
+    pruneDisconnectedTargets();
     if (startedTargets.size >= validTargets.length) {
       cleanupListeners();
-      validTargets.forEach(restoreElementProps);
+      validTargets.forEach((t) => {
+        if (t.el.isConnected) restoreElementProps(t);
+      });
       rowIconEls.forEach((iconEl) => {
-        gsap.set(iconEl, { clearProps: 'opacity,transform' });
+        if (iconEl.isConnected) gsap.set(iconEl, { clearProps: 'opacity,transform' });
       });
       createdNodes.forEach((n) => n.remove());
       onComplete?.();
@@ -641,6 +654,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
 
   const runVisibleWave = () => {
     if (cancelled || isActionBusy) return;
+    pruneDisconnectedTargets();
 
     const waveTargets = validTargets.filter((t) => {
       if (startedTargets.has(t)) return false;
@@ -695,9 +709,11 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     );
 
     const cursors: CursorState[] = [];
+    const activeCursorSet = new Set<HTMLDivElement>();
     for (let i = 0; i < poolSize; i++) {
       const el = cursorEls[i];
       if (el) {
+        activeCursorSet.add(el);
         const curOpacity = Number(gsap.getProperty(el, 'opacity'));
         const stillVisible = Number.isFinite(curOpacity) && curOpacity > 0.35;
         const curX = Number(gsap.getProperty(el, 'x'));
@@ -718,6 +734,15 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         });
       }
     }
+
+    // Fade out any cursors from an earlier larger wave that aren't reused in this wave's pool
+    cursorEls.forEach((el) => {
+      if (!el || activeCursorSet.has(el)) return;
+      const curOpacity = Number(gsap.getProperty(el, 'opacity'));
+      if (Number.isFinite(curOpacity) && curOpacity > 0.01) {
+        gsap.to(el, { opacity: 0, scale: 0.84, duration: 0.24, ease: 'power2.out' });
+      }
+    });
 
     const pickCursor = (task: TaskSpec, targetTime: number): CursorState | null => {
       if (cursors.length === 0) return null;
@@ -1347,6 +1372,8 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     }
     observer?.disconnect();
     observer = null;
+    domObserver?.disconnect();
+    domObserver = null;
     window.removeEventListener('scroll', handleViewportChange);
     window.removeEventListener('resize', handleViewportChange);
   };
@@ -1361,6 +1388,15 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
   );
   validTargets.forEach((t) => observer?.observe(t.el));
 
+  if (typeof MutationObserver !== 'undefined') {
+    domObserver = new MutationObserver(() => {
+      if (validTargets.some((t) => !startedTargets.has(t) && !t.el.isConnected)) {
+        scheduleViewportCheck(80);
+      }
+    });
+    domObserver.observe(rootEl, { childList: true, subtree: true });
+  }
+
   window.addEventListener('scroll', handleViewportChange, { passive: true });
   window.addEventListener('resize', handleViewportChange, { passive: true });
 
@@ -1371,6 +1407,12 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     cancelled = true;
     cleanupListeners();
     activeTimelines.forEach((t) => t.kill());
+    cursorEls.forEach((el) => {
+      if (el) {
+        gsap.killTweensOf(el);
+        gsap.set(el, { opacity: 0 });
+      }
+    });
     createdNodes.forEach((n) => n.remove());
     validTargets.forEach((t) => {
       t.el.style.opacity = '';
