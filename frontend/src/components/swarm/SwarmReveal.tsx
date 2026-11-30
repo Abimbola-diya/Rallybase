@@ -32,8 +32,8 @@ export const SwarmCursorLayer: React.FC<{
           className="absolute top-0 left-0 will-change-transform"
         >
           <svg
-            width="21"
-            height="21"
+            width="19"
+            height="19"
             viewBox="0 0 20 20"
             fill="none"
             className="drop-shadow-[0_1.5px_2px_rgba(9,3,25,0.22)]"
@@ -98,8 +98,8 @@ export const ChromeSwarmContainer: React.FC<ChromeSwarmContainerProps> = ({
       overlayEl,
       cursorEls: cursorRefs.current,
       scopeRoots: scopes,
-      beatStep: 0.28,
-      startDelay: 0.18,
+      beatStep: 0.34,
+      startDelay: 0.14,
       maxCursors: 6,
       onComplete: () => {
         if (!cancelled) {

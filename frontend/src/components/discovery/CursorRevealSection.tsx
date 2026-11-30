@@ -59,93 +59,27 @@ export const CursorRevealSection: React.FC<CursorRevealSectionProps> = ({
     const overlayEl = overlayRef.current;
     if (!sectionEl || !overlayEl) return;
 
-    const gridTarget = sectionEl.querySelector<HTMLElement>('[data-cursor-grid]') ?? sectionEl;
     let cancelled = false;
-    let hasTriggered = false;
-    let settleTimer: ReturnType<typeof setTimeout> | null = null;
-    let teardown: (() => void) | null = null;
-    let observer: IntersectionObserver | null = null;
-
-    const isGridMeaningfullyVisible = (): boolean => {
-      const vh = window.innerHeight || 800;
-      const r = gridTarget.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) return false;
-
-      const visiblePx = Math.min(r.bottom, vh) - Math.max(r.top, 0);
-      const nearPageBottom = vh + window.scrollY >= document.documentElement.scrollHeight - 28;
-      if (nearPageBottom && visiblePx >= 80) return true;
-
-      // Require cards to be clearly inside the viewport rather than merely peeking at the bottom edge
-      const minRequiredPx = Math.min(r.height * 0.52, 230);
-      return visiblePx >= minRequiredPx && r.top < vh * 0.68;
-    };
-
-    const triggerBuild = () => {
-      if (hasTriggered || completedRef.current || cancelled) return;
-      hasTriggered = true;
-      if (settleTimer) {
-        clearTimeout(settleTimer);
-        settleTimer = null;
-      }
-      observer?.disconnect();
-      window.removeEventListener('scroll', handleScrollSettle);
-
-      teardown = runSwarmChoreography({
-        rootEl: sectionEl,
-        overlayEl,
-        cursorEls: cursorRefs.current,
-        beatStep: 0.28,
-        // Extra pause on the blank canvas after scroll settles before the first cursor fades in
-        startDelay: 0.28,
-        maxCursors: 6,
-        onComplete: () => {
-          if (!cancelled) {
-            completedRef.current = true;
-            setPhase('done');
-          }
-        },
-      });
-
-      setPhase('animating');
-    };
-
-    const scheduleCheck = () => {
-      if (hasTriggered || completedRef.current || cancelled) return;
-      if (settleTimer) clearTimeout(settleTimer);
-      settleTimer = setTimeout(() => {
-        if (!hasTriggered && !completedRef.current && !cancelled && isGridMeaningfullyVisible()) {
-          triggerBuild();
-        }
-      }, 220);
-    };
-
-    const handleScrollSettle = () => {
-      if (hasTriggered || completedRef.current || cancelled) return;
-      if (settleTimer) clearTimeout(settleTimer);
-      scheduleCheck();
-    };
-
-    observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          scheduleCheck();
+    const teardown = runSwarmChoreography({
+      rootEl: sectionEl,
+      overlayEl,
+      cursorEls: cursorRefs.current,
+      beatStep: 0.34,
+      startDelay: 0.16,
+      maxCursors: 6,
+      onComplete: () => {
+        if (!cancelled) {
+          completedRef.current = true;
+          setPhase('done');
         }
       },
-      { threshold: [0.05, 0.25, 0.45] }
-    );
+    });
 
-    observer.observe(gridTarget);
-    window.addEventListener('scroll', handleScrollSettle, { passive: true });
-    if (isGridMeaningfullyVisible()) {
-      scheduleCheck();
-    }
+    setPhase('animating');
 
     return () => {
       cancelled = true;
-      if (settleTimer) clearTimeout(settleTimer);
-      observer?.disconnect();
-      window.removeEventListener('scroll', handleScrollSettle);
-      teardown?.();
+      teardown();
     };
   }, [isInitialDelegated, shouldReduceMotion]);
 

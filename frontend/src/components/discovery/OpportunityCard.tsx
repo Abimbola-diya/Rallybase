@@ -138,33 +138,40 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
         {/* Prize Pool & Location Well + Tags */}
         <div
           data-cursor-well
-          data-swarm-quiet
-          data-swarm-beat={swarmBeat + 1.05}
+          data-swarm-box="tray"
+          data-swarm-beat={swarmBeat + 1.02}
           className="p-3 rounded-xl bg-[#F4F4F6] flex flex-wrap items-center justify-between gap-2 text-xs"
         >
-          <span className="font-semibold text-[#18181B] tracking-tight font-mono tabular-nums">
+          <span
+            data-swarm-text
+            data-swarm-beat={swarmBeat + 1.1}
+            className="font-semibold text-[#18181B] tracking-tight font-mono tabular-nums"
+          >
             {opportunity.prizePool}
           </span>
           <span
+            data-swarm-row
             title={locationText}
             className="text-[#52525B] text-[11px] inline-flex items-center gap-1 truncate max-w-[160px]"
           >
-            <MapPin aria-hidden="true" className="w-3 h-3 text-[#63636B] flex-shrink-0 stroke-[1.75]" />
-            <span className="truncate">{locationText}</span>
+            <MapPin data-swarm-row-icon aria-hidden="true" className="w-3 h-3 text-[#63636B] flex-shrink-0 stroke-[1.75]" />
+            <span data-swarm-text data-swarm-beat={swarmBeat + 1.14} className="truncate">{locationText}</span>
           </span>
         </div>
 
-        <div data-swarm-quiet data-swarm-beat={swarmBeat + 1.1} className="flex items-center gap-1.5 flex-wrap">
-          {opportunity.tags.slice(0, 3).map((tag) => (
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {opportunity.tags.slice(0, 3).map((tag, tagIdx) => (
             <span
               key={tag}
-              className="text-[11px] text-[#63636B] font-medium px-2 py-0.5 rounded-md bg-[#F4F4F6]/80"
+              data-swarm-box="chip"
+              data-swarm-beat={swarmBeat + 1.16 + tagIdx * 0.06}
+              className="text-[11px] text-[#63636B] font-medium px-2 py-0.5 rounded-md bg-[#F4F4F6]/80 inline-flex items-center"
             >
-              #{tag}
+              <span data-swarm-text data-swarm-beat={swarmBeat + 1.22 + tagIdx * 0.06}>#{tag}</span>
             </span>
           ))}
           {opportunity.tags.length > 3 && (
-            <span className="text-[11px] text-[#63636B] font-medium">
+            <span data-swarm-quiet data-swarm-beat={swarmBeat + 1.38} className="text-[11px] text-[#63636B] font-medium">
               +{opportunity.tags.length - 3}
             </span>
           )}
@@ -177,7 +184,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
           type="button"
           data-swarm-row
           data-swarm-box="btn"
-          data-swarm-beat={swarmBeat + 1.15}
+          data-swarm-beat={swarmBeat + 1.32}
           onClick={handleSaveToggle}
           aria-pressed={isSaved}
           aria-label={isSaved ? `Remove ${opportunity.title} from Saved Queue` : `Save ${opportunity.title} to Workspace`}
@@ -188,12 +195,12 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
           {isSaved ? (
             <>
               <Check data-swarm-row-icon aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.25]" />
-              <span data-swarm-text data-swarm-beat={swarmBeat + 1.24}>Saved</span>
+              <span data-swarm-text data-swarm-beat={swarmBeat + 1.4}>Saved</span>
             </>
           ) : (
             <>
               <Bookmark data-swarm-row-icon aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
-              <span data-swarm-text data-swarm-beat={swarmBeat + 1.24}>Save</span>
+              <span data-swarm-text data-swarm-beat={swarmBeat + 1.4}>Save</span>
             </>
           )}
         </button>
@@ -202,21 +209,21 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
           <Link
             to={`/workspaces/${opportunity.id}`}
             data-swarm-box="btn"
-            data-swarm-beat={swarmBeat + 1.2}
+            data-swarm-beat={swarmBeat + 1.36}
             className="btn-tactile-primary ps-4 pe-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 min-h-[36px] group/btn"
           >
-            <span data-swarm-text data-swarm-beat={swarmBeat + 1.28}>Open Workspace</span>
-            <ArrowRight data-swarm-quiet data-swarm-beat={swarmBeat + 1.38} aria-hidden="true" className="w-3.5 h-3.5 stroke-[2] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
+            <span data-swarm-text data-swarm-beat={swarmBeat + 1.44}>Open Workspace</span>
+            <ArrowRight data-swarm-quiet data-swarm-beat={swarmBeat + 1.52} aria-hidden="true" className="w-3.5 h-3.5 stroke-[2] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
           </Link>
         ) : (
           <Link
             to={`/opportunities/${opportunity.slug}`}
             data-swarm-box="btn"
-            data-swarm-beat={swarmBeat + 1.2}
+            data-swarm-beat={swarmBeat + 1.36}
             className="btn-tactile-secondary ps-4 pe-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 min-h-[36px] group/btn"
           >
-            <span data-swarm-text data-swarm-beat={swarmBeat + 1.28}>Preview</span>
-            <ArrowRight data-swarm-quiet data-swarm-beat={swarmBeat + 1.38} aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
+            <span data-swarm-text data-swarm-beat={swarmBeat + 1.44}>Preview</span>
+            <ArrowRight data-swarm-quiet data-swarm-beat={swarmBeat + 1.52} aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
           </Link>
         )}
         </div>
