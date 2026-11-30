@@ -12,13 +12,14 @@ export const InterestBoostBar: React.FC = () => {
 
   return (
     <div
+      data-swarm-quiet
+      data-swarm-beat="3.0"
       role="group"
       aria-label="Filter and prioritize by track"
       className="flex items-center gap-2 flex-wrap py-1"
     >
       <button
         type="button"
-        data-swarm-pop
         onClick={clearInterests}
         aria-pressed={isAll}
         className={`px-3.5 py-2 rounded-xl text-xs font-medium min-h-[34px] ${
@@ -33,7 +34,6 @@ export const InterestBoostBar: React.FC = () => {
         return (
           <button
             type="button"
-            data-swarm-pop
             key={tag}
             onClick={() => toggleInterest(tag)}
             aria-pressed={isSelected}

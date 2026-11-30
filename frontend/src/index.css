@@ -377,7 +377,9 @@
 [data-swarm-phase="idle"] [data-swarm-text],
 [data-swarm-phase="idle"] [data-swarm-media],
 [data-swarm-phase="idle"] [data-swarm-pop],
-[data-swarm-phase="idle"] [data-swarm-line] {
+[data-swarm-phase="idle"] [data-swarm-line],
+[data-swarm-phase="idle"] [data-swarm-quiet],
+[data-swarm-phase="idle"] [data-swarm-row-icon] {
   opacity: 0;
 }
 
@@ -386,7 +388,9 @@
   [data-swarm-phase] [data-swarm-text],
   [data-swarm-phase] [data-swarm-media],
   [data-swarm-phase] [data-swarm-pop],
-  [data-swarm-phase] [data-swarm-line] {
+  [data-swarm-phase] [data-swarm-line],
+  [data-swarm-phase] [data-swarm-quiet],
+  [data-swarm-phase] [data-swarm-row-icon] {
     opacity: 1 !important;
     filter: none !important;
     transform: none !important;

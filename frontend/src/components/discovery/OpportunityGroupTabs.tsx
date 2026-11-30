@@ -85,7 +85,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
   };
 
   return (
-    <div data-swarm-box="blue" className="bg-[#EAEAEF] p-1.5 rounded-2xl max-w-full min-w-0">
+    <div data-swarm-box="blue" data-swarm-beat="2.0" className="bg-[#EAEAEF] p-1.5 rounded-2xl max-w-full min-w-0">
       <div
         role="tablist"
         aria-label="Opportunity groups"
@@ -129,15 +129,17 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                 />
               )}
               <Icon
-                data-swarm-pop
+                data-swarm-quiet
+                data-swarm-beat={2.15 + idx * 0.14}
                 aria-hidden="true"
                 className={`relative z-10 w-3.5 h-3.5 flex-shrink-0 ${
                   isActive ? 'text-[#18181B] stroke-[2]' : 'text-[#52525B] stroke-[1.75]'
                 }`}
               />
-              <span data-swarm-text className="relative z-10">{tab.label}</span>
+              <span data-swarm-text data-swarm-beat={2.2 + idx * 0.16} className="relative z-10">{tab.label}</span>
               <span
-                data-swarm-pop
+                data-swarm-quiet
+                data-swarm-beat={2.3 + idx * 0.14}
                 className={`relative z-10 px-1.5 py-0.5 rounded-md text-[11px] font-mono tabular-nums ${
                   isActive
                     ? 'bg-[#EFE6FF] text-[#3B0764] font-semibold'

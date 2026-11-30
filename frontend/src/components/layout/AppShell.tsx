@@ -156,7 +156,8 @@ export const AppShell: React.FC = () => {
       </a>
 
       <ChromeSwarmContainer
-        scopeSelector="[data-chrome-swarm]"
+        scopeSelector="[data-initial-swarm]"
+        ready={location.pathname !== '/'}
         className="min-h-[100dvh] bg-[#F3F3F6] text-[#18181B] flex flex-col md:flex-row antialiased"
       >
         {/* Desktop & Tablet Sidebar (>= 768px) */}
@@ -170,29 +171,30 @@ export const AppShell: React.FC = () => {
         <div className="flex-1 flex flex-col min-w-0 min-h-[100dvh] bg-[#F3F3F6]">
           {/* Mobile Top Header (< 768px) - Reflows safely down to 320px and clears safe-area notch */}
           <header
-            data-chrome-swarm
+            data-initial-swarm
             className="md:hidden flex items-center justify-between gap-1.5 min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top)] ps-[max(0.625rem,env(safe-area-inset-left))] pe-[max(0.625rem,env(safe-area-inset-right))] bg-white/95 backdrop-blur-xl sticky top-0 z-30"
           >
             <NavLink
               to={activeRole === 'organizer' ? '/organizer' : '/discover'}
               className="flex items-center gap-1.5 min-w-0 rounded-lg py-1 active:scale-[0.96] transition-transform duration-150"
             >
-              <span data-swarm-pop className="inline-flex">
+              <span data-swarm-pop data-swarm-beat="0" className="inline-flex">
                 <BrandBadgeMark sizeClass="w-6 h-6" roundedClass="rounded-[4px]" ballClass="w-6 h-6" />
               </span>
-              <span data-swarm-text className="text-[13px] font-semibold tracking-tight text-[#18181B] truncate">
+              <span data-swarm-text data-swarm-beat="0.1" className="text-[13px] font-semibold tracking-tight text-[#18181B] truncate">
                 HackWorkspace
               </span>
             </NavLink>
 
             <div className="flex items-center gap-1 flex-shrink-0">
-              <div data-swarm-pop className="hidden min-[420px]:block">
+              <div data-swarm-quiet data-swarm-beat="0.8" className="hidden min-[420px]:block">
                 <TimezoneIndicator compact />
               </div>
 
               {/* Dual-role Segmented Pill */}
               <div
                 data-swarm-box="purple"
+                data-swarm-beat="0.6"
                 role="group"
                 aria-label="Switch platform role"
                 className="flex items-center bg-[#F4F4F6] p-0.5 rounded-xl gap-0.5"
@@ -207,7 +209,7 @@ export const AppShell: React.FC = () => {
                     : 'text-[#52525B] font-medium'
                     }`}
                 >
-                  <span data-swarm-text>Dev</span>
+                  <span data-swarm-text data-swarm-beat="0.8">Dev</span>
                 </button>
                 <button
                   type="button"
@@ -219,14 +221,15 @@ export const AppShell: React.FC = () => {
                     : 'text-[#52525B] font-medium'
                     }`}
                 >
-                  <span data-swarm-text>Org</span>
+                  <span data-swarm-text data-swarm-beat="0.9">Org</span>
                 </button>
               </div>
 
               {activeRole === 'organizer' ? (
                 <button
                   type="button"
-                  data-swarm-pop
+                  data-swarm-quiet
+                  data-swarm-beat="1.0"
                   onClick={() => setCreateEventModalOpen(true)}
                   aria-label="Publish new event"
                   className="relative w-9 h-9 rounded-xl btn-tactile-primary flex items-center justify-center before:content-[''] before:absolute before:-inset-1"
@@ -236,7 +239,8 @@ export const AppShell: React.FC = () => {
               ) : (
                 <button
                   type="button"
-                  data-swarm-pop
+                  data-swarm-quiet
+                  data-swarm-beat="1.0"
                   onClick={() => setVaultModalOpen(true)}
                   aria-label="Open Reusable Vault"
                   className="relative w-9 h-9 rounded-xl btn-tactile-secondary text-[#18181B] flex items-center justify-center before:content-[''] before:absolute before:-inset-1"
@@ -247,7 +251,8 @@ export const AppShell: React.FC = () => {
 
               <button
                 type="button"
-                data-swarm-pop
+                data-swarm-quiet
+                data-swarm-beat="1.1"
                 onClick={() => setCalendarModalOpen(true)}
                 aria-label="Open Calendar Sync"
                 className="relative w-9 h-9 rounded-xl btn-tactile-secondary text-[#18181B] flex items-center justify-center before:content-[''] before:absolute before:-inset-1"
@@ -269,7 +274,9 @@ export const AppShell: React.FC = () => {
 
         {/* Mobile Fixed Bottom Nav (< 768px) - 4 even flex slots fit cleanly at 320px */}
         <nav
-          data-chrome-swarm
+          data-initial-swarm
+          data-swarm-quiet
+          data-swarm-beat="2.0"
           aria-label="Primary mobile navigation"
           className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl ps-[max(0.375rem,env(safe-area-inset-left))] pe-[max(0.375rem,env(safe-area-inset-right))] pt-1.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-1"
         >
@@ -287,7 +294,7 @@ export const AppShell: React.FC = () => {
               }`;
             const navContent = (
               <>
-                <div data-swarm-pop className="relative">
+                <div className="relative">
                   <Icon
                     aria-hidden="true"
                     className={`w-[18px] h-[18px] ${isActive ? 'text-[#18181B] stroke-[2.1]' : 'text-[#52525B] stroke-[1.75]'
@@ -299,7 +306,7 @@ export const AppShell: React.FC = () => {
                     </span>
                   )}
                 </div>
-                <span data-swarm-text className="text-[11px] leading-tight tracking-tight truncate max-w-full">
+                <span className="text-[11px] leading-tight tracking-tight truncate max-w-full">
                   {item.label}
                 </span>
               </>
