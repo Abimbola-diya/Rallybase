@@ -141,7 +141,7 @@ export const DiscoverPage: React.FC = () => {
   return (
     <div className="space-y-8 sm:space-y-10 min-w-0">
       {/* Page Header & Controls (Shares 6-cursor initial viewport pool with Sidebar + Section 0) */}
-      <div data-initial-swarm className="space-y-4">
+      <div data-initial-swarm className="relative space-y-4">
         <div className="space-y-2">
           <h1 data-swarm-text data-swarm-beat="0.0" className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight">
             Go for everything worth going for.
