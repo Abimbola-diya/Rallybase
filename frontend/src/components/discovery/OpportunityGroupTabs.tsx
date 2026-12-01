@@ -7,6 +7,7 @@ import {
   OPPORTUNITY_GROUP_TABS,
   OpportunityGroupTab,
 } from '../../utils/opportunityGroups';
+import { ScratchpadCounter } from '../ui/ScratchpadCounter';
 
 interface OpportunityGroupTabsProps {
   activeGroup: OpportunityGroupTab;
@@ -90,15 +91,12 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
           >
             <Layers data-swarm-quiet data-swarm-beat="1.92" aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
             <span data-swarm-text data-swarm-beat="1.95">All Groups</span>
-            <span
-              data-swarm-quiet
+            <ScratchpadCounter
+              count={counts.all ?? 0}
+              data-swarm-quiet=""
               data-swarm-beat="2.02"
-              className={`px-1.5 py-0.5 rounded-md text-[11px] font-mono tabular-nums ${
-                activeGroup === 'all' ? 'bg-white/15 text-white' : 'bg-[#DFDFE6] text-[#18181B]'
-              }`}
-            >
-              {counts.all ?? 0}
-            </span>
+              className="w-[22px] h-[27px]"
+            />
           </button>
 
           {activeGroup !== 'all' && (
@@ -152,6 +150,14 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                   }}
                 />
 
+                {/* Top-right Scratchpad Opportunity Counter */}
+                <ScratchpadCounter
+                  count={count}
+                  data-swarm-quiet=""
+                  data-swarm-beat={beat + 0.24}
+                  className="absolute top-3 end-3.5 sm:top-3.5 sm:end-4 z-20 w-[34px] h-[42px]"
+                />
+
                 {/* Left Content */}
                 <div className="relative z-10 flex-1 flex flex-col justify-between min-w-0 py-0.5">
                   <div>
@@ -162,13 +168,6 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                         className="inline-flex items-center justify-center flex-shrink-0 text-white"
                       >
                         <Icon aria-hidden="true" className="w-7 h-7 stroke-[1.75]" />
-                      </span>
-                      <span
-                        data-swarm-quiet
-                        data-swarm-beat={beat + 0.24}
-                        className="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold tabular-nums bg-white/15 text-white"
-                      >
-                        {count}
                       </span>
                       {isActive && (
                         <span className="px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-white text-[#18181B]">
@@ -211,14 +210,14 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                 <div
                   data-swarm-pop
                   data-swarm-beat={beat + 0.18}
-                  className="relative z-10 w-[86px] sm:w-[100px] -mb-4 sm:-mb-5 -me-1 flex-shrink-0 flex items-end justify-center select-none"
+                  className="relative z-10 w-[86px] sm:w-[100px] -mb-4 sm:-mb-5 me-5 sm:me-6 flex-shrink-0 flex items-end justify-center select-none"
                 >
                   {card.avatarSrc ? (
                     <img
                       src={card.avatarSrc}
                       alt=""
                       aria-hidden="true"
-                      className="w-full h-[112px] sm:h-[124px] object-contain object-bottom pointer-events-none transition-transform duration-200 group-hover:scale-[1.04]"
+                      className="w-full h-[106px] sm:h-[116px] object-contain object-bottom pointer-events-none transition-transform duration-200 group-hover:scale-[1.04]"
                     />
                   ) : (
                     <div className="mb-4 sm:mb-5 w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
@@ -289,17 +288,12 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                 }`}
               />
               <span data-swarm-text data-swarm-beat={2.2 + idx * 0.16} className="relative z-10">{tab.label}</span>
-              <span
-                data-swarm-quiet
+              <ScratchpadCounter
+                count={count}
+                data-swarm-quiet=""
                 data-swarm-beat={2.3 + idx * 0.14}
-                className={`relative z-10 px-1.5 py-0.5 rounded-md text-[11px] font-mono tabular-nums ${
-                  isActive
-                    ? 'bg-[#EFE6FF] text-[#3B0764] font-semibold'
-                    : 'bg-[#DFDFE6] text-[#52525B]'
-                }`}
-              >
-                {count}
-              </span>
+                className="relative z-10 w-[22px] h-[27px]"
+              />
             </button>
           );
         })}
