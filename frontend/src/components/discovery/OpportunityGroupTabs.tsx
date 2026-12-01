@@ -66,20 +66,20 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
     const cardKeys: OpportunityGroupTab[] = GROUP_CARDS.map((c) => c.id);
 
     return (
-      <div className="space-y-3 min-w-0">
-        {/* Search bar & Reset filter */}
-        <div className="flex items-center justify-between gap-3 flex-wrap">
+      <div className="space-y-5 sm:space-y-6 pt-3 sm:pt-4 min-w-0">
+        {/* Full-width elongated search bar & Reset filter */}
+        <div className="flex items-center gap-3 w-full">
           <div
             data-swarm-box="tray"
             data-swarm-beat="1.85"
-            className="relative w-full sm:w-80 md:w-96 flex-shrink-0"
+            className="relative flex-1 min-w-0"
           >
             <label htmlFor={`${idPrefix}-search`} className="sr-only">
               Search opportunities
             </label>
             <Search
               aria-hidden="true"
-              className="w-4 h-4 text-[#63636B] absolute start-3.5 top-1/2 -translate-y-1/2 stroke-[1.75] pointer-events-none"
+              className="w-4 h-4 text-[#63636B] absolute start-4 top-1/2 -translate-y-1/2 stroke-[1.75] pointer-events-none"
             />
             <input
               id={`${idPrefix}-search`}
@@ -91,14 +91,14 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
               placeholder="Search hackathons, grants, events..."
               value={searchQuery}
               onChange={(e) => onSearchChange?.(e.target.value)}
-              className="w-full rounded-xl bg-white text-[#18181B] placeholder:text-[#63636B] ps-10 pe-9 py-2 text-base sm:text-[13px] min-h-[38px] [&::-webkit-search-cancel-button]:appearance-none focus-visible:outline-2 focus-visible:outline-[#18181B] focus-visible:outline-offset-2"
+              className="w-full rounded-none bg-white text-[#18181B] placeholder:text-[#63636B] ps-11 pe-10 py-2.5 sm:py-3 text-base sm:text-[13.5px] min-h-[44px] [&::-webkit-search-cancel-button]:appearance-none focus-visible:outline-2 focus-visible:outline-[#18181B] focus-visible:outline-offset-2"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => onSearchChange?.('')}
                 aria-label="Clear search"
-                className="absolute end-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg inline-flex items-center justify-center text-[#63636B] hover:text-[#18181B] hover:bg-[#EFEFF2] transition-colors"
+                className="absolute end-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-none inline-flex items-center justify-center text-[#63636B] hover:text-[#18181B] hover:bg-[#EFEFF2] transition-colors"
               >
                 <X aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
               </button>
@@ -109,7 +109,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
             <button
               type="button"
               onClick={() => onSelectGroup('all')}
-              className="text-xs font-medium text-[#52525B] hover:text-[#18181B] transition-colors"
+              className="text-xs font-medium text-[#52525B] hover:text-[#18181B] whitespace-nowrap transition-colors"
             >
               Reset filter
             </button>
