@@ -7,7 +7,6 @@ import {
   ArrowRight,
   ArrowUp,
   ChevronRight,
-  Search,
   X,
 } from 'lucide-react';
 import { Opportunity } from '../../types';
@@ -15,6 +14,7 @@ import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import { GROUP_CARDS, OpportunityGroupTab } from '../../utils/opportunityGroups';
 import { runSwarmChoreography, type SwarmPhase } from '../swarm/swarmEngine';
 import { SwarmCursorLayer } from '../swarm/SwarmReveal';
+import { BinocularSearchIcon } from './BinocularSearchIcon';
 import { SearchPaletteArtwork } from './SearchPaletteArtwork';
 
 interface DiscoverSearchBarProps {
@@ -329,10 +329,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
             <label htmlFor={id} className="sr-only">
               Search opportunities
             </label>
-            <Search
-              aria-hidden="true"
-              className="w-4 h-4 text-[#52525B] absolute start-4 top-1/2 -translate-y-1/2 stroke-[1.9] pointer-events-none z-10"
-            />
+            <BinocularSearchIcon className="w-11 h-7 sm:w-12 sm:h-[30px] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
             <input
               ref={inputRef}
               id={id}
@@ -350,7 +347,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                 if (e.target.value.trim()) setPaletteSwarmPhase('done');
                 onChange(e.target.value);
               }}
-              className={`relative z-10 w-full rounded-none bg-transparent text-[#18181B] placeholder:text-[#63636B] ps-11 py-2.5 sm:py-3 text-base sm:text-[13.5px] min-h-[44px] [&::-webkit-search-cancel-button]:appearance-none focus-visible:outline-none ${isOpen ? 'pe-20' : value ? 'pe-10' : 'pe-10 sm:pe-28'
+              className={`relative z-10 w-full rounded-none bg-transparent text-[#18181B] placeholder:text-[#63636B] ps-16 sm:ps-[68px] py-2.5 sm:py-3 text-base sm:text-[13.5px] min-h-[44px] [&::-webkit-search-cancel-button]:appearance-none focus-visible:outline-none ${isOpen ? 'pe-20' : value ? 'pe-10' : 'pe-10 sm:pe-28'
                 }`}
             />
 
