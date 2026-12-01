@@ -23,6 +23,7 @@ export interface GroupCardMeta {
  */
 export const GROUP_AVATARS: Partial<Record<OpportunityType, string>> = {
   hackathon: '/avatars/hackathon-avatar.png',
+  event: '/avatars/event-avatar.png',
   grant: '/avatars/grant-avatar.png',
 };
 
