@@ -140,6 +140,18 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                   !isActive && activeGroup !== 'all' ? 'opacity-85 hover:opacity-100' : ''
                 }`}
               >
+                {/* Black horizontal & vertical grid layer behind content and avatar */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 z-0"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(to right, rgba(0, 0, 0, 0.26) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.26) 1px, transparent 1px)',
+                    backgroundSize: '28px 28px',
+                    backgroundPosition: '-1px -1px',
+                  }}
+                />
+
                 {/* Left Content */}
                 <div className="relative z-10 flex-1 flex flex-col justify-between min-w-0 py-0.5">
                   <div>
