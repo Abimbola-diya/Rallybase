@@ -130,9 +130,9 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
       rootEl,
       overlayEl,
       cursorEls: paletteCursorRefs.current,
-      beatStep: 0.28,
-      startDelay: 0.02,
-      maxCursors: 6,
+      beatStep: 0.34,
+      startDelay: 0.03,
+      maxCursors: 4,
       onComplete: () => {
         if (!cancelled) {
           setPaletteSwarmPhase('done');
@@ -313,6 +313,8 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
               aria-hidden="true"
               data-swarm-box="card"
               data-swarm-beat="0"
+              data-swarm-shade="#D6DAE5"
+              data-swarm-hold="0.5"
               className="pointer-events-none absolute inset-0 rounded-2xl bg-[#FEFEFE] border-[3px] border-black"
             />
           )}
@@ -410,7 +412,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                   const isHighlighted = highlightedIdx === idx;
                   const isSelectedScope = activeGroup === opt.id;
                   const count = counts?.[opt.id];
-                  const cardBeat = 0.18 + idx * 0.14;
+                  const cardBeat = 0.9 + idx * 0.28;
 
                   return (
                     <button
@@ -420,6 +422,8 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                       aria-selected={isSelectedScope}
                       data-swarm-box="card"
                       data-swarm-beat={cardBeat}
+                      data-swarm-shade="#CFD3DF"
+                      data-swarm-hold="0.58"
                       onMouseEnter={() => setHighlightedIdx(idx)}
                       onClick={() => handleSelectScope(opt.id)}
                       className={`w-full flex-1 min-h-[68px] sm:min-h-[74px] flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl border-2 text-start transition-colors duration-150 ${isHighlighted
@@ -430,7 +434,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                       <span className="flex items-center gap-3.5 min-w-0">
                         <span
                           data-swarm-media
-                          data-swarm-beat={cardBeat + 0.1}
+                          data-swarm-beat={cardBeat + 0.44}
                           className="w-10 h-10 flex items-center justify-center shrink-0"
                         >
                           <svg
@@ -446,7 +450,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                         <span className="min-w-0 space-y-0.5">
                           <span
                             data-swarm-text
-                            data-swarm-beat={cardBeat + 0.16}
+                            data-swarm-beat={cardBeat + 0.54}
                             className="block text-[14px] font-semibold text-[#18181B] truncate"
                           >
                             {opt.label}
@@ -454,7 +458,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                           {typeof count === 'number' && (
                             <span
                               data-swarm-quiet
-                              data-swarm-beat={cardBeat + 0.26}
+                              data-swarm-beat={cardBeat + 0.7}
                               className="block text-[11.5px] text-[#71717A] leading-tight"
                             >
                               {count} {count === 1 ? 'listing' : 'listings'}
@@ -463,7 +467,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                         </span>
                       </span>
 
-                      <span data-swarm-quiet data-swarm-beat={cardBeat + 0.26} className="shrink-0">
+                      <span data-swarm-quiet data-swarm-beat={cardBeat + 0.7} className="shrink-0">
                         <ChevronRight
                           aria-hidden="true"
                           className={`w-4 h-4 rtl:-scale-x-100 transition-transform duration-150 ${isHighlighted ? 'text-[#18181B] translate-x-0.5' : 'text-[#A1A1AA]'
@@ -563,13 +567,15 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                   <>
                     <div
                       data-swarm-box="card"
-                      data-swarm-beat="0.22"
+                      data-swarm-beat="1.02"
+                      data-swarm-shade="#CFD3DF"
+                      data-swarm-hold="0.58"
                       className="bg-white border-2 border-[#E4E4E7] rounded-xl p-4 sm:p-5 flex items-center gap-4"
                     >
                       <span
                         aria-hidden="true"
                         data-swarm-media
-                        data-swarm-beat="0.34"
+                        data-swarm-beat="1.44"
                         className="w-12 h-12 flex items-center justify-center shrink-0"
                       >
                         <svg
@@ -650,9 +656,9 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                         </svg>
                       </span>
                       <p
-                        data-swarm-quiet
-                        data-swarm-beat="0.46"
-                        className="text-[13px] text-[#3F3F46] leading-relaxed"
+                        data-swarm-text
+                        data-swarm-beat="1.56"
+                        className="flex-1 min-w-0 text-[13px] text-[#3F3F46] leading-relaxed"
                       >
                         Search throughout <span className="font-semibold text-[#18181B]">Rally</span> using the search field above, or choose a specific filter from the left.
                       </p>
@@ -660,13 +666,15 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
 
                     <div
                       data-swarm-box="card"
-                      data-swarm-beat="0.36"
+                      data-swarm-beat="1.3"
+                      data-swarm-shade="#CFD3DF"
+                      data-swarm-hold="0.58"
                       className="bg-white border-2 border-[#E4E4E7] rounded-xl p-4 sm:p-5 flex items-center gap-4"
                     >
                       <div
                         aria-hidden="true"
                         data-swarm-media
-                        data-swarm-beat="0.48"
+                        data-swarm-beat="1.72"
                         className="flex flex-col items-center gap-1.5 shrink-0"
                       >
                         <span className="w-8 h-8 rounded-lg bg-white border-2 border-black text-[#18181B] shadow-[0_2px_0_0_#000] flex items-center justify-center">
@@ -685,9 +693,9 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                         </div>
                       </div>
                       <p
-                        data-swarm-quiet
-                        data-swarm-beat="0.58"
-                        className="text-[13px] text-[#3F3F46] leading-relaxed"
+                        data-swarm-text
+                        data-swarm-beat="1.84"
+                        className="flex-1 min-w-0 text-[13px] text-[#3F3F46] leading-relaxed"
                       >
                         Navigate the options using the arrow keys, or press{' '}
                         <span className="font-semibold text-[#18181B]">Enter</span> to select a category filter.
@@ -701,7 +709,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
               <div
                 aria-hidden="true"
                 data-swarm-media
-                data-swarm-beat="0.3"
+                data-swarm-beat="1.34"
                 className="hidden md:block pointer-events-none select-none absolute -top-5 -bottom-[21px] -end-[21px] w-[300px] lg:w-[355px] z-0 rounded-ee-[13px] overflow-hidden"
               >
                 <SearchPaletteArtwork layer="backdrop" className="w-full h-full rtl:-scale-x-100" />
@@ -712,7 +720,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
               >
                 <SearchPaletteArtwork
                   layer="avatar"
-                  avatarSwarmBeat={0.58}
+                  avatarSwarmBeat={2.08}
                   className="w-full h-full rtl:-scale-x-100"
                 />
               </div>
@@ -723,7 +731,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
             <SwarmCursorLayer
               cursorRefs={paletteCursorRefs}
               overlayRef={paletteOverlayRef}
-              count={6}
+              count={4}
             />
           )}
         </div>

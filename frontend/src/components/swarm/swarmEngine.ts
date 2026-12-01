@@ -86,6 +86,8 @@ interface TaskSpec {
   kind: 'box' | 'media' | 'text' | 'pop' | 'line' | 'quiet';
   boxStyle: 'card' | 'btn' | 'tray' | 'chip';
   finalBg: string;
+  shadeBg: string;
+  shadeHold: number;
   initialInlineBg: string;
   beat: number;
   seed: number;
@@ -102,6 +104,15 @@ interface TaskSpec {
   parentGateEl?: HTMLElement | null;
   /** Optional paired leading icon revealed cleanly when the cursor arrives on this row. */
   rowIconEl?: HTMLElement | null;
+}
+
+function isDarkCssColor(cssBg: string): boolean {
+  const m = cssBg.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([\d.]+))?\s*\)/i);
+  if (!m) return false;
+  const alpha = m[4] !== undefined ? parseFloat(m[4]) : 1;
+  if (alpha < 0.05) return false;
+  const lum = 0.299 * Number(m[1]) + 0.587 * Number(m[2]) + 0.114 * Number(m[3]);
+  return lum < 205;
 }
 
 interface LiveBox {
@@ -515,6 +526,10 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
 
     const initialInlineBg = el.style.backgroundColor || '';
     const finalBg = kind === 'box' ? window.getComputedStyle(el).backgroundColor : '';
+    const shadeBg = el.getAttribute('data-swarm-shade') || '#E6E7EC';
+    const holdAttr = el.getAttribute('data-swarm-hold');
+    const parsedHold = holdAttr !== null ? parseFloat(holdAttr) : NaN;
+    const shadeHold = Number.isFinite(parsedHold) ? parsedHold : 0.38;
 
     let dur = 0.34;
     if (kind === 'box') {
@@ -561,6 +576,8 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
       kind,
       boxStyle,
       finalBg,
+      shadeBg,
+      shadeHold,
       initialInlineBg,
       beat,
       seed,
@@ -596,8 +613,8 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     } else if (t.kind === 'quiet') {
       gsap.set(t.el, { opacity: 0, y: 4 });
     } else if (t.kind === 'box') {
-      // Every box (card, button, well tray, tag chip) builds cleanly through Soft Grey (#E6E7EC)
-      gsap.set(t.el, { opacity: 0, backgroundColor: '#E6E7EC' });
+      // Every box (card, button, well tray, tag chip) builds cleanly through Soft Grey / custom shade
+      gsap.set(t.el, { opacity: 0, backgroundColor: t.shadeBg });
     } else {
       gsap.set(t.el, { opacity: 0 });
     }
@@ -940,14 +957,14 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         tl.to(marquee, { opacity: 0, duration: 0.2, ease: 'power1.out' }, surfaceT + 0.04);
         tl.call(() => readyGateEls.add(task.el), [], surfaceT + 0.04);
 
-        const isColoredCard =
+        const isDarkCard =
           task.boxStyle === 'card' &&
           task.finalBg &&
-          task.finalBg !== 'rgb(255, 255, 255)' &&
-          task.finalBg !== 'rgba(0, 0, 0, 0)';
+          isDarkCssColor(task.finalBg);
 
-        // Non-white cards, buttons, trays, and chips resolve into their real CSS surface right before text streams
-        if ((task.boxStyle !== 'card' || isColoredCard) && task.finalBg) {
+        // Dark saturated cards, buttons, trays, and chips resolve into their real CSS surface right before text streams;
+        // white and light pastel cards remain in their staging shade until children finish drawing.
+        if ((task.boxStyle !== 'card' || isDarkCard) && task.finalBg) {
           tl.to(
             task.el,
             {
@@ -961,7 +978,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
             },
             surfaceT + 0.06
           );
-          if (isColoredCard) {
+          if (isDarkCard) {
             tl.call(() => resolvedCardEls.add(task.el), [], surfaceT + 0.06);
           }
         }
@@ -1342,12 +1359,13 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
       recordChildEnd(task.parentGateEl, qStart + task.dur * 0.7);
     });
 
-    // 3. Resolve cards visible in this wave from Soft Grey (#E6E7EC) -> Crisp White (#FFFFFF)
+    // 3. Resolve white/light cards cleanly after their staging shade holds & children finish
     waveTargets.forEach((task) => {
       if (task.kind === 'box' && task.boxStyle === 'card' && !resolvedCardEls.has(task.el)) {
+        const extraChildHold = task.shadeHold > 0.38 ? 0.14 : 0;
         const finishT = Math.max(
-          (parentSurfaceReadyT.get(task.el) ?? task.startT) + 0.38,
-          cardMaxChildEndT.get(task.el) ?? task.startT + 0.65
+          (parentSurfaceReadyT.get(task.el) ?? task.startT) + task.shadeHold,
+          (cardMaxChildEndT.get(task.el) ?? task.startT + 0.65) + extraChildHold
         );
         tl.to(
           task.el,
