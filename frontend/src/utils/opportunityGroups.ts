@@ -25,6 +25,7 @@ export const GROUP_AVATARS: Partial<Record<OpportunityType, string>> = {
   hackathon: '/avatars/hackathon-avatar.png',
   event: '/avatars/event-avatar.png',
   grant: '/avatars/grant-avatar.png',
+  venture_hub: '/avatars/venture-hub-avatar.png',
 };
 
 export const OPPORTUNITY_GROUP_TABS: GroupTabMeta[] = [
