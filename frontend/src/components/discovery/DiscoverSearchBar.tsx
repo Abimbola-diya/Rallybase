@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { useReducedMotion } from 'framer-motion';
 import {
   ArrowDown,
   ArrowLeft,
@@ -13,6 +13,8 @@ import {
 import { Opportunity } from '../../types';
 import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import { GROUP_CARDS, OpportunityGroupTab } from '../../utils/opportunityGroups';
+import { runSwarmChoreography, type SwarmPhase } from '../swarm/swarmEngine';
+import { SwarmCursorLayer } from '../swarm/SwarmReveal';
 import { SearchPaletteArtwork } from './SearchPaletteArtwork';
 
 interface DiscoverSearchBarProps {
@@ -31,6 +33,7 @@ interface ScopeVectorIcon {
   d: string;
   fill: string;
   sizeClass: string;
+  highlightBgClass: string;
 }
 
 const SCOPE_VECTOR_ICONS: Partial<Record<OpportunityGroupTab, ScopeVectorIcon>> = {
@@ -39,18 +42,21 @@ const SCOPE_VECTOR_ICONS: Partial<Record<OpportunityGroupTab, ScopeVectorIcon>> 
     d: 'M59.5488 35.4702C59.5721 35.4669 59.5953 35.4637 59.6185 35.4605C66.7514 34.8362 65.4075 43.6644 69.0497 46.5508C73.2502 49.6936 77.2742 44.9404 81.4277 44.3963C84.0515 44.0525 86.4125 45.993 87.0586 48.4213C88.1939 52.6653 83.5759 56.0451 84.0719 60.109C84.9161 67.0262 95.5147 63.7336 96.0782 70.7285C96.1765 71.9485 96.0528 73.0113 95.4476 74.1087C93.3499 77.9133 87.8992 76.8971 85.2613 80.0192C80.68 85.4616 90.562 90.9314 86.0997 96.3034C85.4247 97.1285 84.5308 97.7466 83.5207 98.0871C79.3809 99.4396 75.7784 95.0605 71.9271 95.1673C71.2336 95.2136 70.6582 95.5375 70.0376 95.7944C65.1484 97.8185 67.258 106.787 60.9586 107.373C60.5309 107.38 59.6057 107.412 59.2276 107.339C53.3003 106.185 55.205 99.0147 51.3008 96.2169C47.1256 93.2248 43.7986 97.5868 39.6875 98.2233C38.1846 98.456 36.7181 98.279 35.4575 97.3918C34.6262 96.7978 33.9772 95.9836 33.5835 95.0409C31.7405 90.6393 36.8988 87.1048 36.4004 82.7848C35.6033 75.877 25.5052 79.0225 24.4258 72.6308C23.0972 64.7625 32.0215 66.5852 35.3469 62.604C39.6228 57.4844 30.0112 51.6643 34.2929 46.5628C38.9969 40.7577 44.0554 48.2534 49.0247 47.5702C55.7506 46.6454 52.4065 36.5184 59.5488 35.4702Z',
     fill: '#FE894E',
     sizeClass: 'w-9 h-9',
+    highlightBgClass: 'bg-[#FFF2EB]',
   },
   event: {
     viewBox: '0 0 77 44',
     d: 'M36.822 0.00479977C46.7726 -0.151294 56.4058 3.50499 63.7468 10.2241C70.6505 16.6007 75.0111 25.262 76.0218 34.6055C76.3396 37.5518 76.1996 40.1584 76.2944 43.0861L39.4977 43.095L0.0185002 43.0838C0.0228244 40.4024 -0.0777925 36.6115 0.149704 33.9891C0.907497 25.7338 4.42351 17.9743 10.1307 11.9616C17.067 4.56158 26.6825 0.254128 36.822 0.00479977Z',
     fill: '#FBA6FF',
     sizeClass: 'w-8 h-[19px]',
+    highlightBgClass: 'bg-[#FDF0FF]',
   },
   grant: {
     viewBox: '0 0 70 69',
     d: 'M34.7692 0C34.966 0.222943 35.0542 1.52067 35.1039 1.87887C35.2515 2.99001 35.4662 4.09119 35.7464 5.17652C39.2058 18.6941 49.8747 28.323 62.8674 32.5654C64.9863 33.2572 67.1874 33.783 69.245 34.4731C65.1401 34.954 60.7355 36.5299 56.8949 38.0816C54.7215 38.9597 52.5051 40.502 50.5888 41.8259C44.3259 46.1525 39.6574 52.5273 37.0045 59.6313C36.2556 61.5268 35.6523 63.4482 35.1542 65.423C34.9862 66.0894 34.9295 68.0525 34.6504 68.4866C34.002 67.6156 33.3042 64.0429 32.9473 62.7535C28.9429 48.289 17.6052 37.2223 2.65434 34.608C1.87085 34.4711 0.819747 34.4963 0 34.4695C1.58245 33.9278 3.51411 33.6784 5.16202 33.2403C18.3308 29.7394 27.5467 21.7873 32.4281 8.91619C32.8002 7.91749 33.1116 6.89732 33.3605 5.86101C33.6047 4.86482 34.3521 0.512209 34.7692 0Z',
     fill: '#FACC15',
     sizeClass: 'w-8 h-8',
+    highlightBgClass: 'bg-[#FEF8DC]',
   },
 };
 
@@ -93,12 +99,54 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
   const shouldReduceMotion = useReducedMotion();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const paletteRootRef = useRef<HTMLDivElement | null>(null);
+  const paletteOverlayRef = useRef<HTMLDivElement | null>(null);
+  const paletteCursorRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   const [isOpen, setIsOpen] = useState(false);
+  const [paletteSwarmPhase, setPaletteSwarmPhase] = useState<SwarmPhase>(() =>
+    shouldReduceMotion ? 'done' : 'idle'
+  );
   const [highlightedIdx, setHighlightedIdx] = useState(() => {
     const idx = SCOPE_OPTIONS.findIndex((o) => o.id === activeGroup);
     return idx >= 0 ? idx : 0;
   });
+
+  const closePalette = () => {
+    setIsOpen(false);
+    setPaletteSwarmPhase(shouldReduceMotion ? 'done' : 'idle');
+  };
+
+  useLayoutEffect(() => {
+    if (!isOpen || shouldReduceMotion) return;
+    if ((inputRef.current?.value ?? '').trim().length > 0) return;
+
+    const rootEl = paletteRootRef.current;
+    const overlayEl = paletteOverlayRef.current;
+    if (!rootEl || !overlayEl) return;
+
+    let cancelled = false;
+    const teardown = runSwarmChoreography({
+      rootEl,
+      overlayEl,
+      cursorEls: paletteCursorRefs.current,
+      beatStep: 0.28,
+      startDelay: 0.02,
+      maxCursors: 6,
+      onComplete: () => {
+        if (!cancelled) {
+          setPaletteSwarmPhase('done');
+        }
+      },
+    });
+
+    setPaletteSwarmPhase('animating');
+
+    return () => {
+      cancelled = true;
+      teardown();
+    };
+  }, [isOpen, shouldReduceMotion]);
 
   useEffect(() => {
     const handleGlobalShortcut = (e: KeyboardEvent) => {
@@ -121,12 +169,13 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
     const handleOutsideMouseDown = (e: MouseEvent) => {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
         setIsOpen(false);
+        setPaletteSwarmPhase(shouldReduceMotion ? 'done' : 'idle');
       }
     };
 
     document.addEventListener('mousedown', handleOutsideMouseDown);
     return () => document.removeEventListener('mousedown', handleOutsideMouseDown);
-  }, [isOpen]);
+  }, [isOpen, shouldReduceMotion]);
 
   const trimmedQuery = value.trim().toLowerCase();
 
@@ -158,6 +207,9 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
 
   const handleOpen = () => {
     setIsOpen(true);
+    if (shouldReduceMotion || value.trim().length > 0) {
+      setPaletteSwarmPhase('done');
+    }
     const idx = SCOPE_OPTIONS.findIndex((o) => o.id === activeGroup);
     setHighlightedIdx(idx >= 0 ? idx : 0);
   };
@@ -166,7 +218,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
     const nextGroup = activeGroup === scopeId && !trimmedQuery ? 'all' : scopeId;
     onSelectGroup?.(nextGroup);
     if (!trimmedQuery) {
-      setIsOpen(false);
+      closePalette();
     } else {
       inputRef.current?.focus();
     }
@@ -183,7 +235,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
 
     if (e.key === 'Escape') {
       e.preventDefault();
-      setIsOpen(false);
+      closePalette();
       inputRef.current?.blur();
       return;
     }
@@ -208,7 +260,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
       ) {
         e.preventDefault();
         const firstMatch = matchingOpportunities[0];
-        setIsOpen(false);
+        closePalette();
         navigate(`/opportunities/${firstMatch.slug}`);
         return;
       }
@@ -228,7 +280,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
       {isOpen && (
         <div
           aria-hidden="true"
-          onClick={() => setIsOpen(false)}
+          onClick={closePalette}
           className="fixed inset-0 z-30 bg-[#090319]/10 backdrop-blur-[1px]"
         />
       )}
@@ -239,7 +291,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
         onBlurCapture={(e) => {
           const nextTarget = e.relatedTarget as Node | null;
           if (nextTarget && !wrapperRef.current?.contains(nextTarget)) {
-            setIsOpen(false);
+            closePalette();
           }
         }}
         className={`flex-1 min-w-0 ${isOpen ? 'static z-40' : 'relative z-10'}`}
@@ -248,16 +300,27 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
         {isOpen && <div aria-hidden="true" className="h-[49px]" />}
 
         <div
+          ref={isOpen ? paletteRootRef : undefined}
+          data-swarm-phase={isOpen ? paletteSwarmPhase : undefined}
           className={
             isOpen
-              ? 'absolute -top-3 -inset-x-2 sm:-top-5 sm:-inset-x-4 z-40 bg-[#FEFEFE] border-[3px] border-black rounded-2xl p-4 sm:p-6 shadow-[0_24px_56px_-12px_rgba(9,3,25,0.18)] overflow-hidden'
+              ? 'absolute -top-3 -inset-x-2 sm:-top-5 sm:-inset-x-4 z-40 rounded-2xl p-4 sm:p-6 shadow-[0_24px_56px_-12px_rgba(9,3,25,0.18)]'
               : 'relative w-full'
           }
         >
+          {isOpen && (
+            <div
+              aria-hidden="true"
+              data-swarm-box="card"
+              data-swarm-beat="0"
+              className="pointer-events-none absolute inset-0 rounded-2xl bg-[#FEFEFE] border-[3px] border-black"
+            />
+          )}
+
           {/* Persistent full-width sharp-cornered search bar */}
           <div
-            data-swarm-box="tray"
-            data-swarm-beat="1.85"
+            data-swarm-box={isOpen ? undefined : 'tray'}
+            data-swarm-beat={isOpen ? undefined : '1.85'}
             className={`relative z-10 w-full bg-white border-[2.5px] border-black rounded-none overflow-hidden transition-colors duration-150 focus-within:bg-[#FAFAFC] ${isOpen ? '!opacity-100' : ''
               }`}
           >
@@ -282,6 +345,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
               onClick={handleOpen}
               onChange={(e) => {
                 if (!isOpen) setIsOpen(true);
+                if (e.target.value.trim()) setPaletteSwarmPhase('done');
                 onChange(e.target.value);
               }}
               className={`relative z-10 w-full rounded-none bg-transparent text-[#18181B] placeholder:text-[#63636B] ps-11 py-2.5 sm:py-3 text-base sm:text-[13.5px] min-h-[44px] [&::-webkit-search-cancel-button]:appearance-none focus-visible:outline-none ${isOpen ? 'pe-20' : value ? 'pe-10' : 'pe-10 sm:pe-28'
@@ -322,7 +386,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    setIsOpen(false);
+                    closePalette();
                     inputRef.current?.blur();
                   }}
                   className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#52525B] bg-[#F4F4F6] border border-[#D4D4D8] rounded hover:text-[#18181B] hover:border-black transition-colors"
@@ -335,12 +399,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
 
           {/* Spacious Expanded Light Body */}
           {isOpen && (
-            <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-              className="relative mt-4 sm:mt-5 flex flex-col md:flex-row items-stretch gap-4 sm:gap-6 min-h-[252px]"
-            >
+            <div className="relative mt-4 sm:mt-5 flex flex-col md:flex-row items-stretch gap-4 sm:gap-6 min-h-[252px]">
               {/* Left Column: 3 Spacious Category Buttons */}
               <div
                 role="listbox"
@@ -351,6 +410,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                   const isHighlighted = highlightedIdx === idx;
                   const isSelectedScope = activeGroup === opt.id;
                   const count = counts?.[opt.id];
+                  const cardBeat = 0.18 + idx * 0.14;
 
                   return (
                     <button
@@ -358,15 +418,21 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                       type="button"
                       role="option"
                       aria-selected={isSelectedScope}
+                      data-swarm-box="card"
+                      data-swarm-beat={cardBeat}
                       onMouseEnter={() => setHighlightedIdx(idx)}
                       onClick={() => handleSelectScope(opt.id)}
                       className={`w-full flex-1 min-h-[68px] sm:min-h-[74px] flex items-center justify-between gap-3 px-4 py-3.5 rounded-xl border-2 text-start transition-colors duration-150 ${isHighlighted
-                        ? 'bg-[#F5F0FF] border-black text-[#18181B]'
+                        ? `${opt.vectorIcon.highlightBgClass} border-black text-[#18181B]`
                         : 'bg-white border-[#E4E4E7] text-[#3F3F46] hover:border-[#A1A1AA] hover:bg-[#FAFAFC]'
                         }`}
                     >
                       <span className="flex items-center gap-3.5 min-w-0">
-                        <span className="w-10 h-10 flex items-center justify-center shrink-0">
+                        <span
+                          data-swarm-media
+                          data-swarm-beat={cardBeat + 0.1}
+                          className="w-10 h-10 flex items-center justify-center shrink-0"
+                        >
                           <svg
                             viewBox={opt.vectorIcon.viewBox}
                             fill="none"
@@ -378,22 +444,32 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                           </svg>
                         </span>
                         <span className="min-w-0 space-y-0.5">
-                          <span className="block text-[14px] font-semibold text-[#18181B] truncate">
+                          <span
+                            data-swarm-text
+                            data-swarm-beat={cardBeat + 0.16}
+                            className="block text-[14px] font-semibold text-[#18181B] truncate"
+                          >
                             {opt.label}
                           </span>
                           {typeof count === 'number' && (
-                            <span className="block text-[11.5px] text-[#71717A] leading-tight">
+                            <span
+                              data-swarm-quiet
+                              data-swarm-beat={cardBeat + 0.26}
+                              className="block text-[11.5px] text-[#71717A] leading-tight"
+                            >
                               {count} {count === 1 ? 'listing' : 'listings'}
                             </span>
                           )}
                         </span>
                       </span>
 
-                      <ChevronRight
-                        aria-hidden="true"
-                        className={`w-4 h-4 shrink-0 rtl:-scale-x-100 transition-transform duration-150 ${isHighlighted ? 'text-[#18181B] translate-x-0.5' : 'text-[#A1A1AA]'
-                          }`}
-                      />
+                      <span data-swarm-quiet data-swarm-beat={cardBeat + 0.26} className="shrink-0">
+                        <ChevronRight
+                          aria-hidden="true"
+                          className={`w-4 h-4 rtl:-scale-x-100 transition-transform duration-150 ${isHighlighted ? 'text-[#18181B] translate-x-0.5' : 'text-[#A1A1AA]'
+                            }`}
+                        />
+                      </span>
                     </button>
                   );
                 })}
@@ -485,9 +561,15 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                   </>
                 ) : (
                   <>
-                    <div className="bg-white border-2 border-[#E4E4E7] rounded-xl p-4 sm:p-5 flex items-center gap-4">
+                    <div
+                      data-swarm-box="card"
+                      data-swarm-beat="0.22"
+                      className="bg-white border-2 border-[#E4E4E7] rounded-xl p-4 sm:p-5 flex items-center gap-4"
+                    >
                       <span
                         aria-hidden="true"
+                        data-swarm-media
+                        data-swarm-beat="0.34"
                         className="w-12 h-12 flex items-center justify-center shrink-0"
                       >
                         <svg
@@ -567,13 +649,26 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                           />
                         </svg>
                       </span>
-                      <p className="text-[13px] text-[#3F3F46] leading-relaxed">
+                      <p
+                        data-swarm-quiet
+                        data-swarm-beat="0.46"
+                        className="text-[13px] text-[#3F3F46] leading-relaxed"
+                      >
                         Search throughout <span className="font-semibold text-[#18181B]">Rally</span> using the search field above, or choose a specific filter from the left.
                       </p>
                     </div>
 
-                    <div className="bg-white border-2 border-[#E4E4E7] rounded-xl p-4 sm:p-5 flex items-center gap-4">
-                      <div aria-hidden="true" className="flex flex-col items-center gap-1.5 shrink-0">
+                    <div
+                      data-swarm-box="card"
+                      data-swarm-beat="0.36"
+                      className="bg-white border-2 border-[#E4E4E7] rounded-xl p-4 sm:p-5 flex items-center gap-4"
+                    >
+                      <div
+                        aria-hidden="true"
+                        data-swarm-media
+                        data-swarm-beat="0.48"
+                        className="flex flex-col items-center gap-1.5 shrink-0"
+                      >
                         <span className="w-8 h-8 rounded-lg bg-white border-2 border-black text-[#18181B] shadow-[0_2px_0_0_#000] flex items-center justify-center">
                           <ArrowUp className="w-3.5 h-3.5 stroke-[2.2]" />
                         </span>
@@ -589,7 +684,11 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                           </span>
                         </div>
                       </div>
-                      <p className="text-[13px] text-[#3F3F46] leading-relaxed">
+                      <p
+                        data-swarm-quiet
+                        data-swarm-beat="0.58"
+                        className="text-[13px] text-[#3F3F46] leading-relaxed"
+                      >
                         Navigate the options using the arrow keys, or press{' '}
                         <span className="font-semibold text-[#18181B]">Enter</span> to select a category filter.
                       </p>
@@ -601,17 +700,31 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
               {/* Right Edge Illustration Backdrop (behind cards) + Cartoon Avatar (atop card) */}
               <div
                 aria-hidden="true"
-                className="hidden md:block pointer-events-none select-none absolute -top-5 -bottom-6 -end-6 w-[300px] lg:w-[355px] z-0 overflow-hidden"
+                data-swarm-media
+                data-swarm-beat="0.3"
+                className="hidden md:block pointer-events-none select-none absolute -top-5 -bottom-[21px] -end-[21px] w-[300px] lg:w-[355px] z-0 rounded-ee-[13px] overflow-hidden"
               >
                 <SearchPaletteArtwork layer="backdrop" className="w-full h-full rtl:-scale-x-100" />
               </div>
               <div
                 aria-hidden="true"
-                className="hidden md:block pointer-events-none select-none absolute -top-5 -bottom-6 -end-6 w-[300px] lg:w-[355px] z-20 overflow-hidden"
+                className="hidden md:block pointer-events-none select-none absolute -top-5 -bottom-[21px] -end-[21px] w-[300px] lg:w-[355px] z-20 rounded-ee-[13px] overflow-hidden"
               >
-                <SearchPaletteArtwork layer="avatar" className="w-full h-full rtl:-scale-x-100" />
+                <SearchPaletteArtwork
+                  layer="avatar"
+                  avatarSwarmBeat={0.58}
+                  className="w-full h-full rtl:-scale-x-100"
+                />
               </div>
-            </motion.div>
+            </div>
+          )}
+
+          {isOpen && paletteSwarmPhase !== 'done' && (
+            <SwarmCursorLayer
+              cursorRefs={paletteCursorRefs}
+              overlayRef={paletteOverlayRef}
+              count={6}
+            />
           )}
         </div>
       </div>
