@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Layers } from 'lucide-react';
+import { ArrowRight, Layers, Search, X } from 'lucide-react';
 import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import {
   GROUP_CARDS,
@@ -16,6 +16,8 @@ interface OpportunityGroupTabsProps {
   idPrefix?: string;
   layoutId?: string;
   variant?: 'cards' | 'tabs';
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
 }
 
 /**
@@ -29,6 +31,8 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
   idPrefix = 'group',
   layoutId = 'opportunity-group-active-pill',
   variant = 'tabs',
+  searchQuery = '',
+  onSearchChange,
 }) => {
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const shouldReduceMotion = useReducedMotion();
@@ -59,45 +63,47 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
   };
 
   if (variant === 'cards') {
-    const cardKeys: OpportunityGroupTab[] = ['all', ...GROUP_CARDS.map((c) => c.id)];
+    const cardKeys: OpportunityGroupTab[] = GROUP_CARDS.map((c) => c.id);
 
     return (
       <div className="space-y-3 min-w-0">
-        {/* All Groups toggle chip */}
-        <div
-          role="tablist"
-          aria-label="Opportunity groups"
-          className="flex items-center justify-between gap-3 flex-wrap"
-        >
-          <button
-            ref={(el) => {
-              tabRefs.current.all = el;
-            }}
-            type="button"
-            role="tab"
-            id={`${idPrefix}-tab-all`}
-            aria-selected={activeGroup === 'all'}
-            aria-controls={`${idPrefix}-panel`}
-            tabIndex={activeGroup === 'all' ? 0 : -1}
-            onKeyDown={(e) => handleKeyDown(e, 0, cardKeys)}
-            onClick={() => onSelectGroup('all')}
-            data-swarm-box="btn"
+        {/* Search bar & Reset filter */}
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div
+            data-swarm-box="tray"
             data-swarm-beat="1.85"
-            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs transition-colors duration-150 active:scale-[0.96] min-h-[34px] ${
-              activeGroup === 'all'
-                ? 'bg-[#18181B] text-white font-semibold'
-                : 'bg-[#EAEAEF] text-[#52525B] hover:text-[#18181B] font-medium'
-            }`}
+            className="relative w-full sm:w-80 md:w-96 flex-shrink-0"
           >
-            <Layers data-swarm-quiet data-swarm-beat="1.92" aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
-            <span data-swarm-text data-swarm-beat="1.95">All Groups</span>
-            <ScratchpadCounter
-              count={counts.all ?? 0}
-              data-swarm-quiet=""
-              data-swarm-beat="2.02"
-              className="w-[22px] h-[27px]"
+            <label htmlFor={`${idPrefix}-search`} className="sr-only">
+              Search opportunities
+            </label>
+            <Search
+              aria-hidden="true"
+              className="w-4 h-4 text-[#63636B] absolute start-3.5 top-1/2 -translate-y-1/2 stroke-[1.75] pointer-events-none"
             />
-          </button>
+            <input
+              id={`${idPrefix}-search`}
+              type="search"
+              enterKeyHint="search"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder="Search hackathons, grants, events..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange?.(e.target.value)}
+              className="w-full rounded-xl bg-white text-[#18181B] placeholder:text-[#63636B] ps-10 pe-9 py-2 text-base sm:text-[13px] min-h-[38px] [&::-webkit-search-cancel-button]:appearance-none focus-visible:outline-2 focus-visible:outline-[#18181B] focus-visible:outline-offset-2"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => onSearchChange?.('')}
+                aria-label="Clear search"
+                className="absolute end-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg inline-flex items-center justify-center text-[#63636B] hover:text-[#18181B] hover:bg-[#EFEFF2] transition-colors"
+              >
+                <X aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
+              </button>
+            )}
+          </div>
 
           {activeGroup !== 'all' && (
             <button
@@ -111,7 +117,11 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
         </div>
 
         {/* 2x2 Avatar-paired Category Bento Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+        <div
+          role="tablist"
+          aria-label="Opportunity groups"
+          className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"
+        >
           {GROUP_CARDS.map((card, idx) => {
             const isActive = activeGroup === card.id;
             const Icon = card.icon;
@@ -129,8 +139,8 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                 id={`${idPrefix}-tab-${card.id}`}
                 aria-selected={isActive}
                 aria-controls={`${idPrefix}-panel`}
-                tabIndex={isActive ? 0 : -1}
-                onKeyDown={(e) => handleKeyDown(e, idx + 1, cardKeys)}
+                tabIndex={isActive || (activeGroup === 'all' && idx === 0) ? 0 : -1}
+                onKeyDown={(e) => handleKeyDown(e, idx, cardKeys)}
                 onClick={() => onSelectGroup(isActive ? 'all' : card.id)}
                 data-swarm-box="card"
                 data-swarm-beat={beat}
