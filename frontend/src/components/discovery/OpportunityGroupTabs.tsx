@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Layers } from 'lucide-react';
 import { CATEGORY_THEMES } from '../../utils/categoryTheme';
+import { Opportunity } from '../../types';
 import {
   GROUP_CARDS,
   OPPORTUNITY_GROUP_TABS,
@@ -19,6 +20,7 @@ interface OpportunityGroupTabsProps {
   variant?: 'cards' | 'tabs';
   searchQuery?: string;
   onSearchChange?: (query: string) => void;
+  opportunities?: Opportunity[];
 }
 
 /**
@@ -34,6 +36,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
   variant = 'tabs',
   searchQuery = '',
   onSearchChange,
+  opportunities = [],
 }) => {
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const shouldReduceMotion = useReducedMotion();
@@ -74,6 +77,10 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
             id={`${idPrefix}-search`}
             value={searchQuery}
             onChange={(q) => onSearchChange?.(q)}
+            activeGroup={activeGroup}
+            onSelectGroup={onSelectGroup}
+            counts={counts}
+            opportunities={opportunities}
           />
 
           {activeGroup !== 'all' && (

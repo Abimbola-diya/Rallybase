@@ -183,6 +183,7 @@ export const DiscoverPage: React.FC = () => {
           variant="cards"
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          opportunities={allOpportunities}
         />
 
         {/* Domain Filter Strip */}
