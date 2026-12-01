@@ -5,11 +5,11 @@ import { ArrowRight } from 'lucide-react';
 import { Opportunity, OpportunityType } from '../types';
 import { CATEGORY_THEMES } from '../utils/categoryTheme';
 import { InterestBoostBar } from '../components/discovery/InterestBoostBar';
+import { OpportunityGroupTabs } from '../components/discovery/OpportunityGroupTabs';
 import {
   computeOpportunityGroupCounts,
   OpportunityGroupTab,
-  OpportunityGroupTabs,
-} from '../components/discovery/OpportunityGroupTabs';
+} from '../utils/opportunityGroups';
 import { OpportunityCard } from '../components/discovery/OpportunityCard';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';

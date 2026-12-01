@@ -3,11 +3,11 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Filter } from 'lucide-react';
 import { OpportunityCard } from '../components/discovery/OpportunityCard';
 import { InterestBoostBar } from '../components/discovery/InterestBoostBar';
+import { OpportunityGroupTabs } from '../components/discovery/OpportunityGroupTabs';
 import {
   computeOpportunityGroupCounts,
   OpportunityGroupTab,
-  OpportunityGroupTabs,
-} from '../components/discovery/OpportunityGroupTabs';
+} from '../utils/opportunityGroups';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 import { OpportunityType } from '../types';
 

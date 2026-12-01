@@ -16,11 +16,11 @@ import { CATEGORY_THEMES } from '../utils/categoryTheme';
 import { getRelativeDeadline } from '../utils/dateUtils';
 import { CreateOpportunityModal } from '../components/organizer/CreateOpportunityModal';
 import { BannerEditorModal } from '../components/organizer/BannerEditorModal';
+import { OpportunityGroupTabs } from '../components/discovery/OpportunityGroupTabs';
 import {
   computeOpportunityGroupCounts,
   OpportunityGroupTab,
-  OpportunityGroupTabs,
-} from '../components/discovery/OpportunityGroupTabs';
+} from '../utils/opportunityGroups';
 import { toast } from 'sonner';
 
 export const OrganizerEventsPage: React.FC = () => {

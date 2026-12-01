@@ -1,82 +1,12 @@
 import React, { useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Layers, Rocket, Trophy, Users, Wallet } from 'lucide-react';
-import { Opportunity, OpportunityType } from '../../types';
+import { ArrowRight, Layers } from 'lucide-react';
 import { CATEGORY_THEMES } from '../../utils/categoryTheme';
-
-export type OpportunityGroupTab = 'all' | OpportunityType;
-
-export function computeOpportunityGroupCounts(
-  opportunities: Opportunity[]
-): Record<OpportunityGroupTab, number> {
-  const counts: Record<OpportunityGroupTab, number> = {
-    all: opportunities.length,
-    hackathon: 0,
-    event: 0,
-    grant: 0,
-    venture_hub: 0,
-  };
-  opportunities.forEach((opp) => {
-    if (counts[opp.type] !== undefined) {
-      counts[opp.type] += 1;
-    }
-  });
-  return counts;
-}
-
-export interface GroupTabMeta {
-  id: OpportunityGroupTab;
-  label: string;
-}
-
-export const OPPORTUNITY_GROUP_TABS: GroupTabMeta[] = [
-  { id: 'all', label: 'All Groups' },
-  { id: 'hackathon', label: 'Hackathons' },
-  { id: 'event', label: 'Tech Events' },
-  { id: 'grant', label: 'Grants' },
-  { id: 'venture_hub', label: 'Venture Hubs' },
-];
-
-interface GroupCardMeta {
-  id: OpportunityType;
-  label: string;
-  description: string;
-  backlayClass: string;
-  icon: typeof Trophy;
-  avatarSrc?: string;
-}
-
-const GROUP_CARDS: GroupCardMeta[] = [
-  {
-    id: 'hackathon',
-    label: 'Hackathons',
-    description: 'Sprint-based buildathons, prototypes and protocol bounties.',
-    backlayClass: 'bg-[#8A0B48]',
-    icon: Trophy,
-    avatarSrc: '/avatars/hackathon-avatar.png',
-  },
-  {
-    id: 'event',
-    label: 'Tech Events',
-    description: 'Demo days, open source summits and developer conferences.',
-    backlayClass: 'bg-[#C2410C]',
-    icon: Users,
-  },
-  {
-    id: 'grant',
-    label: 'Grants',
-    description: 'Non-dilutive micro-grants, public goods funds and bounties.',
-    backlayClass: 'bg-[#065F46]',
-    icon: Wallet,
-  },
-  {
-    id: 'venture_hub',
-    label: 'Venture Hubs',
-    description: 'Tier-1 accelerator cohorts, venture studios and fellowships.',
-    backlayClass: 'bg-[#3730A3]',
-    icon: Rocket,
-  },
-];
+import {
+  GROUP_CARDS,
+  OPPORTUNITY_GROUP_TABS,
+  OpportunityGroupTab,
+} from '../../utils/opportunityGroups';
 
 interface OpportunityGroupTabsProps {
   activeGroup: OpportunityGroupTab;
@@ -206,7 +136,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                 onClick={() => onSelectGroup(isActive ? 'all' : card.id)}
                 data-swarm-box="card"
                 data-swarm-beat={beat}
-                className={`group relative overflow-hidden rounded-2xl border-[4px] border-black p-4 sm:p-5 flex items-stretch justify-between gap-3 text-start text-white transition-[transform,filter,opacity] duration-150 hover:brightness-[1.06] active:scale-[0.99] min-w-0 min-h-[138px] ${card.backlayClass} ${
+                className={`group relative overflow-hidden rounded-2xl border-[3px] border-black p-4 sm:p-5 flex items-stretch justify-between gap-3 text-start text-white transition-[transform,filter,opacity] duration-150 hover:brightness-[1.06] active:scale-[0.99] min-w-0 min-h-[138px] ${card.backlayClass} ${
                   !isActive && activeGroup !== 'all' ? 'opacity-85 hover:opacity-100' : ''
                 }`}
               >
