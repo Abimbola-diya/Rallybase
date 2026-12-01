@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Layers, Search, X } from 'lucide-react';
+import { ArrowRight, Layers } from 'lucide-react';
 import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import {
   GROUP_CARDS,
@@ -8,6 +8,7 @@ import {
   OpportunityGroupTab,
 } from '../../utils/opportunityGroups';
 import { ScratchpadCounter } from '../ui/ScratchpadCounter';
+import { DiscoverSearchBar } from './DiscoverSearchBar';
 
 interface OpportunityGroupTabsProps {
   activeGroup: OpportunityGroupTab;
@@ -69,41 +70,11 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
       <div className="space-y-5 sm:space-y-6 pt-3 sm:pt-4 min-w-0">
         {/* Full-width elongated search bar & Reset filter */}
         <div className="flex items-center gap-3 w-full">
-          <div
-            data-swarm-box="tray"
-            data-swarm-beat="1.85"
-            className="relative flex-1 min-w-0"
-          >
-            <label htmlFor={`${idPrefix}-search`} className="sr-only">
-              Search opportunities
-            </label>
-            <Search
-              aria-hidden="true"
-              className="w-4 h-4 text-[#63636B] absolute start-4 top-1/2 -translate-y-1/2 stroke-[1.75] pointer-events-none"
-            />
-            <input
-              id={`${idPrefix}-search`}
-              type="search"
-              enterKeyHint="search"
-              autoCapitalize="none"
-              autoCorrect="off"
-              spellCheck={false}
-              placeholder="Search hackathons, grants, events..."
-              value={searchQuery}
-              onChange={(e) => onSearchChange?.(e.target.value)}
-              className="w-full rounded-none bg-white text-[#18181B] placeholder:text-[#63636B] ps-11 pe-10 py-2.5 sm:py-3 text-base sm:text-[13.5px] min-h-[44px] [&::-webkit-search-cancel-button]:appearance-none focus-visible:outline-2 focus-visible:outline-[#18181B] focus-visible:outline-offset-2"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => onSearchChange?.('')}
-                aria-label="Clear search"
-                className="absolute end-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-none inline-flex items-center justify-center text-[#63636B] hover:text-[#18181B] hover:bg-[#EFEFF2] transition-colors"
-              >
-                <X aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
-              </button>
-            )}
-          </div>
+          <DiscoverSearchBar
+            id={`${idPrefix}-search`}
+            value={searchQuery}
+            onChange={(q) => onSearchChange?.(q)}
+          />
 
           {activeGroup !== 'all' && (
             <button
@@ -144,14 +115,14 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                 onClick={() => onSelectGroup(isActive ? 'all' : card.id)}
                 data-swarm-box="card"
                 data-swarm-beat={beat}
-                className={`group relative overflow-hidden rounded-2xl border-[3px] border-black p-4 sm:p-5 flex items-stretch justify-between gap-3 text-start text-white transition-[transform,filter,opacity] duration-150 hover:brightness-[1.06] active:scale-[0.99] min-w-0 min-h-[138px] ${card.backlayClass} ${
+                className={`group relative overflow-hidden rounded-2xl border-[3px] border-black p-4 sm:p-5 flex items-stretch justify-between gap-3 text-start text-white transition-[transform,filter,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:brightness-[1.07] active:translate-y-0 active:scale-[0.985] min-w-0 min-h-[138px] ${card.backlayClass} ${
                   !isActive && activeGroup !== 'all' ? 'opacity-85 hover:opacity-100' : ''
                 }`}
               >
                 {/* Black horizontal & vertical grid layer behind content and avatar */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 z-0"
+                  className="pointer-events-none absolute inset-0 z-0 transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03] group-hover:translate-x-1"
                   style={{
                     backgroundImage:
                       'linear-gradient(to right, rgba(0, 0, 0, 0.26) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.26) 1px, transparent 1px)',
@@ -177,7 +148,9 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                         data-swarm-beat={beat + 0.14}
                         className="inline-flex items-center justify-center flex-shrink-0 text-white"
                       >
-                        <Icon aria-hidden="true" className="w-7 h-7 stroke-[1.75]" />
+                        <span className="inline-flex transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:-rotate-6">
+                          <Icon aria-hidden="true" className="w-7 h-7 stroke-[1.75]" />
+                        </span>
                       </span>
                       {isActive && (
                         <span className="px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-white text-[#18181B]">
@@ -208,11 +181,19 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                     data-swarm-beat={beat + 0.36}
                     className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-white"
                   >
-                    <span>{isActive ? 'Show all' : 'Explore'}</span>
-                    <ArrowRight
-                      aria-hidden="true"
-                      className="w-3.5 h-3.5 stroke-[2] rtl:-scale-x-100 transition-transform duration-150 group-hover:translate-x-0.5"
-                    />
+                    <span className="transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5">
+                      {isActive ? 'Show all' : 'Explore'}
+                    </span>
+                    <span className="relative inline-flex w-4 h-3.5 overflow-hidden items-center">
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="w-3.5 h-3.5 stroke-[2.25] rtl:-scale-x-100 transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-5"
+                      />
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="w-3.5 h-3.5 stroke-[2.25] rtl:-scale-x-100 absolute start-0 -translate-x-5 transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0"
+                      />
+                    </span>
                   </div>
                 </div>
 
@@ -227,7 +208,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                       src={card.avatarSrc}
                       alt=""
                       aria-hidden="true"
-                      className="w-full h-[106px] sm:h-[116px] object-contain object-bottom pointer-events-none transition-transform duration-200 group-hover:scale-[1.04]"
+                      className="w-full h-[106px] sm:h-[116px] object-contain object-bottom origin-bottom pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.09] group-hover:-translate-y-1 group-hover:-rotate-2"
                     />
                   ) : (
                     <div className="mb-4 sm:mb-5 w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
