@@ -14,6 +14,7 @@
   font-display: swap;
   src: url('/fonts/ppneuemontreal-book.woff') format('woff');
 }
+
 @font-face {
   font-family: 'PP Neue Montreal';
   font-weight: 500;
@@ -21,6 +22,7 @@
   font-display: swap;
   src: url('/fonts/ppneuemontreal-medium.woff') format('woff');
 }
+
 @font-face {
   font-family: 'PP Neue Montreal';
   font-weight: 700;
@@ -37,6 +39,7 @@
   font-display: swap;
   src: url('/fonts/clashdisplay-medium.woff') format('woff');
 }
+
 @font-face {
   font-family: 'Clash Display';
   font-weight: 600;
@@ -44,6 +47,7 @@
   font-display: swap;
   src: url('/fonts/clashdisplay-semibold.woff') format('woff');
 }
+
 @font-face {
   font-family: 'Clash Display';
   font-weight: 700;
@@ -60,6 +64,7 @@
   font-display: swap;
   src: url('/fonts/satoshi-medium.woff') format('woff');
 }
+
 @font-face {
   font-family: 'Satoshi';
   font-weight: 700;
@@ -76,6 +81,7 @@
   font-display: swap;
   src: url('/fonts/generalsans-medium.woff') format('woff');
 }
+
 @font-face {
   font-family: 'General Sans';
   font-weight: 600;
@@ -92,6 +98,7 @@
   font-display: swap;
   src: url('/fonts/cabinetgrotesk-medium.woff') format('woff');
 }
+
 @font-face {
   font-family: 'Cabinet Grotesk';
   font-weight: 700;
@@ -149,12 +156,18 @@
     overscroll-behavior: none;
   }
 
-  code, pre, kbd, samp {
+  code,
+  pre,
+  kbd,
+  samp {
     font-family: inherit;
   }
 
   /* Headings: optical negative tracking & balanced multi-line wrap */
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     text-wrap: balance;
     letter-spacing: -0.025em;
     line-height: 1.15;
@@ -191,6 +204,7 @@
     font-weight: 600;
     transition: top 140ms var(--ease-out);
   }
+
   .skip-link:focus-visible {
     top: 16px;
     outline: 2px solid #DECAFF;
@@ -220,7 +234,10 @@
 
   /* Prevent iOS Safari zoom on touch inputs */
   @media (pointer: coarse) {
-    input, textarea, select {
+
+    input,
+    textarea,
+    select {
       font-size: 16px !important;
     }
   }
@@ -231,7 +248,10 @@
 
   /* Reduced motion fallback */
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+
+    *,
+    *::before,
+    *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
@@ -243,6 +263,7 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -258,11 +279,13 @@
   font-weight: 600;
   transition: transform 160ms var(--ease-out), background-color 150ms ease, opacity 150ms ease;
 }
+
 @media (hover: hover) and (pointer: fine) {
   .btn-tactile-primary:hover {
     background: #27272A;
   }
 }
+
 .btn-tactile-primary:active {
   transform: scale(0.96);
   background: #09090B;
@@ -278,11 +301,13 @@
   font-weight: 500;
   transition: transform 160ms var(--ease-out), background-color 150ms ease;
 }
+
 @media (hover: hover) and (pointer: fine) {
   .btn-tactile-secondary:hover {
     background: var(--bg-hover);
   }
 }
+
 .btn-tactile-secondary:active {
   transform: scale(0.96);
   background: var(--bg-active);
@@ -298,12 +323,14 @@
   font-weight: 500;
   transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease;
 }
+
 @media (hover: hover) and (pointer: fine) {
   .btn-tactile-ghost:hover {
     background: var(--bg-subtle);
     color: var(--text-primary);
   }
 }
+
 .btn-tactile-ghost:active {
   transform: scale(0.96);
   background: var(--bg-hover);
@@ -319,11 +346,13 @@
   font-weight: 600;
   transition: transform 160ms var(--ease-out), background-color 150ms ease;
 }
+
 @media (hover: hover) and (pointer: fine) {
   .btn-tactile-accent:hover {
     background: #D3BCFF;
   }
 }
+
 .btn-tactile-accent:active {
   transform: scale(0.96);
   background: #C5A6FD;
@@ -334,6 +363,7 @@
   background-color: var(--bg-card);
   transition: background-color 150ms ease;
 }
+
 @media (hover: hover) and (pointer: fine) {
   .surface-card-interactive:hover {
     background-color: #FAFAFC;
@@ -346,9 +376,11 @@
   color: var(--text-primary);
   transition: background-color 150ms ease;
 }
+
 .field-surface::placeholder {
   color: var(--text-muted);
 }
+
 .field-surface:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
@@ -360,6 +392,7 @@
   top: max(16px, env(safe-area-inset-top)) !important;
   right: max(16px, env(safe-area-inset-right)) !important;
 }
+
 @media (max-width: 767px) {
   [data-sonner-toaster] {
     top: calc(4.25rem + env(safe-area-inset-top, 0px)) !important;
@@ -384,6 +417,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   [data-swarm-phase] [data-swarm-box],
   [data-swarm-phase] [data-swarm-text],
   [data-swarm-phase] [data-swarm-media],
@@ -395,175 +429,4 @@
     filter: none !important;
     transform: none !important;
   }
-
-  .rally-thinking-face,
-  .rally-thinking-nose-brow,
-  .rally-thinking-brow-outer,
-  .rally-thinking-eye-back,
-  .rally-thinking-eye-front {
-    animation: none !important;
-  }
-}
-
-/* ============================================================
-   DISCOVER SEARCH THINKING FACE (right-facing Notion-style loop)
-   ============================================================ */
-@keyframes rally-thinking-face-loop {
-  0%,
-  9.5%,
-  72%,
-  100% {
-    transform: translate(0px, 0px) rotate(0deg);
-  }
-  16%,
-  32%,
-  53%,
-  64.5% {
-    transform: translate(0.5px, -1px) rotate(-19deg);
-  }
-  37.5%,
-  48.5% {
-    transform: translate(1.5px, 0.5px) rotate(-11deg);
-  }
-  68% {
-    transform: translate(0.5px, 1px) rotate(-7deg);
-  }
-}
-
-@keyframes rally-thinking-nose-brow-loop {
-  0%,
-  9.5%,
-  72%,
-  100% {
-    transform: translate(0px, 0px) scaleY(1);
-  }
-  16%,
-  23%,
-  28%,
-  32%,
-  53%,
-  64.5% {
-    transform: translate(0px, 0.5px) scaleY(1.02);
-  }
-  25.5% {
-    transform: translate(0px, 2.5px) scaleY(0.97);
-  }
-  37.5%,
-  48.5% {
-    transform: translate(-1px, -1.5px) scaleY(1.05);
-  }
-  68% {
-    transform: translate(0px, 3px) scaleY(0.95);
-  }
-}
-
-@keyframes rally-thinking-brow-outer-loop {
-  0%,
-  9.5%,
-  72%,
-  100% {
-    transform: translate(0px, 0px) rotate(0deg) scaleY(1);
-  }
-  16%,
-  23%,
-  28%,
-  32%,
-  53%,
-  64.5% {
-    transform: translate(0.5px, -4.5px) rotate(-8deg) scaleY(1.1);
-  }
-  25.5% {
-    transform: translate(0.5px, 3.5px) rotate(6deg) scaleY(0.84);
-  }
-  37.5%,
-  48.5% {
-    transform: translate(-1.5px, 6px) rotate(14deg) scaleX(1.08) scaleY(0.7);
-  }
-  68% {
-    transform: translate(0.5px, 6px) rotate(8deg) scaleY(0.8);
-  }
-}
-
-@keyframes rally-thinking-eye-back-loop {
-  0%,
-  9.5%,
-  72%,
-  100% {
-    transform: translate(0px, 0px) scale(1, 1);
-  }
-  16%,
-  23%,
-  28%,
-  32%,
-  53%,
-  64.5% {
-    transform: translate(1px, -2.5px) scale(0.92, 1.12);
-  }
-  25.5% {
-    transform: translate(-1.5px, 1.5px) scale(1.25, 0.22);
-  }
-  37.5%,
-  48.5% {
-    transform: translate(1.8px, 1px) scale(0.94, 1.08);
-  }
-  68% {
-    transform: translate(-1.8px, 1.5px) scale(1.25, 0.2);
-  }
-}
-
-@keyframes rally-thinking-eye-front-loop {
-  0%,
-  9.5%,
-  72%,
-  100% {
-    transform: translate(0px, 0px) scale(1, 1);
-  }
-  16%,
-  23%,
-  28%,
-  32%,
-  53%,
-  64.5% {
-    transform: translate(1.8px, -4px) scale(0.9, 1.15);
-  }
-  25.5% {
-    transform: translate(2.5px, -0.5px) scale(1.25, 0.22);
-  }
-  37.5%,
-  48.5% {
-    transform: translate(-2.6px, -4.2px) scale(0.86, 1.18);
-  }
-  68% {
-    transform: translate(2.2px, 1.5px) scale(1.25, 0.2);
-  }
-}
-
-.rally-thinking-face {
-  transform-box: view-box;
-  transform-origin: 49px 48px;
-  animation: rally-thinking-face-loop 6.5s cubic-bezier(0.34, 1.25, 0.64, 1) infinite;
-}
-
-.rally-thinking-nose-brow {
-  transform-box: view-box;
-  transform-origin: 45px 46px;
-  animation: rally-thinking-nose-brow-loop 6.5s cubic-bezier(0.34, 1.25, 0.64, 1) infinite;
-}
-
-.rally-thinking-brow-outer {
-  transform-box: view-box;
-  transform-origin: 62px 30px;
-  animation: rally-thinking-brow-outer-loop 6.5s cubic-bezier(0.34, 1.25, 0.64, 1) infinite;
-}
-
-.rally-thinking-eye-back {
-  transform-box: view-box;
-  transform-origin: 40.5px 43.5px;
-  animation: rally-thinking-eye-back-loop 6.5s cubic-bezier(0.34, 1.25, 0.64, 1) infinite;
-}
-
-.rally-thinking-eye-front {
-  transform-box: view-box;
-  transform-origin: 59.5px 41.5px;
-  animation: rally-thinking-eye-front-loop 6.5s cubic-bezier(0.34, 1.25, 0.64, 1) infinite;
 }
