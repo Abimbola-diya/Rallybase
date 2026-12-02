@@ -247,11 +247,7 @@ export const DiscoverPage: React.FC = () => {
               >
                 {/* Rail Header */}
                 {section.type === 'hackathon' ? (
-                  <HackathonSectionHeader
-                    activeGroup={activeGroup}
-                    headerBeat={headerBeat}
-                    onSelectGroup={handleSelectGroup}
-                  />
+                  <HackathonSectionHeader headerBeat={headerBeat} />
                 ) : (
                   <div data-cursor-header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div data-cursor-header-title className="flex items-start gap-3 min-w-0">
