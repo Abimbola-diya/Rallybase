@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 
 export type PlanarCategory = 'hackathon' | 'event' | 'grant';
 
@@ -492,86 +492,22 @@ const PLANAR_STOPS: PlanarStop[] = [
   { id: 'grant', label: 'Grants', shape: 'dot' },
 ];
 
-type MooveCapsuleVariant = 'puck' | 'gaze' | 'bridge' | 'invert' | 'center' | 'puck-bridge';
-
-const MOOVE_VARIANTS: Array<{ id: MooveCapsuleVariant; shortLabel: string }> = [
-  { id: 'puck', shortLabel: '1 Puck' },
-  { id: 'gaze', shortLabel: '2 Gaze' },
-  { id: 'bridge', shortLabel: '3 Bridge' },
-  { id: 'invert', shortLabel: '4 Invert' },
-  { id: 'center', shortLabel: '5 Center' },
-  { id: 'puck-bridge', shortLabel: '6 Puck+Bridge' },
-];
-
-function getInnerNodeClassName(
-  variant: Exclude<MooveCapsuleVariant, 'gaze' | 'center'>,
-  shape: PlanarStop['shape'],
-  isActive: boolean
-): string {
-  const isCenterPill = shape === 'center-pill';
-
-  if (variant === 'invert') {
-    if (isCenterPill) {
-      return isActive
-        ? 'w-[14px] h-[28px] sm:w-[16px] sm:h-[32px] xl:w-[18px] xl:h-[36px] bg-[#09090B] scale-105'
-        : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#FFFFFF] group-hover:scale-110';
-    }
-    return isActive
-      ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[30px] xl:h-[30px] bg-[#09090B] scale-105'
-      : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#FFFFFF] group-hover:scale-110';
-  }
-
-  if (variant === 'bridge') {
-    if (isCenterPill) {
-      return isActive
-        ? 'w-[28px] h-[12px] sm:w-[32px] sm:h-[14px] xl:w-[36px] xl:h-[16px] bg-[#09090B]'
-        : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60';
-    }
-    return isActive
-      ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[28px] xl:h-[28px] bg-[#09090B] scale-105'
-      : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-110';
-  }
-
-  if (variant === 'puck-bridge') {
-    if (isCenterPill) {
-      return isActive
-        ? 'w-[28px] h-[12px] sm:w-[32px] sm:h-[14px] xl:w-[36px] xl:h-[16px] bg-[#FFFFFF]'
-        : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-105';
-    }
-    return isActive
-      ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[28px] xl:h-[28px] bg-[#FFFFFF] scale-105'
-      : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-110';
-  }
-
-  // Default: 'puck'
-  if (isCenterPill) {
-    return isActive
-      ? 'w-[14px] h-[28px] sm:w-[16px] sm:h-[32px] xl:w-[18px] xl:h-[36px] bg-[#FFFFFF] scale-105'
-      : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-105';
-  }
-  return isActive
-    ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[30px] xl:h-[30px] bg-[#FFFFFF] scale-105'
-    : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-110';
-}
-
 /**
- * Tactile Moove-inspired 3-stop stadium capsule controller for switching between
- * Hackathons, Events, and Grants on the shared planar rail.
+ * Tactile Moove-inspired 3-stop stadium capsule controller ("Puck+Bridge") for switching
+ * between Hackathons, Events, and Grants on the shared planar rail.
  */
 const MoovePlanarCapsule: React.FC<{
   activePlanar: PlanarCategory;
   onSelect: (category: PlanarCategory) => void;
-  variant: MooveCapsuleVariant;
-}> = ({ activePlanar, onSelect, variant }) => {
+}> = ({ activePlanar, onSelect }) => {
   const uid = useId().replace(/:/g, '');
-  const puckLayoutId = `moove-capsule-puck-${uid}-${variant}`;
+  const puckLayoutId = `moove-capsule-puck-${uid}`;
   const shouldReduceMotion = useReducedMotion();
   const springTransition = shouldReduceMotion
     ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 420, damping: 32, mass: 0.85 };
 
   const activeIdx = PLANAR_STOPS.findIndex((s) => s.id === activePlanar);
-  const gazeShiftPx = activeIdx === 0 ? -5 : activeIdx === 2 ? 5 : 0;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (activeIdx === -1) return;
@@ -585,8 +521,6 @@ const MoovePlanarCapsule: React.FC<{
     }
   };
 
-  const isInverted = variant === 'invert';
-
   return (
     <div className="inline-flex flex-col items-center gap-2.5 select-none">
       {/* Outer Moove Stadium Ring */}
@@ -594,31 +528,11 @@ const MoovePlanarCapsule: React.FC<{
         role="tablist"
         aria-label="Opportunity track controller"
         onKeyDown={handleKeyDown}
-        className={`relative grid grid-cols-3 items-center w-[264px] h-[74px] sm:w-[304px] sm:h-[84px] lg:w-[324px] lg:h-[90px] xl:w-[356px] xl:h-[98px] p-[6px] sm:p-[7px] xl:p-[8px] rounded-full border-[6.5px] sm:border-[7.5px] xl:border-[8.5px] transition-colors duration-200 ${
-          isInverted
-            ? 'border-[#09090B] bg-[#09090B] shadow-[0_14px_30px_-14px_rgba(9,9,11,0.34)]'
-            : 'border-[#09090B] bg-[#FFFFFF] shadow-[0_2px_0_rgba(9,9,11,0.08),0_14px_30px_-16px_rgba(9,9,11,0.18)]'
-        }`}
+        className="relative grid grid-cols-3 items-center w-[264px] h-[74px] sm:w-[304px] sm:h-[84px] lg:w-[324px] lg:h-[90px] xl:w-[356px] xl:h-[98px] p-[6px] sm:p-[7px] xl:p-[8px] rounded-full border-[6.5px] sm:border-[7.5px] xl:border-[8.5px] border-[#09090B] bg-[#FFFFFF] shadow-[0_2px_0_rgba(9,9,11,0.08),0_14px_30px_-16px_rgba(9,9,11,0.18)]"
       >
-        {variant === 'center' && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-20">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.span
-                key={activePlanar}
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6, scale: 0.92 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.92 }}
-                transition={springTransition}
-                className="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#09090B] text-[#FFFFFF] text-[11px] sm:text-xs font-bold tracking-tight shadow-sm whitespace-nowrap"
-              >
-                {PLANAR_STOPS[activeIdx]?.label}
-              </motion.span>
-            </AnimatePresence>
-          </div>
-        )}
-
-        {PLANAR_STOPS.map((stop, idx) => {
+        {PLANAR_STOPS.map((stop) => {
           const isActive = stop.id === activePlanar;
+          const isCenterPill = stop.shape === 'center-pill';
 
           return (
             <button
@@ -629,125 +543,36 @@ const MoovePlanarCapsule: React.FC<{
               aria-label={`Show ${stop.label}`}
               tabIndex={isActive ? 0 : -1}
               onClick={() => onSelect(stop.id)}
-              className={`group relative flex items-center justify-center h-full rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${
-                isInverted ? 'focus-visible:ring-[#FFFFFF]/70' : 'focus-visible:ring-[#09090B]/60'
-              }`}
+              className="group relative flex items-center justify-center h-full rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/60 focus-visible:ring-offset-2"
             >
-              {/* Variant 1: Solid Ink Puck */}
-              {variant === 'puck' && isActive && (
+              {isActive && (
                 <motion.span
                   layoutId={puckLayoutId}
                   transition={springTransition}
-                  className="absolute inset-0 rounded-full bg-[#09090B] shadow-[inset_0_-2px_0_rgba(255,255,255,0.08)]"
-                />
-              )}
-
-              {/* Variant 3: Elastic Bridge Ring */}
-              {variant === 'bridge' && isActive && (
-                <motion.span
-                  layoutId={puckLayoutId}
-                  transition={springTransition}
-                  className={`absolute rounded-full border-[3.5px] sm:border-[4px] border-[#09090B] bg-[#09090B]/[0.06] ${
-                    stop.shape === 'center-pill'
+                  className={`absolute rounded-full bg-[#09090B] shadow-[inset_0_-2px_0_rgba(255,255,255,0.08)] ${isCenterPill
                       ? 'inset-y-1.5 inset-x-1 sm:inset-x-0.5'
                       : 'inset-y-1 inset-x-2.5 sm:inset-x-3'
-                  }`}
+                    }`}
                 />
               )}
 
-              {/* Variant 6: Hybrid — Solid Black Puck with 3 Bridge Morphing Animation */}
-              {variant === 'puck-bridge' && isActive && (
-                <motion.span
-                  layoutId={puckLayoutId}
-                  transition={springTransition}
-                  className={`absolute rounded-full bg-[#09090B] shadow-[inset_0_-2px_0_rgba(255,255,255,0.08)] ${
-                    stop.shape === 'center-pill'
-                      ? 'inset-y-1.5 inset-x-1 sm:inset-x-0.5'
-                      : 'inset-y-1 inset-x-2.5 sm:inset-x-3'
-                  }`}
-                />
-              )}
-
-              {/* Variant 4: Inverted Bright White Lens */}
-              {variant === 'invert' && isActive && (
-                <motion.span
-                  layoutId={puckLayoutId}
-                  transition={springTransition}
-                  className="absolute inset-0 rounded-full bg-[#FFFFFF] shadow-[0_2px_8px_rgba(0,0,0,0.28)]"
-                />
-              )}
-
-              {/* Variant 2: Dual Moove Eyes + Center Gaze */}
-              {variant === 'gaze' ? (
-                <span className="relative z-10 flex items-center justify-center">
-                  {stop.shape === 'center-pill' ? (
-                    <motion.span
-                      animate={{
-                        scale: isActive ? 1.15 : 0.9,
-                        rotate: isActive ? 45 : 0,
-                      }}
-                      transition={springTransition}
-                      className={`block w-[16px] h-[16px] sm:w-[19px] sm:h-[19px] xl:w-[22px] xl:h-[22px] rounded-[5px] border-[2.5px] transition-colors duration-150 ${
-                        isActive
-                          ? 'bg-[#09090B] border-[#09090B]'
-                          : 'bg-transparent border-[#09090B]/30 group-hover:border-[#09090B]/65'
-                      }`}
-                    />
-                  ) : (
-                    <span
-                      className={`relative flex items-center justify-center w-[32px] h-[32px] sm:w-[36px] sm:h-[36px] xl:w-[42px] xl:h-[42px] rounded-full border-[3px] transition-colors duration-150 ${
-                        isActive
-                          ? 'border-[#09090B] bg-[#09090B]/[0.07]'
-                          : 'border-[#09090B]/25 bg-transparent group-hover:border-[#09090B]/55'
-                      }`}
-                    >
-                      <motion.span
-                        animate={{
-                          x:
-                            activeIdx === 1
-                              ? idx === 0
-                                ? 5
-                                : -5
-                              : gazeShiftPx,
-                          scale: isActive ? 1.15 : 0.9,
-                        }}
-                        transition={springTransition}
-                        className={`block w-[12px] h-[12px] sm:w-[14px] sm:h-[14px] xl:w-[16px] xl:h-[16px] rounded-full transition-colors duration-150 ${
-                          isActive ? 'bg-[#09090B]' : 'bg-[#09090B]/40 group-hover:bg-[#09090B]/75'
-                        }`}
-                      />
-                    </span>
-                  )}
-                </span>
-              ) : variant === 'center' ? (
-                /* Variant 5: Outer Moove Dots flanking Expanding Center Readout */
-                <span className="relative z-10 flex items-center justify-center">
-                  {stop.shape === 'center-pill' ? (
-                    <span className="w-[40px] h-[28px] opacity-0" aria-hidden="true" />
-                  ) : (
-                    <motion.span
-                      animate={{ scale: isActive ? 1.15 : 0.92 }}
-                      transition={springTransition}
-                      className={`block w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[30px] xl:h-[30px] rounded-full border-[3px] transition-colors duration-150 ${
-                        isActive
-                          ? 'bg-[#09090B] border-[#09090B]'
-                          : 'bg-[#09090B]/15 border-[#09090B]/30 group-hover:bg-[#09090B]/35 group-hover:border-[#09090B]/60'
-                      }`}
-                    />
-                  )}
-                </span>
-              ) : (
-                /* Variants 1, 3, 4, 6 Inner Nodes */
-                <span className="relative z-10 flex items-center justify-center">
+              <span className="relative z-10 flex items-center justify-center">
+                {isCenterPill ? (
                   <span
-                    className={`block rounded-full transition-all duration-200 ${getInnerNodeClassName(
-                      variant,
-                      stop.shape,
-                      isActive
-                    )}`}
+                    className={`block rounded-full transition-all duration-200 ${isActive
+                        ? 'w-[28px] h-[12px] sm:w-[32px] sm:h-[14px] xl:w-[36px] xl:h-[16px] bg-[#FFFFFF]'
+                        : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-105'
+                      }`}
                   />
-                </span>
-              )}
+                ) : (
+                  <span
+                    className={`block rounded-full transition-all duration-200 ${isActive
+                        ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[28px] xl:h-[28px] bg-[#FFFFFF] scale-105'
+                        : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-110'
+                      }`}
+                  />
+                )}
+              </span>
             </button>
           );
         })}
@@ -762,9 +587,8 @@ const MoovePlanarCapsule: React.FC<{
               key={stop.id}
               type="button"
               onClick={() => onSelect(stop.id)}
-              className={`text-center text-[11px] sm:text-[11.5px] font-semibold tracking-tight transition-colors duration-150 cursor-pointer ${
-                isActive ? 'text-[#09090B]' : 'text-[#71717A] hover:text-[#27272A]'
-              }`}
+              className={`text-center text-[11px] sm:text-[11.5px] font-semibold tracking-tight transition-colors duration-150 cursor-pointer ${isActive ? 'text-[#09090B]' : 'text-[#71717A] hover:text-[#27272A]'
+                }`}
             >
               {stop.label}
             </button>
@@ -785,7 +609,6 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
   onSelectPlanar,
 }) => {
   const [internalPlanar, setInternalPlanar] = useState<PlanarCategory>('hackathon');
-  const [capsuleVariant, setCapsuleVariant] = useState<MooveCapsuleVariant>('puck');
   const currentPlanar = activePlanar ?? internalPlanar;
 
   const handleSelect = (category: PlanarCategory) => {
@@ -830,37 +653,9 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
       <div
         data-swarm-media
         data-swarm-beat={headerBeat + 0.28}
-        className="shrink-0 flex flex-col items-start lg:items-center gap-2.5"
+        className="shrink-0"
       >
-        <MoovePlanarCapsule
-          activePlanar={currentPlanar}
-          onSelect={handleSelect}
-          variant={capsuleVariant}
-        />
-
-        {/* TEMP: Preview switcher to test Moove capsule styles (remove once final style is chosen) */}
-        <div
-          data-moove-variant-switcher
-          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-full bg-[#F4F4F5] border border-[#E4E4E7]"
-        >
-          {MOOVE_VARIANTS.map((v) => {
-            const selected = v.id === capsuleVariant;
-            return (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => setCapsuleVariant(v.id)}
-                className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-colors cursor-pointer ${
-                  selected
-                    ? 'bg-[#09090B] text-[#FFFFFF]'
-                    : 'text-[#52525B] hover:text-[#09090B] hover:bg-[#E4E4E7]/60'
-                }`}
-              >
-                {v.shortLabel}
-              </button>
-            );
-          })}
-        </div>
+        <MoovePlanarCapsule activePlanar={currentPlanar} onSelect={handleSelect} />
       </div>
     </div>
   );
