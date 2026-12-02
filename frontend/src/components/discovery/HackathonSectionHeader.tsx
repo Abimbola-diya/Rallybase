@@ -3,26 +3,25 @@ import { ArrowRight } from 'lucide-react';
 import { OpportunityGroupTab } from '../../utils/opportunityGroups';
 
 interface HackathonSectionHeaderProps {
-  rawCount: number;
   activeGroup: OpportunityGroupTab;
   headerBeat: number;
   onSelectGroup: (group: OpportunityGroupTab) => void;
 }
 
 /**
- * Standing binoculars illustration placed beside the "Tech hackathons for you" headline.
+ * Expressive binoculars illustration placed beside "for you" in the Tech Hackathons header.
  */
-const StandingBinocularsIllustration: React.FC<{ className?: string }> = ({
+const BinocularsIllustration: React.FC<{ className?: string }> = ({
   className = 'w-full h-full',
 }) => {
   const uid = useId().replace(/:/g, '');
-  const clipId = `stand-binoc-clip-${uid}`;
-  const strokeId = `stand-binoc-stroke-${uid}`;
-  const maskId = `stand-binoc-mask-${uid}`;
+  const clipId = `binoc-clip-${uid}`;
+  const strokeId = `binoc-stroke-${uid}`;
+  const maskId = `binoc-mask-${uid}`;
 
   return (
     <svg
-      viewBox="18 -1 322 410"
+      viewBox="18 -1 322 197"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
@@ -518,7 +517,7 @@ const StandingBinocularsIllustration: React.FC<{ className?: string }> = ({
         </mask>
         <path
           d="M74.3084 127.753C73.9274 125.725 73.7886 122.597 73.6879 120.454C73.3971 114.59 73.5138 108.712 74.038 102.865C74.2685 100.116 74.7167 97.2574 74.902 94.5692L75.0594 94.6345C75.4751 95.5329 75.5718 95.9673 75.8174 96.9183C75.7446 99.5817 75.113 102.845 75.0177 105.541C74.8215 111.115 74.5656 117.831 75.0271 123.346L74.7631 122.886L74.5629 122.968C74.0893 124.786 74.9993 126.035 74.3084 127.753Z"
-          strokeWidth="2"
+          strokeWidth={2}
           stroke="black"
           mask={`url(#${maskId})`}
         />
@@ -612,86 +611,6 @@ const StandingBinocularsIllustration: React.FC<{ className?: string }> = ({
           fillOpacity="0.984314"
         />
       </g>
-      <path
-        d="M213.871 323.562C214.727 322.671 216.051 322.974 217.204 323.071L217.895 324.96C219.454 325.967 224.132 335.546 225.378 337.879L241.156 367.743L252.846 389.714C254.672 393.171 258.078 399.099 259.127 402.601C258.046 403.545 257.6 403.875 256.361 404.623C255.284 404.586 253.14 404.651 252.518 403.85C250.452 401.186 247.625 394.709 246.158 392.148C242.719 386.146 217.026 334.197 215.059 332.536C216.424 330.52 213.015 329.111 214.563 327.508C214.598 327.089 213.839 325.466 213.871 323.562Z"
-        fill="black"
-      />
-      <path
-        d="M213.871 323.562C214.727 322.671 216.051 322.974 217.204 323.071L217.895 324.96C217.371 326.297 217.214 327.375 216.02 327.96C215.34 327.82 215.171 327.809 214.563 327.508C214.598 327.089 213.839 325.466 213.871 323.562Z"
-        fill="black"
-      />
-      <path
-        d="M185.012 247.227C186.419 249.644 188.169 251.716 189.691 254.301C192.001 258.224 190.837 259.026 187.205 261.2C186.943 261.357 186.553 261.394 186.237 261.41C185.305 261.033 185.569 261.132 184.898 260.304C184.796 258.659 180.155 254.27 179.084 250.143L180.121 249.246C182.261 248.495 181.471 247.363 185.012 247.227Z"
-        fill="#040205"
-      />
-      <path
-        d="M176.07 238.833C178.592 241.448 180.355 244.454 182.987 246.9C183.213 247.11 184.598 247.203 185.013 247.227C181.472 247.362 182.261 248.494 180.121 249.246C178.714 247.689 177.962 245.842 176.114 243.92C176.047 243.798 175.799 243.566 175.687 243.451C175.196 243.996 175.441 243.881 174.774 244.006C175.526 242.487 175.524 240.634 176.07 238.833Z"
-        fill="black"
-      />
-      <path
-        d="M174.774 244.006C175.441 243.881 175.196 243.996 175.687 243.451C175.799 243.566 176.047 243.798 176.114 243.92C177.962 245.842 178.714 247.689 180.121 249.246L179.085 250.143C180.156 254.27 184.796 258.659 184.899 260.304C184.837 260.482 184.775 260.659 184.713 260.837C188.091 267.862 196.162 282.944 199.436 289.065L211.312 311.464C212.586 313.854 216.722 321.105 217.205 323.071C216.051 322.975 214.728 322.671 213.872 323.562C213.84 325.466 214.598 327.089 214.563 327.508C213.016 329.111 216.425 330.52 215.059 332.536L212.726 330.579C209.355 328.465 203.528 324.081 200.242 321.576C196.124 318.438 188.387 313.167 184.761 309.903C187.684 326.335 190.78 342.74 194.051 359.113C194.79 362.947 195.219 366.886 195.965 370.706L199.712 390.283C200.451 394.016 201.257 397.737 201.828 401.501C201.981 402.513 201.924 403.042 201.296 403.904C199.726 404.955 193.703 404.967 192.399 403.707C191.724 401.697 191.226 397.265 190.843 395.005L187.897 377.984L179.624 330.63C178.352 323.336 177.1 314.409 175.599 307.219C174.268 306.313 172.718 305.327 171.552 304.263C171.686 308.934 171.134 347.179 172.027 348.832C168.975 348.844 165.152 348.955 162.165 348.735C163.205 346.323 162.532 307.098 162.478 301.216C160.068 302.957 157.928 305.426 155.749 307.255C150.158 311.952 142.273 320.341 136.5 324.429L135.482 325.505C133.86 326.99 129.255 340.219 127.982 343.42L110.825 386.993C109.039 391.605 105.027 403.338 102.365 406.872C100.244 407.605 97.0531 408.381 95.3682 406.585C95.6079 403.693 104.703 382.26 106.492 377.791L117.26 350.83C120.609 342.288 124.274 332.638 128.17 324.371C128.615 323.212 129.271 321.894 129.804 320.751C130.787 315.721 136.862 302.15 138.987 296.766L151.291 266.01C154.144 258.86 156.693 251.941 159.9 244.898C163.386 245.378 171.832 245.759 174.774 244.006Z"
-        fill="black"
-      />
-      <path
-        d="M129.803 320.751C131.593 320.61 133.836 320.533 133.86 322.948C133.868 323.726 133.532 324.473 132.934 325.007C131.165 326.598 129.659 325.476 128.17 324.371C128.614 323.212 129.271 321.895 129.803 320.751Z"
-        fill="#040205"
-      />
-      <path
-        d="M213.872 323.562C213.84 325.466 214.599 327.089 214.563 327.508C213.016 329.111 216.425 330.52 215.059 332.536L212.726 330.579C213.08 328.7 211.753 326.402 211.087 324.482L211.34 324.19C211.919 324.545 212.208 324.667 212.84 324.937L213.456 324.692L213.872 323.562Z"
-        fill="black"
-      />
-      <path
-        d="M135.482 325.505C133.816 323.29 137.366 318.086 138.763 316.167C138.129 318.367 136.675 322.463 136.5 324.429L135.482 325.505Z"
-        fill="#0E0612"
-      />
-      <path
-        d="M176.114 243.921C177.962 245.842 178.714 247.689 180.122 249.246L179.085 250.143C178.048 248.909 175.679 245.422 176.114 243.921Z"
-        fill="black"
-      />
-      <path
-        d="M173.322 250.448C180.626 264.033 187.634 278.31 194.724 292.026C200.04 302.309 205.902 313.191 210.828 323.561C208.834 322.523 201.963 317.39 199.786 315.718C195.213 312.207 188.508 307.968 184.382 304.4C183.876 303.485 183.652 303.228 182.981 302.435C182.296 295.158 180.681 288.028 179.299 280.848L175.27 258.901C174.776 256.3 173.65 252.746 173.322 250.448Z"
-        fill="#191919"
-      />
-      <path
-        d="M161.994 255.497C162.891 256.573 162.856 292.16 162.449 295.821C155.335 302.01 145.353 310.503 138.915 316.912L138.654 316.854C138.139 314.542 156.761 270.977 158.628 264.45C159 263.15 161.34 257.185 161.994 255.497Z"
-        fill="black"
-      />
-      <path
-        d="M170.782 253.154C171.092 253.263 171.456 253.365 171.687 253.596C172.203 254.112 171.774 279.127 171.726 281.974C171.376 281.846 170.636 281.649 170.63 281.443C170.518 277.451 170.217 255.282 170.782 253.154Z"
-        fill="#0E0612"
-      />
-      <path
-        d="M171.641 283.991C171.995 284.377 173.273 295.184 173.706 296.788C172.574 296.392 171.977 295.868 171.817 294.71C171.334 291.235 171.408 287.479 171.641 283.991Z"
-        fill="black"
-      />
-      <path
-        d="M184.383 304.4L183.305 304.331C180.943 302.705 175.887 299.673 174.274 297.721L174.548 297.594C177.953 299.085 179.327 300.982 182.982 302.435C183.653 303.228 183.877 303.485 184.383 304.4Z"
-        fill="#0E0612"
-      />
-      <path
-        d="M175.331 302.334C175.431 302.356 175.962 302.483 176.081 302.584C178.821 304.904 182.181 306.771 184.875 309.133C184.998 309.574 185.094 309.916 185.161 310.158C184.819 310.053 184.304 309.89 183.897 309.586C181.186 307.559 177.961 305.602 175.515 303.321C175.44 302.918 175.379 302.589 175.331 302.334Z"
-        fill="#0E0612"
-      />
-      <path
-        d="M162.395 187.443C165.659 187.381 168.923 187.382 172.187 187.445C171.381 189.747 171.256 225.426 171.832 226.373C169.544 226.654 164.923 226.488 162.456 226.463C162.792 225.897 162.478 190.874 162.395 187.443Z"
-        fill="black"
-      />
-      <path
-        d="M162.456 226.463C164.924 226.488 169.545 226.654 171.832 226.373C173.456 226.936 174.469 227.574 175.662 228.79C175.672 231.313 175.532 236.734 176.071 238.833C175.524 240.634 175.526 242.487 174.774 244.006C171.833 245.759 163.386 245.378 159.9 244.898L159.735 244.716C157.457 242.174 157.814 239.089 158.076 235.965L157.525 235.793C157.311 233.9 157.38 232.375 157.428 230.478L158.118 229.916C159.265 227.265 159.346 226.624 162.456 226.463Z"
-        fill="#0E0612"
-      />
-      <path
-        d="M158.118 229.916C158.237 231.629 158.553 234.367 158.076 235.965L157.525 235.793C157.311 233.9 157.38 232.375 157.428 230.478L158.118 229.916Z"
-        fill="#32293C"
-      />
-      <path
-        d="M162.165 348.735C165.152 348.955 168.975 348.844 172.028 348.832C172.843 350.196 172.479 370.075 172.292 372.975C172.193 373.066 172.093 373.154 171.992 373.242C167.471 377.177 162.176 377.052 161.381 370.354C160.628 364.016 161.527 356.737 161.335 350.326C161.306 349.372 161.466 349.281 162.165 348.735Z"
-        fill="#0E0612"
-      />
-      <path
-        d="M157.524 235.793C156.345 235.809 154.387 235.995 153.746 235.001C151.634 231.728 154.299 230.131 157.428 230.478C157.38 232.375 157.31 233.9 157.524 235.793Z"
-        fill="#040205"
-      />
       <defs>
         <clipPath id={clipId}>
           <rect
@@ -712,10 +631,9 @@ const StandingBinocularsIllustration: React.FC<{ className?: string }> = ({
 
 /**
  * Editorial Chowdeck-inspired header for the Tech Hackathons rail:
- * bold two-line display headline with standing binoculars alongside, paired with a right-column intro and action.
+ * bold two-line display headline with binoculars beside "for you", paired with a right-column intro and action.
  */
 export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
-  rawCount,
   activeGroup,
   headerBeat,
   onSelectGroup,
@@ -723,45 +641,42 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
   return (
     <div
       data-cursor-header
-      className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-12 pt-2 pb-2"
+      className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 lg:gap-10 xl:gap-16 pt-5 pb-4 sm:pt-7 sm:pb-6"
     >
       <div
         data-cursor-header-title
-        className="flex items-end gap-3 sm:gap-5 min-w-0"
+        className="shrink-0"
       >
-        <h2 className="text-[26px] sm:text-4xl lg:text-[44px] font-extrabold tracking-[-0.035em] leading-[1.02] text-[#09090B] min-w-0">
-          <span data-swarm-text data-swarm-beat={headerBeat + 0.08} className="block">
-            Tech hackathons
+        <h2 className="text-[34px] sm:text-[46px] lg:text-[48px] xl:text-[56px] font-extrabold tracking-[-0.035em] leading-[1.0] text-[#09090B]">
+          <span
+            data-swarm-text
+            data-swarm-beat={headerBeat + 0.08}
+            className="block whitespace-nowrap"
+          >
+            Tech Hackathons
           </span>
-          <span className="inline-flex items-baseline gap-2.5 mt-0.5">
-            <span data-swarm-text data-swarm-beat={headerBeat + 0.16} className="inline-block">
+          <span className="mt-1 sm:mt-1.5 inline-flex items-center whitespace-nowrap">
+            <span data-swarm-text data-swarm-beat={headerBeat + 0.16} className="inline-block whitespace-nowrap">
               for you
             </span>
+
             <span
-              data-swarm-quiet
-              data-swarm-beat={headerBeat + 0.28}
-              className="text-xs sm:text-sm font-medium text-[#63636B] font-mono tabular-nums"
+              aria-hidden="true"
+              data-swarm-media
+              data-swarm-beat={headerBeat + 0.22}
+              className="inline-block ms-4 sm:ms-5 w-[68px] h-[42px] sm:w-[88px] sm:h-[54px] lg:w-[92px] lg:h-[56px] xl:w-[106px] xl:h-[65px] shrink-0"
             >
-              ({rawCount})
+              <BinocularsIllustration className="w-full h-full" />
             </span>
           </span>
         </h2>
-
-        <div
-          aria-hidden="true"
-          data-swarm-media
-          data-swarm-beat={headerBeat + 0.22}
-          className="w-[56px] h-[72px] sm:w-[84px] sm:h-[106px] shrink-0 mb-[-6px]"
-        >
-          <StandingBinocularsIllustration className="w-full h-full" />
-        </div>
       </div>
 
-      <div className="flex flex-col items-start gap-3.5 lg:max-w-[44ch] min-w-0">
+      <div className="flex flex-col items-start gap-5 lg:flex-1 lg:max-w-[42ch] min-w-0">
         <p
           data-swarm-text
           data-swarm-beat={headerBeat + 0.24}
-          className="text-[14px] sm:text-[15.5px] text-[#27272A] leading-[1.55]"
+          className="text-[14.5px] sm:text-[15px] xl:text-[15.5px] text-[#27272A] leading-[1.65]"
         >
           Looking for a weekend build? Shipping a protocol prototype? Chasing your next prize pool? Explore active hackathons tailored to your stack and schedule.
         </p>

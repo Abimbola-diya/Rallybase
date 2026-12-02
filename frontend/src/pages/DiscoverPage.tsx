@@ -4,7 +4,6 @@ import { motion, LayoutGroup } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Opportunity, OpportunityType } from '../types';
 import { CATEGORY_THEMES } from '../utils/categoryTheme';
-import { InterestBoostBar } from '../components/discovery/InterestBoostBar';
 import { OpportunityGroupTabs } from '../components/discovery/OpportunityGroupTabs';
 import {
   computeOpportunityGroupCounts,
@@ -188,9 +187,6 @@ export const DiscoverPage: React.FC = () => {
           onSearchChange={setSearchQuery}
           opportunities={allOpportunities}
         />
-
-        {/* Domain Filter Strip */}
-        <InterestBoostBar />
       </div>
 
       {/* Active Tab Panel */}
@@ -252,7 +248,6 @@ export const DiscoverPage: React.FC = () => {
                 {/* Rail Header */}
                 {section.type === 'hackathon' ? (
                   <HackathonSectionHeader
-                    rawCount={rawItems.length}
                     activeGroup={activeGroup}
                     headerBeat={headerBeat}
                     onSelectGroup={handleSelectGroup}
