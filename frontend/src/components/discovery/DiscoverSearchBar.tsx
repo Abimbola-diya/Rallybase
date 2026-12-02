@@ -14,6 +14,7 @@ import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import { GROUP_CARDS, OpportunityGroupTab } from '../../utils/opportunityGroups';
 import { runSwarmChoreography, type SwarmPhase } from '../swarm/swarmEngine';
 import { SwarmCursorLayer } from '../swarm/SwarmReveal';
+import { AnimatedSearchPlaceholder } from './AnimatedSearchPlaceholder';
 import { ThinkingFaceSearchIcon } from './ThinkingFaceSearchIcon';
 import { SearchPaletteArtwork } from './SearchPaletteArtwork';
 
@@ -330,6 +331,10 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
               Search opportunities
             </label>
             <ThinkingFaceSearchIcon className="w-9 h-9 sm:w-[40px] sm:h-[40px] absolute start-2.5 sm:start-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+            <AnimatedSearchPlaceholder
+              active={!isOpen && !value && !shouldReduceMotion}
+              initialDelayMs={1400}
+            />
             <input
               ref={inputRef}
               id={id}
@@ -338,7 +343,8 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder={placeholder}
+              placeholder={isOpen || shouldReduceMotion ? placeholder : ''}
+              aria-label="Search hackathons, grants, and tech events"
               value={value}
               onFocus={handleOpen}
               onClick={handleOpen}
