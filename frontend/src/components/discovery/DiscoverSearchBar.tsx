@@ -14,7 +14,7 @@ import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import { GROUP_CARDS, OpportunityGroupTab } from '../../utils/opportunityGroups';
 import { runSwarmChoreography, type SwarmPhase } from '../swarm/swarmEngine';
 import { SwarmCursorLayer } from '../swarm/SwarmReveal';
-import { BinocularSearchIcon } from './BinocularSearchIcon';
+import { ThinkingFaceSearchIcon } from './ThinkingFaceSearchIcon';
 import { SearchPaletteArtwork } from './SearchPaletteArtwork';
 
 interface DiscoverSearchBarProps {
@@ -329,7 +329,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
             <label htmlFor={id} className="sr-only">
               Search opportunities
             </label>
-            <BinocularSearchIcon className="w-11 h-7 sm:w-12 sm:h-[30px] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
+            <ThinkingFaceSearchIcon className="w-9 h-9 sm:w-[40px] sm:h-[40px] absolute start-2.5 sm:start-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
             <input
               ref={inputRef}
               id={id}
@@ -347,7 +347,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                 if (e.target.value.trim()) setPaletteSwarmPhase('done');
                 onChange(e.target.value);
               }}
-              className={`relative z-10 w-full rounded-none bg-transparent text-[#18181B] placeholder:text-[#63636B] ps-16 sm:ps-[68px] py-2.5 sm:py-3 text-base sm:text-[13.5px] min-h-[44px] [&::-webkit-search-cancel-button]:appearance-none focus-visible:outline-none ${isOpen ? 'pe-20' : value ? 'pe-10' : 'pe-10 sm:pe-28'
+              className={`relative z-10 w-full rounded-none bg-transparent text-[#18181B] placeholder:text-[#63636B] ps-[56px] sm:ps-[62px] py-2.5 sm:py-3 text-base sm:text-[13.5px] min-h-[44px] [&::-webkit-search-cancel-button]:appearance-none focus-visible:outline-none ${isOpen ? 'pe-20' : value ? 'pe-10' : 'pe-10 sm:pe-28'
                 }`}
             />
 
