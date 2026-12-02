@@ -12,6 +12,8 @@ import {
 } from '../utils/opportunityGroups';
 import { OpportunityCard } from '../components/discovery/OpportunityCard';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
+import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
+import { HackathonSectionHeader } from '../components/discovery/HackathonSectionHeader';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 
 interface SectionConfig {
@@ -139,9 +141,10 @@ export const DiscoverPage: React.FC = () => {
     : baseSections;
 
   return (
-    <div className="space-y-8 sm:space-y-10 min-w-0">
-      {/* Page Header & Controls (Shares 6-cursor initial viewport pool with Sidebar + Section 0) */}
-      <div data-initial-swarm className="relative space-y-4">
+    <div className="flex-1 flex flex-col w-full min-w-0">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-10 pb-8 sm:pb-10 space-y-8 sm:space-y-10 min-w-0">
+        {/* Page Header & Controls (Shares 6-cursor initial viewport pool with Sidebar + Section 0) */}
+        <div data-initial-swarm className="relative space-y-4">
         <div className="space-y-2">
           <h1 data-swarm-text data-swarm-beat="0.0" className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight">
             Go for everything worth going for.
@@ -247,59 +250,68 @@ export const DiscoverPage: React.FC = () => {
                 className="space-y-5 min-w-0"
               >
                 {/* Rail Header */}
-                <div data-cursor-header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div data-cursor-header-title className="flex items-start gap-3 min-w-0">
-                    <div
-                      data-swarm-pop
-                      data-swarm-beat={headerBeat}
-                      aria-hidden="true"
-                      className={`w-9 h-9 rounded-xl ${theme.badgeClasses} flex items-center justify-center flex-shrink-0 mt-0.5`}
-                    >
-                      <SectionIcon className="w-4 h-4 stroke-[2]" />
-                    </div>
-                    <div className="min-w-0">
-                      <h2 className="text-lg font-semibold tracking-tight text-[#18181B] flex items-center gap-2 flex-wrap">
-                        <span data-swarm-text data-swarm-beat={headerBeat + 0.08}>{section.title}</span>
-                        <span data-swarm-quiet data-swarm-beat={headerBeat + 0.25} className="text-xs font-medium text-[#63636B] font-mono tabular-nums">
-                          ({rawItems.length})
-                        </span>
-                      </h2>
-                      <p data-swarm-text data-swarm-beat={headerBeat + 0.24} className="text-[13px] text-[#52525B] mt-0.5 max-w-[65ch]">
-                        {section.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  {activeGroup === 'all' ? (
-                    <button
-                      type="button"
-                      data-cursor-header-action
-                      data-swarm-box="btn"
-                      data-swarm-beat={headerBeat + 0.16}
-                      onClick={() => handleSelectGroup(section.type)}
-                      className="btn-tactile-secondary inline-flex items-center gap-1.5 ps-3.5 pe-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap self-start sm:self-auto min-h-[36px] group/rail"
-                    >
-                      <span data-swarm-text data-swarm-beat={headerBeat + 0.3}>View all {section.title.split(' ')[1] || ''}</span>
-                      <ArrowRight
-                        data-swarm-quiet
-                        data-swarm-beat={headerBeat + 0.4}
+                {section.type === 'hackathon' ? (
+                  <HackathonSectionHeader
+                    rawCount={rawItems.length}
+                    activeGroup={activeGroup}
+                    headerBeat={headerBeat}
+                    onSelectGroup={handleSelectGroup}
+                  />
+                ) : (
+                  <div data-cursor-header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div data-cursor-header-title className="flex items-start gap-3 min-w-0">
+                      <div
+                        data-swarm-pop
+                        data-swarm-beat={headerBeat}
                         aria-hidden="true"
-                        className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75] rtl:-scale-x-100 transition-transform duration-150 group-hover/rail:translate-x-0.5"
-                      />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      data-cursor-header-action
-                      data-swarm-box="btn"
-                      data-swarm-beat={headerBeat + 0.16}
-                      onClick={() => handleSelectGroup('all')}
-                      className="btn-tactile-secondary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap self-start sm:self-auto min-h-[36px]"
-                    >
-                      <span data-swarm-text data-swarm-beat={headerBeat + 0.3}>Show all groups</span>
-                    </button>
-                  )}
-                </div>
+                        className={`w-9 h-9 rounded-xl ${theme.badgeClasses} flex items-center justify-center flex-shrink-0 mt-0.5`}
+                      >
+                        <SectionIcon className="w-4 h-4 stroke-[2]" />
+                      </div>
+                      <div className="min-w-0">
+                        <h2 className="text-lg font-semibold tracking-tight text-[#18181B] flex items-center gap-2 flex-wrap">
+                          <span data-swarm-text data-swarm-beat={headerBeat + 0.08}>{section.title}</span>
+                          <span data-swarm-quiet data-swarm-beat={headerBeat + 0.25} className="text-xs font-medium text-[#63636B] font-mono tabular-nums">
+                            ({rawItems.length})
+                          </span>
+                        </h2>
+                        <p data-swarm-text data-swarm-beat={headerBeat + 0.24} className="text-[13px] text-[#52525B] mt-0.5 max-w-[65ch]">
+                          {section.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    {activeGroup === 'all' ? (
+                      <button
+                        type="button"
+                        data-cursor-header-action
+                        data-swarm-box="btn"
+                        data-swarm-beat={headerBeat + 0.16}
+                        onClick={() => handleSelectGroup(section.type)}
+                        className="btn-tactile-secondary inline-flex items-center gap-1.5 ps-3.5 pe-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap self-start sm:self-auto min-h-[36px] group/rail"
+                      >
+                        <span data-swarm-text data-swarm-beat={headerBeat + 0.3}>View all {section.title.split(' ')[1] || ''}</span>
+                        <ArrowRight
+                          data-swarm-quiet
+                          data-swarm-beat={headerBeat + 0.4}
+                          aria-hidden="true"
+                          className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75] rtl:-scale-x-100 transition-transform duration-150 group-hover/rail:translate-x-0.5"
+                        />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        data-cursor-header-action
+                        data-swarm-box="btn"
+                        data-swarm-beat={headerBeat + 0.16}
+                        onClick={() => handleSelectGroup('all')}
+                        className="btn-tactile-secondary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap self-start sm:self-auto min-h-[36px]"
+                      >
+                        <span data-swarm-text data-swarm-beat={headerBeat + 0.3}>Show all groups</span>
+                      </button>
+                    )}
+                  </div>
+                )}
 
                 {/* Grid Cards */}
                 <motion.div
@@ -327,7 +339,10 @@ export const DiscoverPage: React.FC = () => {
           })
           )}
         </LayoutGroup>
+        </div>
       </div>
+
+      <DiscoverClosingSection />
     </div>
   );
 };

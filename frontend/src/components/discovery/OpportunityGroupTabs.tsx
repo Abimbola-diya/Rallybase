@@ -71,8 +71,8 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
 
     return (
       <div className="space-y-5 sm:space-y-6 pt-3 sm:pt-4 min-w-0">
-        {/* Full-width elongated search bar & Reset filter */}
-        <div className="flex items-center gap-3 w-full">
+        {/* Full-width elongated search bar */}
+        <div className="w-full">
           <DiscoverSearchBar
             id={`${idPrefix}-search`}
             value={searchQuery}
@@ -82,16 +82,6 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
             counts={counts}
             opportunities={opportunities}
           />
-
-          {activeGroup !== 'all' && (
-            <button
-              type="button"
-              onClick={() => onSelectGroup('all')}
-              className="text-xs font-medium text-[#52525B] hover:text-[#18181B] whitespace-nowrap transition-colors"
-            >
-              Reset filter
-            </button>
-          )}
         </div>
 
         {/* 2x2 Avatar-paired Category Bento Cards */}

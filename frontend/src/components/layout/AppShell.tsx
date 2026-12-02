@@ -266,7 +266,11 @@ export const AppShell: React.FC = () => {
           <main
             id="main"
             tabIndex={-1}
-            className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12 focus-visible:outline-none"
+            className={
+              location.pathname === '/discover'
+                ? 'flex-1 flex flex-col w-full min-w-0 focus-visible:outline-none'
+                : 'flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12 focus-visible:outline-none'
+            }
           >
             <Outlet />
           </main>

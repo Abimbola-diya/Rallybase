@@ -663,7 +663,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                         data-swarm-beat="1.56"
                         className="flex-1 min-w-0 text-[13px] text-[#3F3F46] leading-relaxed"
                       >
-                        Search throughout <span className="font-semibold text-[#18181B]">Rally</span> using the search field above, or choose a specific filter from the left.
+                        Search throughout <span className="font-semibold text-[#18181B]">Rally</span> using the search field above, or choose a category from the left.
                       </p>
                     </div>
 
@@ -701,7 +701,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                         className="flex-1 min-w-0 text-[13px] text-[#3F3F46] leading-relaxed"
                       >
                         Navigate the options using the arrow keys, or press{' '}
-                        <span className="font-semibold text-[#18181B]">Enter</span> to select a category filter.
+                        <span className="font-semibold text-[#18181B]">Enter</span> to jump to a category.
                       </p>
                     </div>
                   </>
