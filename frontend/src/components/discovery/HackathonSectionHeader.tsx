@@ -514,7 +514,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
               aria-hidden="true"
               data-swarm-media
               data-swarm-beat={headerBeat + 0.22}
-              className="inline-block ms-4 sm:ms-5 w-[68px] h-[42px] sm:w-[88px] sm:h-[54px] lg:w-[92px] lg:h-[56px] xl:w-[106px] xl:h-[65px] shrink-0"
+              className="inline-block ms-4 sm:ms-5 w-[84px] h-[51px] sm:w-[108px] sm:h-[65px] lg:w-[114px] lg:h-[69px] xl:w-[130px] xl:h-[79px] shrink-0"
             >
               <BinocularsIllustration className="w-full h-full" />
             </span>
