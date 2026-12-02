@@ -165,10 +165,10 @@ export const AnimatedSearchPlaceholder: React.FC<AnimatedSearchPlaceholderProps>
       aria-hidden="true"
       className="pointer-events-none select-none absolute inset-y-0 start-0 end-0 flex items-center ps-[56px] sm:ps-[62px] pe-10 sm:pe-28 z-10 overflow-hidden"
     >
-      <span className="inline-flex items-center max-w-full text-base sm:text-[13.5px] leading-normal text-[#52525B]">
+      <span className="inline-flex items-center max-w-full text-base sm:text-[13.5px] leading-normal text-[#8E8E96]">
         <span className="truncate">{display.text}</span>
         <span
-          className={`inline-block shrink-0 w-[1.5px] h-[16px] ms-0.5 rounded-full bg-[#18181B]/75 transition-opacity duration-150 ${
+          className={`inline-block shrink-0 w-[1.5px] h-[16px] ms-0.5 rounded-full bg-[#71717A]/60 transition-opacity duration-150 ${
             showCaret ? 'opacity-100' : 'opacity-0'
           }`}
         />
