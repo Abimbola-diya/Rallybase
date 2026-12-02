@@ -549,27 +549,30 @@ const MoovePlanarCapsule: React.FC<{
                 <motion.span
                   layoutId={puckLayoutId}
                   transition={springTransition}
-                  className={`absolute rounded-full bg-[#09090B] shadow-[inset_0_-2px_0_rgba(255,255,255,0.08)] ${isCenterPill
+                  className={`absolute rounded-full bg-[#09090B] shadow-[inset_0_-2px_0_rgba(255,255,255,0.08)] ${
+                    isCenterPill
                       ? 'inset-y-1.5 inset-x-1 sm:inset-x-0.5'
                       : 'inset-y-1 inset-x-2.5 sm:inset-x-3'
-                    }`}
+                  }`}
                 />
               )}
 
               <span className="relative z-10 flex items-center justify-center">
                 {isCenterPill ? (
                   <span
-                    className={`block rounded-full transition-all duration-200 ${isActive
+                    className={`block rounded-full transition-all duration-200 ${
+                      isActive
                         ? 'w-[28px] h-[12px] sm:w-[32px] sm:h-[14px] xl:w-[36px] xl:h-[16px] bg-[#FFFFFF]'
                         : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-105'
-                      }`}
+                    }`}
                   />
                 ) : (
                   <span
-                    className={`block rounded-full transition-all duration-200 ${isActive
+                    className={`block rounded-full transition-all duration-200 ${
+                      isActive
                         ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[28px] xl:h-[28px] bg-[#FFFFFF] scale-105'
                         : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-110'
-                      }`}
+                    }`}
                   />
                 )}
               </span>
@@ -587,8 +590,9 @@ const MoovePlanarCapsule: React.FC<{
               key={stop.id}
               type="button"
               onClick={() => onSelect(stop.id)}
-              className={`text-center text-[11px] sm:text-[11.5px] font-semibold tracking-tight transition-colors duration-150 cursor-pointer ${isActive ? 'text-[#09090B]' : 'text-[#71717A] hover:text-[#27272A]'
-                }`}
+              className={`text-center text-[11px] sm:text-[11.5px] font-semibold tracking-tight transition-colors duration-150 cursor-pointer ${
+                isActive ? 'text-[#09090B]' : 'text-[#71717A] hover:text-[#27272A]'
+              }`}
             >
               {stop.label}
             </button>
