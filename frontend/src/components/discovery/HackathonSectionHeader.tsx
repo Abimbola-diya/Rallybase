@@ -492,7 +492,7 @@ const PLANAR_STOPS: PlanarStop[] = [
   { id: 'grant', label: 'Grants', shape: 'dot' },
 ];
 
-type MooveCapsuleVariant = 'puck' | 'gaze' | 'bridge' | 'invert' | 'center';
+type MooveCapsuleVariant = 'puck' | 'gaze' | 'bridge' | 'invert' | 'center' | 'puck-bridge';
 
 const MOOVE_VARIANTS: Array<{ id: MooveCapsuleVariant; shortLabel: string }> = [
   { id: 'puck', shortLabel: '1 Puck' },
@@ -500,7 +500,59 @@ const MOOVE_VARIANTS: Array<{ id: MooveCapsuleVariant; shortLabel: string }> = [
   { id: 'bridge', shortLabel: '3 Bridge' },
   { id: 'invert', shortLabel: '4 Invert' },
   { id: 'center', shortLabel: '5 Center' },
+  { id: 'puck-bridge', shortLabel: '6 Puck+Bridge' },
 ];
+
+function getInnerNodeClassName(
+  variant: Exclude<MooveCapsuleVariant, 'gaze' | 'center'>,
+  shape: PlanarStop['shape'],
+  isActive: boolean
+): string {
+  const isCenterPill = shape === 'center-pill';
+
+  if (variant === 'invert') {
+    if (isCenterPill) {
+      return isActive
+        ? 'w-[14px] h-[28px] sm:w-[16px] sm:h-[32px] xl:w-[18px] xl:h-[36px] bg-[#09090B] scale-105'
+        : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#FFFFFF] group-hover:scale-110';
+    }
+    return isActive
+      ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[30px] xl:h-[30px] bg-[#09090B] scale-105'
+      : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#FFFFFF] group-hover:scale-110';
+  }
+
+  if (variant === 'bridge') {
+    if (isCenterPill) {
+      return isActive
+        ? 'w-[28px] h-[12px] sm:w-[32px] sm:h-[14px] xl:w-[36px] xl:h-[16px] bg-[#09090B]'
+        : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60';
+    }
+    return isActive
+      ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[28px] xl:h-[28px] bg-[#09090B] scale-105'
+      : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-110';
+  }
+
+  if (variant === 'puck-bridge') {
+    if (isCenterPill) {
+      return isActive
+        ? 'w-[28px] h-[12px] sm:w-[32px] sm:h-[14px] xl:w-[36px] xl:h-[16px] bg-[#FFFFFF]'
+        : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-105';
+    }
+    return isActive
+      ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[28px] xl:h-[28px] bg-[#FFFFFF] scale-105'
+      : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-110';
+  }
+
+  // Default: 'puck'
+  if (isCenterPill) {
+    return isActive
+      ? 'w-[14px] h-[28px] sm:w-[16px] sm:h-[32px] xl:w-[18px] xl:h-[36px] bg-[#FFFFFF] scale-105'
+      : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-105';
+  }
+  return isActive
+    ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[30px] xl:h-[30px] bg-[#FFFFFF] scale-105'
+    : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-110';
+}
 
 /**
  * Tactile Moove-inspired 3-stop stadium capsule controller for switching between
@@ -603,6 +655,19 @@ const MoovePlanarCapsule: React.FC<{
                 />
               )}
 
+              {/* Variant 6: Hybrid — Solid Black Puck with 3 Bridge Morphing Animation */}
+              {variant === 'puck-bridge' && isActive && (
+                <motion.span
+                  layoutId={puckLayoutId}
+                  transition={springTransition}
+                  className={`absolute rounded-full bg-[#09090B] shadow-[inset_0_-2px_0_rgba(255,255,255,0.08)] ${
+                    stop.shape === 'center-pill'
+                      ? 'inset-y-1.5 inset-x-1 sm:inset-x-0.5'
+                      : 'inset-y-1 inset-x-2.5 sm:inset-x-3'
+                  }`}
+                />
+              )}
+
               {/* Variant 4: Inverted Bright White Lens */}
               {variant === 'invert' && isActive && (
                 <motion.span
@@ -672,41 +737,15 @@ const MoovePlanarCapsule: React.FC<{
                   )}
                 </span>
               ) : (
-                /* Variants 1, 3, 4 Inner Nodes */
+                /* Variants 1, 3, 4, 6 Inner Nodes */
                 <span className="relative z-10 flex items-center justify-center">
-                  {stop.shape === 'center-pill' ? (
-                    <span
-                      className={`block rounded-full transition-all duration-200 ${
-                        isInverted
-                          ? isActive
-                            ? 'w-[14px] h-[28px] sm:w-[16px] sm:h-[32px] xl:w-[18px] xl:h-[36px] bg-[#09090B] scale-105'
-                            : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#FFFFFF]/25 group-hover:bg-[#FFFFFF]/60 group-hover:scale-105'
-                          : variant === 'bridge'
-                            ? isActive
-                              ? 'w-[28px] h-[12px] sm:w-[32px] sm:h-[14px] xl:w-[36px] xl:h-[16px] bg-[#09090B]'
-                              : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60'
-                            : isActive
-                              ? 'w-[14px] h-[28px] sm:w-[16px] sm:h-[32px] xl:w-[18px] xl:h-[36px] bg-[#FFFFFF] scale-105'
-                              : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-105'
-                      }`}
-                    />
-                  ) : (
-                    <span
-                      className={`block rounded-full transition-all duration-200 ${
-                        isInverted
-                          ? isActive
-                            ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[30px] xl:h-[30px] bg-[#09090B] scale-105'
-                            : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#FFFFFF]/25 group-hover:bg-[#FFFFFF]/60 group-hover:scale-110'
-                          : variant === 'bridge'
-                            ? isActive
-                              ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[28px] xl:h-[28px] bg-[#09090B] scale-105'
-                              : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-110'
-                            : isActive
-                              ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[30px] xl:h-[30px] bg-[#FFFFFF] scale-105'
-                              : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-110'
-                      }`}
-                    />
-                  )}
+                  <span
+                    className={`block rounded-full transition-all duration-200 ${getInnerNodeClassName(
+                      variant,
+                      stop.shape,
+                      isActive
+                    )}`}
+                  />
                 </span>
               )}
             </button>
