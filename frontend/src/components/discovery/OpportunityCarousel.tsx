@@ -114,7 +114,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
       <motion.div
         layout
         data-cursor-grid
-        className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7"
+        className="grid grid-cols-1 md:grid-cols-2 lg:max-w-[790px] xl:max-w-[852px] gap-6 lg:gap-7"
       >
         {opportunities.map((opportunity, cardIdx) => {
           const isMatched =
@@ -141,7 +141,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 lg:max-w-[790px] xl:max-w-[852px]">
       <div
         ref={trackRef}
         onScroll={syncMetrics}
@@ -167,16 +167,13 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
           return (
             <div
               key={opportunity.id}
-              className="w-[88%] sm:w-[82%] md:w-[calc(50%-12px)] lg:w-[calc(50%-14px)] shrink-0 snap-start"
+              className="w-full md:w-[calc(50%-12px)] lg:w-[calc(50%-14px)] shrink-0 snap-start"
             >
               <OpportunityCard
                 opportunity={opportunity}
                 isMatched={isMatched}
-                swarmBeat={
-                  cardIdx < 2
-                    ? cardBaseBeat + cardIdx * 0.24
-                    : 0.08 + (cardIdx % 2) * 0.14
-                }
+                swarmBeat={cardBaseBeat + cardIdx * 0.24}
+                disableSwarm={cardIdx >= 2}
               />
             </div>
           );
@@ -186,7 +183,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
       {opportunities.length > 1 && (scrollState.canPrev || scrollState.canNext || opportunities.length > 2) && (
         <div className="flex items-center justify-between gap-4 pt-0.5">
           <span className="text-xs font-medium text-[#52525B] tabular-nums">
-            Showing {rangeStart}–{rangeEnd} of {opportunities.length} {categoryLabel.toLowerCase()}
+            Showing {rangeStart === rangeEnd ? rangeStart : `${rangeStart}–${rangeEnd}`} of {opportunities.length} {categoryLabel.toLowerCase()}
           </span>
 
           <div className="flex items-center gap-2">

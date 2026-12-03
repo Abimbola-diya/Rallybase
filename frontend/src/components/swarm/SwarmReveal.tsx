@@ -123,7 +123,7 @@ export const ChromeSwarmContainer: React.FC<ChromeSwarmContainerProps> = ({
         id="app-shell-root"
         ref={rootRef}
         data-swarm-phase={effectivePhase}
-        className={`relative ${className}`}
+        className={`relative overflow-x-clip ${className}`}
       >
         {children}
         {effectivePhase !== 'done' && (

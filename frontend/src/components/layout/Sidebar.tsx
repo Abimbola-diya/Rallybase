@@ -208,7 +208,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside
       data-initial-swarm
       aria-label="Primary Sidebar Navigation"
-      className={`hidden md:flex flex-col flex-shrink-0 min-h-[100dvh] bg-[#EAEAEF] select-none transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] z-20 ${
+      className={`hidden md:flex md:sticky md:top-0 md:h-[100dvh] md:overflow-y-auto flex-col flex-shrink-0 bg-[#EAEAEF] select-none transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] z-20 ${
         isCollapsed ? 'w-16' : 'w-60'
       }`}
     >
