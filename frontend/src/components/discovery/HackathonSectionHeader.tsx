@@ -535,13 +535,13 @@ const GrantsCloudMark: React.FC<{ className?: string }> = ({
   const maskId = `grants-cloud-stroke-${uid}`;
 
   return (
-    <svg viewBox="22 10 296 132" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
+    <svg viewBox="28 12 362 171" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
       <mask id={maskId} fill="white">
-        <path d="M108.295 11.1116C108.609 11.07 108.926 11.0459 109.244 11.0394C110.4 10.9945 111.543 11.2857 112.537 11.8777C114.34 12.9717 116.3 15.5384 117.902 16.8799C120.247 18.8445 122.317 20.5832 124.557 22.6917C129.056 19.3611 143.895 13.4827 149.401 15.1598C153.682 16.4638 161.887 23.4361 164 27.542C165.497 24.1427 169.28 21.1295 172.479 19.2988C177.308 16.5346 184.569 15.5243 189.975 16.6762C192.941 17.3084 198.015 23.8881 199.481 26.6439C201.004 25.153 202.858 23.8385 204.44 22.6128C213.401 15.6674 229.55 5.03317 234.716 21.9383C235.792 25.4634 236.907 28.8952 237.361 32.5503C242.926 28.1074 252.382 21.3857 259.797 21.7293C266.073 22.02 267.18 33.1646 267.281 38.0355C273.543 34.5191 277.962 35.2995 282.91 40.1741C288.571 45.7511 296.616 51.6592 294.575 60.554C299.82 60.6349 303.537 60.7465 308.115 63.7307C310.357 65.1914 314.003 68.0846 314.558 70.8486C315.082 73.4611 314.662 79.2355 314.655 82.2375C314.648 85.1754 314.858 88.162 314.724 91.0932C314.697 91.6565 314.645 92.2975 314.385 92.8061C313.693 94.1641 307.877 97.0222 307.836 97.6802C307.781 98.6143 308.113 99.8915 308.158 100.877C308.431 106.903 308.805 112.053 305.251 117.272C302.662 121.072 298.938 124.235 295.305 127.006C287.934 132.631 281.727 136.422 272.501 138.162C267.576 139.09 260.724 139.592 255.968 137.807C254.297 137.181 252.896 136.225 251.437 135.226C247.74 137.08 248.313 137.224 244.05 138.024C242.974 138.206 241.892 138.351 240.806 138.459C230.13 139.491 217.852 133.944 209.723 127.258C206.383 130.969 199.883 130.71 195.263 131.13C187.009 131.881 182.072 131.58 175.404 126.518C172.673 127.807 171.059 128.148 168.373 129.115C162.99 131.052 158.753 132.238 153.025 132.859C150.283 133.156 147.958 133.131 145.359 133.207C138.548 133.408 137.946 132.941 132.735 128.765C131.577 129.399 128.311 130.758 127.008 131.294C115.725 135.935 103.492 137.806 91.3421 137.965C88.6506 138 84.9965 138.39 82.4729 137.4C80.204 136.51 79.3805 133.874 78.5378 131.776C75.5011 131.781 72.105 132.711 68.9721 132.527C64.1901 132.246 59.2895 131.823 54.6856 130.437C49.3427 128.828 43.5493 127.317 38.8479 124.226C37.0141 123.02 35.8959 120.454 35.6496 118.358C34.9994 114.004 36.6182 111.374 39.1381 108.034C33.8497 104.786 27.4414 93.6972 25.175 87.884C24.7891 86.894 24.936 79.7239 24.9374 78.0604L24.982 58.766C28.4901 58.8478 31.6106 59.017 35.1157 59.2419C32.2125 50.1464 30.5616 38.3998 44.1544 40.5486C44.943 32.4118 55.1072 27.538 62.4777 27.6963C69.9571 27.857 75.0262 32.7393 79.8861 37.8676C80.9155 35.5717 82.1679 33.3825 83.6253 31.3314C87.8714 25.2405 96.2792 16.7305 102.773 12.812C104.332 11.8716 106.519 11.4276 108.295 11.1116Z" />
+        <path d="M132.849 14.4013C133.235 14.3474 133.624 14.3162 134.013 14.3077C135.431 14.2496 136.834 14.627 138.053 15.3942C140.265 16.8121 142.669 20.1387 144.634 21.8772C147.511 24.4235 150.051 26.6769 152.798 29.4097C158.317 25.0931 176.521 17.4744 183.276 19.648C188.528 21.338 198.592 30.3745 201.185 35.6959C203.021 31.2902 207.661 27.385 211.585 25.0123C217.51 21.4298 226.417 20.1203 233.049 21.6133C236.687 22.4326 242.912 30.9603 244.71 34.5319C246.579 32.5997 248.853 30.896 250.793 29.3074C261.787 20.3058 281.597 6.52331 287.935 28.4332C289.255 33.002 290.622 37.4498 291.179 42.1869C298.005 36.4287 309.606 27.7171 318.702 28.1623C326.4 28.5392 327.759 42.9832 327.883 49.2961C335.565 44.7386 340.985 45.7501 347.056 52.0678C354 59.2959 363.869 66.9531 361.365 78.4812C367.799 78.5861 372.359 78.7307 377.975 82.5984C380.725 84.4915 385.199 88.2412 385.879 91.8235C386.522 95.2094 386.006 102.693 385.998 106.584C385.99 110.392 386.247 114.263 386.082 118.062C386.05 118.792 385.986 119.622 385.667 120.282C384.818 122.042 377.683 125.746 377.634 126.599C377.566 127.809 377.973 129.465 378.028 130.742C378.363 138.551 378.822 145.227 374.462 151.99C371.286 156.916 366.718 161.015 362.261 164.607C353.219 171.897 345.604 176.81 334.286 179.065C328.244 180.268 319.839 180.918 314.005 178.605C311.955 177.793 310.237 176.555 308.446 175.26C303.911 177.662 304.614 177.849 299.385 178.887C298.065 179.123 296.737 179.311 295.405 179.451C282.308 180.787 267.247 173.599 257.275 164.933C253.178 169.743 245.204 169.407 239.536 169.951C229.41 170.924 223.354 170.535 215.175 163.974C211.824 165.645 209.844 166.086 206.549 167.339C199.946 169.85 194.747 171.387 187.721 172.192C184.358 172.577 181.505 172.545 178.318 172.644C169.961 172.904 169.224 172.299 162.831 166.887C161.41 167.708 157.403 169.469 155.805 170.164C141.964 176.179 126.957 178.604 112.053 178.81C108.751 178.856 104.268 179.361 101.172 178.078C98.389 176.925 97.3789 173.508 96.3451 170.788C92.6198 170.795 88.4538 172 84.6105 171.761C78.7443 171.397 72.7325 170.849 67.0847 169.053C60.5305 166.968 53.4234 165.01 47.656 161.003C45.4065 159.441 44.0348 156.114 43.7326 153.399C42.935 147.755 44.9208 144.347 48.0121 140.017C41.5246 135.808 33.6633 121.437 30.8831 113.902C30.4096 112.619 30.5899 103.326 30.5916 101.17L30.6462 76.1639C34.9498 76.2699 38.7778 76.4892 43.0777 76.7807C39.5162 64.9924 37.491 49.7683 54.1657 52.5532C55.1331 42.0075 67.6019 35.6907 76.6436 35.8959C85.8188 36.1042 92.0372 42.4319 97.999 49.0784C99.2618 46.1028 100.798 43.2655 102.586 40.6072C107.795 32.7131 118.109 21.6837 126.076 16.6051C127.987 15.3863 130.671 14.8108 132.849 14.4013Z" />
       </mask>
       <path
-        d="M108.295 11.1116C108.609 11.07 108.926 11.0459 109.244 11.0394C110.4 10.9945 111.543 11.2857 112.537 11.8777C114.34 12.9717 116.3 15.5384 117.902 16.8799C120.247 18.8445 122.317 20.5832 124.557 22.6917C129.056 19.3611 143.895 13.4827 149.401 15.1598C153.682 16.4638 161.887 23.4361 164 27.542C165.497 24.1427 169.28 21.1295 172.479 19.2988C177.308 16.5346 184.569 15.5243 189.975 16.6762C192.941 17.3084 198.015 23.8881 199.481 26.6439C201.004 25.153 202.858 23.8385 204.44 22.6128C213.401 15.6674 229.55 5.03317 234.716 21.9383C235.792 25.4634 236.907 28.8952 237.361 32.5503C242.926 28.1074 252.382 21.3857 259.797 21.7293C266.073 22.02 267.18 33.1646 267.281 38.0355C273.543 34.5191 277.962 35.2995 282.91 40.1741C288.571 45.7511 296.616 51.6592 294.575 60.554C299.82 60.6349 303.537 60.7465 308.115 63.7307C310.357 65.1914 314.003 68.0846 314.558 70.8486C315.082 73.4611 314.662 79.2355 314.655 82.2375C314.648 85.1754 314.858 88.162 314.724 91.0932C314.697 91.6565 314.645 92.2975 314.385 92.8061C313.693 94.1641 307.877 97.0222 307.836 97.6802C307.781 98.6143 308.113 99.8915 308.158 100.877C308.431 106.903 308.805 112.053 305.251 117.272C302.662 121.072 298.938 124.235 295.305 127.006C287.934 132.631 281.727 136.422 272.501 138.162C267.576 139.09 260.724 139.592 255.968 137.807C254.297 137.181 252.896 136.225 251.437 135.226C247.74 137.08 248.313 137.224 244.05 138.024C242.974 138.206 241.892 138.351 240.806 138.459C230.13 139.491 217.852 133.944 209.723 127.258C206.383 130.969 199.883 130.71 195.263 131.13C187.009 131.881 182.072 131.58 175.404 126.518C172.673 127.807 171.059 128.148 168.373 129.115C162.99 131.052 158.753 132.238 153.025 132.859C150.283 133.156 147.958 133.131 145.359 133.207C138.548 133.408 137.946 132.941 132.735 128.765C131.577 129.399 128.311 130.758 127.008 131.294C115.725 135.935 103.492 137.806 91.3421 137.965C88.6506 138 84.9965 138.39 82.4729 137.4C80.204 136.51 79.3805 133.874 78.5378 131.776C75.5011 131.781 72.105 132.711 68.9721 132.527C64.1901 132.246 59.2895 131.823 54.6856 130.437C49.3427 128.828 43.5493 127.317 38.8479 124.226C37.0141 123.02 35.8959 120.454 35.6496 118.358C34.9994 114.004 36.6182 111.374 39.1381 108.034C33.8497 104.786 27.4414 93.6972 25.175 87.884C24.7891 86.894 24.936 79.7239 24.9374 78.0604L24.982 58.766C28.4901 58.8478 31.6106 59.017 35.1157 59.2419C32.2125 50.1464 30.5616 38.3998 44.1544 40.5486C44.943 32.4118 55.1072 27.538 62.4777 27.6963C69.9571 27.857 75.0262 32.7393 79.8861 37.8676C80.9155 35.5717 82.1679 33.3825 83.6253 31.3314C87.8714 25.2405 96.2792 16.7305 102.773 12.812C104.332 11.8716 106.519 11.4276 108.295 11.1116Z"
-        strokeWidth={10}
+        d="M132.849 14.4013C133.235 14.3474 133.624 14.3162 134.013 14.3077C135.431 14.2496 136.834 14.627 138.053 15.3942C140.265 16.8121 142.669 20.1387 144.634 21.8772C147.511 24.4235 150.051 26.6769 152.798 29.4097C158.317 25.0931 176.521 17.4744 183.276 19.648C188.528 21.338 198.592 30.3745 201.185 35.6959C203.021 31.2902 207.661 27.385 211.585 25.0123C217.51 21.4298 226.417 20.1203 233.049 21.6133C236.687 22.4326 242.912 30.9603 244.71 34.5319C246.579 32.5997 248.853 30.896 250.793 29.3074C261.787 20.3058 281.597 6.52331 287.935 28.4332C289.255 33.002 290.622 37.4498 291.179 42.1869C298.005 36.4287 309.606 27.7171 318.702 28.1623C326.4 28.5392 327.759 42.9832 327.883 49.2961C335.565 44.7386 340.985 45.7501 347.056 52.0678C354 59.2959 363.869 66.9531 361.365 78.4812C367.799 78.5861 372.359 78.7307 377.975 82.5984C380.725 84.4915 385.199 88.2412 385.879 91.8235C386.522 95.2094 386.006 102.693 385.998 106.584C385.99 110.392 386.247 114.263 386.082 118.062C386.05 118.792 385.986 119.622 385.667 120.282C384.818 122.042 377.683 125.746 377.634 126.599C377.566 127.809 377.973 129.465 378.028 130.742C378.363 138.551 378.822 145.227 374.462 151.99C371.286 156.916 366.718 161.015 362.261 164.607C353.219 171.897 345.604 176.81 334.286 179.065C328.244 180.268 319.839 180.918 314.005 178.605C311.955 177.793 310.237 176.555 308.446 175.26C303.911 177.662 304.614 177.849 299.385 178.887C298.065 179.123 296.737 179.311 295.405 179.451C282.308 180.787 267.247 173.599 257.275 164.933C253.178 169.743 245.204 169.407 239.536 169.951C229.41 170.924 223.354 170.535 215.175 163.974C211.824 165.645 209.844 166.086 206.549 167.339C199.946 169.85 194.747 171.387 187.721 172.192C184.358 172.577 181.505 172.545 178.318 172.644C169.961 172.904 169.224 172.299 162.831 166.887C161.41 167.708 157.403 169.469 155.805 170.164C141.964 176.179 126.957 178.604 112.053 178.81C108.751 178.856 104.268 179.361 101.172 178.078C98.389 176.925 97.3789 173.508 96.3451 170.788C92.6198 170.795 88.4538 172 84.6105 171.761C78.7443 171.397 72.7325 170.849 67.0847 169.053C60.5305 166.968 53.4234 165.01 47.656 161.003C45.4065 159.441 44.0348 156.114 43.7326 153.399C42.935 147.755 44.9208 144.347 48.0121 140.017C41.5246 135.808 33.6633 121.437 30.8831 113.902C30.4096 112.619 30.5899 103.326 30.5916 101.17L30.6462 76.1639C34.9498 76.2699 38.7778 76.4892 43.0777 76.7807C39.5162 64.9924 37.491 49.7683 54.1657 52.5532C55.1331 42.0075 67.6019 35.6907 76.6436 35.8959C85.8188 36.1042 92.0372 42.4319 97.999 49.0784C99.2618 46.1028 100.798 43.2655 102.586 40.6072C107.795 32.7131 118.109 21.6837 126.076 16.6051C127.987 15.3863 130.671 14.8108 132.849 14.4013Z"
+        strokeWidth={16}
         strokeLinejoin="round"
         stroke="#10B981"
         mask={`url(#${maskId})`}
@@ -786,6 +786,31 @@ function createSwarmCursorEl(fill: string): HTMLDivElement {
   return wrap;
 }
 
+function measureWordBox(referenceEl: HTMLElement, word: string): { w: number; h: number } {
+  const cs = window.getComputedStyle(referenceEl);
+  const probe = document.createElement('span');
+  probe.textContent = word;
+  probe.style.position = 'fixed';
+  probe.style.left = '-9999px';
+  probe.style.top = '-9999px';
+  probe.style.visibility = 'hidden';
+  probe.style.pointerEvents = 'none';
+  probe.style.whiteSpace = 'nowrap';
+  probe.style.fontFamily = cs.fontFamily;
+  probe.style.fontSize = cs.fontSize;
+  probe.style.fontWeight = cs.fontWeight;
+  probe.style.fontStyle = cs.fontStyle;
+  probe.style.letterSpacing = cs.letterSpacing;
+  probe.style.lineHeight = cs.lineHeight;
+  document.body.appendChild(probe);
+  const rect = probe.getBoundingClientRect();
+  probe.remove();
+  return {
+    w: Math.max(24, rect.width),
+    h: Math.max(28, rect.height),
+  };
+}
+
 /**
  * Dynamic category word beside "Tech" that triggers Rally's cursor-swarm marquee wipe + retype
  * animation whenever the Moove capsule switches between Hackathons, Events, and Grants.
@@ -813,40 +838,68 @@ const SwarmCategoryWord: React.FC<{
     overlayEl.replaceChildren();
     wordEl.style.opacity = '1';
 
+    const oldRect = wordEl.getBoundingClientRect();
     const oRect = overlayEl.getBoundingClientRect();
-    const startRect = wordEl.getBoundingClientRect();
-    const oldX = startRect.left - oRect.left;
-    const oldY = startRect.top - oRect.top;
-    const oldW = Math.max(16, startRect.width);
-    const oldH = Math.max(24, startRect.height);
+    const anchorX = oldRect.left - oRect.left;
+    const anchorY = oldRect.top - oRect.top;
+    const oldW = Math.max(24, oldRect.width);
+    const oldH = Math.max(28, oldRect.height);
+
+    // Measure exact target space width so the swarm cursor draws a frame calibrated to the incoming word
+    const targetBox = measureWordBox(wordEl, targetWord);
+    const newW = targetBox.w;
+    const newH = targetBox.h;
 
     const fromToken = CATEGORY_SWARM_TOKENS[prevCategory];
     const toToken = CATEGORY_SWARM_TOKENS[category];
 
-    const marquee = document.createElement('span');
-    marquee.setAttribute('aria-hidden', 'true');
-    marquee.style.position = 'absolute';
-    marquee.style.left = `${oldX - 3}px`;
-    marquee.style.top = `${oldY - 2}px`;
-    marquee.style.width = `${oldW + 6}px`;
-    marquee.style.height = `${oldH + 4}px`;
-    marquee.style.borderRadius = '8px';
-    marquee.style.border = `1.5px solid ${fromToken.border}`;
-    marquee.style.backgroundColor = fromToken.bg;
-    marquee.style.transformOrigin = 'left center';
-    marquee.style.pointerEvents = 'none';
-    marquee.style.opacity = '0';
+    // 1. Outgoing selection marquee sized to exact old word bounds
+    const oldMarquee = document.createElement('span');
+    oldMarquee.setAttribute('aria-hidden', 'true');
+    oldMarquee.style.position = 'absolute';
+    oldMarquee.style.left = `${anchorX - 4}px`;
+    oldMarquee.style.top = `${anchorY - 3}px`;
+    oldMarquee.style.width = `${oldW + 8}px`;
+    oldMarquee.style.height = `${oldH + 6}px`;
+    oldMarquee.style.borderRadius = '8px';
+    oldMarquee.style.border = `1.5px solid ${fromToken.border}`;
+    oldMarquee.style.backgroundColor = fromToken.bg;
+    oldMarquee.style.transformOrigin = 'top left';
+    oldMarquee.style.pointerEvents = 'none';
+    oldMarquee.style.opacity = '0';
+
+    // 2. Incoming target space marquee sized to exact incoming word bounds ("Hackathons" >> "Events"/"Grants")
+    const newMarquee = document.createElement('span');
+    newMarquee.setAttribute('aria-hidden', 'true');
+    newMarquee.style.position = 'absolute';
+    newMarquee.style.left = `${anchorX - 4}px`;
+    newMarquee.style.top = `${anchorY - 3}px`;
+    newMarquee.style.width = `${newW + 8}px`;
+    newMarquee.style.height = `${newH + 6}px`;
+    newMarquee.style.borderRadius = '8px';
+    newMarquee.style.border = `1.5px dashed ${toToken.border}`;
+    newMarquee.style.backgroundColor = toToken.bg;
+    newMarquee.style.transformOrigin = 'top left';
+    newMarquee.style.pointerEvents = 'none';
+    newMarquee.style.opacity = '0';
 
     const selectorCursor = createSwarmCursorEl(fromToken.fill);
-    const typerCursor = createSwarmCursorEl(toToken.fill);
-    overlayEl.appendChild(marquee);
+    const builderCursor = createSwarmCursorEl(toToken.fill);
+    overlayEl.appendChild(oldMarquee);
+    overlayEl.appendChild(newMarquee);
     overlayEl.appendChild(selectorCursor);
-    overlayEl.appendChild(typerCursor);
+    overlayEl.appendChild(builderCursor);
 
-    const wipeDur = 0.16;
-    const typeStart = 0.18;
-    const typeDur = Math.min(0.28, Math.max(0.18, targetWord.length * 0.032));
-    const wipeProxy = { u: 0 };
+    const selectDur = 0.28;
+    const clearAt = 0.34;
+    const drawBoxStart = 0.32;
+    const drawBoxDur = Math.min(0.36, Math.max(0.24, (newW / 320) * 0.36));
+    const jumpToCaretT = drawBoxStart + drawBoxDur + 0.04;
+    const typeStart = jumpToCaretT + 0.14;
+    const typeDur = Math.max(0.34, targetWord.length * 0.052);
+
+    const selectProxy = { u: 0 };
+    const drawProxy = { u: 0 };
     const typeProxy = { progress: 0 };
     const caretRange = document.createRange();
 
@@ -860,41 +913,79 @@ const SwarmCategoryWord: React.FC<{
       },
     });
 
-    // Cursor 1 sweeps across old word with a tinted marquee box, then drifts off
-    tl.set(selectorCursor, { x: oldX - 10, y: oldY - 8, opacity: 0, scale: 0.8 }, 0);
-    tl.to(selectorCursor, { opacity: 1, scale: 1, duration: 0.08, ease: 'power2.out' }, 0);
-    tl.set(marquee, { opacity: 1, scaleX: 0.06 }, 0.02);
-    tl.to(marquee, { scaleX: 1, duration: wipeDur, ease: 'power2.out' }, 0.02);
+    // Phase 1: Selector cursor enters top-left, drags diagonally across the full old word space, and clears it
+    tl.set(selectorCursor, { x: anchorX - 18, y: anchorY - 14, opacity: 0, scale: 0.8 }, 0);
+    tl.to(selectorCursor, { opacity: 1, scale: 1, duration: 0.1, ease: 'power2.out' }, 0);
+    tl.to(selectorCursor, { x: anchorX - 4, y: anchorY - 3, duration: 0.1, ease: 'power2.inOut' }, 0);
+    tl.set(oldMarquee, { opacity: 1, scaleX: 0.04, scaleY: 0.08 }, 0.08);
+    tl.to(oldMarquee, { scaleX: 1, scaleY: 1, duration: selectDur, ease: 'power2.out' }, 0.08);
     tl.to(
-      wipeProxy,
+      selectProxy,
       {
         u: 1,
-        duration: wipeDur,
+        duration: selectDur,
         ease: 'power2.out',
         onUpdate: () => {
           gsap.set(selectorCursor, {
-            x: oldX - 2 + (oldW + 4) * wipeProxy.u,
-            y: oldY + oldH * 0.45 + Math.sin(wipeProxy.u * Math.PI) * 5,
+            x: anchorX - 4 + (oldW + 8) * selectProxy.u,
+            y: anchorY - 3 + (oldH + 6) * selectProxy.u,
           });
         },
       },
-      0.02
-    );
-    tl.to(marquee, { opacity: 0, duration: 0.12, ease: 'power1.out' }, typeStart);
-    tl.to(
-      selectorCursor,
-      { x: oldX + oldW + 18, y: oldY + oldH + 10, opacity: 0, scale: 0.82, duration: 0.16, ease: 'power2.out' },
-      typeStart
+      0.08
     );
 
-    // Cursor 2 enters from upper-right curve onto word left edge and streams the new word
-    tl.set(typerCursor, { x: oldX + 26, y: oldY - 22, opacity: 0, scale: 0.8 }, 0.06);
-    tl.to(typerCursor, { opacity: 1, scale: 1, duration: 0.1, ease: 'power2.out' }, 0.06);
-    tl.to(
-      typerCursor,
-      { x: oldX + 4, y: oldY + oldH * 0.48, duration: 0.12, ease: 'power2.inOut' },
-      0.06
+    tl.call(
+      () => {
+        if (wordEl.isConnected) wordEl.textContent = '\u200B';
+      },
+      [],
+      clearAt
     );
+    tl.to(oldMarquee, { opacity: 0, duration: 0.14, ease: 'power1.out' }, clearAt);
+    tl.to(
+      selectorCursor,
+      {
+        x: anchorX + oldW + 24,
+        y: anchorY + oldH + 14,
+        opacity: 0,
+        scale: 0.82,
+        duration: 0.2,
+        ease: 'power2.out',
+      },
+      clearAt + 0.04
+    );
+
+    // Phase 2: Builder cursor enters top-left and draws the new target-sized box diagonally
+    tl.set(builderCursor, { x: anchorX + 28, y: anchorY - 26, opacity: 0, scale: 0.8 }, 0.18);
+    tl.to(builderCursor, { opacity: 1, scale: 1, duration: 0.12, ease: 'power2.out' }, 0.18);
+    tl.to(builderCursor, { x: anchorX - 4, y: anchorY - 3, duration: 0.14, ease: 'power2.inOut' }, 0.18);
+
+    tl.set(newMarquee, { opacity: 1, scaleX: 0.04, scaleY: 0.08 }, drawBoxStart);
+    tl.to(newMarquee, { scaleX: 1, scaleY: 1, duration: drawBoxDur, ease: 'power2.out' }, drawBoxStart);
+    tl.to(
+      drawProxy,
+      {
+        u: 1,
+        duration: drawBoxDur,
+        ease: 'power2.out',
+        onUpdate: () => {
+          gsap.set(builderCursor, {
+            x: anchorX - 4 + (newW + 8) * drawProxy.u,
+            y: anchorY - 3 + (newH + 6) * drawProxy.u,
+          });
+        },
+      },
+      drawBoxStart
+    );
+
+    // Phase 3: Cursor glides back to start caret and types each character smoothly across the drawn box
+    tl.to(
+      builderCursor,
+      { x: anchorX + 2, y: anchorY + newH * 0.48, duration: 0.14, ease: 'power2.inOut' },
+      jumpToCaretT
+    );
+    tl.to(newMarquee, { opacity: 0.45, duration: 0.12, ease: 'power1.out' }, typeStart);
     tl.to(
       typeProxy,
       {
@@ -907,7 +998,10 @@ const SwarmCategoryWord: React.FC<{
         },
         onUpdate: () => {
           if (!wordEl.isConnected) return;
-          const count = Math.max(1, Math.min(targetWord.length, Math.round(typeProxy.progress * targetWord.length)));
+          const count = Math.max(
+            1,
+            Math.min(targetWord.length, Math.round(typeProxy.progress * targetWord.length))
+          );
           const slice = targetWord.slice(0, count);
           if (wordEl.textContent !== slice) {
             wordEl.textContent = slice;
@@ -921,23 +1015,25 @@ const SwarmCategoryWord: React.FC<{
               const gr = caretRange.getBoundingClientRect();
               const liveO = overlayEl.getBoundingClientRect();
               if (gr.width > 0.5 && gr.height > 0.5) {
-                gsap.set(typerCursor, {
-                  x: gr.right - liveO.left + 1,
+                gsap.set(builderCursor, {
+                  x: gr.right - liveO.left + 2,
                   y: gr.top - liveO.top + gr.height * 0.48,
                 });
               }
             } catch {
-              // Ignore range collapse on empty transition
+              // Ignore range edge collapse
             }
           }
         },
       },
       typeStart
     );
-    const settleT = typeStart + typeDur + 0.08;
+
+    const settleT = typeStart + typeDur + 0.06;
+    tl.to(newMarquee, { opacity: 0, duration: 0.18, ease: 'power1.out' }, typeStart + typeDur * 0.85);
     tl.to(
-      typerCursor,
-      { x: `+=16`, y: `+=12`, opacity: 0, scale: 0.84, duration: 0.18, ease: 'power2.out' },
+      builderCursor,
+      { x: `+=18`, y: `+=14`, opacity: 0, scale: 0.84, duration: 0.22, ease: 'power2.out' },
       settleT
     );
 
