@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { motion, LayoutGroup } from 'framer-motion';
+import { LayoutGroup } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Opportunity, OpportunityType } from '../types';
 import { CATEGORY_THEMES } from '../utils/categoryTheme';
@@ -9,10 +9,10 @@ import {
   computeOpportunityGroupCounts,
   OpportunityGroupTab,
 } from '../utils/opportunityGroups';
-import { OpportunityCard } from '../components/discovery/OpportunityCard';
+import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
-import { HackathonSectionHeader } from '../components/discovery/HackathonSectionHeader';
+import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 
 interface SectionConfig {
@@ -49,6 +49,7 @@ const VALID_GROUPS = new Set<OpportunityGroupTab>(['all', 'hackathon', 'event', 
 export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
+  const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -228,15 +229,24 @@ export const DiscoverPage: React.FC = () => {
             </div>
           ) : (
             visibleSections.map((section, secIdx) => {
-              const rawItems = opportunitiesByType[section.type] || [];
+              const isFeaturedSection = section.type === 'hackathon' && activeGroup === 'all';
+              const activeCategoryType: OpportunityType = isFeaturedSection
+                ? featuredPlanar
+                : section.type;
+              const rawItems = opportunitiesByType[activeCategoryType] || [];
               const sortedItems = sortSectionOpportunities(rawItems);
-              const displayItems =
-                activeGroup === 'all' && !trimmedQuery ? sortedItems.slice(0, 3) : sortedItems;
+              const isCarouselMode = activeGroup === 'all' && !trimmedQuery;
             const theme = CATEGORY_THEMES[section.type];
             const SectionIcon = theme.icon;
             const isFirstInitial = secIdx === 0 && activeGroup === 'all';
             const headerBeat = isFirstInitial ? 4.1 : 0.0;
             const cardBaseBeat = isFirstInitial ? 4.7 : 0.65;
+            const categoryLabelMap: Record<OpportunityType, string> = {
+              hackathon: 'Hackathons',
+              event: 'Events',
+              grant: 'Grants',
+              venture_hub: 'Venture Hubs',
+            };
 
             return (
               <CursorRevealSection
@@ -247,7 +257,11 @@ export const DiscoverPage: React.FC = () => {
               >
                 {/* Rail Header */}
                 {section.type === 'hackathon' ? (
-                  <HackathonSectionHeader headerBeat={headerBeat} />
+                  <HackathonSectionHeader
+                    headerBeat={headerBeat}
+                    activePlanar={featuredPlanar}
+                    onSelectPlanar={setFeaturedPlanar}
+                  />
                 ) : (
                   <div data-cursor-header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div data-cursor-header-title className="flex items-start gap-3 min-w-0">
@@ -304,27 +318,15 @@ export const DiscoverPage: React.FC = () => {
                   </div>
                 )}
 
-                {/* Grid Cards */}
-                <motion.div
-                  layout
-                  data-cursor-grid
-                  className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6"
-                >
-                  {displayItems.map((opportunity, cardIdx) => {
-                    const isMatched =
-                      selectedInterests.length > 0 &&
-                      opportunity.tags.some((tag) => selectedInterests.includes(tag));
-
-                    return (
-                      <OpportunityCard
-                        key={opportunity.id}
-                        opportunity={opportunity}
-                        isMatched={isMatched}
-                        swarmBeat={cardBaseBeat + cardIdx * 0.24}
-                      />
-                    );
-                  })}
-                </motion.div>
+                {/* 2-up Scrollable Carousel / Filtered Grid */}
+                <OpportunityCarousel
+                  key={isFeaturedSection ? `featured-${featuredPlanar}` : section.type}
+                  opportunities={sortedItems}
+                  selectedInterests={selectedInterests}
+                  cardBaseBeat={cardBaseBeat}
+                  categoryLabel={categoryLabelMap[activeCategoryType]}
+                  mode={isCarouselMode ? 'carousel' : 'grid'}
+                />
               </CursorRevealSection>
             );
           })

@@ -123,7 +123,7 @@ export const SectionRailPage: React.FC = () => {
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-7">
           {sortedItems.map((opp) => {
             const isMatched =
               selectedInterests.length > 0 &&

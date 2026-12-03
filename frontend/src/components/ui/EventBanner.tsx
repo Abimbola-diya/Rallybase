@@ -7,7 +7,7 @@ interface EventBannerProps {
   bannerUrl?: string;
   bannerTheme?: BannerThemeId;
   organizerName?: string;
-  variant?: 'card' | 'hero' | 'preview';
+  variant?: 'card' | 'featured' | 'hero' | 'preview';
   className?: string;
   badgeSlot?: React.ReactNode;
 }
@@ -93,6 +93,8 @@ export const EventBanner: React.FC<EventBannerProps> = ({
   const heightClasses =
     variant === 'hero'
       ? 'h-40 sm:h-52'
+      : variant === 'featured'
+      ? 'h-48 sm:h-56 lg:h-60'
       : variant === 'preview'
       ? 'h-28'
       : 'h-32 sm:h-36';

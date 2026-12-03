@@ -73,16 +73,21 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
       data-swarm-box="card"
       data-swarm-beat={swarmBeat}
       transition={{ type: 'spring', duration: 0.32, bounce: 0.05 }}
-      className="relative group surface-card surface-card-interactive rounded-2xl overflow-hidden flex flex-col min-w-0"
+      className="relative group h-full rounded-[20px] bg-white border-2 border-[#09090B] hover:bg-[#FAFAFB] transition-colors duration-150 overflow-hidden flex flex-col min-w-0"
     >
-      <div data-cursor-banner data-swarm-media data-swarm-beat={swarmBeat + 0.32} className="relative">
+      <div
+        data-cursor-banner
+        data-swarm-media
+        data-swarm-beat={swarmBeat + 0.32}
+        className="relative border-b-2 border-[#09090B]"
+      >
         <EventBanner
           title={opportunity.title}
           type={opportunity.type}
           bannerUrl={opportunity.bannerUrl}
           bannerTheme={opportunity.bannerTheme}
           organizerName={opportunity.organizerName}
-          variant="card"
+          variant="featured"
           badgeSlot={
             isMatched ? (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-100 text-orange-950 text-[11px] font-semibold">
@@ -94,7 +99,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
         />
       </div>
 
-      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between min-w-0">
+      <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between min-w-0">
         <div className="space-y-4">
           {/* Top Meta Header & Lettering */}
           <div data-cursor-lettering className="space-y-4">

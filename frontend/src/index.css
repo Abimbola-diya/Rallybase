@@ -364,6 +364,15 @@
   transition: background-color 150ms ease;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .surface-card-interactive:hover {
     background-color: #FAFAFC;
