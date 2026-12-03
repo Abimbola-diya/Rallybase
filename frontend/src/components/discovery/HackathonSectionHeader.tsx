@@ -1,4 +1,5 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
 export type PlanarCategory = 'hackathon' | 'event' | 'grant';
@@ -549,22 +550,6 @@ const GrantsCloudMark: React.FC<{ className?: string }> = ({
   );
 };
 
-  return (
-    <svg viewBox="22 10 296 132" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
-      <mask id={maskId} fill="white">
-        <path d="M108.295 11.1116C108.609 11.07 108.926 11.0459 109.244 11.0394C110.4 10.9945 111.543 11.2857 112.537 11.8777C114.34 12.9717 116.3 15.5384 117.902 16.8799C120.247 18.8445 122.317 20.5832 124.557 22.6917C129.056 19.3611 143.895 13.4827 149.401 15.1598C153.682 16.4638 161.887 23.4361 164 27.542C165.497 24.1427 169.28 21.1295 172.479 19.2988C177.308 16.5346 184.569 15.5243 189.975 16.6762C192.941 17.3084 198.015 23.8881 199.481 26.6439C201.004 25.153 202.858 23.8385 204.44 22.6128C213.401 15.6674 229.55 5.03317 234.716 21.9383C235.792 25.4634 236.907 28.8952 237.361 32.5503C242.926 28.1074 252.382 21.3857 259.797 21.7293C266.073 22.02 267.18 33.1646 267.281 38.0355C273.543 34.5191 277.962 35.2995 282.91 40.1741C288.571 45.7511 296.616 51.6592 294.575 60.554C299.82 60.6349 303.537 60.7465 308.115 63.7307C310.357 65.1914 314.003 68.0846 314.558 70.8486C315.082 73.4611 314.662 79.2355 314.655 82.2375C314.648 85.1754 314.858 88.162 314.724 91.0932C314.697 91.6565 314.645 92.2975 314.385 92.8061C313.693 94.1641 307.877 97.0222 307.836 97.6802C307.781 98.6143 308.113 99.8915 308.158 100.877C308.431 106.903 308.805 112.053 305.251 117.272C302.662 121.072 298.938 124.235 295.305 127.006C287.934 132.631 281.727 136.422 272.501 138.162C267.576 139.09 260.724 139.592 255.968 137.807C254.297 137.181 252.896 136.225 251.437 135.226C247.74 137.08 248.313 137.224 244.05 138.024C242.974 138.206 241.892 138.351 240.806 138.459C230.13 139.491 217.852 133.944 209.723 127.258C206.383 130.969 199.883 130.71 195.263 131.13C187.009 131.881 182.072 131.58 175.404 126.518C172.673 127.807 171.059 128.148 168.373 129.115C162.99 131.052 158.753 132.238 153.025 132.859C150.283 133.156 147.958 133.131 145.359 133.207C138.548 133.408 137.946 132.941 132.735 128.765C131.577 129.399 128.311 130.758 127.008 131.294C115.725 135.935 103.492 137.806 91.3421 137.965C88.6506 138 84.9965 138.39 82.4729 137.4C80.204 136.51 79.3805 133.874 78.5378 131.776C75.5011 131.781 72.105 132.711 68.9721 132.527C64.1901 132.246 59.2895 131.823 54.6856 130.437C49.3427 128.828 43.5493 127.317 38.8479 124.226C37.0141 123.02 35.8959 120.454 35.6496 118.358C34.9994 114.004 36.6182 111.374 39.1381 108.034C33.8497 104.786 27.4414 93.6972 25.175 87.884C24.7891 86.894 24.936 79.7239 24.9374 78.0604L24.982 58.766C28.4901 58.8478 31.6106 59.017 35.1157 59.2419C32.2125 50.1464 30.5616 38.3998 44.1544 40.5486C44.943 32.4118 55.1072 27.538 62.4777 27.6963C69.9571 27.857 75.0262 32.7393 79.8861 37.8676C80.9155 35.5717 82.1679 33.3825 83.6253 31.3314C87.8714 25.2405 96.2792 16.7305 102.773 12.812C104.332 11.8716 106.519 11.4276 108.295 11.1116Z" />
-      </mask>
-      <path
-        d="M108.295 11.1116C108.609 11.07 108.926 11.0459 109.244 11.0394C110.4 10.9945 111.543 11.2857 112.537 11.8777C114.34 12.9717 116.3 15.5384 117.902 16.8799C120.247 18.8445 122.317 20.5832 124.557 22.6917C129.056 19.3611 143.895 13.4827 149.401 15.1598C153.682 16.4638 161.887 23.4361 164 27.542C165.497 24.1427 169.28 21.1295 172.479 19.2988C177.308 16.5346 184.569 15.5243 189.975 16.6762C192.941 17.3084 198.015 23.8881 199.481 26.6439C201.004 25.153 202.858 23.8385 204.44 22.6128C213.401 15.6674 229.55 5.03317 234.716 21.9383C235.792 25.4634 236.907 28.8952 237.361 32.5503C242.926 28.1074 252.382 21.3857 259.797 21.7293C266.073 22.02 267.18 33.1646 267.281 38.0355C273.543 34.5191 277.962 35.2995 282.91 40.1741C288.571 45.7511 296.616 51.6592 294.575 60.554C299.82 60.6349 303.537 60.7465 308.115 63.7307C310.357 65.1914 314.003 68.0846 314.558 70.8486C315.082 73.4611 314.662 79.2355 314.655 82.2375C314.648 85.1754 314.858 88.162 314.724 91.0932C314.697 91.6565 314.645 92.2975 314.385 92.8061C313.693 94.1641 307.877 97.0222 307.836 97.6802C307.781 98.6143 308.113 99.8915 308.158 100.877C308.431 106.903 308.805 112.053 305.251 117.272C302.662 121.072 298.938 124.235 295.305 127.006C287.934 132.631 281.727 136.422 272.501 138.162C267.576 139.09 260.724 139.592 255.968 137.807C254.297 137.181 252.896 136.225 251.437 135.226C247.74 137.08 248.313 137.224 244.05 138.024C242.974 138.206 241.892 138.351 240.806 138.459C230.13 139.491 217.852 133.944 209.723 127.258C206.383 130.969 199.883 130.71 195.263 131.13C187.009 131.881 182.072 131.58 175.404 126.518C172.673 127.807 171.059 128.148 168.373 129.115C162.99 131.052 158.753 132.238 153.025 132.859C150.283 133.156 147.958 133.131 145.359 133.207C138.548 133.408 137.946 132.941 132.735 128.765C131.577 129.399 128.311 130.758 127.008 131.294C115.725 135.935 103.492 137.806 91.3421 137.965C88.6506 138 84.9965 138.39 82.4729 137.4C80.204 136.51 79.3805 133.874 78.5378 131.776C75.5011 131.781 72.105 132.711 68.9721 132.527C64.1901 132.246 59.2895 131.823 54.6856 130.437C49.3427 128.828 43.5493 127.317 38.8479 124.226C37.0141 123.02 35.8959 120.454 35.6496 118.358C34.9994 114.004 36.6182 111.374 39.1381 108.034C33.8497 104.786 27.4414 93.6972 25.175 87.884C24.7891 86.894 24.936 79.7239 24.9374 78.0604L24.982 58.766C28.4901 58.8478 31.6106 59.017 35.1157 59.2419C32.2125 50.1464 30.5616 38.3998 44.1544 40.5486C44.943 32.4118 55.1072 27.538 62.4777 27.6963C69.9571 27.857 75.0262 32.7393 79.8861 37.8676C80.9155 35.5717 82.1679 33.3825 83.6253 31.3314C87.8714 25.2405 96.2792 16.7305 102.773 12.812C104.332 11.8716 106.519 11.4276 108.295 11.1116Z"
-        strokeWidth={10}
-        strokeLinejoin="round"
-        stroke="#10B981"
-        mask={`url(#${maskId})`}
-      />
-    </svg>
-  );
-};
-
 /**
  * Tactile Moove-inspired 3-stop stadium capsule controller ("Puck+Bridge") for switching
  * between Hackathons, Events, and Grants on the shared planar rail.
@@ -743,6 +728,246 @@ const MoovePlanarCapsule: React.FC<{
   );
 };
 
+const PLANAR_WORDS: Record<PlanarCategory, string> = {
+  hackathon: 'Hackathons',
+  event: 'Events',
+  grant: 'Grants',
+};
+
+const CATEGORY_SWARM_TOKENS: Record<
+  PlanarCategory,
+  { fill: string; border: string; bg: string }
+> = {
+  hackathon: {
+    fill: '#8B5CF6',
+    border: 'rgba(139, 92, 246, 0.78)',
+    bg: 'rgba(139, 92, 246, 0.14)',
+  },
+  event: {
+    fill: '#F59E0B',
+    border: 'rgba(245, 158, 11, 0.82)',
+    bg: 'rgba(245, 158, 11, 0.15)',
+  },
+  grant: {
+    fill: '#10B981',
+    border: 'rgba(16, 185, 129, 0.78)',
+    bg: 'rgba(16, 185, 129, 0.14)',
+  },
+};
+
+function createSwarmCursorEl(fill: string): HTMLDivElement {
+  const wrap = document.createElement('div');
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.style.position = 'absolute';
+  wrap.style.top = '0px';
+  wrap.style.left = '0px';
+  wrap.style.pointerEvents = 'none';
+  wrap.style.transformOrigin = 'top left';
+  wrap.style.willChange = 'transform, opacity';
+  wrap.style.opacity = '0';
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', '19');
+  svg.setAttribute('height', '19');
+  svg.setAttribute('viewBox', '0 0 20 20');
+  svg.setAttribute('fill', 'none');
+  svg.style.filter = 'drop-shadow(0 1.5px 2px rgba(9, 3, 25, 0.22))';
+
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M1.2 1.2L17.2 8.8L10.2 11.1L7.8 18.4L1.2 1.2Z');
+  path.setAttribute('fill', fill);
+  path.setAttribute('stroke', '#FFFFFF');
+  path.setAttribute('stroke-width', '1.35');
+  path.setAttribute('stroke-linejoin', 'round');
+
+  svg.appendChild(path);
+  wrap.appendChild(svg);
+  return wrap;
+}
+
+/**
+ * Dynamic category word beside "Tech" that triggers Rally's cursor-swarm marquee wipe + retype
+ * animation whenever the Moove capsule switches between Hackathons, Events, and Grants.
+ */
+const SwarmCategoryWord: React.FC<{
+  category: PlanarCategory;
+  headerBeat: number;
+}> = ({ category, headerBeat }) => {
+  const shouldReduceMotion = useReducedMotion();
+  const [renderedWord, setRenderedWord] = useState<string>(() => PLANAR_WORDS[category]);
+  const wordRef = useRef<HTMLSpanElement | null>(null);
+  const overlayRef = useRef<HTMLSpanElement | null>(null);
+  const prevCategoryRef = useRef<PlanarCategory>(category);
+
+  useEffect(() => {
+    const prevCategory = prevCategoryRef.current;
+    if (prevCategory === category) return;
+    prevCategoryRef.current = category;
+
+    const wordEl = wordRef.current;
+    const overlayEl = overlayRef.current;
+    const targetWord = PLANAR_WORDS[category];
+    if (!wordEl || !overlayEl || shouldReduceMotion) return;
+
+    overlayEl.replaceChildren();
+    wordEl.style.opacity = '1';
+
+    const oRect = overlayEl.getBoundingClientRect();
+    const startRect = wordEl.getBoundingClientRect();
+    const oldX = startRect.left - oRect.left;
+    const oldY = startRect.top - oRect.top;
+    const oldW = Math.max(16, startRect.width);
+    const oldH = Math.max(24, startRect.height);
+
+    const fromToken = CATEGORY_SWARM_TOKENS[prevCategory];
+    const toToken = CATEGORY_SWARM_TOKENS[category];
+
+    const marquee = document.createElement('span');
+    marquee.setAttribute('aria-hidden', 'true');
+    marquee.style.position = 'absolute';
+    marquee.style.left = `${oldX - 3}px`;
+    marquee.style.top = `${oldY - 2}px`;
+    marquee.style.width = `${oldW + 6}px`;
+    marquee.style.height = `${oldH + 4}px`;
+    marquee.style.borderRadius = '8px';
+    marquee.style.border = `1.5px solid ${fromToken.border}`;
+    marquee.style.backgroundColor = fromToken.bg;
+    marquee.style.transformOrigin = 'left center';
+    marquee.style.pointerEvents = 'none';
+    marquee.style.opacity = '0';
+
+    const selectorCursor = createSwarmCursorEl(fromToken.fill);
+    const typerCursor = createSwarmCursorEl(toToken.fill);
+    overlayEl.appendChild(marquee);
+    overlayEl.appendChild(selectorCursor);
+    overlayEl.appendChild(typerCursor);
+
+    const wipeDur = 0.16;
+    const typeStart = 0.18;
+    const typeDur = Math.min(0.28, Math.max(0.18, targetWord.length * 0.032));
+    const wipeProxy = { u: 0 };
+    const typeProxy = { progress: 0 };
+    const caretRange = document.createRange();
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        if (wordEl.isConnected) {
+          wordEl.textContent = targetWord;
+        }
+        overlayEl.replaceChildren();
+        setRenderedWord(targetWord);
+      },
+    });
+
+    // Cursor 1 sweeps across old word with a tinted marquee box, then drifts off
+    tl.set(selectorCursor, { x: oldX - 10, y: oldY - 8, opacity: 0, scale: 0.8 }, 0);
+    tl.to(selectorCursor, { opacity: 1, scale: 1, duration: 0.08, ease: 'power2.out' }, 0);
+    tl.set(marquee, { opacity: 1, scaleX: 0.06 }, 0.02);
+    tl.to(marquee, { scaleX: 1, duration: wipeDur, ease: 'power2.out' }, 0.02);
+    tl.to(
+      wipeProxy,
+      {
+        u: 1,
+        duration: wipeDur,
+        ease: 'power2.out',
+        onUpdate: () => {
+          gsap.set(selectorCursor, {
+            x: oldX - 2 + (oldW + 4) * wipeProxy.u,
+            y: oldY + oldH * 0.45 + Math.sin(wipeProxy.u * Math.PI) * 5,
+          });
+        },
+      },
+      0.02
+    );
+    tl.to(marquee, { opacity: 0, duration: 0.12, ease: 'power1.out' }, typeStart);
+    tl.to(
+      selectorCursor,
+      { x: oldX + oldW + 18, y: oldY + oldH + 10, opacity: 0, scale: 0.82, duration: 0.16, ease: 'power2.out' },
+      typeStart
+    );
+
+    // Cursor 2 enters from upper-right curve onto word left edge and streams the new word
+    tl.set(typerCursor, { x: oldX + 26, y: oldY - 22, opacity: 0, scale: 0.8 }, 0.06);
+    tl.to(typerCursor, { opacity: 1, scale: 1, duration: 0.1, ease: 'power2.out' }, 0.06);
+    tl.to(
+      typerCursor,
+      { x: oldX + 4, y: oldY + oldH * 0.48, duration: 0.12, ease: 'power2.inOut' },
+      0.06
+    );
+    tl.to(
+      typeProxy,
+      {
+        progress: 1,
+        duration: typeDur,
+        ease: 'none',
+        onStart: () => {
+          if (!wordEl.isConnected) return;
+          wordEl.textContent = targetWord.slice(0, 1);
+        },
+        onUpdate: () => {
+          if (!wordEl.isConnected) return;
+          const count = Math.max(1, Math.min(targetWord.length, Math.round(typeProxy.progress * targetWord.length)));
+          const slice = targetWord.slice(0, count);
+          if (wordEl.textContent !== slice) {
+            wordEl.textContent = slice;
+          }
+
+          const node = wordEl.firstChild;
+          if (node && node.nodeType === Node.TEXT_NODE && slice.length > 0) {
+            try {
+              caretRange.setStart(node, slice.length - 1);
+              caretRange.setEnd(node, slice.length);
+              const gr = caretRange.getBoundingClientRect();
+              const liveO = overlayEl.getBoundingClientRect();
+              if (gr.width > 0.5 && gr.height > 0.5) {
+                gsap.set(typerCursor, {
+                  x: gr.right - liveO.left + 1,
+                  y: gr.top - liveO.top + gr.height * 0.48,
+                });
+              }
+            } catch {
+              // Ignore range collapse on empty transition
+            }
+          }
+        },
+      },
+      typeStart
+    );
+    const settleT = typeStart + typeDur + 0.08;
+    tl.to(
+      typerCursor,
+      { x: `+=16`, y: `+=12`, opacity: 0, scale: 0.84, duration: 0.18, ease: 'power2.out' },
+      settleT
+    );
+
+    return () => {
+      tl.kill();
+      overlayEl.replaceChildren();
+    };
+  }, [category, shouldReduceMotion]);
+
+  const visibleText = shouldReduceMotion ? PLANAR_WORDS[category] : renderedWord;
+
+  return (
+    <span className="relative inline-block">
+      <span
+        ref={wordRef}
+        data-swarm-text
+        data-swarm-beat={headerBeat + 0.13}
+        className="inline-block"
+      >
+        {visibleText}
+      </span>
+      <span
+        ref={overlayRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-visible z-20"
+      />
+    </span>
+  );
+};
+
 /**
  * Editorial Chowdeck-inspired header for the Tech Hackathons rail:
  * bold two-line display headline with binoculars beside "for you", paired with the Moove capsule controller.
@@ -771,11 +996,17 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
       >
         <h2 className="text-[34px] sm:text-[46px] lg:text-[48px] xl:text-[56px] font-extrabold tracking-[-0.035em] leading-[1.0] text-[#09090B]">
           <span
-            data-swarm-text
-            data-swarm-beat={headerBeat + 0.08}
+            data-cursor-line1
             className="block whitespace-nowrap"
           >
-            Tech Hackathons
+            <span
+              data-swarm-text
+              data-swarm-beat={headerBeat + 0.08}
+              className="inline-block"
+            >
+              Tech
+            </span>{' '}
+            <SwarmCategoryWord category={currentPlanar} headerBeat={headerBeat} />
           </span>
           <span className="mt-1 sm:mt-1.5 inline-flex items-center whitespace-nowrap">
             <span data-swarm-text data-swarm-beat={headerBeat + 0.16} className="inline-block whitespace-nowrap">
