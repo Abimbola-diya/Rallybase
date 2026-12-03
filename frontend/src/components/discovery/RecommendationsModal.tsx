@@ -11,7 +11,7 @@ interface RecommendationsModalProps {
 }
 
 /**
- * Sparkle emblem matching the lavender icon badge beside "Edit your recommendations".
+ * Plain black sparkle emblem matching the neutral icon badge beside "Edit your recommendations".
  */
 export const RecommendationSparklesIcon: React.FC<{ className?: string }> = ({
   className = 'w-4 h-4',
@@ -25,20 +25,20 @@ export const RecommendationSparklesIcon: React.FC<{ className?: string }> = ({
   >
     <path
       d="M11 3.25C11.35 3.25 11.66 3.48 11.75 3.82L13.15 8.93C13.31 9.52 13.78 9.99 14.37 10.15L19.48 11.55C19.82 11.64 20.05 11.95 20.05 12.3C20.05 12.65 19.82 12.96 19.48 13.05L14.37 14.45C13.78 14.61 13.31 15.08 13.15 15.67L11.75 20.78C11.66 21.12 11.35 21.35 11 21.35C10.65 21.35 10.34 21.12 10.25 20.78L8.85 15.67C8.69 15.08 8.22 14.61 7.63 14.45L2.52 13.05C2.18 12.96 1.95 12.65 1.95 12.3C1.95 11.95 2.18 11.64 2.52 11.55L7.63 10.15C8.22 9.99 8.69 9.52 8.85 8.93L10.25 3.82C10.34 3.48 10.65 3.25 11 3.25Z"
-      stroke="#3B0764"
+      stroke="#09090B"
       strokeWidth={2.25}
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <path
       d="M19.25 3.25V7.25M21.25 5.25H17.25"
-      stroke="#3B0764"
+      stroke="#09090B"
       strokeWidth={2.25}
       strokeLinecap="round"
     />
     <path
       d="M4.25 16.5V19.7M5.85 18.1H2.65"
-      stroke="#3B0764"
+      stroke="#09090B"
       strokeWidth={2.4}
       strokeLinecap="round"
     />
@@ -73,7 +73,7 @@ export const RecommendationsModal: React.FC<RecommendationsModalProps> = ({
       descriptionId="edit-recommendations-desc"
       maxWidthClass="max-w-lg"
       icon={<RecommendationSparklesIcon className="w-4 h-4" />}
-      iconToneClass="bg-[#EAE3FC]"
+      iconToneClass="bg-[#EDEDED]"
       title="Edit your recommendations"
       description="Pick focus tracks to boost matching opportunities to the top of your discovery feed."
       footer={
@@ -122,7 +122,7 @@ export const RecommendationsModal: React.FC<RecommendationsModalProps> = ({
                 aria-pressed={isSelected}
                 className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-left text-xs font-semibold border transition-colors ${
                   isSelected
-                    ? 'bg-[#EAE3FC]/75 border-[#7C3AED]/40 text-[#3B0764]'
+                    ? 'bg-[#F2F2F2] border-[#09090B] text-[#09090B]'
                     : 'bg-white border-[#E4E4E7] text-[#18181B] hover:border-[#D4D4D8] hover:bg-[#FAFAFA]'
                 }`}
               >
@@ -131,7 +131,7 @@ export const RecommendationsModal: React.FC<RecommendationsModalProps> = ({
                   aria-hidden="true"
                   className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 border transition-colors ${
                     isSelected
-                      ? 'bg-[#3B0764] border-[#3B0764] text-white'
+                      ? 'bg-[#09090B] border-[#09090B] text-white'
                       : 'border-[#D4D4D8] bg-white'
                   }`}
                 >

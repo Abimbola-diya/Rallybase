@@ -1130,20 +1130,20 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
           <button
             type="button"
             onClick={() => setIsRecommendationsOpen(true)}
-            className="group inline-flex items-center gap-2.5 rounded-xl py-0.5 pe-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A62C5]/40"
+            className="group inline-flex items-center gap-2.5 rounded-xl py-0.5 pe-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30"
           >
             <span
               data-swarm-pop
               data-swarm-beat={headerBeat + 0.25}
               aria-hidden="true"
-              className="inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-[#EAE3FC] shrink-0 transition-transform duration-150 group-hover:scale-105"
+              className="inline-flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg bg-[#EAEAEA] shrink-0 transition-transform duration-150 group-hover:scale-105"
             >
               <RecommendationSparklesIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
             </span>
             <span
               data-swarm-text
               data-swarm-beat={headerBeat + 0.29}
-              className="text-[14px] sm:text-[15px] font-semibold tracking-[-0.01em] text-[#0A62C5] group-hover:text-[#084D9C] group-hover:underline underline-offset-4 decoration-[#0A62C5]/50 whitespace-nowrap"
+              className="text-[14px] sm:text-[15px] font-semibold tracking-[-0.01em] text-[#09090B] group-hover:underline underline-offset-4 decoration-[#09090B]/45 whitespace-nowrap"
             >
               Edit your recommendations
             </span>
@@ -1151,7 +1151,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
               data-swarm-quiet
               data-swarm-beat={headerBeat + 0.4}
               aria-hidden="true"
-              className="w-4 h-4 text-[#0A62C5] stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
+              className="w-4 h-4 text-[#09090B] stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
             />
           </button>
         </div>
