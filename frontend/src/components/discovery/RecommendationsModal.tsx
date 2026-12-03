@@ -22,7 +22,7 @@ interface RecommendationsModalProps {
 export const RecommendationSparklesIcon: React.FC<{
   className?: string;
   color?: string;
-}> = ({ className = 'w-4 h-4', color = '#09090B' }) => (
+}> = ({ className = 'w-4 h-4', color = '#0A62C5' }) => (
   <svg
     viewBox="0 0 24 24"
     fill="none"
@@ -58,12 +58,12 @@ export const RecommendationSparklesIcon: React.FC<{
 export const RecommendationsModal: React.FC<RecommendationsModalProps> = ({
   isOpen,
   onClose,
-  color = '#09090B',
-  tileBg = '#EDEDED',
-  selectedBg = '#F2F2F2',
-  selectedBorder = '#09090B',
-  selectedText = '#09090B',
-  checkBg = '#09090B',
+  color = '#0A62C5',
+  tileBg = '#E0EDFF',
+  selectedBg = '#EFF6FF',
+  selectedBorder = '#0A62C5',
+  selectedText = '#0A62C5',
+  checkBg = '#0A62C5',
 }) => {
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const toggleInterest = useWorkspaceStore((state) => state.toggleInterest);

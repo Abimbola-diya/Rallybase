@@ -1069,89 +1069,6 @@ const SwarmCategoryWord: React.FC<{
   );
 };
 
-type RecColorId = 'black' | 'purple' | 'red' | 'blue' | 'emerald' | 'amber';
-type RecStyleId = 'tile' | 'pill' | 'bare';
-
-interface RecColorTheme {
-  id: RecColorId;
-  label: string;
-  ink: string;
-  tileBg: string;
-  pillBg: string;
-  pillBorder: string;
-  selectedBg: string;
-  selectedBorder: string;
-}
-
-const REC_COLOR_THEMES: RecColorTheme[] = [
-  {
-    id: 'black',
-    label: 'Black',
-    ink: '#09090B',
-    tileBg: '#EAEAEA',
-    pillBg: '#F4F4F5',
-    pillBorder: '#D4D4D8',
-    selectedBg: '#F2F2F2',
-    selectedBorder: '#09090B',
-  },
-  {
-    id: 'purple',
-    label: 'Purple',
-    ink: '#5B21B6',
-    tileBg: '#EDE9FE',
-    pillBg: '#F5F3FF',
-    pillBorder: '#DDD6FE',
-    selectedBg: '#F3EEFF',
-    selectedBorder: '#6D28D9',
-  },
-  {
-    id: 'red',
-    label: 'Red',
-    ink: '#B91C1C',
-    tileBg: '#FEE2E2',
-    pillBg: '#FEF2F2',
-    pillBorder: '#FECACA',
-    selectedBg: '#FEF2F2',
-    selectedBorder: '#DC2626',
-  },
-  {
-    id: 'blue',
-    label: 'Blue',
-    ink: '#0A62C5',
-    tileBg: '#E0EDFF',
-    pillBg: '#EFF6FF',
-    pillBorder: '#BFDBFE',
-    selectedBg: '#EFF6FF',
-    selectedBorder: '#0A62C5',
-  },
-  {
-    id: 'emerald',
-    label: 'Green',
-    ink: '#047857',
-    tileBg: '#DCFCE7',
-    pillBg: '#ECFDF5',
-    pillBorder: '#A7F3D0',
-    selectedBg: '#ECFDF5',
-    selectedBorder: '#047857',
-  },
-  {
-    id: 'amber',
-    label: 'Amber',
-    ink: '#B45309',
-    tileBg: '#FEF3C7',
-    pillBg: '#FFFBEB',
-    pillBorder: '#FDE68A',
-    selectedBg: '#FFFBEB',
-    selectedBorder: '#D97706',
-  },
-];
-
-const REC_STYLE_OPTIONS: { id: RecStyleId; label: string }[] = [
-  { id: 'tile', label: 'Tile' },
-  { id: 'pill', label: 'Pill' },
-  { id: 'bare', label: 'Bare' },
-];
-
 /**
  * Editorial Chowdeck-inspired header for the Tech Hackathons rail:
  * bold two-line display headline with binoculars beside "for you", paired with the Moove capsule controller.
@@ -1163,12 +1080,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
 }) => {
   const [internalPlanar, setInternalPlanar] = useState<PlanarCategory>('hackathon');
   const [isRecommendationsOpen, setIsRecommendationsOpen] = useState(false);
-  const [recColorId, setRecColorId] = useState<RecColorId>('black');
-  const [recStyleId, setRecStyleId] = useState<RecStyleId>('tile');
   const currentPlanar = activePlanar ?? internalPlanar;
-
-  const activeTheme =
-    REC_COLOR_THEMES.find((theme) => theme.id === recColorId) ?? REC_COLOR_THEMES[0];
 
   const handleSelect = (category: PlanarCategory) => {
     setInternalPlanar(category);
@@ -1218,57 +1130,23 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
           <button
             type="button"
             onClick={() => setIsRecommendationsOpen(true)}
-            style={
-              recStyleId === 'pill'
-                ? {
-                    backgroundColor: activeTheme.pillBg,
-                    borderColor: activeTheme.pillBorder,
-                  }
-                : undefined
-            }
-            className={`group inline-flex items-center text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30 ${
-              recStyleId === 'pill'
-                ? 'gap-2 rounded-full border ps-1.5 pe-3.5 py-1.5 shadow-[0_1px_2px_rgba(9,9,11,0.04)]'
-                : 'gap-2.5 rounded-xl py-0.5 pe-1.5'
-            }`}
+            className="group inline-flex items-center gap-2 rounded-xl py-0.5 pe-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A62C5]/40"
           >
             <span
               data-swarm-pop
               data-swarm-beat={headerBeat + 0.25}
               aria-hidden="true"
-              style={
-                recStyleId === 'bare'
-                  ? undefined
-                  : { backgroundColor: activeTheme.tileBg }
-              }
-              className={`inline-flex items-center justify-center shrink-0 transition-transform duration-150 ${
-                recStyleId === 'bare'
-                  ? 'group-hover:scale-110'
-                  : recStyleId === 'pill'
-                    ? 'h-6 w-6 sm:h-7 sm:w-7 rounded-full group-hover:scale-105'
-                    : 'h-7 w-7 sm:h-8 sm:w-8 rounded-lg group-hover:scale-105'
-              }`}
+              className="inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-110"
             >
               <RecommendationSparklesIcon
-                className={
-                  recStyleId === 'bare'
-                    ? 'w-[18px] h-[18px] sm:w-5 sm:h-5'
-                    : recStyleId === 'pill'
-                      ? 'w-3.5 h-3.5 sm:w-4 sm:h-4'
-                      : 'w-4 h-4 sm:w-[18px] sm:h-[18px]'
-                }
-                color={activeTheme.ink}
+                className="w-[18px] h-[18px] sm:w-5 sm:h-5"
+                color="#0A62C5"
               />
             </span>
             <span
               data-swarm-text
               data-swarm-beat={headerBeat + 0.29}
-              style={{ color: activeTheme.ink }}
-              className={`font-semibold tracking-[-0.01em] whitespace-nowrap ${
-                recStyleId === 'pill' ? 'text-[13px] sm:text-[14px]' : 'text-[14px] sm:text-[15px]'
-              } ${
-                recStyleId !== 'pill' ? 'group-hover:underline underline-offset-4' : ''
-              }`}
+              className="text-[14px] sm:text-[15px] font-semibold tracking-[-0.01em] text-[#0A62C5] group-hover:text-[#084D9C] group-hover:underline underline-offset-4 decoration-[#0A62C5]/50 whitespace-nowrap"
             >
               Edit your recommendations
             </span>
@@ -1276,8 +1154,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
               data-swarm-quiet
               data-swarm-beat={headerBeat + 0.4}
               aria-hidden="true"
-              style={{ color: activeTheme.ink }}
-              className="w-4 h-4 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
+              className="w-4 h-4 text-[#0A62C5] group-hover:text-[#084D9C] stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
             />
           </button>
         </div>
@@ -1294,74 +1171,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
       <RecommendationsModal
         isOpen={isRecommendationsOpen}
         onClose={() => setIsRecommendationsOpen(false)}
-        color={activeTheme.ink}
-        tileBg={activeTheme.tileBg}
-        selectedBg={activeTheme.selectedBg}
-        selectedBorder={activeTheme.selectedBorder}
-        selectedText={activeTheme.ink}
-        checkBg={activeTheme.ink}
       />
-
-      {/* Temporary floating preview bar for choosing recommendation color & layout option */}
-      <div
-        data-rec-variant-switcher
-        role="region"
-        aria-label="Preview recommendation colors and styles"
-        className="fixed bottom-16 lg:bottom-5 right-3 sm:right-5 z-40 max-w-[calc(100vw-24px)] rounded-2xl bg-[#09090B]/95 text-white p-2.5 shadow-xl border border-white/15 backdrop-blur-md space-y-2"
-      >
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-white/55 px-1">
-            Color
-          </span>
-          {REC_COLOR_THEMES.map((theme) => {
-            const active = recColorId === theme.id;
-            return (
-              <button
-                key={theme.id}
-                type="button"
-                onClick={() => setRecColorId(theme.id)}
-                aria-pressed={active}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
-                  active
-                    ? 'bg-white text-[#09090B]'
-                    : 'bg-white/10 text-white/85 hover:bg-white/20'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="w-2.5 h-2.5 rounded-full border border-black/15 shrink-0"
-                  style={{ backgroundColor: theme.ink }}
-                />
-                <span>{theme.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-white/55 px-1">
-            Option
-          </span>
-          {REC_STYLE_OPTIONS.map((opt) => {
-            const active = recStyleId === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setRecStyleId(opt.id)}
-                aria-pressed={active}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                  active
-                    ? 'bg-white text-[#09090B]'
-                    : 'bg-white/10 text-white/85 hover:bg-white/20'
-                }`}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
     </div>
   );
 };
