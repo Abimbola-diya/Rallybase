@@ -90,116 +90,116 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const primaryNavItems: SidebarNavItem[] =
     activeRole === 'organizer'
       ? [
-          {
-            label: 'Overview',
-            path: '/organizer',
-            icon: LayoutDashboard,
-            exact: true,
-          },
-          {
-            label: 'Hosted Events',
-            path: '/organizer/events',
-            icon: CalendarDays,
-            badge: allOpportunities.length,
-            exact: true,
-          },
-          {
-            label: 'Submissions',
-            path: '/organizer/submissions',
-            icon: Inbox,
-            badge: pendingSubmissionsCount > 0 ? pendingSubmissionsCount : undefined,
-            exact: true,
-          },
-          {
-            label: 'Public Feed',
-            path: '/discover',
-            icon: Compass,
-            exact: true,
-          },
-        ]
+        {
+          label: 'Overview',
+          path: '/organizer',
+          icon: LayoutDashboard,
+          exact: true,
+        },
+        {
+          label: 'Hosted Events',
+          path: '/organizer/events',
+          icon: CalendarDays,
+          badge: allOpportunities.length,
+          exact: true,
+        },
+        {
+          label: 'Submissions',
+          path: '/organizer/submissions',
+          icon: Inbox,
+          badge: pendingSubmissionsCount > 0 ? pendingSubmissionsCount : undefined,
+          exact: true,
+        },
+        {
+          label: 'Public Feed',
+          path: '/discover',
+          icon: Compass,
+          exact: true,
+        },
+      ]
       : [
-          {
-            label: 'Recents',
-            path: '/recents',
-            icon: History,
-            exact: true,
-          },
-          {
-            label: 'Home',
-            path: '/discover',
-            icon: Compass,
-            exact: false,
-          },
-          {
-            label: 'Workspace',
-            path: '/saved',
-            icon: FolderKanban,
-            exact: true,
-          },
-          {
-            label: 'Reminders',
-            path: '/notifications',
-            icon: Bell,
-            exact: true,
-          },
-          {
-            label: 'Calendar',
-            onClick: onOpenCalendar,
-            icon: Calendar,
-            exact: true,
-          },
-        ];
+        {
+          label: 'Recents',
+          path: '/recents',
+          icon: History,
+          exact: true,
+        },
+        {
+          label: 'Home',
+          path: '/discover',
+          icon: Compass,
+          exact: false,
+        },
+        {
+          label: 'Workspace',
+          path: '/saved',
+          icon: FolderKanban,
+          exact: true,
+        },
+        {
+          label: 'Reminders',
+          path: '/notifications',
+          icon: Bell,
+          exact: true,
+        },
+        {
+          label: 'Calendar',
+          onClick: onOpenCalendar,
+          icon: Calendar,
+          exact: true,
+        },
+      ];
 
   const toolItems =
     activeRole === 'organizer'
       ? [
-          {
-            label: 'Publish Event',
-            icon: Plus,
-            action: onOpenCreateEvent,
-          },
-          {
-            label: 'Calendar Sync',
-            icon: Calendar,
-            action: onOpenCalendar,
-          },
-        ]
+        {
+          label: 'Publish Event',
+          icon: Plus,
+          action: onOpenCreateEvent,
+        },
+        {
+          label: 'Calendar Sync',
+          icon: Calendar,
+          action: onOpenCalendar,
+        },
+      ]
       : [
-          {
-            label: 'Reusable Vault',
-            icon: FolderArchive,
-            action: onOpenVault,
-          },
-          {
-            label: 'Calendar Sync',
-            icon: Calendar,
-            action: onOpenCalendar,
-          },
-        ];
+        {
+          label: 'Reusable Vault',
+          icon: FolderArchive,
+          action: onOpenVault,
+        },
+        {
+          label: 'Calendar Sync',
+          icon: Calendar,
+          action: onOpenCalendar,
+        },
+      ];
 
   const pinnedList =
     activeRole === 'organizer'
       ? allOpportunities.slice(0, 6).map((opp) => ({
-          id: opp.id,
-          to: `/opportunities/${opp.slug}`,
-          title: opp.title,
-          type: opp.type,
-          initial: opp.title.charAt(0).toUpperCase(),
-        }))
+        id: opp.id,
+        to: `/opportunities/${opp.slug}`,
+        title: opp.title,
+        type: opp.type,
+        initial: opp.title.charAt(0).toUpperCase(),
+      }))
       : Object.values(savedWorkspaces)
-          .map((ws) => {
-            const opp = allOpportunities.find((o) => o.id === ws.opportunityId);
-            return {
-              id: ws.opportunityId,
-              to: `/workspaces/${ws.opportunityId}`,
-              title: opp?.title || ws.opportunityId,
-              type: opp?.type || 'hackathon',
-              initial: (opp?.title || ws.opportunityId).charAt(0).toUpperCase(),
-              savedAt: ws.savedAt,
-            };
-          })
-          .sort((a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime())
-          .slice(0, 6);
+        .map((ws) => {
+          const opp = allOpportunities.find((o) => o.id === ws.opportunityId);
+          return {
+            id: ws.opportunityId,
+            to: `/workspaces/${ws.opportunityId}`,
+            title: opp?.title || ws.opportunityId,
+            type: opp?.type || 'hackathon',
+            initial: (opp?.title || ws.opportunityId).charAt(0).toUpperCase(),
+            savedAt: ws.savedAt,
+          };
+        })
+        .sort((a, b) => new Date(b.savedAt).getTime() - new Date(a.savedAt).getTime())
+        .slice(0, 6);
 
   const tzAbbr = getTimezoneAbbreviation();
   const tzName = getUserTimezone();
@@ -208,9 +208,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside
       data-initial-swarm
       aria-label="Primary Sidebar Navigation"
-      className={`hidden md:flex md:sticky md:top-0 md:h-[100dvh] md:overflow-y-auto flex-col flex-shrink-0 bg-[#EAEAEF] select-none transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] z-20 ${
-        isCollapsed ? 'w-16' : 'w-60'
-      }`}
+      className={`hidden md:flex md:sticky md:top-0 md:h-[100dvh] md:overflow-y-auto flex-col flex-shrink-0 bg-[#EAEAEF] select-none transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] z-20 ${isCollapsed ? 'w-16' : 'w-60'
+        }`}
     >
       {/* 1. Brand Header */}
       <div className="h-16 px-3.5 flex items-center justify-between">
@@ -274,11 +273,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               data-swarm-row
               onClick={() => handleRoleSwitch('developer')}
               aria-pressed={activeRole === 'developer'}
-              className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs transition-[background-color,color,transform] duration-150 min-h-[32px] active:scale-[0.96] ${
-                activeRole === 'developer'
-                  ? 'bg-white text-[#18181B] font-semibold'
-                  : 'text-[#52525B] font-medium hover:text-[#18181B]'
-              }`}
+              className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs transition-[background-color,color,transform] duration-150 min-h-[32px] active:scale-[0.96] ${activeRole === 'developer'
+                ? 'bg-white text-[#18181B] font-semibold'
+                : 'text-[#52525B] font-medium hover:text-[#18181B]'
+                }`}
             >
               <Code2 data-swarm-row-icon aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.8]" />
               <span data-swarm-text data-swarm-beat="1.0">Developer</span>
@@ -288,11 +286,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               data-swarm-row
               onClick={() => handleRoleSwitch('organizer')}
               aria-pressed={activeRole === 'organizer'}
-              className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs transition-[background-color,color,transform] duration-150 min-h-[32px] active:scale-[0.96] ${
-                activeRole === 'organizer'
-                  ? 'bg-white text-[#18181B] font-semibold'
-                  : 'text-[#52525B] font-medium hover:text-[#18181B]'
-              }`}
+              className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs transition-[background-color,color,transform] duration-150 min-h-[32px] active:scale-[0.96] ${activeRole === 'organizer'
+                ? 'bg-white text-[#18181B] font-semibold'
+                : 'text-[#52525B] font-medium hover:text-[#18181B]'
+                }`}
             >
               <Megaphone data-swarm-row-icon aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.8]" />
               <span data-swarm-text data-swarm-beat="1.1">Organizer</span>
@@ -330,11 +327,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             : false;
 
           if (isCollapsed) {
-            const collapsedClasses = `relative flex items-center justify-center w-10 h-10 mx-auto rounded-xl transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
-              isActive
-                ? 'bg-white text-[#18181B] font-semibold'
-                : 'text-[#52525B] hover:bg-white/60 hover:text-[#18181B]'
-            }`;
+            const collapsedClasses = `relative flex items-center justify-center w-10 h-10 mx-auto rounded-xl transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${isActive
+              ? 'bg-white text-[#18181B] font-semibold'
+              : 'text-[#52525B] hover:bg-white/60 hover:text-[#18181B]'
+              }`;
             const collapsedContent = (
               <>
                 <Icon
@@ -377,22 +373,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
             );
           }
 
-          const expandedClasses = `group flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
-            isActive
-              ? 'bg-white text-[#18181B] font-semibold'
-              : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-white/60'
-          }`;
+          const expandedClasses = `group flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${isActive
+            ? 'bg-white text-[#18181B] font-semibold'
+            : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-white/60'
+            }`;
           const expandedContent = (
             <div data-swarm-row className="flex items-center justify-between w-full gap-2 min-w-0">
               <div className="flex items-center gap-2.5 min-w-0">
                 <Icon
                   data-swarm-row-icon
                   aria-hidden="true"
-                  className={`w-4 h-4 flex-shrink-0 ${
-                    isActive
-                      ? 'text-[#18181B] stroke-[2]'
-                      : 'text-[#52525B] stroke-[1.75] group-hover:text-[#18181B]'
-                  }`}
+                  className={`w-4 h-4 flex-shrink-0 ${isActive
+                    ? 'text-[#18181B] stroke-[2]'
+                    : 'text-[#52525B] stroke-[1.75] group-hover:text-[#18181B]'
+                    }`}
                 />
                 <span data-swarm-text data-swarm-beat={1.75 + navIdx * 0.18} className="truncate">{item.label}</span>
               </div>
@@ -515,11 +509,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           to={pin.to}
                           title={pin.title}
                           aria-current={isPinActive ? 'page' : undefined}
-                          className={`group flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${
-                            isPinActive
-                              ? 'bg-white text-[#18181B] font-semibold'
-                              : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-white/60'
-                          }`}
+                          className={`group flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${isPinActive
+                            ? 'bg-white text-[#18181B] font-semibold'
+                            : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-white/60'
+                            }`}
                         >
                           <div
                             data-swarm-row-icon={useCursorRow ? true : undefined}
@@ -565,9 +558,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   title={pin.title}
                   aria-label={pin.title}
                   aria-current={isPinActive ? 'page' : undefined}
-                  className={`w-8 h-8 rounded-lg hover:opacity-90 active:scale-[0.96] font-bold text-xs flex items-center justify-center transition-[transform,opacity,background-color] duration-150 ${
-                    isPinActive ? 'bg-[#18181B] text-white' : badgeStyle
-                  }`}
+                  className={`w-8 h-8 rounded-lg hover:opacity-90 active:scale-[0.96] font-bold text-xs flex items-center justify-center transition-[transform,opacity,background-color] duration-150 ${isPinActive ? 'bg-[#18181B] text-white' : badgeStyle
+                    }`}
                 >
                   {pin.initial}
                 </NavLink>

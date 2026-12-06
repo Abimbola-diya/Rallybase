@@ -77,7 +77,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
       data-cursor-card
       {...swarmProps({ 'data-swarm-box': 'card', 'data-swarm-beat': swarmBeat })}
       transition={{ type: 'spring', duration: 0.32, bounce: 0.05 }}
-      className="relative group h-full rounded-[20px] bg-white border-[3px] border-[#09090B] hover:bg-[#FAFAFB] transition-colors duration-150 overflow-hidden flex flex-col min-w-0"
+      className="relative group h-full rounded-[24px] bg-white border-[3px] border-[#09090B] hover:bg-[#FAFAFB] transition-colors duration-150 overflow-hidden flex flex-col min-w-0"
     >
       <div
         data-cursor-banner
@@ -102,10 +102,10 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
         />
       </div>
 
-      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between min-w-0">
-        <div className="space-y-3">
+      <div className="p-5 flex-1 flex flex-col justify-between min-w-0">
+        <div className="space-y-3.5">
           {/* Top Meta Header & Lettering */}
-          <div data-cursor-lettering className="space-y-3">
+          <div data-cursor-lettering className="space-y-3.5">
             <div {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 0.55 })} className="flex items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 flex-wrap min-w-0">
                 <span
@@ -143,90 +143,89 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
             </div>
           </div>
 
-        {/* Prize Pool & Location Well + Tags */}
-        <div
-          data-cursor-well
-          {...swarmProps({ 'data-swarm-box': 'tray', 'data-swarm-beat': swarmBeat + 1.02 })}
-          className="p-3 rounded-xl bg-[#F4F4F6] flex flex-wrap items-center justify-between gap-2 text-xs"
-        >
-          <span
-            {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.1 })}
-            className="font-semibold text-[#18181B] tracking-tight font-mono tabular-nums"
+          {/* Prize Pool & Location Well + Tags */}
+          <div
+            data-cursor-well
+            {...swarmProps({ 'data-swarm-box': 'tray', 'data-swarm-beat': swarmBeat + 1.02 })}
+            className="p-3 rounded-xl bg-[#F4F4F6] flex flex-wrap items-center justify-between gap-2 text-xs"
           >
-            {opportunity.prizePool}
-          </span>
-          <span
-            {...swarmProps({ 'data-swarm-row': true })}
-            title={locationText}
-            className="text-[#52525B] text-[11px] inline-flex items-center gap-1 truncate max-w-[160px]"
-          >
-            <MapPin {...swarmProps({ 'data-swarm-row-icon': true })} aria-hidden="true" className="w-3 h-3 text-[#63636B] flex-shrink-0 stroke-[1.75]" />
-            <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.14 })} className="truncate">{locationText}</span>
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {opportunity.tags.slice(0, 3).map((tag, tagIdx) => (
             <span
-              key={tag}
-              {...swarmProps({ 'data-swarm-box': 'chip', 'data-swarm-beat': swarmBeat + 1.16 + tagIdx * 0.06 })}
-              className="text-[11px] text-[#63636B] font-medium px-2 py-0.5 rounded-md bg-[#F4F4F6]/80 inline-flex items-center"
+              {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.1 })}
+              className="font-semibold text-[#18181B] tracking-tight font-mono tabular-nums"
             >
-              <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.22 + tagIdx * 0.06 })}>#{tag}</span>
+              {opportunity.prizePool}
             </span>
-          ))}
-          {opportunity.tags.length > 3 && (
-            <span {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.38 })} className="text-[11px] text-[#63636B] font-medium">
-              +{opportunity.tags.length - 3}
+            <span
+              {...swarmProps({ 'data-swarm-row': true })}
+              title={locationText}
+              className="text-[#52525B] text-[11px] inline-flex items-center gap-1 truncate max-w-[160px]"
+            >
+              <MapPin {...swarmProps({ 'data-swarm-row-icon': true })} aria-hidden="true" className="w-3 h-3 text-[#63636B] flex-shrink-0 stroke-[1.75]" />
+              <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.14 })} className="truncate">{locationText}</span>
             </span>
-          )}
+          </div>
+
+          <div className="flex items-center gap-1.5 flex-wrap">
+            {opportunity.tags.slice(0, 3).map((tag, tagIdx) => (
+              <span
+                key={tag}
+                {...swarmProps({ 'data-swarm-box': 'chip', 'data-swarm-beat': swarmBeat + 1.16 + tagIdx * 0.06 })}
+                className="text-[11px] text-[#63636B] font-medium px-2 py-0.5 rounded-md bg-[#F4F4F6]/80 inline-flex items-center"
+              >
+                <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.22 + tagIdx * 0.06 })}>#{tag}</span>
+              </span>
+            ))}
+            {opportunity.tags.length > 3 && (
+              <span {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.38 })} className="text-[11px] text-[#63636B] font-medium">
+                +{opportunity.tags.length - 3}
+              </span>
+            )}
+          </div>
         </div>
-      </div>
 
-      {/* Footer Actions — drawn as real button boxes, then icon + label typed inside */}
-      <div data-cursor-cta className="pt-3.5 mt-3 flex items-center justify-between gap-2.5 flex-wrap">
-        <button
-          type="button"
-          {...swarmProps({ 'data-swarm-row': true, 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.32 })}
-          onClick={handleSaveToggle}
-          aria-pressed={isSaved}
-          aria-label={isSaved ? `Remove ${opportunity.title} from Saved Queue` : `Save ${opportunity.title} to Workspace`}
-          className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs transition-[transform,background-color,color] duration-150 active:scale-[0.96] min-h-[36px] ${
-            isSaved ? 'btn-tactile-accent' : 'btn-tactile-secondary'
-          }`}
-        >
+        {/* Footer Actions — drawn as real button boxes, then icon + label typed inside */}
+        <div data-cursor-cta className="pt-4 mt-3.5 flex items-center justify-between gap-2.5 flex-wrap">
+          <button
+            type="button"
+            {...swarmProps({ 'data-swarm-row': true, 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.32 })}
+            onClick={handleSaveToggle}
+            aria-pressed={isSaved}
+            aria-label={isSaved ? `Remove ${opportunity.title} from Saved Queue` : `Save ${opportunity.title} to Workspace`}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs transition-[transform,background-color,color] duration-150 active:scale-[0.96] min-h-[36px] ${isSaved ? 'btn-tactile-accent' : 'btn-tactile-secondary'
+              }`}
+          >
+            {isSaved ? (
+              <>
+                <Check {...swarmProps({ 'data-swarm-row-icon': true })} aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.25]" />
+                <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.4 })}>Saved</span>
+              </>
+            ) : (
+              <>
+                <Bookmark {...swarmProps({ 'data-swarm-row-icon': true })} aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
+                <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.4 })}>Save</span>
+              </>
+            )}
+          </button>
+
           {isSaved ? (
-            <>
-              <Check {...swarmProps({ 'data-swarm-row-icon': true })} aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.25]" />
-              <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.4 })}>Saved</span>
-            </>
+            <Link
+              to={`/workspaces/${opportunity.id}`}
+              {...swarmProps({ 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.36 })}
+              className="btn-tactile-primary ps-4 pe-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 min-h-[36px] group/btn"
+            >
+              <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.44 })}>Open Workspace</span>
+              <ArrowRight {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.52 })} aria-hidden="true" className="w-3.5 h-3.5 stroke-[2] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
+            </Link>
           ) : (
-            <>
-              <Bookmark {...swarmProps({ 'data-swarm-row-icon': true })} aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
-              <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.4 })}>Save</span>
-            </>
+            <Link
+              to={`/opportunities/${opportunity.slug}`}
+              {...swarmProps({ 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.36 })}
+              className="btn-tactile-secondary ps-4 pe-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 min-h-[36px] group/btn"
+            >
+              <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.44 })}>Preview</span>
+              <ArrowRight {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.52 })} aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
+            </Link>
           )}
-        </button>
-
-        {isSaved ? (
-          <Link
-            to={`/workspaces/${opportunity.id}`}
-            {...swarmProps({ 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.36 })}
-            className="btn-tactile-primary ps-4 pe-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 min-h-[36px] group/btn"
-          >
-            <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.44 })}>Open Workspace</span>
-            <ArrowRight {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.52 })} aria-hidden="true" className="w-3.5 h-3.5 stroke-[2] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
-          </Link>
-        ) : (
-          <Link
-            to={`/opportunities/${opportunity.slug}`}
-            {...swarmProps({ 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.36 })}
-            className="btn-tactile-secondary ps-4 pe-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 min-h-[36px] group/btn"
-          >
-            <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.44 })}>Preview</span>
-            <ArrowRight {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.52 })} aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
-          </Link>
-        )}
         </div>
       </div>
     </motion.article>

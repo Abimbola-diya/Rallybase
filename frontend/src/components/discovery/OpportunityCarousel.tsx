@@ -21,10 +21,11 @@ interface ScrollState {
 
 function measureTrackState(track: HTMLDivElement, total: number): ScrollState {
   const children = Array.from(track.children) as HTMLElement[];
-  const perView = track.clientWidth >= 768 ? 2 : 1;
   if (children.length === 0) {
-    return { activeIndex: 0, visibleCount: perView, canPrev: false, canNext: false };
+    return { activeIndex: 0, visibleCount: 1, canPrev: false, canNext: false };
   }
+
+  const perView = children[0].offsetWidth < track.clientWidth * 0.7 ? 2 : 1;
 
   const stepPx =
     children.length >= 2
@@ -94,7 +95,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
     const children = Array.from(track.children) as HTMLElement[];
     if (children.length === 0) return;
 
-    const perView = track.clientWidth >= 768 ? 2 : 1;
+    const perView = children[0].offsetWidth < track.clientWidth * 0.7 ? 2 : 1;
     const stepPx =
       children.length >= 2
         ? Math.max(1, children[1].offsetLeft - children[0].offsetLeft)
@@ -114,7 +115,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
       <motion.div
         layout
         data-cursor-grid
-        className="grid grid-cols-1 md:grid-cols-2 lg:max-w-[790px] xl:max-w-[852px] gap-6 lg:gap-7"
+        className="grid grid-cols-1 md:grid-cols-2 lg:max-w-[730px] xl:max-w-[764px] gap-6 lg:gap-7"
       >
         {opportunities.map((opportunity, cardIdx) => {
           const isMatched =
@@ -141,7 +142,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
   );
 
   return (
-    <div className="space-y-4 lg:max-w-[790px] xl:max-w-[852px]">
+    <div className="space-y-4 lg:max-w-[730px] xl:max-w-[764px]">
       <div
         ref={trackRef}
         onScroll={syncMetrics}
