@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Opportunity } from '../../types';
 import { OpportunityCard } from './OpportunityCard';
+import { CardStyleId } from './cardThemePresets';
 
 interface OpportunityCarouselProps {
   opportunities: Opportunity[];
@@ -10,6 +11,7 @@ interface OpportunityCarouselProps {
   cardBaseBeat: number;
   categoryLabel: string;
   mode: 'carousel' | 'grid';
+  cardStyle?: CardStyleId;
 }
 
 interface ScrollState {
@@ -25,12 +27,12 @@ function measureTrackState(track: HTMLDivElement, total: number): ScrollState {
     return { activeIndex: 0, visibleCount: 1, canPrev: false, canNext: false };
   }
 
-  const perView = children[0].offsetWidth < track.clientWidth * 0.7 ? 2 : 1;
-
   const stepPx =
     children.length >= 2
       ? Math.max(1, children[1].offsetLeft - children[0].offsetLeft)
       : Math.max(1, children[0].offsetWidth);
+
+  const perView = Math.max(1, Math.min(total, Math.round(track.clientWidth / stepPx)));
 
   const maxStart = Math.max(0, total - perView);
   const rawIdx = Math.round(track.scrollLeft / stepPx);
@@ -46,8 +48,8 @@ function measureTrackState(track: HTMLDivElement, total: number): ScrollState {
 }
 
 /**
- * Renders 2 wider OpportunityCards per desktop viewport in a smooth horizontal snap-scroll
- * carousel with crisp Next/Prev step controls, or a full 2-column grid when filtered.
+ * Renders 3 OpportunityCards per desktop viewport (2 on tablet, 1 on mobile) in a horizontal
+ * snap-scroll carousel with Next/Prev controls, or a 3-column grid when filtered.
  */
 export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
   opportunities,
@@ -55,13 +57,22 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
   cardBaseBeat,
   categoryLabel,
   mode,
+  cardStyle = 'flat',
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const initialPerView =
+    typeof window !== 'undefined'
+      ? window.innerWidth >= 1280
+        ? 3
+        : window.innerWidth >= 768
+          ? 2
+          : 1
+      : 3;
   const [scrollState, setScrollState] = useState<ScrollState>({
     activeIndex: 0,
-    visibleCount: 2,
+    visibleCount: Math.min(initialPerView, opportunities.length || initialPerView),
     canPrev: false,
-    canNext: opportunities.length > 2,
+    canNext: opportunities.length > initialPerView,
   });
 
   const syncMetrics = useCallback(() => {
@@ -95,11 +106,11 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
     const children = Array.from(track.children) as HTMLElement[];
     if (children.length === 0) return;
 
-    const perView = children[0].offsetWidth < track.clientWidth * 0.7 ? 2 : 1;
     const stepPx =
       children.length >= 2
         ? Math.max(1, children[1].offsetLeft - children[0].offsetLeft)
         : Math.max(1, children[0].offsetWidth);
+    const perView = Math.max(1, Math.min(opportunities.length, Math.round(track.clientWidth / stepPx)));
     const maxStart = Math.max(0, opportunities.length - perView);
     const currentIdx = Math.max(0, Math.min(maxStart, Math.round(track.scrollLeft / stepPx)));
     const nextIdx = Math.max(0, Math.min(maxStart, currentIdx + delta));
@@ -115,7 +126,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
       <motion.div
         layout
         data-cursor-grid
-        className="grid grid-cols-1 md:grid-cols-2 lg:max-w-[730px] xl:max-w-[764px] gap-6 lg:gap-7"
+        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6"
       >
         {opportunities.map((opportunity, cardIdx) => {
           const isMatched =
@@ -128,6 +139,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
               opportunity={opportunity}
               isMatched={isMatched}
               swarmBeat={cardBaseBeat + cardIdx * 0.24}
+              cardStyle={cardStyle}
             />
           );
         })}
@@ -142,7 +154,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
   );
 
   return (
-    <div className="space-y-4 lg:max-w-[730px] xl:max-w-[764px]">
+    <div className="space-y-4">
       <div
         ref={trackRef}
         onScroll={syncMetrics}
@@ -158,7 +170,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
             scrollByCard(-1);
           }
         }}
-        className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-6 lg:gap-7 pb-1 no-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30 rounded-[22px]"
+        className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-5 sm:gap-6 pb-2.5 pe-1.5 no-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30 rounded-2xl"
       >
         {opportunities.map((opportunity, cardIdx) => {
           const isMatched =
@@ -168,20 +180,21 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
           return (
             <div
               key={opportunity.id}
-              className="w-full md:w-[calc(50%-12px)] lg:w-[calc(50%-14px)] shrink-0 snap-start"
+              className="w-full md:w-[calc(50%-12px)] xl:w-[calc(33.333%-16px)] shrink-0 snap-start"
             >
               <OpportunityCard
                 opportunity={opportunity}
                 isMatched={isMatched}
                 swarmBeat={cardBaseBeat + cardIdx * 0.24}
-                disableSwarm={cardIdx >= 2}
+                disableSwarm={cardIdx >= scrollState.visibleCount}
+                cardStyle={cardStyle}
               />
             </div>
           );
         })}
       </div>
 
-      {opportunities.length > 1 && (scrollState.canPrev || scrollState.canNext || opportunities.length > 2) && (
+      {(scrollState.canPrev || scrollState.canNext) && (
         <div className="flex items-center justify-between gap-4 pt-0.5">
           <span className="text-xs font-medium text-[#52525B] tabular-nums">
             Showing {rangeStart === rangeEnd ? rangeStart : `${rangeStart}–${rangeEnd}`} of {opportunities.length} {categoryLabel.toLowerCase()}

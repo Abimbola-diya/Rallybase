@@ -14,6 +14,10 @@ import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { EventBanner } from '../ui/EventBanner';
 import { toast } from 'sonner';
+import {
+  CardStyleId,
+  CATEGORY_PLAYFUL_PALETTE,
+} from './cardThemePresets';
 
 interface OpportunityCardProps {
   opportunity: Opportunity;
@@ -22,13 +26,65 @@ interface OpportunityCardProps {
   swarmBeat?: number;
   /** Render immediately at full opacity without queuing off-screen swarm reveals. */
   disableSwarm?: boolean;
+  /** Interactive visual card theme selection. */
+  cardStyle?: CardStyleId;
 }
+
+const CardWaveDivider: React.FC<{ fill: string }> = ({ fill }) => (
+  <svg
+    viewBox="0 0 400 22"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+    className="pointer-events-none absolute -bottom-[1px] inset-x-0 w-full h-[18px] z-10"
+  >
+    <path
+      d="M0 14C34 2 66 2 100 13C134 23 166 23 200 11C234 0 266 0 300 12C334 23 366 22 400 9V22H0V14Z"
+      fill={fill}
+    />
+  </svg>
+);
+
+const MiniRallyAsterisk: React.FC<{ className?: string; color?: string }> = ({
+  className = 'w-3.5 h-3.5',
+  color = '#FFC501',
+}) => (
+  <svg viewBox="0 0 100 100" aria-hidden="true" className={className}>
+    <circle cx="50" cy="50" r="12" fill={color} />
+    <line x1="50" y1="50" x2="92" y2="51.5" stroke={color} strokeWidth="20" strokeLinecap="butt" />
+    <line x1="50" y1="50" x2="64.4" y2="10.5" stroke={color} strokeWidth="20" strokeLinecap="butt" />
+    <line x1="50" y1="50" x2="16.9" y2="24.1" stroke={color} strokeWidth="20" strokeLinecap="butt" />
+    <line x1="50" y1="50" x2="15.2" y2="73.5" stroke={color} strokeWidth="20" strokeLinecap="butt" />
+    <line x1="50" y1="50" x2="61.6" y2="90.4" stroke={color} strokeWidth="20" strokeLinecap="butt" />
+  </svg>
+);
+
+const InkCornerDoodle: React.FC<{ accent: string }> = ({ accent }) => (
+  <svg
+    viewBox="0 0 92 48"
+    fill="none"
+    aria-hidden="true"
+    className="pointer-events-none absolute bottom-12 right-3 w-[76px] h-[40px] opacity-30 z-0"
+  >
+    <path
+      d="M6 34C22 18 30 42 46 25C62 8 70 32 86 14"
+      stroke={accent}
+      strokeWidth="4"
+      strokeLinecap="round"
+    />
+    <circle cx="22" cy="12" r="4" fill="#FFC501" />
+    <path
+      d="M72 34L75 40L81 42L75 44L72 47L69 44L63 42L69 40L72 34Z"
+      fill={accent}
+    />
+  </svg>
+);
 
 export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   opportunity,
   isMatched = false,
   swarmBeat = 1.0,
   disableSwarm = false,
+  cardStyle = 'flat',
 }) => {
   const swarmProps = <T extends Record<string, unknown>>(attrs: T): T | Record<string, never> =>
     disableSwarm ? {} : attrs;
@@ -39,6 +95,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
 
   const deadline = getRelativeDeadline(opportunity.applicationDeadline);
   const theme = CATEGORY_THEMES[opportunity.type] || CATEGORY_THEMES.hackathon;
+  const playful = CATEGORY_PLAYFUL_PALETTE[opportunity.type] || CATEGORY_PLAYFUL_PALETTE.hackathon;
   const CategoryIcon = theme.icon;
 
   const handleSaveToggle = (e: React.MouseEvent) => {
@@ -71,41 +128,94 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
 
   const locationText = opportunity.location || 'Online';
 
+  const articleStyle: React.CSSProperties = {
+    boxShadow: cardStyle === 'offset_pop' ? `5px 5px 0px ${playful.solid}` : 'none',
+    backgroundColor: cardStyle === 'vector_wave' ? playful.softWash : 'var(--bg-card, #FFFFFF)',
+    backgroundImage:
+      cardStyle === 'grid_ribbon'
+        ? `linear-gradient(to right, ${playful.gridRgba} 1px, transparent 1px), linear-gradient(to bottom, ${playful.gridRgba} 1px, transparent 1px)`
+        : 'none',
+    backgroundSize: cardStyle === 'grid_ribbon' ? '24px 24px' : 'auto',
+  };
+
+  const articleClasses: Record<CardStyleId, string> = {
+    flat: 'surface-card surface-card-interactive rounded-2xl',
+    offset_pop:
+      'bg-white rounded-2xl border-[1.75px] border-[#18181B] transition-transform duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5',
+    grid_ribbon:
+      'rounded-2xl border border-[#18181B]/12 hover:border-[#18181B]/25 transition-[border-color,transform] duration-200 hover:-translate-y-0.5',
+    vector_wave:
+      'rounded-[20px] border border-[#18181B]/12 hover:border-[#18181B]/25 transition-[border-color,transform] duration-200 hover:-translate-y-0.5',
+    poster_matte:
+      'bg-white rounded-[20px] border-[1.5px] border-[#18181B]/15 hover:border-[#18181B]/35 transition-[border-color,transform] duration-200 hover:-translate-y-0.5',
+    ink_doodles:
+      'bg-white rounded-[20px] border border-[#18181B]/75 hover:border-[#09090B] transition-colors duration-150',
+  };
+
   return (
     <motion.article
       layout
       data-cursor-card
+      data-card-style={cardStyle}
       {...swarmProps({ 'data-swarm-box': 'card', 'data-swarm-beat': swarmBeat })}
       transition={{ type: 'spring', duration: 0.32, bounce: 0.05 }}
-      className="relative group h-full rounded-[24px] bg-white border-[3px] border-[#09090B] hover:bg-[#FAFAFB] transition-colors duration-150 overflow-hidden flex flex-col min-w-0"
+      style={articleStyle}
+      className={`relative group h-full overflow-hidden flex flex-col min-w-0 ${articleClasses[cardStyle]}`}
     >
+      {cardStyle === 'grid_ribbon' && (
+        <div
+          aria-hidden="true"
+          style={{ backgroundColor: playful.solid }}
+          className="h-2 w-full shrink-0"
+        />
+      )}
+
       <div
         data-cursor-banner
         {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
-        className="relative border-b-[3px] border-[#09090B]"
+        style={cardStyle === 'poster_matte' ? { backgroundColor: playful.matteBg } : undefined}
+        className={`relative ${
+          cardStyle === 'poster_matte' ? 'p-2.5 pb-2.5 border-b border-[#18181B]/10' : ''
+        }`}
       >
-        <EventBanner
-          title={opportunity.title}
-          type={opportunity.type}
-          bannerUrl={opportunity.bannerUrl}
-          bannerTheme={opportunity.bannerTheme}
-          organizerName={opportunity.organizerName}
-          variant="featured"
-          badgeSlot={
-            isMatched ? (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-100 text-orange-950 text-[11px] font-semibold">
-                <Sparkles aria-hidden="true" className="w-3 h-3 stroke-[2]" />
-                <span>Matched</span>
-              </span>
-            ) : undefined
-          }
-        />
+        <div className={cardStyle === 'poster_matte' ? 'rounded-[13px] overflow-hidden border border-[#18181B]/15' : ''}>
+          <EventBanner
+            title={opportunity.title}
+            type={opportunity.type}
+            bannerUrl={opportunity.bannerUrl}
+            bannerTheme={opportunity.bannerTheme}
+            organizerName={opportunity.organizerName}
+            variant="featured"
+            badgeSlot={
+              isMatched ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-100 text-orange-950 text-[11px] font-semibold">
+                  <Sparkles aria-hidden="true" className="w-3 h-3 stroke-[2]" />
+                  <span>Matched</span>
+                </span>
+              ) : undefined
+            }
+          />
+        </div>
+
+        {cardStyle === 'poster_matte' && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-4 end-4 z-20 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFC501] text-[#09090B] border-[1.5px] border-[#09090B] text-[10px] font-bold tracking-tight rotate-[2.5deg] shadow-[1.5px_1.5px_0px_#09090B]"
+          >
+            <MiniRallyAsterisk className="w-2.5 h-2.5" color="#09090B" />
+            <span>{playful.stickerText}</span>
+          </span>
+        )}
+
+        {cardStyle === 'vector_wave' && <CardWaveDivider fill={playful.softWash} />}
       </div>
 
-      <div className="p-5 flex-1 flex flex-col justify-between min-w-0">
-        <div className="space-y-3.5">
+      <div className="relative p-5 sm:p-6 flex-1 flex flex-col justify-between min-w-0">
+        {cardStyle === 'ink_doodles' && <InkCornerDoodle accent={playful.doodleColor} />}
+
+        <div className="relative z-10 space-y-4">
           {/* Top Meta Header & Lettering */}
-          <div data-cursor-lettering className="space-y-3.5">
+          <div data-cursor-lettering className="space-y-4">
             <div {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 0.55 })} className="flex items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 flex-wrap min-w-0">
                 <span
@@ -121,6 +231,9 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
               </div>
 
               <div className="flex items-center gap-1.5 text-[#52525B] text-[11px] font-mono font-medium tabular-nums flex-shrink-0">
+                {cardStyle === 'offset_pop' && (
+                  <MiniRallyAsterisk className="w-3 h-3 flex-shrink-0" color="#FFC501" />
+                )}
                 <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
                 <span>{deadline.label}</span>
               </div>
@@ -147,13 +260,23 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
           <div
             data-cursor-well
             {...swarmProps({ 'data-swarm-box': 'tray', 'data-swarm-beat': swarmBeat + 1.02 })}
+            style={
+              cardStyle === 'vector_wave'
+                ? { backgroundColor: '#FFFFFF', border: `1px solid ${playful.solid}2E` }
+                : cardStyle === 'grid_ribbon' || cardStyle === 'poster_matte'
+                  ? { backgroundColor: playful.softWash }
+                  : undefined
+            }
             className="p-3 rounded-xl bg-[#F4F4F6] flex flex-wrap items-center justify-between gap-2 text-xs"
           >
             <span
               {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.1 })}
-              className="font-semibold text-[#18181B] tracking-tight font-mono tabular-nums"
+              className="font-semibold text-[#18181B] tracking-tight font-mono tabular-nums inline-flex items-center gap-1.5"
             >
-              {opportunity.prizePool}
+              {(cardStyle === 'grid_ribbon' || cardStyle === 'ink_doodles') && (
+                <MiniRallyAsterisk className="w-3 h-3 flex-shrink-0" color={playful.solid} />
+              )}
+              <span>{opportunity.prizePool}</span>
             </span>
             <span
               {...swarmProps({ 'data-swarm-row': true })}
@@ -170,7 +293,9 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
               <span
                 key={tag}
                 {...swarmProps({ 'data-swarm-box': 'chip', 'data-swarm-beat': swarmBeat + 1.16 + tagIdx * 0.06 })}
-                className="text-[11px] text-[#63636B] font-medium px-2 py-0.5 rounded-md bg-[#F4F4F6]/80 inline-flex items-center"
+                className={`text-[11px] text-[#63636B] font-medium px-2 py-0.5 rounded-md inline-flex items-center ${
+                  cardStyle === 'vector_wave' ? 'bg-white border border-[#18181B]/10' : 'bg-[#F4F4F6]/80'
+                }`}
               >
                 <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.22 + tagIdx * 0.06 })}>#{tag}</span>
               </span>
@@ -184,7 +309,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
         </div>
 
         {/* Footer Actions — drawn as real button boxes, then icon + label typed inside */}
-        <div data-cursor-cta className="pt-4 mt-3.5 flex items-center justify-between gap-2.5 flex-wrap">
+        <div data-cursor-cta className="relative z-10 pt-5 mt-4 flex items-center justify-between gap-2.5 flex-wrap">
           <button
             type="button"
             {...swarmProps({ 'data-swarm-row': true, 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.32 })}
