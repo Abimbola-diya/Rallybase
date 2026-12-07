@@ -23,7 +23,7 @@ export interface CardStyleOption {
 export const CARD_STYLE_OPTIONS: CardStyleOption[] = [
   { id: 'flat', label: '0 · Current', shortDesc: 'Clean flat baseline card' },
   { id: 'split_flip', label: '1 · Split Flip', shortDesc: 'White editorial top + vibrant color art bottom' },
-  { id: 'bento_ticket', label: '2 · Bento Ticket', shortDesc: 'Bento grid header + scratchpad + ticket tear' },
+  { id: 'bento_ticket', label: '2 · Bento Ticket', shortDesc: 'Bento grid header + scratchpad badge' },
   { id: 'hero_highlight', label: '3 · Highlights', shortDesc: 'Marker-swiped prize + vector underline' },
   { id: 'canvas_swarm', label: '4 · Swarm Canvas', shortDesc: 'Tilted pastel stack + live cursor host badge' },
   { id: 'contrast_band', label: '5 · Contrast Band', shortDesc: 'Crisp white card + solid black Moove footer' },

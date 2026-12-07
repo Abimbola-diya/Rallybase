@@ -268,7 +268,7 @@ export const BentoTicketCardContent: React.FC<SharedCardLayoutProps> = ({
             'linear-gradient(to right, rgba(0, 0, 0, 0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 1px, transparent 1px)',
           backgroundSize: '22px 22px',
         }}
-        className="relative p-4 sm:p-5 text-white space-y-3"
+        className="relative p-4 sm:p-5 text-white space-y-3 border-b-2 border-[#18181B]/85"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap">
@@ -303,12 +303,6 @@ export const BentoTicketCardContent: React.FC<SharedCardLayoutProps> = ({
             />
           </div>
         </div>
-      </div>
-
-      {/* Ticket perforation seam */}
-      <div aria-hidden="true" className="relative h-0 border-b-2 border-dashed border-[#18181B]/20">
-        <span className="absolute -left-2.5 -top-2.5 w-5 h-5 rounded-full bg-[#F3F3F6] border-r-2 border-[#18181B]/25" />
-        <span className="absolute -right-2.5 -top-2.5 w-5 h-5 rounded-full bg-[#F3F3F6] border-l-2 border-[#18181B]/25" />
       </div>
 
       <div className="p-5 flex-1 flex flex-col justify-between min-w-0 bg-white">
