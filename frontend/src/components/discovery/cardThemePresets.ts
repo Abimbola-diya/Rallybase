@@ -2,8 +2,14 @@ import { OpportunityType } from '../../types';
 
 export type CardStyleId =
   | 'flat'
+  | 'split_flip'
+  | 'bento_ticket'
+  | 'hero_highlight'
+  | 'canvas_swarm'
+  | 'contrast_band'
+  | 'poster_clean'
   | 'offset_pop'
-  | 'grid_ribbon'
+  | 'grid_surface'
   | 'vector_wave'
   | 'poster_matte'
   | 'ink_doodles';
@@ -15,16 +21,23 @@ export interface CardStyleOption {
 }
 
 export const CARD_STYLE_OPTIONS: CardStyleOption[] = [
-  { id: 'flat', label: '0 · Current', shortDesc: 'Clean flat paper card' },
-  { id: 'offset_pop', label: '1 · Offset Pop', shortDesc: 'Crisp black hard shadow + corner spark' },
-  { id: 'grid_ribbon', label: '2 · Grid Ribbon', shortDesc: 'Faint black notebook grid surface' },
-  { id: 'vector_wave', label: '3 · Wave Wash', shortDesc: 'Curved vector seam + pastel tint' },
-  { id: 'poster_matte', label: '4 · Poster Matte', shortDesc: 'Colored banner frame + sticker stamp' },
-  { id: 'ink_doodles', label: '5 · Ink Doodles', shortDesc: 'Crisp hairline + playful vector marks' },
+  { id: 'flat', label: '0 · Current', shortDesc: 'Clean flat baseline card' },
+  { id: 'split_flip', label: '1 · Split Flip', shortDesc: 'White editorial top + vibrant color art bottom' },
+  { id: 'bento_ticket', label: '2 · Bento Ticket', shortDesc: 'Bento grid header + scratchpad + ticket tear' },
+  { id: 'hero_highlight', label: '3 · Highlights', shortDesc: 'Marker-swiped prize + vector underline' },
+  { id: 'canvas_swarm', label: '4 · Swarm Canvas', shortDesc: 'Tilted pastel stack + live cursor host badge' },
+  { id: 'contrast_band', label: '5 · Contrast Band', shortDesc: 'Crisp white card + solid black Moove footer' },
+  { id: 'poster_clean', label: '6 · Poster Clean', shortDesc: 'Decluttered hierarchy + bold color callout' },
+  { id: 'offset_pop', label: '7 · Offset Pop', shortDesc: 'Crisp black hard shadow + corner spark' },
+  { id: 'grid_surface', label: '8 · Grid Surface', shortDesc: 'Congruent faint black notebook grid surface' },
+  { id: 'vector_wave', label: '9 · Wave Wash', shortDesc: 'Curved vector seam + pastel tint' },
+  { id: 'poster_matte', label: '10 · Poster Matte', shortDesc: 'Colored banner frame + tilted sticker stamp' },
+  { id: 'ink_doodles', label: '11 · Ink Doodles', shortDesc: 'Crisp dark hairline + playful vector marks' },
 ];
 
 export interface CategoryPlayfulPalette {
   solid: string;
+  bentoBg: string;
   softWash: string;
   matteBg: string;
   inkText: string;
@@ -35,6 +48,7 @@ export interface CategoryPlayfulPalette {
 export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPalette> = {
   hackathon: {
     solid: '#7C3AED',
+    bentoBg: '#A31558',
     softWash: '#FAF6FF',
     matteBg: '#EFE6FF',
     inkText: '#3B0764',
@@ -43,6 +57,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   },
   event: {
     solid: '#EA580C',
+    bentoBg: '#CE4A12',
     softWash: '#FFF9F2',
     matteBg: '#FEF3C7',
     inkText: '#92400E',
@@ -51,6 +66,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   },
   grant: {
     solid: '#059669',
+    bentoBg: '#097456',
     softWash: '#F2FCF7',
     matteBg: '#DCFCE7',
     inkText: '#065F46',
@@ -59,6 +75,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   },
   venture_hub: {
     solid: '#4F46E5',
+    bentoBg: '#463EB8',
     softWash: '#F5F6FF',
     matteBg: '#E0E7FF',
     inkText: '#3730A3',

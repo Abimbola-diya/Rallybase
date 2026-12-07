@@ -170,7 +170,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
             scrollByCard(-1);
           }
         }}
-        className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-5 sm:gap-6 pb-2.5 pe-1.5 no-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30 rounded-2xl"
+        className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-5 sm:gap-6 pt-1 pb-3 px-1 no-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30 rounded-2xl"
       >
         {opportunities.map((opportunity, cardIdx) => {
           const isMatched =

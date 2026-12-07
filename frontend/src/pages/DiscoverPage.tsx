@@ -51,7 +51,7 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [cardStyle, setCardStyle] = useState<CardStyleId>('offset_pop');
+  const [cardStyle, setCardStyle] = useState<CardStyleId>('split_flip');
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -345,7 +345,7 @@ export const DiscoverPage: React.FC = () => {
         data-card-style-switcher
         role="region"
         aria-label="Preview card design themes"
-        className="fixed bottom-16 lg:bottom-5 right-3 sm:right-5 z-40 max-w-[calc(100vw-24px)] sm:max-w-[440px] rounded-2xl bg-[#09090B]/95 text-white p-3 shadow-xl border border-white/15 backdrop-blur-md space-y-2"
+        className="fixed bottom-16 lg:bottom-5 right-3 sm:right-5 z-40 max-w-[calc(100vw-24px)] sm:max-w-[580px] max-h-[38vh] overflow-y-auto rounded-2xl bg-[#09090B]/95 text-white p-3 shadow-xl border border-white/15 backdrop-blur-md space-y-2"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
