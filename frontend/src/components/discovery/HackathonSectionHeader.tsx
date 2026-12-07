@@ -6,6 +6,7 @@ import {
   RecommendationsModal,
   RecommendationSparklesIcon,
 } from './RecommendationsModal';
+import { HackathonColorSyncMode, resolvePlanarColors } from './cardThemePresets';
 
 export type PlanarCategory = 'hackathon' | 'event' | 'grant';
 
@@ -13,7 +14,7 @@ interface HackathonSectionHeaderProps {
   headerBeat: number;
   activePlanar?: PlanarCategory;
   onSelectPlanar?: (category: PlanarCategory) => void;
-  underlineColor?: string;
+  colorSyncMode?: HackathonColorSyncMode;
 }
 
 /**
@@ -517,17 +518,18 @@ const HackathonUnderlineMark: React.FC<{ className?: string; color?: string }> =
 /**
  * Hand-drawn top-and-bottom zig-zag highlight framing the active "Events" label.
  */
-const EventsHighlightMark: React.FC<{ className?: string }> = ({
+const EventsHighlightMark: React.FC<{ className?: string; color?: string }> = ({
   className = 'w-full h-full',
+  color = '#F59E0B',
 }) => (
   <svg viewBox="32 13 202 132" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
     <path
       d="M48.7404 15.4052C51.8095 15.23 52.0114 18.6265 54.1543 19.9025C60.5628 23.7183 66.9685 27.5599 73.3816 31.3674C77.355 33.7264 81.0511 35.9751 84.7438 38.7622C85.0572 37.5091 85.6739 33.8654 86.0871 32.8094C87.9573 28.1856 89.4381 22.2696 92.8853 18.5946C96.3597 14.8905 99.2202 18.0903 102.598 19.6537C112.308 24.1482 127.449 29.1934 134.712 37.0592C138.799 33.1446 140.348 28.2648 144.256 24.2884C145.867 22.6495 148.14 21.1459 150.535 21.2316C157.024 21.4641 161.232 27.3046 165.501 31.3682C167.626 33.3927 169.525 34.9728 171.542 37.0251C174.208 35.8027 176.323 33.2836 178.651 31.5082C181.041 29.6851 183.62 28.0507 186.058 26.2745C187.461 25.2519 189.211 24.4068 190.984 24.6941C194.923 25.3326 203.677 32.1246 206.663 35.0751C207.632 36.0314 208.432 37.0624 209.222 38.1674C211.392 34.7032 214.987 30.1382 218.525 28.1018C220.092 27.2269 221.828 26.6018 223.391 25.7282C225.137 24.7537 226.533 23.5486 228.403 22.7841C230.009 23.1104 231.957 24.0275 231.649 25.8583C230.899 30.3125 222.551 32.057 219.598 34.819C216.493 37.7234 215.058 40.936 212.422 43.5506C206.523 49.0417 205.388 42.1793 202.412 39.1748C199.552 36.2896 193.98 32.7865 190.393 30.5687C187.639 32.6882 185.094 34.2972 182.241 36.2407C178.598 38.722 174.71 44.0112 169.627 42.6577C168.293 42.3025 166.557 40.4949 165.558 39.5627C163.944 38.0858 162.356 36.5796 160.798 35.0447C157.652 31.9406 154.584 28.3841 150.355 26.9825C144.793 30.7574 142.881 39.9896 136.303 43.0471C132.368 44.8762 131.125 41.4928 128.67 39.516C121.789 33.9742 113.078 30.964 105.144 27.2405C102.312 25.9117 99.2394 24.3077 96.3725 23.1593C96.0589 24.577 95.1414 26.0318 94.5956 27.3948C93.7572 29.6258 92.5554 32.0236 91.8349 34.283C90.3428 38.9616 91.7155 43.974 85.6307 45.6231C84.7176 45.4469 83.3444 44.9805 82.5736 44.4449C78.7536 41.7903 75.1407 39.2485 71.1255 36.8626L56.4184 28.2277C54.5008 27.0964 50.8171 25.0593 49.1333 23.7956C49.112 23.8835 49.0896 23.9714 49.0661 24.0587C47.9009 28.3874 43.5193 34.1002 40.6929 37.5717C39.4907 39.0484 38.3035 41.2726 36.1439 40.5899C35.368 40.3461 34.7272 39.7927 34.3729 39.0606C34.0067 38.2973 33.9603 37.1377 34.3252 36.4077C35.8689 33.6674 38.1144 31.1644 40.0024 28.5563C42.569 25.0106 44.8536 17.1228 48.7404 15.4052Z"
-      fill="#F59E0B"
+      fill={color}
     />
     <path
       d="M124.041 113.511C126.141 113.445 127.366 113.768 129.02 115.092C134.116 119.178 139.056 123.466 144.722 126.773C147.865 128.608 150.52 131.082 153.638 132.961C155.53 131.602 157.828 129.164 159.791 127.435C162.866 124.727 168.631 117.915 173.274 119.414C174.823 119.914 178.724 123.594 180.581 124.409C186.01 127.588 191.497 130.551 196.799 133.925C198.268 134.879 199.833 136.175 201.23 137.253C201.63 136.985 201.986 136.713 202.366 136.422C207.436 132.527 212.605 128.895 217.127 124.334C220.325 121.109 223.856 118.118 227.311 115.171C227.584 114.938 228.429 114.709 228.785 114.611C232.455 115.572 232.411 117.96 230.089 120.528C228.397 122.397 226.4 123.934 224.574 125.66C219.886 130.094 215.093 134.329 209.922 138.198C208.053 139.598 206.407 141.062 204.394 142.293C200.286 144.803 197.473 141.933 194.347 139.586C192.837 138.451 191.278 137.381 189.679 136.376C183.775 132.698 176.816 130.019 171.391 125.203C167.46 128.304 163.879 131.94 160.033 135.165C158.1 136.785 156.394 141.173 152.92 139.418C150.054 137.97 147.556 135.833 144.909 134.053C140.965 131.511 137.11 129.074 133.397 126.168C131.139 124.252 126.453 120.898 124.653 119.146C123.704 120.137 122.051 121.435 120.968 122.354C119.084 123.955 117.218 125.576 115.37 127.218L104.394 136.739C102.57 138.328 100.818 140.044 98.9295 141.541C94.7204 144.876 90.4564 141.145 86.7987 139.099C78.4531 134.491 70.3236 129.503 62.4355 124.15C60.7724 125.138 59.3046 126.629 57.7504 127.792C51.8399 132.214 46.7714 137.613 40.9802 142.142C40.0623 142.859 38.9029 143.168 37.7915 143.41C35.5662 142.778 34.3894 141.895 34.2456 139.421C33.9233 134.267 34.1988 129.42 34.1164 124.226C34.0645 120.959 36.0694 119.292 39.0797 121.37C40.1093 122.081 39.829 125.835 39.8399 127.161C39.8622 129.861 39.7834 132.626 39.9197 135.39C41.2853 133.961 43.1885 132.399 44.6979 131.071C49.5679 126.785 54.46 122.062 59.9898 118.648C63.8378 116.272 66.9284 120.19 70.0137 121.95C76.7044 126.116 83.1415 130.733 90.2889 134.131C92.0222 134.959 93.1469 136.209 95.2002 136.894C98.7598 133.687 102.356 130.722 105.885 127.532C109.234 124.452 112.655 121.451 116.146 118.532C118.327 116.704 121.182 113.824 124.041 113.511Z"
-      fill="#F59E0B"
+      fill={color}
     />
   </svg>
 );
@@ -535,8 +537,9 @@ const EventsHighlightMark: React.FC<{ className?: string }> = ({
 /**
  * Hand-drawn scalloped cloud outline framing the active "Grants" label.
  */
-const GrantsCloudMark: React.FC<{ className?: string }> = ({
+const GrantsCloudMark: React.FC<{ className?: string; color?: string }> = ({
   className = 'w-full h-full',
+  color = '#10B981',
 }) => {
   const uid = useId().replace(/:/g, '');
   const maskId = `grants-cloud-stroke-${uid}`;
@@ -550,7 +553,7 @@ const GrantsCloudMark: React.FC<{ className?: string }> = ({
         d="M132.849 14.4013C133.235 14.3474 133.624 14.3162 134.013 14.3077C135.431 14.2496 136.834 14.627 138.053 15.3942C140.265 16.8121 142.669 20.1387 144.634 21.8772C147.511 24.4235 150.051 26.6769 152.798 29.4097C158.317 25.0931 176.521 17.4744 183.276 19.648C188.528 21.338 198.592 30.3745 201.185 35.6959C203.021 31.2902 207.661 27.385 211.585 25.0123C217.51 21.4298 226.417 20.1203 233.049 21.6133C236.687 22.4326 242.912 30.9603 244.71 34.5319C246.579 32.5997 248.853 30.896 250.793 29.3074C261.787 20.3058 281.597 6.52331 287.935 28.4332C289.255 33.002 290.622 37.4498 291.179 42.1869C298.005 36.4287 309.606 27.7171 318.702 28.1623C326.4 28.5392 327.759 42.9832 327.883 49.2961C335.565 44.7386 340.985 45.7501 347.056 52.0678C354 59.2959 363.869 66.9531 361.365 78.4812C367.799 78.5861 372.359 78.7307 377.975 82.5984C380.725 84.4915 385.199 88.2412 385.879 91.8235C386.522 95.2094 386.006 102.693 385.998 106.584C385.99 110.392 386.247 114.263 386.082 118.062C386.05 118.792 385.986 119.622 385.667 120.282C384.818 122.042 377.683 125.746 377.634 126.599C377.566 127.809 377.973 129.465 378.028 130.742C378.363 138.551 378.822 145.227 374.462 151.99C371.286 156.916 366.718 161.015 362.261 164.607C353.219 171.897 345.604 176.81 334.286 179.065C328.244 180.268 319.839 180.918 314.005 178.605C311.955 177.793 310.237 176.555 308.446 175.26C303.911 177.662 304.614 177.849 299.385 178.887C298.065 179.123 296.737 179.311 295.405 179.451C282.308 180.787 267.247 173.599 257.275 164.933C253.178 169.743 245.204 169.407 239.536 169.951C229.41 170.924 223.354 170.535 215.175 163.974C211.824 165.645 209.844 166.086 206.549 167.339C199.946 169.85 194.747 171.387 187.721 172.192C184.358 172.577 181.505 172.545 178.318 172.644C169.961 172.904 169.224 172.299 162.831 166.887C161.41 167.708 157.403 169.469 155.805 170.164C141.964 176.179 126.957 178.604 112.053 178.81C108.751 178.856 104.268 179.361 101.172 178.078C98.389 176.925 97.3789 173.508 96.3451 170.788C92.6198 170.795 88.4538 172 84.6105 171.761C78.7443 171.397 72.7325 170.849 67.0847 169.053C60.5305 166.968 53.4234 165.01 47.656 161.003C45.4065 159.441 44.0348 156.114 43.7326 153.399C42.935 147.755 44.9208 144.347 48.0121 140.017C41.5246 135.808 33.6633 121.437 30.8831 113.902C30.4096 112.619 30.5899 103.326 30.5916 101.17L30.6462 76.1639C34.9498 76.2699 38.7778 76.4892 43.0777 76.7807C39.5162 64.9924 37.491 49.7683 54.1657 52.5532C55.1331 42.0075 67.6019 35.6907 76.6436 35.8959C85.8188 36.1042 92.0372 42.4319 97.999 49.0784C99.2618 46.1028 100.798 43.2655 102.586 40.6072C107.795 32.7131 118.109 21.6837 126.076 16.6051C127.987 15.3863 130.671 14.8108 132.849 14.4013Z"
         strokeWidth={16}
         strokeLinejoin="round"
-        stroke="#10B981"
+        stroke={color}
         mask={`url(#${maskId})`}
       />
     </svg>
@@ -564,14 +567,17 @@ const GrantsCloudMark: React.FC<{ className?: string }> = ({
 const MoovePlanarCapsule: React.FC<{
   activePlanar: PlanarCategory;
   onSelect: (category: PlanarCategory) => void;
-  underlineColor?: string;
-}> = ({ activePlanar, onSelect, underlineColor = '#7C3AED' }) => {
+  colorSyncMode?: HackathonColorSyncMode;
+}> = ({ activePlanar, onSelect, colorSyncMode = 'match_underline' }) => {
   const uid = useId().replace(/:/g, '');
   const puckLayoutId = `moove-capsule-puck-${uid}`;
   const shouldReduceMotion = useReducedMotion();
   const springTransition = shouldReduceMotion
     ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 420, damping: 32, mass: 0.85 };
+  const hackathonVectorColor = resolvePlanarColors('hackathon', colorSyncMode).vectorColor;
+  const eventVectorColor = resolvePlanarColors('event', colorSyncMode).vectorColor;
+  const grantVectorColor = resolvePlanarColors('grant', colorSyncMode).vectorColor;
 
   const activeIdx = PLANAR_STOPS.findIndex((s) => s.id === activePlanar);
 
@@ -676,7 +682,7 @@ const MoovePlanarCapsule: React.FC<{
                         transition={springTransition}
                         className="block w-full"
                       >
-                        <HackathonUnderlineMark className="w-full h-auto" color={underlineColor} />
+                        <HackathonUnderlineMark className="w-full h-auto" color={hackathonVectorColor} />
                       </motion.span>
                     )}
                   </AnimatePresence>
@@ -698,7 +704,7 @@ const MoovePlanarCapsule: React.FC<{
                         transition={springTransition}
                         className="block w-full h-full"
                       >
-                        <EventsHighlightMark className="w-full h-full" />
+                        <EventsHighlightMark className="w-full h-full" color={eventVectorColor} />
                       </motion.span>
                     )}
                   </AnimatePresence>
@@ -720,7 +726,7 @@ const MoovePlanarCapsule: React.FC<{
                         transition={springTransition}
                         className="block w-full h-full"
                       >
-                        <GrantsCloudMark className="w-full h-full" />
+                        <GrantsCloudMark className="w-full h-full" color={grantVectorColor} />
                       </motion.span>
                     )}
                   </AnimatePresence>
@@ -1080,7 +1086,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
   headerBeat,
   activePlanar,
   onSelectPlanar,
-  underlineColor = '#7C3AED',
+  colorSyncMode = 'match_underline',
 }) => {
   const [internalPlanar, setInternalPlanar] = useState<PlanarCategory>('hackathon');
   const [isRecommendationsOpen, setIsRecommendationsOpen] = useState(false);
@@ -1169,7 +1175,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
         data-swarm-beat={headerBeat + 0.28}
         className="shrink-0"
       >
-        <MoovePlanarCapsule activePlanar={currentPlanar} onSelect={handleSelect} underlineColor={underlineColor} />
+        <MoovePlanarCapsule activePlanar={currentPlanar} onSelect={handleSelect} colorSyncMode={colorSyncMode} />
       </div>
 
       <RecommendationsModal

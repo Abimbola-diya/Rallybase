@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Opportunity } from '../../types';
 import { OpportunityCard } from './OpportunityCard';
-import { CardStyleId } from './cardThemePresets';
+import { CardStyleId, HackathonColorSyncMode } from './cardThemePresets';
 
 interface OpportunityCarouselProps {
   opportunities: Opportunity[];
@@ -12,7 +12,7 @@ interface OpportunityCarouselProps {
   categoryLabel: string;
   mode: 'carousel' | 'grid';
   cardStyle?: CardStyleId;
-  hackathonBentoColor?: string;
+  colorSyncMode?: HackathonColorSyncMode;
 }
 
 interface ScrollState {
@@ -59,7 +59,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
   categoryLabel,
   mode,
   cardStyle = 'flat',
-  hackathonBentoColor,
+  colorSyncMode = 'match_underline',
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const initialPerView =
@@ -142,7 +142,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
               isMatched={isMatched}
               swarmBeat={cardBaseBeat + cardIdx * 0.24}
               cardStyle={cardStyle}
-              hackathonBentoColor={hackathonBentoColor}
+              colorSyncMode={colorSyncMode}
             />
           );
         })}
@@ -191,7 +191,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
                 swarmBeat={cardBaseBeat + cardIdx * 0.24}
                 disableSwarm={cardIdx >= scrollState.visibleCount}
                 cardStyle={cardStyle}
-                hackathonBentoColor={hackathonBentoColor}
+                colorSyncMode={colorSyncMode}
               />
             </div>
           );

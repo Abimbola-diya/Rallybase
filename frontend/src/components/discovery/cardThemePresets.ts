@@ -41,39 +41,50 @@ export const CARD_STYLE_OPTIONS: CardStyleOption[] = [
 
 export type HackathonColorSyncMode = 'match_underline' | 'match_bento' | 'swapped' | 'original';
 
+export const PLANAR_CATEGORY_COLORS: Record<
+  'hackathon' | 'event' | 'grant',
+  { vectorColor: string; bentoColor: string }
+> = {
+  hackathon: { vectorColor: '#7C3AED', bentoColor: '#A31558' },
+  event: { vectorColor: '#F59E0B', bentoColor: '#CE4A12' },
+  grant: { vectorColor: '#10B981', bentoColor: '#097456' },
+};
+
 export interface HackathonColorSyncOption {
   id: HackathonColorSyncMode;
   label: string;
-  underlineColor: string;
-  hackathonBentoColor: string;
 }
 
 export const HACKATHON_COLOR_SYNC_OPTIONS: HackathonColorSyncOption[] = [
-  {
-    id: 'match_underline',
-    label: 'Bento → Underline (#7C3AED)',
-    underlineColor: '#7C3AED',
-    hackathonBentoColor: '#7C3AED',
-  },
-  {
-    id: 'match_bento',
-    label: 'Underline → Bento (#A31558)',
-    underlineColor: '#A31558',
-    hackathonBentoColor: '#A31558',
-  },
-  {
-    id: 'swapped',
-    label: 'Swapped (#A31558 / #7C3AED)',
-    underlineColor: '#A31558',
-    hackathonBentoColor: '#7C3AED',
-  },
-  {
-    id: 'original',
-    label: 'Original (#7C3AED / #A31558)',
-    underlineColor: '#7C3AED',
-    hackathonBentoColor: '#A31558',
-  },
+  { id: 'match_underline', label: 'Bento → Vector' },
+  { id: 'match_bento', label: 'Vector → Bento' },
+  { id: 'swapped', label: 'Swapped' },
+  { id: 'original', label: 'Original' },
 ];
+
+export function resolvePlanarColors(
+  type: OpportunityType,
+  mode: HackathonColorSyncMode
+): { vectorColor: string; bentoColor: string } {
+  const pair =
+    type === 'hackathon' || type === 'event' || type === 'grant'
+      ? PLANAR_CATEGORY_COLORS[type]
+      : {
+          vectorColor: CATEGORY_PLAYFUL_PALETTE[type].solid,
+          bentoColor: CATEGORY_PLAYFUL_PALETTE[type].bentoBg,
+        };
+
+  if (mode === 'match_underline') {
+    return { vectorColor: pair.vectorColor, bentoColor: pair.vectorColor };
+  }
+  if (mode === 'match_bento') {
+    return { vectorColor: pair.bentoColor, bentoColor: pair.bentoColor };
+  }
+  if (mode === 'swapped') {
+    return { vectorColor: pair.bentoColor, bentoColor: pair.vectorColor };
+  }
+  return pair;
+}
 
 export interface CategoryPlayfulPalette {
   solid: string;

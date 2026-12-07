@@ -9,6 +9,8 @@ import { toast } from 'sonner';
 import {
   CardStyleId,
   CATEGORY_PLAYFUL_PALETTE,
+  HackathonColorSyncMode,
+  resolvePlanarColors,
 } from './cardThemePresets';
 import {
   BentoTicketCardContent,
@@ -31,8 +33,8 @@ interface OpportunityCardProps {
   disableSwarm?: boolean;
   /** Interactive visual card theme selection. */
   cardStyle?: CardStyleId;
-  /** Optional override for the hackathon Bento Ticket / Split Flip color. */
-  hackathonBentoColor?: string;
+  /** Optional color sync preset unifying header vector marks & Bento Ticket colors. */
+  colorSyncMode?: HackathonColorSyncMode;
 }
 
 const VARIANT_RENDERERS: Partial<Record<CardStyleId, React.FC<SharedCardLayoutProps>>> = {
@@ -74,7 +76,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   swarmBeat = 1.0,
   disableSwarm = false,
   cardStyle = 'flat',
-  hackathonBentoColor,
+  colorSyncMode = 'match_underline',
 }) => {
   const swarmProps = <T extends Record<string, unknown>>(attrs: T): T | Record<string, never> =>
     disableSwarm ? {} : attrs;
@@ -86,10 +88,10 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   const deadline = getRelativeDeadline(opportunity.applicationDeadline);
   const theme = CATEGORY_THEMES[opportunity.type] || CATEGORY_THEMES.hackathon;
   const basePlayful = CATEGORY_PLAYFUL_PALETTE[opportunity.type] || CATEGORY_PLAYFUL_PALETTE.hackathon;
-  const playful =
-    opportunity.type === 'hackathon' && hackathonBentoColor
-      ? { ...basePlayful, bentoBg: hackathonBentoColor }
-      : basePlayful;
+  const playful = {
+    ...basePlayful,
+    bentoBg: resolvePlanarColors(opportunity.type, colorSyncMode).bentoColor,
+  };
 
   const handleSaveToggle = (e: React.MouseEvent) => {
     e.preventDefault();

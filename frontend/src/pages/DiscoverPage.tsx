@@ -15,6 +15,7 @@ import {
   CardStyleId,
   HACKATHON_COLOR_SYNC_OPTIONS,
   HackathonColorSyncMode,
+  resolvePlanarColors,
 } from '../components/discovery/cardThemePresets';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
@@ -58,9 +59,6 @@ export const DiscoverPage: React.FC = () => {
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
   const [cardStyle, setCardStyle] = useState<CardStyleId>('split_flip');
   const [colorSyncMode, setColorSyncMode] = useState<HackathonColorSyncMode>('match_underline');
-  const activeColorSync =
-    HACKATHON_COLOR_SYNC_OPTIONS.find((opt) => opt.id === colorSyncMode) ??
-    HACKATHON_COLOR_SYNC_OPTIONS[0];
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -272,7 +270,7 @@ export const DiscoverPage: React.FC = () => {
                         headerBeat={headerBeat}
                         activePlanar={featuredPlanar}
                         onSelectPlanar={setFeaturedPlanar}
-                        underlineColor={activeColorSync.underlineColor}
+                        colorSyncMode={colorSyncMode}
                       />
                     ) : (
                       <div data-cursor-header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -339,7 +337,7 @@ export const DiscoverPage: React.FC = () => {
                       categoryLabel={categoryLabelMap[activeCategoryType]}
                       mode={isCarouselMode ? 'carousel' : 'grid'}
                       cardStyle={cardStyle}
-                      hackathonBentoColor={activeColorSync.hackathonBentoColor}
+                      colorSyncMode={colorSyncMode}
                     />
                   </CursorRevealSection>
                 );
@@ -402,11 +400,12 @@ export const DiscoverPage: React.FC = () => {
 
         <div className="pt-1.5 border-t border-white/10 space-y-1.5">
           <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
-            Hackathon Underline / Bento Color
+            Category Vector / Bento Color Sync
           </span>
           <div data-color-sync-list className="flex items-center gap-1.5 flex-wrap">
             {HACKATHON_COLOR_SYNC_OPTIONS.map((opt) => {
               const active = colorSyncMode === opt.id;
+              const swatchTypes: Array<'hackathon' | 'event' | 'grant'> = ['hackathon', 'event', 'grant'];
               return (
                 <button
                   key={opt.id}
@@ -418,11 +417,15 @@ export const DiscoverPage: React.FC = () => {
                     : 'bg-white/10 text-white/85 hover:bg-white/20'
                     }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    style={{ backgroundColor: opt.hackathonBentoColor }}
-                    className="w-2 h-2 rounded-full border border-black/20"
-                  />
+                  <span aria-hidden="true" className="inline-flex items-center -space-x-1">
+                    {swatchTypes.map((t) => (
+                      <span
+                        key={t}
+                        style={{ backgroundColor: resolvePlanarColors(t, opt.id).bentoColor }}
+                        className="w-2.5 h-2.5 rounded-full border border-black/30"
+                      />
+                    ))}
+                  </span>
                   <span>{opt.label}</span>
                 </button>
               );
