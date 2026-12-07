@@ -7,6 +7,7 @@ import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { toast } from 'sonner';
 import {
+  BentoVectorStyleId,
   CardStyleId,
   CATEGORY_PLAYFUL_PALETTE,
   HackathonColorSyncMode,
@@ -35,6 +36,10 @@ interface OpportunityCardProps {
   cardStyle?: CardStyleId;
   /** Optional color sync preset unifying header vector marks & Bento Ticket colors. */
   colorSyncMode?: HackathonColorSyncMode;
+  /** Zero-based position inside the rail/grid for alternating vector styles. */
+  cardIndex?: number;
+  /** Header corner vector artwork inside Bento Ticket cards. */
+  bentoVector?: BentoVectorStyleId;
 }
 
 const VARIANT_RENDERERS: Partial<Record<CardStyleId, React.FC<SharedCardLayoutProps>>> = {
@@ -75,8 +80,10 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   isMatched = false,
   swarmBeat = 1.0,
   disableSwarm = false,
-  cardStyle = 'flat',
-  colorSyncMode = 'match_underline',
+  cardStyle = 'bento_ticket',
+  colorSyncMode = 'match_bento',
+  cardIndex = 0,
+  bentoVector = 'pen',
 }) => {
   const swarmProps = <T extends Record<string, unknown>>(attrs: T): T | Record<string, never> =>
     disableSwarm ? {} : attrs;
@@ -141,6 +148,8 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
     playful,
     swarmBeat,
     swarmProps,
+    cardIndex,
+    bentoVector,
   };
 
   const cardElement = (

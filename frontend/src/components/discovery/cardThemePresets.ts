@@ -86,6 +86,29 @@ export function resolvePlanarColors(
   return pair;
 }
 
+export type BentoVectorStyleId =
+  | 'pen'
+  | 'duo_shapes'
+  | 'polygon_violet'
+  | 'wedge_lavender'
+  | 'mix_alternating'
+  | 'mix_collage';
+
+export interface BentoVectorOption {
+  id: BentoVectorStyleId;
+  label: string;
+  shortDesc: string;
+}
+
+export const BENTO_VECTOR_OPTIONS: BentoVectorOption[] = [
+  { id: 'pen', label: '1 · Pen', shortDesc: 'Yellow & black ink pen nib mark' },
+  { id: 'duo_shapes', label: '2 · Circle & Arch', shortDesc: 'Emerald orb & coral arch geometric duo' },
+  { id: 'polygon_violet', label: '3 · Violet Fold', shortDesc: 'Sharp violet geometric facet (#6953FE)' },
+  { id: 'wedge_lavender', label: '4 · Lavender Wedge', shortDesc: 'Curved lavender fan slice (#C4B9FE)' },
+  { id: 'mix_alternating', label: '5 · Mix (Alt)', shortDesc: 'Alternates through all 4 vectors card-by-card' },
+  { id: 'mix_collage', label: '6 · Mix (Stack)', shortDesc: 'Overlapping collage of shapes + pen' },
+];
+
 export interface CategoryPlayfulPalette {
   solid: string;
   bentoBg: string;

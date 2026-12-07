@@ -10,13 +10,7 @@ import {
   OpportunityGroupTab,
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
-import {
-  CARD_STYLE_OPTIONS,
-  CardStyleId,
-  HACKATHON_COLOR_SYNC_OPTIONS,
-  HackathonColorSyncMode,
-  resolvePlanarColors,
-} from '../components/discovery/cardThemePresets';
+import { BENTO_VECTOR_OPTIONS, BentoVectorStyleId } from '../components/discovery/cardThemePresets';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
@@ -57,8 +51,7 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [cardStyle, setCardStyle] = useState<CardStyleId>('split_flip');
-  const [colorSyncMode, setColorSyncMode] = useState<HackathonColorSyncMode>('match_underline');
+  const [bentoVector, setBentoVector] = useState<BentoVectorStyleId>('pen');
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -270,7 +263,7 @@ export const DiscoverPage: React.FC = () => {
                         headerBeat={headerBeat}
                         activePlanar={featuredPlanar}
                         onSelectPlanar={setFeaturedPlanar}
-                        colorSyncMode={colorSyncMode}
+                        colorSyncMode="match_bento"
                       />
                     ) : (
                       <div data-cursor-header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -336,8 +329,9 @@ export const DiscoverPage: React.FC = () => {
                       cardBaseBeat={cardBaseBeat}
                       categoryLabel={categoryLabelMap[activeCategoryType]}
                       mode={isCarouselMode ? 'carousel' : 'grid'}
-                      cardStyle={cardStyle}
-                      colorSyncMode={colorSyncMode}
+                      cardStyle="bento_ticket"
+                      colorSyncMode="match_bento"
+                      bentoVector={bentoVector}
                     />
                   </CursorRevealSection>
                 );
@@ -349,43 +343,43 @@ export const DiscoverPage: React.FC = () => {
 
       <DiscoverClosingSection />
 
-      {/* Temporary floating card theme selector */}
+      {/* Temporary header vector alternate selector */}
       <div
-        data-card-style-switcher
+        data-bento-vector-switcher
         role="region"
-        aria-label="Preview card design themes"
-        className="fixed bottom-16 lg:bottom-5 right-3 sm:right-5 z-40 max-w-[calc(100vw-24px)] sm:max-w-[580px] max-h-[38vh] overflow-y-auto rounded-2xl bg-[#09090B]/95 text-white p-3 shadow-xl border border-white/15 backdrop-blur-md space-y-2"
+        aria-label="Alternate Bento header vectors"
+        className="fixed bottom-16 lg:bottom-5 right-3 sm:right-5 z-40 max-w-[calc(100vw-24px)] sm:max-w-[540px] rounded-2xl bg-[#09090B]/95 text-white p-3 shadow-xl border border-white/15 backdrop-blur-md space-y-2"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
-              Card Design Picker
+              Card Corner Vector Picker
             </span>
             <span className="text-[11px] text-white/85 truncate block">
-              {CARD_STYLE_OPTIONS.find((opt) => opt.id === cardStyle)?.shortDesc}
+              {BENTO_VECTOR_OPTIONS.find((opt) => opt.id === bentoVector)?.shortDesc}
             </span>
           </div>
           <button
             type="button"
             onClick={() => {
-              const idx = CARD_STYLE_OPTIONS.findIndex((opt) => opt.id === cardStyle);
-              const next = CARD_STYLE_OPTIONS[(idx + 1) % CARD_STYLE_OPTIONS.length];
-              setCardStyle(next.id);
+              const idx = BENTO_VECTOR_OPTIONS.findIndex((opt) => opt.id === bentoVector);
+              const next = BENTO_VECTOR_OPTIONS[(idx + 1) % BENTO_VECTOR_OPTIONS.length];
+              setBentoVector(next.id);
             }}
             className="shrink-0 rounded-lg bg-[#FFC501] text-[#09090B] px-2.5 py-1 text-[11px] font-bold hover:brightness-95 active:scale-[0.97] transition"
           >
-            Next style →
+            Next vector →
           </button>
         </div>
 
-        <div data-card-style-list className="flex items-center gap-1.5 flex-wrap">
-          {CARD_STYLE_OPTIONS.map((opt) => {
-            const active = cardStyle === opt.id;
+        <div data-bento-vector-list className="flex items-center gap-1.5 flex-wrap">
+          {BENTO_VECTOR_OPTIONS.map((opt) => {
+            const active = bentoVector === opt.id;
             return (
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => setCardStyle(opt.id)}
+                onClick={() => setBentoVector(opt.id)}
                 aria-pressed={active}
                 className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${active
                   ? 'bg-white text-[#09090B] font-semibold'
@@ -396,41 +390,6 @@ export const DiscoverPage: React.FC = () => {
               </button>
             );
           })}
-        </div>
-
-        <div className="pt-1.5 border-t border-white/10 space-y-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
-            Category Vector / Bento Color Sync
-          </span>
-          <div data-color-sync-list className="flex items-center gap-1.5 flex-wrap">
-            {HACKATHON_COLOR_SYNC_OPTIONS.map((opt) => {
-              const active = colorSyncMode === opt.id;
-              const swatchTypes: Array<'hackathon' | 'event' | 'grant'> = ['hackathon', 'event', 'grant'];
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setColorSyncMode(opt.id)}
-                  aria-pressed={active}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${active
-                    ? 'bg-white text-[#09090B] font-semibold'
-                    : 'bg-white/10 text-white/85 hover:bg-white/20'
-                    }`}
-                >
-                  <span aria-hidden="true" className="inline-flex items-center -space-x-1">
-                    {swatchTypes.map((t) => (
-                      <span
-                        key={t}
-                        style={{ backgroundColor: resolvePlanarColors(t, opt.id).bentoColor }}
-                        className="w-2.5 h-2.5 rounded-full border border-black/30"
-                      />
-                    ))}
-                  </span>
-                  <span>{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
         </div>
       </div>
     </div>

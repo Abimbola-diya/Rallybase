@@ -505,7 +505,7 @@ const PLANAR_STOPS: PlanarStop[] = [
  */
 const HackathonUnderlineMark: React.FC<{ className?: string; color?: string }> = ({
   className = 'w-full h-auto',
-  color = '#7C3AED',
+  color = '#A31558',
 }) => (
   <svg viewBox="0 0 198 30" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
     <path
@@ -520,7 +520,7 @@ const HackathonUnderlineMark: React.FC<{ className?: string; color?: string }> =
  */
 const EventsHighlightMark: React.FC<{ className?: string; color?: string }> = ({
   className = 'w-full h-full',
-  color = '#F59E0B',
+  color = '#CE4A12',
 }) => (
   <svg viewBox="32 13 202 132" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
     <path
@@ -539,7 +539,7 @@ const EventsHighlightMark: React.FC<{ className?: string; color?: string }> = ({
  */
 const GrantsCloudMark: React.FC<{ className?: string; color?: string }> = ({
   className = 'w-full h-full',
-  color = '#10B981',
+  color = '#097456',
 }) => {
   const uid = useId().replace(/:/g, '');
   const maskId = `grants-cloud-stroke-${uid}`;
@@ -568,7 +568,7 @@ const MoovePlanarCapsule: React.FC<{
   activePlanar: PlanarCategory;
   onSelect: (category: PlanarCategory) => void;
   colorSyncMode?: HackathonColorSyncMode;
-}> = ({ activePlanar, onSelect, colorSyncMode = 'match_underline' }) => {
+}> = ({ activePlanar, onSelect, colorSyncMode = 'match_bento' }) => {
   const uid = useId().replace(/:/g, '');
   const puckLayoutId = `moove-capsule-puck-${uid}`;
   const shouldReduceMotion = useReducedMotion();
@@ -621,30 +621,27 @@ const MoovePlanarCapsule: React.FC<{
                 <motion.span
                   layoutId={puckLayoutId}
                   transition={springTransition}
-                  className={`absolute rounded-full bg-[#09090B] shadow-[inset_0_-2px_0_rgba(255,255,255,0.08)] ${
-                    isCenterPill
-                      ? 'inset-y-1.5 inset-x-1 sm:inset-x-0.5'
-                      : 'inset-y-1 inset-x-2.5 sm:inset-x-3'
-                  }`}
+                  className={`absolute rounded-full bg-[#09090B] shadow-[inset_0_-2px_0_rgba(255,255,255,0.08)] ${isCenterPill
+                    ? 'inset-y-1.5 inset-x-1 sm:inset-x-0.5'
+                    : 'inset-y-1 inset-x-2.5 sm:inset-x-3'
+                    }`}
                 />
               )}
 
               <span className="relative z-10 flex items-center justify-center">
                 {isCenterPill ? (
                   <span
-                    className={`block rounded-full transition-all duration-200 ${
-                      isActive
-                        ? 'w-[28px] h-[12px] sm:w-[32px] sm:h-[14px] xl:w-[36px] xl:h-[16px] bg-[#FFFFFF]'
-                        : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-105'
-                    }`}
+                    className={`block rounded-full transition-all duration-200 ${isActive
+                      ? 'w-[28px] h-[12px] sm:w-[32px] sm:h-[14px] xl:w-[36px] xl:h-[16px] bg-[#FFFFFF]'
+                      : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-105'
+                      }`}
                   />
                 ) : (
                   <span
-                    className={`block rounded-full transition-all duration-200 ${
-                      isActive
-                        ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[28px] xl:h-[28px] bg-[#FFFFFF] scale-105'
-                        : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-110'
-                    }`}
+                    className={`block rounded-full transition-all duration-200 ${isActive
+                      ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[28px] xl:h-[28px] bg-[#FFFFFF] scale-105'
+                      : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-110'
+                      }`}
                   />
                 )}
               </span>
@@ -663,9 +660,8 @@ const MoovePlanarCapsule: React.FC<{
               key={stop.id}
               type="button"
               onClick={() => onSelect(stop.id)}
-              className={`relative flex items-center justify-center py-2 text-[13.5px] sm:text-[15px] lg:text-[16px] xl:text-[17.5px] font-bold tracking-tight whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                isActive ? 'text-[#09090B]' : 'text-[#71717A] hover:text-[#18181B]'
-              }`}
+              className={`relative flex items-center justify-center py-2 text-[13.5px] sm:text-[15px] lg:text-[16px] xl:text-[17.5px] font-bold tracking-tight whitespace-nowrap transition-colors duration-150 cursor-pointer ${isActive ? 'text-[#09090B]' : 'text-[#71717A] hover:text-[#18181B]'
+                }`}
             >
               {stop.id === 'hackathon' && (
                 <span
@@ -1086,7 +1082,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
   headerBeat,
   activePlanar,
   onSelectPlanar,
-  colorSyncMode = 'match_underline',
+  colorSyncMode = 'match_bento',
 }) => {
   const [internalPlanar, setInternalPlanar] = useState<PlanarCategory>('hackathon');
   const [isRecommendationsOpen, setIsRecommendationsOpen] = useState(false);

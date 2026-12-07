@@ -4,8 +4,12 @@ import { ArrowRight, Bookmark, Check, MapPin, Sparkles } from 'lucide-react';
 import { Opportunity } from '../../types';
 import { OpportunityCategoryTheme } from '../../utils/categoryTheme';
 import { EventBanner } from '../ui/EventBanner';
-import { ScratchpadCounter } from '../ui/ScratchpadCounter';
-import { CategoryPlayfulPalette, CardStyleId } from './cardThemePresets';
+import { BentoCornerVector } from '../ui/BentoCornerVector';
+import {
+  BentoVectorStyleId,
+  CategoryPlayfulPalette,
+  CardStyleId,
+} from './cardThemePresets';
 
 export type SwarmPropsFn = <T extends Record<string, unknown>>(
   attrs: T
@@ -23,6 +27,8 @@ export interface SharedCardLayoutProps {
   playful: CategoryPlayfulPalette;
   swarmBeat: number;
   swarmProps: SwarmPropsFn;
+  cardIndex?: number;
+  bentoVector?: BentoVectorStyleId;
 }
 
 export const MiniRallyAsterisk: React.FC<{ className?: string; color?: string }> = ({
@@ -259,10 +265,11 @@ export const BentoTicketCardContent: React.FC<
   playful,
   swarmBeat,
   swarmProps,
+  cardIndex = 0,
+  bentoVector = 'pen',
   inverted = false,
 }) => {
   const CategoryIcon = theme.icon;
-  const countDigit = Math.max(1, parseInt(deadlineLabel.match(/\d+/)?.[0] ?? '7', 10));
 
   const coloredGridFlap = (
     <div
@@ -276,7 +283,7 @@ export const BentoTicketCardContent: React.FC<
         inverted ? 'border-t-2' : 'border-b-2'
       } border-[#18181B]/85`}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3 min-h-[38px]">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 text-white text-[11px] font-semibold backdrop-blur-sm">
             <CategoryIcon aria-hidden="true" className="w-3 h-3 stroke-[2]" />
@@ -284,7 +291,7 @@ export const BentoTicketCardContent: React.FC<
           </span>
           {isMatched && <MatchedBadge />}
         </div>
-        <ScratchpadCounter count={countDigit} className="w-[30px] h-[38px] shrink-0" />
+        <BentoCornerVector variant={bentoVector} cardIndex={cardIndex} />
       </div>
 
       <div className="flex items-center justify-between gap-3">
