@@ -79,6 +79,75 @@ const InkCornerDoodle: React.FC<{ accent: string }> = ({ accent }) => (
   </svg>
 );
 
+const CongruentGridOverlay: React.FC = () => {
+  const hostRef = React.useRef<HTMLDivElement | null>(null);
+  const [counts, setCounts] = React.useState<{ cols: number; rows: number }>({
+    cols: 13,
+    rows: 15,
+  });
+
+  React.useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+
+    const updateCounts = () => {
+      const w = el.clientWidth;
+      const h = el.clientHeight;
+      if (w < 24 || h < 24) return;
+      const cols = Math.max(6, Math.round(w / 24));
+      const cellSize = w / cols;
+      const rows = Math.max(6, Math.round(h / cellSize));
+      setCounts((prev) => (prev.cols === cols && prev.rows === rows ? prev : { cols, rows }));
+    };
+
+    const raf = requestAnimationFrame(updateCounts);
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateCounts) : null;
+    ro?.observe(el);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro?.disconnect();
+    };
+  }, []);
+
+  return (
+    <div ref={hostRef} aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+      <svg className="w-full h-full block">
+        {Array.from({ length: counts.cols - 1 }, (_, i) => {
+          const pct = `${((i + 1) / counts.cols) * 100}%`;
+          return (
+            <line
+              key={`v-${i}`}
+              x1={pct}
+              y1="0"
+              x2={pct}
+              y2="100%"
+              stroke="rgba(0, 0, 0, 0.08)"
+              strokeWidth="1"
+              shapeRendering="crispEdges"
+            />
+          );
+        })}
+        {Array.from({ length: counts.rows - 1 }, (_, j) => {
+          const pct = `${((j + 1) / counts.rows) * 100}%`;
+          return (
+            <line
+              key={`h-${j}`}
+              x1="0"
+              y1={pct}
+              x2="100%"
+              y2={pct}
+              stroke="rgba(0, 0, 0, 0.08)"
+              strokeWidth="1"
+              shapeRendering="crispEdges"
+            />
+          );
+        })}
+      </svg>
+    </div>
+  );
+};
+
 export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   opportunity,
   isMatched = false,
@@ -131,11 +200,6 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   const articleStyle: React.CSSProperties = {
     boxShadow: cardStyle === 'offset_pop' ? '5px 5px 0px #09090B' : 'none',
     backgroundColor: cardStyle === 'vector_wave' ? playful.softWash : 'var(--bg-card, #FFFFFF)',
-    backgroundImage:
-      cardStyle === 'grid_ribbon'
-        ? 'linear-gradient(to right, rgba(0, 0, 0, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.08) 1px, transparent 1px)'
-        : 'none',
-    backgroundSize: cardStyle === 'grid_ribbon' ? '24px 24px' : 'auto',
   };
 
   const articleClasses: Record<CardStyleId, string> = {
@@ -202,6 +266,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
       </div>
 
       <div className="relative p-5 sm:p-6 flex-1 flex flex-col justify-between min-w-0">
+        {cardStyle === 'grid_ribbon' && <CongruentGridOverlay />}
         {cardStyle === 'ink_doodles' && <InkCornerDoodle accent={playful.doodleColor} />}
 
         <div className="relative z-10 space-y-4">
