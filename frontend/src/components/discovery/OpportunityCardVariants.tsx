@@ -94,8 +94,9 @@ const CardFooterButtons: React.FC<{
   onSaveToggle: (e: React.MouseEvent) => void;
   swarmBeat: number;
   swarmProps: SwarmPropsFn;
-}> = ({ opportunity, isSaved, onSaveToggle, swarmBeat, swarmProps }) => (
-  <div data-cursor-cta className="pt-4 mt-3 flex items-center justify-between gap-2.5 flex-wrap">
+  compact?: boolean;
+}> = ({ opportunity, isSaved, onSaveToggle, swarmBeat, swarmProps, compact = false }) => (
+  <div data-cursor-cta className={`${compact ? 'pt-2.5 mt-1' : 'pt-4 mt-3'} flex items-center justify-between gap-2.5 flex-wrap`}>
     <button
       type="button"
       {...swarmProps({ 'data-swarm-row': true, 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.32 })}
@@ -858,6 +859,8 @@ export const SurfaceCardVariantContent: React.FC<
   swarmProps,
 }) => {
   const CategoryIcon = theme.icon;
+  const isCompactGrid = cardStyle === 'grid_surface_compact';
+  const isGridSurface = cardStyle === 'grid_surface' || isCompactGrid;
 
   return (
     <>
@@ -882,7 +885,8 @@ export const SurfaceCardVariantContent: React.FC<
             bannerUrl={opportunity.bannerUrl}
             bannerTheme={opportunity.bannerTheme}
             organizerName={opportunity.organizerName}
-            variant="featured"
+            variant={isCompactGrid ? 'preview' : 'featured'}
+            className={isCompactGrid ? '!h-[105px]' : undefined}
             badgeSlot={isMatched ? <MatchedBadge /> : undefined}
           />
         </div>
@@ -900,12 +904,12 @@ export const SurfaceCardVariantContent: React.FC<
         {cardStyle === 'vector_wave' && <CardWaveDivider fill="#FFFFFF" />}
       </div>
 
-      <div className="relative p-5 sm:p-6 flex-1 flex flex-col justify-between min-w-0">
-        {cardStyle === 'grid_surface' && <CongruentGridOverlay />}
+      <div className={`relative ${isCompactGrid ? 'p-4 sm:p-5' : 'p-5 sm:p-6'} flex-1 flex flex-col justify-between min-w-0`}>
+        {isGridSurface && <CongruentGridOverlay />}
         {cardStyle === 'ink_doodles' && <InkCornerDoodle accent={playful.doodleColor} />}
 
-        <div className="relative z-10 space-y-4">
-          <div data-cursor-lettering className="space-y-4">
+        <div className={`relative z-10 ${isCompactGrid ? 'space-y-2.5' : 'space-y-4'}`}>
+          <div data-cursor-lettering className={isCompactGrid ? 'space-y-2.5' : 'space-y-4'}>
             <div
               {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 0.55 })}
               className="flex items-center justify-between gap-2 text-xs"
@@ -931,7 +935,7 @@ export const SurfaceCardVariantContent: React.FC<
               </div>
             </div>
 
-            <div data-cursor-title className="space-y-2">
+            <div data-cursor-title className={isCompactGrid ? 'space-y-1' : 'space-y-2'}>
               <Link
                 to={`/opportunities/${opportunity.slug}`}
                 className="block rounded-md focus-visible:outline-2 group/link"
@@ -956,17 +960,17 @@ export const SurfaceCardVariantContent: React.FC<
             data-cursor-well
             {...swarmProps({ 'data-swarm-box': 'tray', 'data-swarm-beat': swarmBeat + 1.02 })}
             style={
-              cardStyle === 'grid_surface' || cardStyle === 'poster_matte'
+              isGridSurface || cardStyle === 'poster_matte'
                 ? { backgroundColor: playful.softWash }
                 : undefined
             }
-            className="p-3 rounded-xl bg-[#F4F4F6] flex flex-wrap items-center justify-between gap-2 text-xs"
+            className={`${isCompactGrid ? 'px-3 py-2' : 'p-3'} rounded-xl bg-[#F4F4F6] flex flex-wrap items-center justify-between gap-2 text-xs`}
           >
             <span
               {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.1 })}
               className="font-semibold text-[#18181B] tracking-tight font-mono tabular-nums inline-flex items-center gap-1.5"
             >
-              {(cardStyle === 'grid_surface' || cardStyle === 'ink_doodles') && (
+              {(isGridSurface || cardStyle === 'ink_doodles') && (
                 <MiniRallyAsterisk className="w-3 h-3 flex-shrink-0" color={playful.solid} />
               )}
               <span>{opportunity.prizePool}</span>
@@ -1028,6 +1032,7 @@ export const SurfaceCardVariantContent: React.FC<
             onSaveToggle={onSaveToggle}
             swarmBeat={swarmBeat}
             swarmProps={swarmProps}
+            compact={isCompactGrid}
           />
         </div>
       </div>

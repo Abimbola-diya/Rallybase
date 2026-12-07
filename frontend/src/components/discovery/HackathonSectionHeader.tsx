@@ -13,6 +13,7 @@ interface HackathonSectionHeaderProps {
   headerBeat: number;
   activePlanar?: PlanarCategory;
   onSelectPlanar?: (category: PlanarCategory) => void;
+  underlineColor?: string;
 }
 
 /**
@@ -501,13 +502,14 @@ const PLANAR_STOPS: PlanarStop[] = [
 /**
  * Hand-drawn double-strike underline mark rendered beneath the active "Hackathons" label.
  */
-const HackathonUnderlineMark: React.FC<{ className?: string }> = ({
+const HackathonUnderlineMark: React.FC<{ className?: string; color?: string }> = ({
   className = 'w-full h-auto',
+  color = '#7C3AED',
 }) => (
   <svg viewBox="0 0 198 30" fill="none" xmlns="http://www.w3.org/2000/svg" className={className} aria-hidden="true">
     <path
       d="M1.95515 0.278698C3.59205 0.0354032 6.87436 0.115668 8.64707 0.11744L19.8838 0.131619L59.5401 0.135697C85.5309 -0.0213019 111.522 -0.0420324 137.514 0.0733244L169.027 0.632567C177.181 0.85318 185.151 1.24018 193.333 0.889682C194.378 0.845027 196.083 1.19889 197.035 1.64739C198.04 2.56138 197.778 6.04849 196.817 6.23703C191.374 7.30466 185.439 6.95806 179.865 7.13862C159.84 7.72852 140.23 11.754 120.587 15.2884C111.454 16.9317 102.301 18.1863 93.1424 19.8688L92.4229 20.1975L92.5197 20.4133C93.6593 20.7522 94.7456 20.503 95.7965 20.8032C105.658 21.5182 115.864 21.7946 125.758 22.3266C131.249 22.622 136.897 22.5521 142.383 23.0683C143.928 23.2586 145.279 23.38 146.653 24.1492C149.377 25.6567 148.791 29.2639 145.694 29.7273C143.687 30.0277 141.34 29.0275 139.268 28.8385C135.536 28.4984 131.818 28.4415 128.079 28.2743L93.6636 26.8696C77.9915 26.1085 62.168 25.1747 46.4736 25.3944C42.8809 25.4447 28.1009 26.4773 25.889 24.8777C25.2714 24.431 25.1162 23.8282 24.9939 23.1103C24.8537 22.2874 24.8189 21.3663 25.3432 20.6643C25.9339 19.8729 27.3022 19.609 28.2322 19.4664C30.083 19.1827 32.0439 19.2934 33.9134 19.2956C37.6783 19.2995 41.4487 19.4049 45.2127 19.3649C50.1013 19.3129 54.9395 18.5033 59.8005 18.0741C76.074 16.6372 92.0886 13.9133 108.18 11.1727C113.727 10.2281 119.31 9.44434 124.852 8.47665C129.038 7.74553 133.192 6.8287 137.385 6.14241C134.217 6.04158 130.346 6.19592 127.067 6.18263C117.006 6.13408 106.944 6.1557 96.883 6.24749L36.8265 6.25599L13.9388 6.25563C10.487 6.25581 6.9545 6.27176 3.49968 6.27973C2.55616 6.2248 1.26124 5.79386 0.692681 4.99983C-0.789447 2.93031 0.330128 1.53628 1.95515 0.278698Z"
-      fill="#7C3AED"
+      fill={color}
     />
   </svg>
 );
@@ -562,7 +564,8 @@ const GrantsCloudMark: React.FC<{ className?: string }> = ({
 const MoovePlanarCapsule: React.FC<{
   activePlanar: PlanarCategory;
   onSelect: (category: PlanarCategory) => void;
-}> = ({ activePlanar, onSelect }) => {
+  underlineColor?: string;
+}> = ({ activePlanar, onSelect, underlineColor = '#7C3AED' }) => {
   const uid = useId().replace(/:/g, '');
   const puckLayoutId = `moove-capsule-puck-${uid}`;
   const shouldReduceMotion = useReducedMotion();
@@ -673,7 +676,7 @@ const MoovePlanarCapsule: React.FC<{
                         transition={springTransition}
                         className="block w-full"
                       >
-                        <HackathonUnderlineMark className="w-full h-auto" />
+                        <HackathonUnderlineMark className="w-full h-auto" color={underlineColor} />
                       </motion.span>
                     )}
                   </AnimatePresence>
@@ -1077,6 +1080,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
   headerBeat,
   activePlanar,
   onSelectPlanar,
+  underlineColor = '#7C3AED',
 }) => {
   const [internalPlanar, setInternalPlanar] = useState<PlanarCategory>('hackathon');
   const [isRecommendationsOpen, setIsRecommendationsOpen] = useState(false);
@@ -1165,7 +1169,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
         data-swarm-beat={headerBeat + 0.28}
         className="shrink-0"
       >
-        <MoovePlanarCapsule activePlanar={currentPlanar} onSelect={handleSelect} />
+        <MoovePlanarCapsule activePlanar={currentPlanar} onSelect={handleSelect} underlineColor={underlineColor} />
       </div>
 
       <RecommendationsModal

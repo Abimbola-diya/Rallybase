@@ -13,7 +13,8 @@ export type CardStyleId =
   | 'vector_wave'
   | 'poster_matte'
   | 'ink_doodles'
-  | 'split_flip_bleed';
+  | 'split_flip_bleed'
+  | 'grid_surface_compact';
 
 export interface CardStyleOption {
   id: CardStyleId;
@@ -35,6 +36,43 @@ export const CARD_STYLE_OPTIONS: CardStyleOption[] = [
   { id: 'poster_matte', label: '10 · Poster Matte', shortDesc: 'Colored banner frame + tilted sticker stamp' },
   { id: 'ink_doodles', label: '11 · Ink Doodles', shortDesc: 'Crisp dark hairline + playful vector marks' },
   { id: 'split_flip_bleed', label: '12 · Split Full', shortDesc: 'Bento Ticket inverted + full-bleed photo bottom' },
+  { id: 'grid_surface_compact', label: '13 · Grid Compact', shortDesc: 'Grid Surface sized to Bento Ticket height' },
+];
+
+export type HackathonColorSyncMode = 'match_underline' | 'match_bento' | 'swapped' | 'original';
+
+export interface HackathonColorSyncOption {
+  id: HackathonColorSyncMode;
+  label: string;
+  underlineColor: string;
+  hackathonBentoColor: string;
+}
+
+export const HACKATHON_COLOR_SYNC_OPTIONS: HackathonColorSyncOption[] = [
+  {
+    id: 'match_underline',
+    label: 'Bento → Underline (#7C3AED)',
+    underlineColor: '#7C3AED',
+    hackathonBentoColor: '#7C3AED',
+  },
+  {
+    id: 'match_bento',
+    label: 'Underline → Bento (#A31558)',
+    underlineColor: '#A31558',
+    hackathonBentoColor: '#A31558',
+  },
+  {
+    id: 'swapped',
+    label: 'Swapped (#A31558 / #7C3AED)',
+    underlineColor: '#A31558',
+    hackathonBentoColor: '#7C3AED',
+  },
+  {
+    id: 'original',
+    label: 'Original (#7C3AED / #A31558)',
+    underlineColor: '#7C3AED',
+    hackathonBentoColor: '#A31558',
+  },
 ];
 
 export interface CategoryPlayfulPalette {

@@ -10,7 +10,12 @@ import {
   OpportunityGroupTab,
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
-import { CARD_STYLE_OPTIONS, CardStyleId } from '../components/discovery/cardThemePresets';
+import {
+  CARD_STYLE_OPTIONS,
+  CardStyleId,
+  HACKATHON_COLOR_SYNC_OPTIONS,
+  HackathonColorSyncMode,
+} from '../components/discovery/cardThemePresets';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
@@ -52,6 +57,10 @@ export const DiscoverPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
   const [cardStyle, setCardStyle] = useState<CardStyleId>('split_flip');
+  const [colorSyncMode, setColorSyncMode] = useState<HackathonColorSyncMode>('match_underline');
+  const activeColorSync =
+    HACKATHON_COLOR_SYNC_OPTIONS.find((opt) => opt.id === colorSyncMode) ??
+    HACKATHON_COLOR_SYNC_OPTIONS[0];
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -263,6 +272,7 @@ export const DiscoverPage: React.FC = () => {
                         headerBeat={headerBeat}
                         activePlanar={featuredPlanar}
                         onSelectPlanar={setFeaturedPlanar}
+                        underlineColor={activeColorSync.underlineColor}
                       />
                     ) : (
                       <div data-cursor-header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -329,6 +339,7 @@ export const DiscoverPage: React.FC = () => {
                       categoryLabel={categoryLabelMap[activeCategoryType]}
                       mode={isCarouselMode ? 'carousel' : 'grid'}
                       cardStyle={cardStyle}
+                      hackathonBentoColor={activeColorSync.hackathonBentoColor}
                     />
                   </CursorRevealSection>
                 );
@@ -369,7 +380,7 @@ export const DiscoverPage: React.FC = () => {
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5 flex-wrap">
+        <div data-card-style-list className="flex items-center gap-1.5 flex-wrap">
           {CARD_STYLE_OPTIONS.map((opt) => {
             const active = cardStyle === opt.id;
             return (
@@ -387,6 +398,36 @@ export const DiscoverPage: React.FC = () => {
               </button>
             );
           })}
+        </div>
+
+        <div className="pt-1.5 border-t border-white/10 space-y-1.5">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
+            Hackathon Underline / Bento Color
+          </span>
+          <div data-color-sync-list className="flex items-center gap-1.5 flex-wrap">
+            {HACKATHON_COLOR_SYNC_OPTIONS.map((opt) => {
+              const active = colorSyncMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setColorSyncMode(opt.id)}
+                  aria-pressed={active}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${active
+                    ? 'bg-white text-[#09090B] font-semibold'
+                    : 'bg-white/10 text-white/85 hover:bg-white/20'
+                    }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{ backgroundColor: opt.hackathonBentoColor }}
+                    className="w-2 h-2 rounded-full border border-black/20"
+                  />
+                  <span>{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

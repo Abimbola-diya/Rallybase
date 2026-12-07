@@ -31,6 +31,8 @@ interface OpportunityCardProps {
   disableSwarm?: boolean;
   /** Interactive visual card theme selection. */
   cardStyle?: CardStyleId;
+  /** Optional override for the hackathon Bento Ticket / Split Flip color. */
+  hackathonBentoColor?: string;
 }
 
 const VARIANT_RENDERERS: Partial<Record<CardStyleId, React.FC<SharedCardLayoutProps>>> = {
@@ -56,6 +58,8 @@ const ARTICLE_CLASSES: Record<CardStyleId, string> = {
     'bg-white rounded-2xl border-[1.75px] border-[#18181B] transition-transform duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5',
   grid_surface:
     'rounded-2xl border border-[#18181B]/12 hover:border-[#18181B]/25 transition-[border-color,transform] duration-200 hover:-translate-y-0.5',
+  grid_surface_compact:
+    'rounded-2xl border border-[#18181B]/12 hover:border-[#18181B]/25 transition-[border-color,transform] duration-200 hover:-translate-y-0.5',
   vector_wave:
     'rounded-[20px] border border-[#18181B]/12 hover:border-[#18181B]/25 transition-[border-color,transform] duration-200 hover:-translate-y-0.5',
   poster_matte:
@@ -70,6 +74,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   swarmBeat = 1.0,
   disableSwarm = false,
   cardStyle = 'flat',
+  hackathonBentoColor,
 }) => {
   const swarmProps = <T extends Record<string, unknown>>(attrs: T): T | Record<string, never> =>
     disableSwarm ? {} : attrs;
@@ -80,7 +85,11 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
 
   const deadline = getRelativeDeadline(opportunity.applicationDeadline);
   const theme = CATEGORY_THEMES[opportunity.type] || CATEGORY_THEMES.hackathon;
-  const playful = CATEGORY_PLAYFUL_PALETTE[opportunity.type] || CATEGORY_PLAYFUL_PALETTE.hackathon;
+  const basePlayful = CATEGORY_PLAYFUL_PALETTE[opportunity.type] || CATEGORY_PLAYFUL_PALETTE.hackathon;
+  const playful =
+    opportunity.type === 'hackathon' && hackathonBentoColor
+      ? { ...basePlayful, bentoBg: hackathonBentoColor }
+      : basePlayful;
 
   const handleSaveToggle = (e: React.MouseEvent) => {
     e.preventDefault();
