@@ -142,9 +142,9 @@ const CardFooterButtons: React.FC<{
 );
 
 /**
- * 1 · Chowdeck Split Flip: crisp white editorial upper block + vibrant color art footer slab.
+ * 12 · Split Full: Bento Ticket inverted white top with tags & CTA buttons + full-bleed bottom photo.
  */
-export const SplitFlipCardContent: React.FC<SharedCardLayoutProps> = ({
+export const SplitFlipFullCardContent: React.FC<SharedCardLayoutProps> = ({
   opportunity,
   isMatched,
   isSaved,
@@ -153,7 +153,6 @@ export const SplitFlipCardContent: React.FC<SharedCardLayoutProps> = ({
   urgencyDot,
   locationText,
   theme,
-  playful,
   swarmBeat,
   swarmProps,
 }) => {
@@ -161,167 +160,49 @@ export const SplitFlipCardContent: React.FC<SharedCardLayoutProps> = ({
 
   return (
     <>
-      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4 min-w-0">
+      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between min-w-0 bg-white">
         <div className="space-y-3">
-          <div {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 0.55 })} className="flex items-center justify-between gap-2">
-            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold ${theme.badgeClasses}`}>
-              <CategoryIcon aria-hidden="true" className="w-3 h-3 stroke-[2]" />
-              <span>{theme.label}</span>
-            </span>
-
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#52525B]">
-                <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
-                {deadlineLabel}
-              </span>
-              <button
-                type="button"
-                onClick={onSaveToggle}
-                aria-pressed={isSaved}
-                aria-label={isSaved ? `Remove ${opportunity.title} from Saved Queue` : `Save ${opportunity.title} to Workspace`}
-                className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors ${
-                  isSaved
-                    ? 'bg-[#EFE6FF] border-[#7C3AED]/40 text-[#3B0764]'
-                    : 'bg-white border-[#18181B]/15 text-[#52525B] hover:border-[#18181B]'
-                }`}
-              >
-                {isSaved ? <Check className="w-3.5 h-3.5 stroke-[2.25]" /> : <Bookmark className="w-3.5 h-3.5 stroke-[1.75]" />}
-              </button>
-            </div>
-          </div>
-
-          <div data-cursor-title className="space-y-1.5">
-            <Link to={`/opportunities/${opportunity.slug}`} className="block rounded-md focus-visible:outline-2 group/link">
-              <h3 {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.58 })} className="text-[17px] font-bold text-[#09090B] group-hover/link:text-[#52525B] transition-colors tracking-tight leading-snug line-clamp-2">
-                {opportunity.title}
-              </h3>
-            </Link>
-            <p {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })} className="text-[13px] text-[#52525B] line-clamp-2 leading-relaxed">
-              {opportunity.summary}
-            </p>
-          </div>
-        </div>
-
-        <div className="space-y-3 pt-1">
-          <div className="flex items-baseline justify-between gap-2 text-xs">
-            <span className="font-mono font-bold text-[#09090B] tracking-tight">{opportunity.prizePool}</span>
-            <span className="text-[#52525B] text-[11px] truncate max-w-[140px]">{locationText}</span>
-          </div>
-
-          <Link
-            to={isSaved ? `/workspaces/${opportunity.id}` : `/opportunities/${opportunity.slug}`}
-            className="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-[#09090B] hover:opacity-75 transition-opacity group/cta"
-          >
-            <span>{isSaved ? 'Open workspace' : 'See more'}</span>
-            <ArrowRight aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.5] transition-transform duration-150 group-hover/cta:translate-x-1" />
-          </Link>
-        </div>
-      </div>
-
-      <div
-        data-cursor-banner
-        {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
-        style={{ backgroundColor: playful.bentoBg }}
-        className="relative p-2.5 border-t-[1.75px] border-[#18181B]"
-      >
-        <div className="rounded-[13px] overflow-hidden border border-black/25">
-          <EventBanner
-            title={opportunity.title}
-            type={opportunity.type}
-            bannerUrl={opportunity.bannerUrl}
-            bannerTheme={opportunity.bannerTheme}
-            organizerName={opportunity.organizerName}
-            variant="preview"
-            badgeSlot={isMatched ? <MatchedBadge /> : undefined}
-          />
-        </div>
-      </div>
-    </>
-  );
-};
-
-/**
- * 2 · Bento Ticket: grid-textured colored header flap + Spiral Scratchpad counter + perforated white ticket body.
- */
-export const BentoTicketCardContent: React.FC<SharedCardLayoutProps> = ({
-  opportunity,
-  isMatched,
-  isSaved,
-  onSaveToggle,
-  deadlineLabel,
-  urgencyDot,
-  locationText,
-  theme,
-  playful,
-  swarmBeat,
-  swarmProps,
-}) => {
-  const CategoryIcon = theme.icon;
-  const countDigit = Math.max(1, parseInt(deadlineLabel.match(/\d+/)?.[0] ?? '7', 10));
-
-  return (
-    <>
-      <div
-        style={{
-          backgroundColor: playful.bentoBg,
-          backgroundImage:
-            'linear-gradient(to right, rgba(0, 0, 0, 0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 1px, transparent 1px)',
-          backgroundSize: '22px 22px',
-        }}
-        className="relative p-4 sm:p-5 text-white space-y-3 border-b-2 border-dashed border-[#09090B]"
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 text-white text-[11px] font-semibold backdrop-blur-sm">
-              <CategoryIcon aria-hidden="true" className="w-3 h-3 stroke-[2]" />
-              <span>{theme.label}</span>
-            </span>
-            {isMatched && <MatchedBadge />}
-          </div>
-          <ScratchpadCounter count={countDigit} className="w-[30px] h-[38px] shrink-0" />
-        </div>
-
-        <div className="flex items-center justify-between gap-3">
-          <Link to={`/opportunities/${opportunity.slug}`} className="block flex-1 min-w-0 group/link">
-            <h3 {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.58 })} className="text-[16px] font-bold text-white group-hover/link:text-white/85 transition-colors tracking-tight leading-snug line-clamp-2">
-              {opportunity.title}
-            </h3>
-          </Link>
-
           <div
-            data-cursor-banner
-            {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
-            className="w-16 h-16 rounded-xl overflow-hidden border-2 border-white/85 shrink-0 shadow-sm"
+            {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 0.55 })}
+            className="flex items-center justify-between gap-2 flex-wrap"
           >
-            <EventBanner
-              title={opportunity.title}
-              type={opportunity.type}
-              bannerUrl={opportunity.bannerUrl}
-              bannerTheme={opportunity.bannerTheme}
-              variant="preview"
-              className="!h-full"
-            />
-          </div>
-        </div>
-      </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold ${theme.badgeClasses}`}>
+                <CategoryIcon aria-hidden="true" className="w-3 h-3 stroke-[2]" />
+                <span>{theme.label}</span>
+              </span>
+              {isMatched && <MatchedBadge />}
+            </div>
 
-      <div className="p-5 flex-1 flex flex-col justify-between min-w-0 bg-white">
-        <div className="space-y-3.5">
-          <div className="flex items-center justify-between gap-2 text-[11px] text-[#52525B]">
-            <span className="font-medium capitalize">{opportunity.format} · {opportunity.organizerName}</span>
-            <span className="inline-flex items-center gap-1 font-mono tabular-nums shrink-0">
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono tabular-nums text-[#52525B] shrink-0">
               <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
               {deadlineLabel}
             </span>
           </div>
 
-          <p {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })} className="text-[13px] text-[#52525B] line-clamp-2 leading-relaxed">
-            {opportunity.summary}
-          </p>
+          <div data-cursor-title className="space-y-1.5">
+            <Link to={`/opportunities/${opportunity.slug}`} className="block rounded-md focus-visible:outline-2 group/link">
+              <h3
+                {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.58 })}
+                className="text-[16px] font-bold text-[#09090B] group-hover/link:text-[#52525B] transition-colors tracking-tight leading-snug line-clamp-2"
+              >
+                {opportunity.title}
+              </h3>
+            </Link>
+            <p className="text-[11px] font-medium text-[#52525B] capitalize truncate">
+              {opportunity.format} · {opportunity.organizerName}
+            </p>
+            <p
+              {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })}
+              className="text-[13px] text-[#52525B] line-clamp-2 leading-relaxed"
+            >
+              {opportunity.summary}
+            </p>
+          </div>
 
-          <div className="flex items-center justify-between gap-2 pt-1 text-xs">
-            <span className="font-mono font-bold text-[#09090B]">{opportunity.prizePool}</span>
-            <span className="inline-flex items-center gap-1 text-[11px] text-[#52525B] truncate max-w-[135px]">
+          <div className="flex items-center justify-between gap-2 pt-0.5 text-xs">
+            <span className="font-mono font-bold text-[#09090B] truncate">{opportunity.prizePool}</span>
+            <span className="inline-flex items-center gap-1 text-[11px] text-[#52525B] truncate max-w-[135px] shrink-0">
               <MapPin aria-hidden="true" className="w-3 h-3 shrink-0" />
               <span className="truncate">{locationText}</span>
             </span>
@@ -340,9 +221,153 @@ export const BentoTicketCardContent: React.FC<SharedCardLayoutProps> = ({
           swarmProps={swarmProps}
         />
       </div>
+
+      <div
+        data-cursor-banner
+        {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
+        className="relative border-t-2 border-[#18181B]/85"
+      >
+        <EventBanner
+          title={opportunity.title}
+          type={opportunity.type}
+          bannerUrl={opportunity.bannerUrl}
+          bannerTheme={opportunity.bannerTheme}
+          organizerName={opportunity.organizerName}
+          variant="preview"
+          className="!h-[132px]"
+        />
+      </div>
     </>
   );
 };
+
+/**
+ * 2 & 1 · Bento Ticket (and its literal inverted opposite, Split Flip): grid-textured colored header/footer flap + Spiral Scratchpad counter + crisp white ticket body.
+ */
+export const BentoTicketCardContent: React.FC<
+  SharedCardLayoutProps & { inverted?: boolean }
+> = ({
+  opportunity,
+  isMatched,
+  isSaved,
+  onSaveToggle,
+  deadlineLabel,
+  urgencyDot,
+  locationText,
+  theme,
+  playful,
+  swarmBeat,
+  swarmProps,
+  inverted = false,
+}) => {
+  const CategoryIcon = theme.icon;
+  const countDigit = Math.max(1, parseInt(deadlineLabel.match(/\d+/)?.[0] ?? '7', 10));
+
+  const coloredGridFlap = (
+    <div
+      style={{
+        backgroundColor: playful.bentoBg,
+        backgroundImage:
+          'linear-gradient(to right, rgba(0, 0, 0, 0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 1px, transparent 1px)',
+        backgroundSize: '22px 22px',
+      }}
+      className={`relative p-4 sm:p-5 text-white space-y-3 ${
+        inverted ? 'border-t-2' : 'border-b-2'
+      } border-[#18181B]/85`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 text-white text-[11px] font-semibold backdrop-blur-sm">
+            <CategoryIcon aria-hidden="true" className="w-3 h-3 stroke-[2]" />
+            <span>{theme.label}</span>
+          </span>
+          {isMatched && <MatchedBadge />}
+        </div>
+        <ScratchpadCounter count={countDigit} className="w-[30px] h-[38px] shrink-0" />
+      </div>
+
+      <div className="flex items-center justify-between gap-3">
+        <Link to={`/opportunities/${opportunity.slug}`} className="block flex-1 min-w-0 group/link">
+          <h3 {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.58 })} className="text-[16px] font-bold text-white group-hover/link:text-white/85 transition-colors tracking-tight leading-snug line-clamp-2">
+            {opportunity.title}
+          </h3>
+        </Link>
+
+        <div
+          data-cursor-banner
+          {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
+          className="w-16 h-16 rounded-xl overflow-hidden border-2 border-white/85 shrink-0 shadow-sm"
+        >
+          <EventBanner
+            title={opportunity.title}
+            type={opportunity.type}
+            bannerUrl={opportunity.bannerUrl}
+            bannerTheme={opportunity.bannerTheme}
+            variant="preview"
+            className="!h-full"
+          />
+        </div>
+      </div>
+    </div>
+  );
+
+  const whiteTicketBody = (
+    <div className="p-5 flex-1 flex flex-col justify-between min-w-0 bg-white">
+      <div className="space-y-3.5">
+        <div className="flex items-center justify-between gap-2 text-[11px] text-[#52525B]">
+          <span className="font-medium capitalize">{opportunity.format} · {opportunity.organizerName}</span>
+          <span className="inline-flex items-center gap-1 font-mono tabular-nums shrink-0">
+            <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
+            {deadlineLabel}
+          </span>
+        </div>
+
+        <p {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })} className="text-[13px] text-[#52525B] line-clamp-2 leading-relaxed">
+          {opportunity.summary}
+        </p>
+
+        <div className="flex items-center justify-between gap-2 pt-1 text-xs">
+          <span className="font-mono font-bold text-[#09090B]">{opportunity.prizePool}</span>
+          <span className="inline-flex items-center gap-1 text-[11px] text-[#52525B] truncate max-w-[135px]">
+            <MapPin aria-hidden="true" className="w-3 h-3 shrink-0" />
+            <span className="truncate">{locationText}</span>
+          </span>
+        </div>
+
+        <div className="text-[11px] font-medium text-[#63636B] truncate">
+          {opportunity.tags.slice(0, 3).map((t) => `#${t}`).join(' · ')}
+        </div>
+      </div>
+
+      <CardFooterButtons
+        opportunity={opportunity}
+        isSaved={isSaved}
+        onSaveToggle={onSaveToggle}
+        swarmBeat={swarmBeat}
+        swarmProps={swarmProps}
+      />
+    </div>
+  );
+
+  return inverted ? (
+    <>
+      {whiteTicketBody}
+      {coloredGridFlap}
+    </>
+  ) : (
+    <>
+      {coloredGridFlap}
+      {whiteTicketBody}
+    </>
+  );
+};
+
+/**
+ * 1 · Split Flip: literal inverted opposite of Bento Ticket (white ticket body on top + grid-textured color flap on bottom).
+ */
+export const SplitFlipCardContent: React.FC<SharedCardLayoutProps> = (props) => (
+  <BentoTicketCardContent {...props} inverted />
+);
 
 /**
  * 3 · Hero Highlights: hand-drawn marker swipe under prize + decluttered inline typography.
@@ -538,22 +563,20 @@ export const ContrastBandCardContent: React.FC<SharedCardLayoutProps> = ({
 
   return (
     <>
-      <div className="p-2.5 pb-0">
-        <div
-          data-cursor-banner
-          {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
-          className="relative rounded-[14px] overflow-hidden"
-        >
-          <EventBanner
-            title={opportunity.title}
-            type={opportunity.type}
-            bannerUrl={opportunity.bannerUrl}
-            bannerTheme={opportunity.bannerTheme}
-            organizerName={opportunity.organizerName}
-            variant="featured"
-            badgeSlot={isMatched ? <MatchedBadge /> : undefined}
-          />
-        </div>
+      <div
+        data-cursor-banner
+        {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
+        className="relative"
+      >
+        <EventBanner
+          title={opportunity.title}
+          type={opportunity.type}
+          bannerUrl={opportunity.bannerUrl}
+          bannerTheme={opportunity.bannerTheme}
+          organizerName={opportunity.organizerName}
+          variant="featured"
+          badgeSlot={isMatched ? <MatchedBadge /> : undefined}
+        />
       </div>
 
       <div className="p-5 flex-1 flex flex-col justify-between gap-3.5 min-w-0">
@@ -874,7 +897,7 @@ export const SurfaceCardVariantContent: React.FC<
           </span>
         )}
 
-        {cardStyle === 'vector_wave' && <CardWaveDivider fill={playful.softWash} />}
+        {cardStyle === 'vector_wave' && <CardWaveDivider fill="#FFFFFF" />}
       </div>
 
       <div className="relative p-5 sm:p-6 flex-1 flex flex-col justify-between min-w-0">
@@ -933,11 +956,9 @@ export const SurfaceCardVariantContent: React.FC<
             data-cursor-well
             {...swarmProps({ 'data-swarm-box': 'tray', 'data-swarm-beat': swarmBeat + 1.02 })}
             style={
-              cardStyle === 'vector_wave'
-                ? { backgroundColor: '#FFFFFF', border: `1px solid ${playful.solid}2E` }
-                : cardStyle === 'grid_surface' || cardStyle === 'poster_matte'
-                  ? { backgroundColor: playful.softWash }
-                  : undefined
+              cardStyle === 'grid_surface' || cardStyle === 'poster_matte'
+                ? { backgroundColor: playful.softWash }
+                : undefined
             }
             className="p-3 rounded-xl bg-[#F4F4F6] flex flex-wrap items-center justify-between gap-2 text-xs"
           >
@@ -977,9 +998,7 @@ export const SurfaceCardVariantContent: React.FC<
                   'data-swarm-box': 'chip',
                   'data-swarm-beat': swarmBeat + 1.16 + tagIdx * 0.06,
                 })}
-                className={`text-[11px] text-[#63636B] font-medium px-2 py-0.5 rounded-md inline-flex items-center ${
-                  cardStyle === 'vector_wave' ? 'bg-white border border-[#18181B]/10' : 'bg-[#F4F4F6]/80'
-                }`}
+                className="text-[11px] text-[#63636B] font-medium px-2 py-0.5 rounded-md inline-flex items-center bg-[#F4F4F6]/80"
               >
                 <span
                   {...swarmProps({

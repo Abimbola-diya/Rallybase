@@ -18,6 +18,7 @@ import {
   PosterCleanCardContent,
   SharedCardLayoutProps,
   SplitFlipCardContent,
+  SplitFlipFullCardContent,
   SurfaceCardVariantContent,
 } from './OpportunityCardVariants';
 
@@ -34,6 +35,7 @@ interface OpportunityCardProps {
 
 const VARIANT_RENDERERS: Partial<Record<CardStyleId, React.FC<SharedCardLayoutProps>>> = {
   split_flip: SplitFlipCardContent,
+  split_flip_bleed: SplitFlipFullCardContent,
   bento_ticket: BentoTicketCardContent,
   hero_highlight: HeroHighlightCardContent,
   canvas_swarm: CanvasSwarmCardContent,
@@ -43,7 +45,8 @@ const VARIANT_RENDERERS: Partial<Record<CardStyleId, React.FC<SharedCardLayoutPr
 
 const ARTICLE_CLASSES: Record<CardStyleId, string> = {
   flat: 'surface-card surface-card-interactive rounded-2xl',
-  split_flip: 'bg-white rounded-[20px] border-[1.75px] border-[#18181B]',
+  split_flip: 'bg-white rounded-2xl border-[2px] border-[#18181B]/85',
+  split_flip_bleed: 'bg-white rounded-2xl border-[2px] border-[#18181B]/85',
   bento_ticket: 'bg-white rounded-2xl border-[2px] border-[#18181B]/85',
   hero_highlight: 'bg-white rounded-2xl border border-[#18181B]/12 hover:border-[#18181B]/25',
   canvas_swarm: 'bg-white rounded-2xl border border-[#18181B]/18',
@@ -112,7 +115,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
 
   const articleStyle: React.CSSProperties = {
     boxShadow: cardStyle === 'offset_pop' ? '5px 5px 0px #09090B' : 'none',
-    backgroundColor: cardStyle === 'vector_wave' ? playful.softWash : 'var(--bg-card, #FFFFFF)',
+    backgroundColor: 'var(--bg-card, #FFFFFF)',
   };
 
   const sharedProps: SharedCardLayoutProps = {

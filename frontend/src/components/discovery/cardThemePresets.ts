@@ -12,7 +12,8 @@ export type CardStyleId =
   | 'grid_surface'
   | 'vector_wave'
   | 'poster_matte'
-  | 'ink_doodles';
+  | 'ink_doodles'
+  | 'split_flip_bleed';
 
 export interface CardStyleOption {
   id: CardStyleId;
@@ -22,17 +23,18 @@ export interface CardStyleOption {
 
 export const CARD_STYLE_OPTIONS: CardStyleOption[] = [
   { id: 'flat', label: '0 · Current', shortDesc: 'Clean flat baseline card' },
-  { id: 'split_flip', label: '1 · Split Flip', shortDesc: 'White editorial top + vibrant color art bottom' },
-  { id: 'bento_ticket', label: '2 · Bento Ticket', shortDesc: 'Bento grid header + dashed black seam' },
+  { id: 'split_flip', label: '1 · Split Flip', shortDesc: 'Literal inverted Bento Ticket (white top + color grid bottom)' },
+  { id: 'bento_ticket', label: '2 · Bento Ticket', shortDesc: 'Bento grid header + scratchpad badge' },
   { id: 'hero_highlight', label: '3 · Highlights', shortDesc: 'Marker-swiped prize + vector underline' },
   { id: 'canvas_swarm', label: '4 · Swarm Canvas', shortDesc: 'Tilted pastel stack + live cursor host badge' },
   { id: 'contrast_band', label: '5 · Contrast Band', shortDesc: 'Crisp white card + solid black Moove footer' },
   { id: 'poster_clean', label: '6 · Poster Clean', shortDesc: 'Decluttered hierarchy + bold color callout' },
   { id: 'offset_pop', label: '7 · Offset Pop', shortDesc: 'Crisp black hard shadow + corner spark' },
   { id: 'grid_surface', label: '8 · Grid Surface', shortDesc: 'Congruent faint black notebook grid surface' },
-  { id: 'vector_wave', label: '9 · Wave Wash', shortDesc: 'Curved vector seam + pastel tint' },
+  { id: 'vector_wave', label: '9 · Wave Wash', shortDesc: 'Curved vector wave seam + crisp white card' },
   { id: 'poster_matte', label: '10 · Poster Matte', shortDesc: 'Colored banner frame + tilted sticker stamp' },
   { id: 'ink_doodles', label: '11 · Ink Doodles', shortDesc: 'Crisp dark hairline + playful vector marks' },
+  { id: 'split_flip_bleed', label: '12 · Split Full', shortDesc: 'Bento Ticket inverted + full-bleed photo bottom' },
 ];
 
 export interface CategoryPlayfulPalette {
