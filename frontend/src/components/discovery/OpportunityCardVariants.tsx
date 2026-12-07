@@ -268,7 +268,7 @@ export const BentoTicketCardContent: React.FC<SharedCardLayoutProps> = ({
             'linear-gradient(to right, rgba(0, 0, 0, 0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 1px, transparent 1px)',
           backgroundSize: '22px 22px',
         }}
-        className="relative p-4 sm:p-5 text-white space-y-3 border-b-2 border-[#18181B]/85"
+        className="relative p-4 sm:p-5 text-white space-y-3 border-b-2 border-dashed border-[#09090B]"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap">
