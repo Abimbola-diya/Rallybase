@@ -129,11 +129,11 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   const locationText = opportunity.location || 'Online';
 
   const articleStyle: React.CSSProperties = {
-    boxShadow: cardStyle === 'offset_pop' ? `5px 5px 0px ${playful.solid}` : 'none',
+    boxShadow: cardStyle === 'offset_pop' ? '5px 5px 0px #09090B' : 'none',
     backgroundColor: cardStyle === 'vector_wave' ? playful.softWash : 'var(--bg-card, #FFFFFF)',
     backgroundImage:
       cardStyle === 'grid_ribbon'
-        ? `linear-gradient(to right, ${playful.gridRgba} 1px, transparent 1px), linear-gradient(to bottom, ${playful.gridRgba} 1px, transparent 1px)`
+        ? 'linear-gradient(to right, rgba(0, 0, 0, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.08) 1px, transparent 1px)'
         : 'none',
     backgroundSize: cardStyle === 'grid_ribbon' ? '24px 24px' : 'auto',
   };
@@ -162,21 +162,12 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
       style={articleStyle}
       className={`relative group h-full overflow-hidden flex flex-col min-w-0 ${articleClasses[cardStyle]}`}
     >
-      {cardStyle === 'grid_ribbon' && (
-        <div
-          aria-hidden="true"
-          style={{ backgroundColor: playful.solid }}
-          className="h-2 w-full shrink-0"
-        />
-      )}
-
       <div
         data-cursor-banner
         {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
         style={cardStyle === 'poster_matte' ? { backgroundColor: playful.matteBg } : undefined}
-        className={`relative ${
-          cardStyle === 'poster_matte' ? 'p-2.5 pb-2.5 border-b border-[#18181B]/10' : ''
-        }`}
+        className={`relative ${cardStyle === 'poster_matte' ? 'p-2.5 pb-2.5 border-b border-[#18181B]/10' : ''
+          }`}
       >
         <div className={cardStyle === 'poster_matte' ? 'rounded-[13px] overflow-hidden border border-[#18181B]/15' : ''}>
           <EventBanner
@@ -293,9 +284,8 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
               <span
                 key={tag}
                 {...swarmProps({ 'data-swarm-box': 'chip', 'data-swarm-beat': swarmBeat + 1.16 + tagIdx * 0.06 })}
-                className={`text-[11px] text-[#63636B] font-medium px-2 py-0.5 rounded-md inline-flex items-center ${
-                  cardStyle === 'vector_wave' ? 'bg-white border border-[#18181B]/10' : 'bg-[#F4F4F6]/80'
-                }`}
+                className={`text-[11px] text-[#63636B] font-medium px-2 py-0.5 rounded-md inline-flex items-center ${cardStyle === 'vector_wave' ? 'bg-white border border-[#18181B]/10' : 'bg-[#F4F4F6]/80'
+                  }`}
               >
                 <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.22 + tagIdx * 0.06 })}>#{tag}</span>
               </span>
