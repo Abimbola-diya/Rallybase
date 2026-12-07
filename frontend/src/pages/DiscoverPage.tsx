@@ -10,6 +10,7 @@ import {
   OpportunityGroupTab,
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
+import { CARD_STYLE_OPTIONS, CardStyleId } from '../components/discovery/cardThemePresets';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
@@ -50,6 +51,7 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
+  const [cardStyle, setCardStyle] = useState<CardStyleId>('offset_pop');
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -318,7 +320,7 @@ export const DiscoverPage: React.FC = () => {
                   </div>
                 )}
 
-                {/* 2-up Scrollable Carousel / Filtered Grid */}
+                {/* 3-up Scrollable Carousel / Filtered Grid */}
                 <OpportunityCarousel
                   key={isFeaturedSection ? `featured-${featuredPlanar}` : section.type}
                   opportunities={sortedItems}
@@ -326,6 +328,7 @@ export const DiscoverPage: React.FC = () => {
                   cardBaseBeat={cardBaseBeat}
                   categoryLabel={categoryLabelMap[activeCategoryType]}
                   mode={isCarouselMode ? 'carousel' : 'grid'}
+                  cardStyle={cardStyle}
                 />
               </CursorRevealSection>
             );
@@ -336,6 +339,57 @@ export const DiscoverPage: React.FC = () => {
       </div>
 
       <DiscoverClosingSection />
+
+      {/* Temporary floating card theme selector */}
+      <div
+        data-card-style-switcher
+        role="region"
+        aria-label="Preview card design themes"
+        className="fixed bottom-16 lg:bottom-5 right-3 sm:right-5 z-40 max-w-[calc(100vw-24px)] sm:max-w-[440px] rounded-2xl bg-[#09090B]/95 text-white p-3 shadow-xl border border-white/15 backdrop-blur-md space-y-2"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
+              Card Design Picker
+            </span>
+            <span className="text-[11px] text-white/85 truncate block">
+              {CARD_STYLE_OPTIONS.find((opt) => opt.id === cardStyle)?.shortDesc}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              const idx = CARD_STYLE_OPTIONS.findIndex((opt) => opt.id === cardStyle);
+              const next = CARD_STYLE_OPTIONS[(idx + 1) % CARD_STYLE_OPTIONS.length];
+              setCardStyle(next.id);
+            }}
+            className="shrink-0 rounded-lg bg-[#FFC501] text-[#09090B] px-2.5 py-1 text-[11px] font-bold hover:brightness-95 active:scale-[0.97] transition"
+          >
+            Next style →
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {CARD_STYLE_OPTIONS.map((opt) => {
+            const active = cardStyle === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setCardStyle(opt.id)}
+                aria-pressed={active}
+                className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
+                  active
+                    ? 'bg-white text-[#09090B] font-semibold'
+                    : 'bg-white/10 text-white/85 hover:bg-white/20'
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 };
