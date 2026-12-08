@@ -1,10 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Bookmark, Check, MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, Sparkles } from 'lucide-react';
 import { Opportunity } from '../../types';
 import { OpportunityCategoryTheme } from '../../utils/categoryTheme';
 import { EventBanner } from '../ui/EventBanner';
 import { BentoCornerVector } from '../ui/BentoCornerVector';
+import { LocationPinIcon } from '../ui/LocationPinIcon';
 import { EyeIcon } from '../ui/eye';
 import { OpportunityImagePreviewModal } from './OpportunityImagePreviewModal';
 import {
@@ -213,7 +214,7 @@ export const SplitFlipFullCardContent: React.FC<SharedCardLayoutProps> = ({
           <div className="flex items-center justify-between gap-2 pt-0.5 text-xs">
             <span className="font-mono font-bold text-[#09090B] truncate">{opportunity.prizePool}</span>
             <span className="inline-flex items-center gap-1 text-[11px] text-[#52525B] truncate max-w-[135px] shrink-0">
-              <MapPin aria-hidden="true" className="w-3 h-3 shrink-0" />
+              <LocationPinIcon tone={opportunity.type} className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">{locationText}</span>
             </span>
           </div>
@@ -371,7 +372,7 @@ export const BentoTicketCardContent: React.FC<
         <div className="flex items-center justify-between gap-2 pt-1 text-xs">
           <span className="font-mono font-bold text-[#09090B]">{opportunity.prizePool}</span>
           <span className="inline-flex items-center gap-1 text-[11px] text-[#52525B] truncate max-w-[135px]">
-            <MapPin aria-hidden="true" className="w-3 h-3 shrink-0" />
+            <LocationPinIcon tone={opportunity.type} className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">{locationText}</span>
           </span>
         </div>
@@ -487,7 +488,7 @@ export const HeroHighlightCardContent: React.FC<SharedCardLayoutProps> = ({
                 <span className="relative z-10">{opportunity.prizePool}</span>
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] text-[#52525B] truncate max-w-[140px]">
-                <MapPin aria-hidden="true" className="w-3 h-3 shrink-0" />
+                <LocationPinIcon tone={opportunity.type} className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">{locationText}</span>
               </span>
             </div>
@@ -577,7 +578,7 @@ export const CanvasSwarmCardContent: React.FC<SharedCardLayoutProps> = ({
           <div className="p-3 rounded-xl bg-[#F4F4F6] flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[#18181B] font-mono tabular-nums">{opportunity.prizePool}</span>
             <span className="text-[#52525B] text-[11px] inline-flex items-center gap-1 truncate max-w-[150px]">
-              <MapPin aria-hidden="true" className="w-3 h-3 text-[#63636B] shrink-0" />
+              <LocationPinIcon tone={opportunity.type} className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">{locationText}</span>
             </span>
           </div>
@@ -667,7 +668,7 @@ export const ContrastBandCardContent: React.FC<SharedCardLayoutProps> = ({
         <div className="flex items-center justify-between gap-2 text-[11px] text-[#52525B]">
           <span className="truncate">{opportunity.tags.slice(0, 2).map((t) => `#${t}`).join(' · ')}</span>
           <span className="inline-flex items-center gap-1 shrink-0">
-            <MapPin aria-hidden="true" className="w-3 h-3" />
+            <LocationPinIcon tone={opportunity.type} className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate max-w-[120px]">{locationText}</span>
           </span>
         </div>
@@ -1038,10 +1039,10 @@ export const SurfaceCardVariantContent: React.FC<
               title={locationText}
               className="text-[#52525B] text-[11px] inline-flex items-center gap-1 truncate max-w-[160px]"
             >
-              <MapPin
+              <LocationPinIcon
                 {...swarmProps({ 'data-swarm-row-icon': true })}
-                aria-hidden="true"
-                className="w-3 h-3 text-[#63636B] flex-shrink-0 stroke-[1.75]"
+                tone={opportunity.type}
+                className="w-3.5 h-3.5 flex-shrink-0"
               />
               <span
                 {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.14 })}

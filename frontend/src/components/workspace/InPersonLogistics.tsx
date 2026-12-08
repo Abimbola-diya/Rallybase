@@ -1,12 +1,12 @@
 import React from 'react';
 import {
-  MapPin,
   Luggage,
   Calendar,
   Phone,
   Check,
   ExternalLink,
 } from 'lucide-react';
+import { LocationPinIcon } from '../ui/LocationPinIcon';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { toast } from 'sonner';
 
@@ -47,7 +47,7 @@ export const InPersonLogistics: React.FC<InPersonLogisticsProps> = ({
               aria-hidden="true"
               className="w-10 h-10 rounded-xl bg-[#FEF3C7] text-[#92400E] flex items-center justify-center flex-shrink-0 mt-0.5"
             >
-              <MapPin className="w-5 h-5 stroke-[1.75]" />
+              <LocationPinIcon tone="amber" className="w-5 h-5" />
             </div>
             <div className="space-y-1">
               <span className="text-xs font-medium text-[#63636B] block">
