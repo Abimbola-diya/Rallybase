@@ -266,7 +266,7 @@ export const BentoTicketCardContent: React.FC<
   swarmBeat,
   swarmProps,
   cardIndex = 0,
-  bentoVector = 'pen',
+  bentoVector = 'mix_alternating',
   inverted = false,
 }) => {
   const CategoryIcon = theme.icon;
@@ -279,19 +279,23 @@ export const BentoTicketCardContent: React.FC<
           'linear-gradient(to right, rgba(0, 0, 0, 0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 1px, transparent 1px)',
         backgroundSize: '22px 22px',
       }}
-      className={`relative p-4 sm:p-5 text-white space-y-3 ${
+      className={`relative p-4 sm:p-5 text-white space-y-2.5 ${
         inverted ? 'border-t-2' : 'border-b-2'
       } border-[#18181B]/85`}
     >
-      <div className="flex items-start justify-between gap-3 min-h-[38px]">
-        <div className="flex items-center gap-2 flex-wrap">
+      <div className="flex items-start justify-between gap-3 min-h-[48px]">
+        <div className="flex items-center gap-2 flex-wrap pt-0.5">
           <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 text-white text-[11px] font-semibold backdrop-blur-sm">
             <CategoryIcon aria-hidden="true" className="w-3 h-3 stroke-[2]" />
             <span>{theme.label}</span>
           </span>
           {isMatched && <MatchedBadge />}
         </div>
-        <BentoCornerVector variant={bentoVector} cardIndex={cardIndex} />
+        <BentoCornerVector
+          variant={bentoVector}
+          cardIndex={cardIndex}
+          color={playful.cornerVectorColor}
+        />
       </div>
 
       <div className="flex items-center justify-between gap-3">

@@ -87,12 +87,10 @@ export function resolvePlanarColors(
 }
 
 export type BentoVectorStyleId =
-  | 'pen'
-  | 'duo_shapes'
-  | 'polygon_violet'
-  | 'wedge_lavender'
-  | 'mix_alternating'
-  | 'mix_collage';
+  | 'claude_burst'
+  | 'hand_star'
+  | 'half_sunburst'
+  | 'mix_alternating';
 
 export interface BentoVectorOption {
   id: BentoVectorStyleId;
@@ -101,17 +99,16 @@ export interface BentoVectorOption {
 }
 
 export const BENTO_VECTOR_OPTIONS: BentoVectorOption[] = [
-  { id: 'pen', label: '1 · Pen', shortDesc: 'Yellow & black ink pen nib mark' },
-  { id: 'duo_shapes', label: '2 · Circle & Arch', shortDesc: 'Emerald orb & coral arch geometric duo' },
-  { id: 'polygon_violet', label: '3 · Violet Fold', shortDesc: 'Sharp violet geometric facet (#6953FE)' },
-  { id: 'wedge_lavender', label: '4 · Lavender Wedge', shortDesc: 'Curved lavender fan slice (#C4B9FE)' },
-  { id: 'mix_alternating', label: '5 · Mix (Alt)', shortDesc: 'Alternates through all 4 vectors card-by-card' },
-  { id: 'mix_collage', label: '6 · Mix (Stack)', shortDesc: 'Overlapping collage of shapes + pen' },
+  { id: 'hand_star', label: '1 · Star', shortDesc: 'Irregular 5-point hand-cut star' },
+  { id: 'half_sunburst', label: '2 · Sunburst', shortDesc: 'Rising Chowdeck fan sunburst' },
+  { id: 'claude_burst', label: '3 · Burst', shortDesc: 'Organic multi-ray starburst' },
+  { id: 'mix_alternating', label: '4 · Mix (Alt)', shortDesc: 'Star → Sunburst → Burst across cards' },
 ];
 
 export interface CategoryPlayfulPalette {
   solid: string;
   bentoBg: string;
+  cornerVectorColor: string;
   softWash: string;
   matteBg: string;
   inkText: string;
@@ -123,6 +120,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   hackathon: {
     solid: '#7C3AED',
     bentoBg: '#A31558',
+    cornerVectorColor: '#C4B9FE',
     softWash: '#FAF6FF',
     matteBg: '#EFE6FF',
     inkText: '#3B0764',
@@ -132,6 +130,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   event: {
     solid: '#EA580C',
     bentoBg: '#CE4A12',
+    cornerVectorColor: '#FDE68A',
     softWash: '#FFF9F2',
     matteBg: '#FEF3C7',
     inkText: '#92400E',
@@ -141,6 +140,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   grant: {
     solid: '#059669',
     bentoBg: '#097456',
+    cornerVectorColor: '#F9A8D4',
     softWash: '#F2FCF7',
     matteBg: '#DCFCE7',
     inkText: '#065F46',
@@ -150,6 +150,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   venture_hub: {
     solid: '#4F46E5',
     bentoBg: '#463EB8',
+    cornerVectorColor: '#A7F3D0',
     softWash: '#F5F6FF',
     matteBg: '#E0E7FF',
     inkText: '#3730A3',

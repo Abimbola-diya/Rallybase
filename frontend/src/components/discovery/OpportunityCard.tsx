@@ -83,7 +83,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   cardStyle = 'bento_ticket',
   colorSyncMode = 'match_bento',
   cardIndex = 0,
-  bentoVector = 'pen',
+  bentoVector = 'mix_alternating',
 }) => {
   const swarmProps = <T extends Record<string, unknown>>(attrs: T): T | Record<string, never> =>
     disableSwarm ? {} : attrs;

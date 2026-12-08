@@ -61,7 +61,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
   mode,
   cardStyle = 'bento_ticket',
   colorSyncMode = 'match_bento',
-  bentoVector = 'pen',
+  bentoVector = 'mix_alternating',
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const initialPerView =

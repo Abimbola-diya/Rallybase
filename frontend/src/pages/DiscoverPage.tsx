@@ -51,7 +51,7 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [bentoVector, setBentoVector] = useState<BentoVectorStyleId>('pen');
+  const [bentoVector, setBentoVector] = useState<BentoVectorStyleId>('mix_alternating');
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -353,7 +353,7 @@ export const DiscoverPage: React.FC = () => {
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
-              Card Corner Vector Picker
+              Card Corner Shape Picker
             </span>
             <span className="text-[11px] text-white/85 truncate block">
               {BENTO_VECTOR_OPTIONS.find((opt) => opt.id === bentoVector)?.shortDesc}
@@ -368,7 +368,7 @@ export const DiscoverPage: React.FC = () => {
             }}
             className="shrink-0 rounded-lg bg-[#FFC501] text-[#09090B] px-2.5 py-1 text-[11px] font-bold hover:brightness-95 active:scale-[0.97] transition"
           >
-            Next vector →
+            Next shape →
           </button>
         </div>
 
