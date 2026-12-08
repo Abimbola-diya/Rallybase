@@ -133,10 +133,10 @@ export const SavedQueuePage: React.FC = () => {
               );
 
               const urgencyDot = {
-                critical: 'bg-rose-600 motion-safe:animate-pulse',
-                warning: 'bg-amber-600',
-                normal: 'bg-[#63636B]',
-                past: 'bg-neutral-400',
+                critical: 'bg-red-500 motion-safe:animate-pulse',
+                warning: 'bg-[#FFC501]',
+                normal: 'bg-emerald-500',
+                past: 'bg-[#A1A1AA]',
               }[deadline.urgency];
 
               return (
@@ -158,7 +158,7 @@ export const SavedQueuePage: React.FC = () => {
                       </span>
 
                       <span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-[#52525B] font-medium text-xs">
-                        <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
+                        <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-full border-[1.75px] border-[#09090B] shrink-0 ${urgencyDot}`} />
                         <span>{deadline.label}</span>
                       </span>
 

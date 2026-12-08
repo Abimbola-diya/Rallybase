@@ -57,7 +57,7 @@ export function getRelativeDeadline(isoString: string): {
   const hoursRemaining = diffMs / (1000 * 60 * 60);
   const daysRemaining = Math.floor(hoursRemaining / 24);
 
-  if (hoursRemaining < 24) {
+  if (hoursRemaining < 48) {
     const hrs = Math.floor(hoursRemaining);
     return {
       label: `Closes in ${hrs}h`,
@@ -66,19 +66,10 @@ export function getRelativeDeadline(isoString: string): {
     };
   }
 
-  if (hoursRemaining < 48) {
-    const hrs = Math.floor(hoursRemaining);
-    return {
-      label: `Closes in ${hrs}h`,
-      urgency: 'warning',
-      hoursRemaining,
-    };
-  }
-
   if (daysRemaining <= 7) {
     return {
       label: `Closes in ${daysRemaining}d`,
-      urgency: 'normal',
+      urgency: 'warning',
       hoursRemaining,
     };
   }

@@ -12,8 +12,6 @@ import {
   CATEGORY_PLAYFUL_PALETTE,
   HackathonColorSyncMode,
   resolvePlanarColors,
-  ThumbHoverStyleId,
-  ThumbModalStyleId,
 } from './cardThemePresets';
 import {
   BentoTicketCardContent,
@@ -42,10 +40,6 @@ interface OpportunityCardProps {
   cardIndex?: number;
   /** Header corner vector artwork inside Bento Ticket cards. */
   bentoVector?: BentoVectorStyleId;
-  /** Thumbnail hover feedback style inside Bento Ticket cards. */
-  thumbHoverStyle?: ThumbHoverStyleId;
-  /** Thumbnail click pop-out modal style inside Bento Ticket cards. */
-  thumbModalStyle?: ThumbModalStyleId;
   /** Whether it is this card's sequential turn to blink its corner eye. */
   isEyeTurn?: boolean;
 }
@@ -92,8 +86,6 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   colorSyncMode = 'match_bento',
   cardIndex = 0,
   bentoVector = 'mix_alternating',
-  thumbHoverStyle = 'corner_eye',
-  thumbModalStyle = 'photo_lightbox',
   isEyeTurn,
 }) => {
   const swarmProps = <T extends Record<string, unknown>>(attrs: T): T | Record<string, never> =>
@@ -133,10 +125,10 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   };
 
   const urgencyDot = {
-    critical: 'bg-rose-600 motion-safe:animate-pulse',
-    warning: 'bg-amber-600',
-    normal: 'bg-[#63636B]',
-    past: 'bg-neutral-400',
+    critical: 'bg-red-500 motion-safe:animate-pulse',
+    warning: 'bg-[#FFC501]',
+    normal: 'bg-emerald-500',
+    past: 'bg-[#A1A1AA]',
   }[deadline.urgency];
 
   const locationText = opportunity.location || 'Online';
@@ -161,8 +153,6 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
     swarmProps,
     cardIndex,
     bentoVector,
-    thumbHoverStyle,
-    thumbModalStyle,
     isEyeTurn,
   };
 

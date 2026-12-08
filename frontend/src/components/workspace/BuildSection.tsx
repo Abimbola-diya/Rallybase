@@ -110,7 +110,7 @@ export const BuildSection: React.FC<BuildSectionProps> = ({ opportunity }) => {
           </div>
           {repoUrl && (
             <span className="inline-flex items-center gap-1.5 text-xs bg-[#ECFDF5] text-[#065F46] px-2.5 py-0.5 rounded-md font-semibold">
-              <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-emerald-700" />
+              <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full border-[1.75px] border-[#09090B] shrink-0 bg-emerald-500" />
               <span>Linked</span>
             </span>
           )}

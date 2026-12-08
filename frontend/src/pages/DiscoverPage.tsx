@@ -10,12 +10,6 @@ import {
   OpportunityGroupTab,
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
-import {
-  THUMB_HOVER_OPTIONS,
-  THUMB_MODAL_OPTIONS,
-  ThumbHoverStyleId,
-  ThumbModalStyleId,
-} from '../components/discovery/cardThemePresets';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
@@ -56,8 +50,6 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [thumbHoverStyle, setThumbHoverStyle] = useState<ThumbHoverStyleId>('corner_eye');
-  const [thumbModalStyle, setThumbModalStyle] = useState<ThumbModalStyleId>('photo_lightbox');
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -338,8 +330,6 @@ export const DiscoverPage: React.FC = () => {
                       cardStyle="bento_ticket"
                       colorSyncMode="match_bento"
                       bentoVector="mix_alternating"
-                      thumbHoverStyle={thumbHoverStyle}
-                      thumbModalStyle={thumbModalStyle}
                     />
                   </CursorRevealSection>
                 );
@@ -350,104 +340,6 @@ export const DiscoverPage: React.FC = () => {
       </div>
 
       <DiscoverClosingSection />
-
-      {/* Temporary thumbnail hover & pop-out test switcher */}
-      <div
-        data-thumb-preview-switcher
-        role="region"
-        aria-label="Thumbnail hover and pop-out test picker"
-        className="fixed bottom-16 lg:bottom-5 right-3 sm:right-5 z-40 max-w-[calc(100vw-24px)] sm:max-w-[540px] rounded-2xl bg-[#09090B]/95 text-white p-3 shadow-xl border border-white/15 backdrop-blur-md space-y-2.5"
-      >
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
-                Thumbnail Hover Cue Tryout
-              </span>
-              <span className="text-[11px] text-white/85 truncate block">
-                {THUMB_HOVER_OPTIONS.find((opt) => opt.id === thumbHoverStyle)?.shortDesc}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                const idx = THUMB_HOVER_OPTIONS.findIndex((opt) => opt.id === thumbHoverStyle);
-                const next = THUMB_HOVER_OPTIONS[(idx + 1) % THUMB_HOVER_OPTIONS.length];
-                setThumbHoverStyle(next.id);
-              }}
-              className="shrink-0 rounded-lg bg-[#FFC501] text-[#09090B] px-2.5 py-1 text-[11px] font-bold hover:brightness-95 active:scale-[0.97] transition"
-            >
-              Next hover →
-            </button>
-          </div>
-
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {THUMB_HOVER_OPTIONS.map((opt) => {
-              const active = thumbHoverStyle === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setThumbHoverStyle(opt.id)}
-                  aria-pressed={active}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
-                    active
-                      ? 'bg-white text-[#09090B] font-semibold'
-                      : 'bg-white/10 text-white/85 hover:bg-white/20'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="border-t border-white/15 pt-2 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
-                Click Pop-Out Style
-              </span>
-              <span className="text-[11px] text-white/85 truncate block">
-                {THUMB_MODAL_OPTIONS.find((opt) => opt.id === thumbModalStyle)?.shortDesc}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                const idx = THUMB_MODAL_OPTIONS.findIndex((opt) => opt.id === thumbModalStyle);
-                const next = THUMB_MODAL_OPTIONS[(idx + 1) % THUMB_MODAL_OPTIONS.length];
-                setThumbModalStyle(next.id);
-              }}
-              className="shrink-0 rounded-lg bg-[#FFC501] text-[#09090B] px-2.5 py-1 text-[11px] font-bold hover:brightness-95 active:scale-[0.97] transition"
-            >
-              Next pop-out →
-            </button>
-          </div>
-
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {THUMB_MODAL_OPTIONS.map((opt) => {
-              const active = thumbModalStyle === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setThumbModalStyle(opt.id)}
-                  aria-pressed={active}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
-                    active
-                      ? 'bg-white text-[#09090B] font-semibold'
-                      : 'bg-white/10 text-white/85 hover:bg-white/20'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

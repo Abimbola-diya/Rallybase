@@ -5,14 +5,12 @@ import { Opportunity } from '../../types';
 import { OpportunityCategoryTheme } from '../../utils/categoryTheme';
 import { EventBanner } from '../ui/EventBanner';
 import { BentoCornerVector } from '../ui/BentoCornerVector';
-import { EyeIcon, EyeIconHandle } from '../ui/eye';
+import { EyeIcon } from '../ui/eye';
 import { OpportunityImagePreviewModal } from './OpportunityImagePreviewModal';
 import {
   BentoVectorStyleId,
   CategoryPlayfulPalette,
   CardStyleId,
-  ThumbHoverStyleId,
-  ThumbModalStyleId,
 } from './cardThemePresets';
 
 export type SwarmPropsFn = <T extends Record<string, unknown>>(
@@ -33,8 +31,6 @@ export interface SharedCardLayoutProps {
   swarmProps: SwarmPropsFn;
   cardIndex?: number;
   bentoVector?: BentoVectorStyleId;
-  thumbHoverStyle?: ThumbHoverStyleId;
-  thumbModalStyle?: ThumbModalStyleId;
   isEyeTurn?: boolean;
 }
 
@@ -189,7 +185,7 @@ export const SplitFlipFullCardContent: React.FC<SharedCardLayoutProps> = ({
             </div>
 
             <span className="inline-flex items-center gap-1 text-[11px] font-mono tabular-nums text-[#52525B] shrink-0">
-              <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
+              <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-full border-[1.75px] border-[#09090B] shrink-0 ${urgencyDot}`} />
               {deadlineLabel}
             </span>
           </div>
@@ -274,25 +270,11 @@ export const BentoTicketCardContent: React.FC<
   swarmProps,
   cardIndex = 0,
   bentoVector = 'mix_alternating',
-  thumbHoverStyle = 'corner_eye',
-  thumbModalStyle = 'photo_lightbox',
   isEyeTurn,
   inverted = false,
 }) => {
   const CategoryIcon = theme.icon;
   const [isImagePreviewOpen, setIsImagePreviewOpen] = React.useState(false);
-  const eyeIconRef = React.useRef<EyeIconHandle>(null);
-
-  const thumbButtonHoverClass: Record<ThumbHoverStyleId, string> = {
-    corner_eye: 'border-white/85 hover:border-white hover:shadow-md',
-    corner_eye_hover: 'border-white/85 hover:border-white hover:shadow-md',
-    sticker_lift:
-      'border-white/85 hover:border-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#09090B]',
-    rally_ring:
-      'border-white/85 hover:border-[#FFC501] hover:-translate-y-0.5 hover:shadow-md',
-    view_pill: 'border-white/85 hover:border-white hover:shadow-md',
-    shine_sweep: 'border-white/85 hover:border-white hover:shadow-md',
-  };
 
   const coloredGridFlap = (
     <div
@@ -332,14 +314,12 @@ export const BentoTicketCardContent: React.FC<
           type="button"
           data-cursor-banner
           {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
-          onMouseEnter={() => eyeIconRef.current?.startAnimation()}
-          onFocus={() => eyeIconRef.current?.startAnimation()}
           onClick={(e) => {
             e.stopPropagation();
             setIsImagePreviewOpen(true);
           }}
           aria-label={`View full picture and details for ${opportunity.title}`}
-          className={`group/thumb relative w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 shadow-sm cursor-pointer transition-[transform,border-color,box-shadow] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC501] focus-visible:ring-offset-1 ${thumbButtonHoverClass[thumbHoverStyle]}`}
+          className="group/thumb relative w-16 h-16 rounded-xl overflow-hidden border-2 border-white/85 hover:border-white shrink-0 shadow-sm hover:shadow-md cursor-pointer transition-[transform,border-color,box-shadow] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC501] focus-visible:ring-offset-1"
         >
           <div className="w-full h-full transition-transform duration-200 ease-out group-hover/thumb:scale-105 group-focus-visible/thumb:scale-105">
             <EventBanner
@@ -352,40 +332,22 @@ export const BentoTicketCardContent: React.FC<
             />
           </div>
 
-          {(thumbHoverStyle === 'corner_eye' || thumbHoverStyle === 'corner_eye_hover') && (
-            <span
-              aria-hidden="true"
-              className={`pointer-events-none absolute bottom-1 right-1 w-6 h-6 rounded-full bg-black/30 group-hover/thumb:bg-black/45 backdrop-blur-[2px] border border-white/15 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] flex items-center justify-center transition-[opacity,transform,background-color] duration-150 group-hover/thumb:scale-105 ${
-                thumbHoverStyle === 'corner_eye_hover'
-                  ? 'opacity-0 group-hover/thumb:opacity-100 group-focus-visible/thumb:opacity-100'
-                  : 'opacity-95 group-hover/thumb:opacity-100'
-              }`}
-            >
-              <EyeIcon
-                ref={thumbHoverStyle === 'corner_eye' ? undefined : eyeIconRef}
-                size={15}
-                autoLoop={thumbHoverStyle === 'corner_eye' && isEyeTurn === undefined}
-                blinkTurn={thumbHoverStyle === 'corner_eye' && Boolean(isEyeTurn)}
-                className="inline-flex items-center justify-center"
-              />
-            </span>
-          )}
-
-          {thumbHoverStyle === 'view_pill' && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 py-0.5 bg-[#09090B]/75 text-white text-[9.5px] font-semibold tracking-wide text-center backdrop-blur-sm translate-y-full group-hover/thumb:translate-y-0 group-focus-visible/thumb:translate-y-0 transition-transform duration-150"
-            >
-              View
-            </span>
-          )}
-
-          {(thumbHoverStyle === 'shine_sweep' || thumbHoverStyle === 'corner_eye') && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-y-2 -left-10 w-7 rotate-12 bg-gradient-to-r from-transparent via-white/60 to-transparent -translate-x-6 group-hover/thumb:translate-x-[112px] group-focus-visible/thumb:translate-x-[112px] transition-transform duration-500 ease-out"
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-1 right-1 w-6 h-6 rounded-full bg-black/30 group-hover/thumb:bg-black/45 backdrop-blur-[2px] border border-white/15 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] flex items-center justify-center opacity-95 group-hover/thumb:opacity-100 group-hover/thumb:scale-105 transition-[opacity,transform,background-color] duration-150"
+          >
+            <EyeIcon
+              size={15}
+              autoLoop={isEyeTurn === undefined}
+              blinkTurn={Boolean(isEyeTurn)}
+              className="inline-flex items-center justify-center"
             />
-          )}
+          </span>
+
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-y-2 -left-10 w-7 rotate-12 bg-gradient-to-r from-transparent via-white/60 to-transparent -translate-x-6 group-hover/thumb:translate-x-[112px] group-focus-visible/thumb:translate-x-[112px] transition-transform duration-500 ease-out"
+          />
         </button>
       </div>
     </div>
@@ -397,7 +359,7 @@ export const BentoTicketCardContent: React.FC<
         <div className="flex items-center justify-between gap-2 text-[11px] text-[#52525B]">
           <span className="font-medium capitalize">{opportunity.format} · {opportunity.organizerName}</span>
           <span className="inline-flex items-center gap-1 font-mono tabular-nums shrink-0">
-            <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
+            <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-full border-[1.75px] border-[#09090B] shrink-0 ${urgencyDot}`} />
             {deadlineLabel}
           </span>
         </div>
@@ -454,7 +416,6 @@ export const BentoTicketCardContent: React.FC<
         deadlineLabel={deadlineLabel}
         urgencyDot={urgencyDot}
         locationText={locationText}
-        modalStyle={thumbModalStyle}
       />
     </>
   );
@@ -507,7 +468,7 @@ export const HeroHighlightCardContent: React.FC<SharedCardLayoutProps> = ({
               <span>{theme.label}</span>
             </span>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#52525B]">
-              <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
+              <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-full border-[1.75px] border-[#09090B] shrink-0 ${urgencyDot}`} />
               {deadlineLabel}
             </span>
           </div>
@@ -597,7 +558,7 @@ export const CanvasSwarmCardContent: React.FC<SharedCardLayoutProps> = ({
               <span>{theme.label}</span>
             </span>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#52525B]">
-              <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
+              <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-full border-[1.75px] border-[#09090B] shrink-0 ${urgencyDot}`} />
               {deadlineLabel}
             </span>
           </div>
@@ -686,7 +647,7 @@ export const ContrastBandCardContent: React.FC<SharedCardLayoutProps> = ({
             </span>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#52525B]">
               <MiniRallyAsterisk className="w-3 h-3 shrink-0" color="#FFC501" />
-              <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
+              <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-full border-[1.75px] border-[#09090B] shrink-0 ${urgencyDot}`} />
               {deadlineLabel}
             </span>
           </div>
@@ -780,7 +741,7 @@ export const PosterCleanCardContent: React.FC<SharedCardLayoutProps> = ({
             {theme.label} · {opportunity.format}
           </span>
           <span className="inline-flex items-center gap-1.5 font-mono text-[#52525B]">
-            <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
+            <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-full border-[1.75px] border-[#09090B] shrink-0 ${urgencyDot}`} />
             {deadlineLabel}
           </span>
         </div>
@@ -1027,7 +988,7 @@ export const SurfaceCardVariantContent: React.FC<
                 {cardStyle === 'offset_pop' && (
                   <MiniRallyAsterisk className="w-3 h-3 flex-shrink-0" color="#FFC501" />
                 )}
-                <span aria-hidden="true" className={`w-1.5 h-1.5 rounded-full ${urgencyDot}`} />
+                <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-full border-[1.75px] border-[#09090B] shrink-0 ${urgencyDot}`} />
                 <span>{deadlineLabel}</span>
               </div>
             </div>

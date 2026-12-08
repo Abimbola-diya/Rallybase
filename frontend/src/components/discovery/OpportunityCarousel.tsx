@@ -4,13 +4,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Opportunity } from '../../types';
 import { useSequentialEyeSlot } from '../../lib/use-icon-animation';
 import { OpportunityCard } from './OpportunityCard';
-import {
-  BentoVectorStyleId,
-  CardStyleId,
-  HackathonColorSyncMode,
-  ThumbHoverStyleId,
-  ThumbModalStyleId,
-} from './cardThemePresets';
+import { BentoVectorStyleId, CardStyleId, HackathonColorSyncMode } from './cardThemePresets';
 
 interface OpportunityCarouselProps {
   opportunities: Opportunity[];
@@ -21,8 +15,6 @@ interface OpportunityCarouselProps {
   cardStyle?: CardStyleId;
   colorSyncMode?: HackathonColorSyncMode;
   bentoVector?: BentoVectorStyleId;
-  thumbHoverStyle?: ThumbHoverStyleId;
-  thumbModalStyle?: ThumbModalStyleId;
 }
 
 interface ScrollState {
@@ -71,8 +63,6 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
   cardStyle = 'bento_ticket',
   colorSyncMode = 'match_bento',
   bentoVector = 'mix_alternating',
-  thumbHoverStyle = 'corner_eye',
-  thumbModalStyle = 'photo_lightbox',
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const initialPerView =
@@ -102,7 +92,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
       : Math.max(1, opportunities.length);
   const activeEyeSlot = useSequentialEyeSlot(
     slotCount,
-    thumbHoverStyle === 'corner_eye' && opportunities.length > 0
+    opportunities.length > 0
   );
   const activeEyeCardIdx =
     mode === 'carousel'
@@ -171,8 +161,6 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
               colorSyncMode={colorSyncMode}
               cardIndex={cardIdx}
               bentoVector={bentoVector}
-              thumbHoverStyle={thumbHoverStyle}
-              thumbModalStyle={thumbModalStyle}
               isEyeTurn={cardIdx === activeEyeCardIdx}
             />
           );
@@ -225,8 +213,6 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
                 colorSyncMode={colorSyncMode}
                 cardIndex={cardIdx}
                 bentoVector={bentoVector}
-                thumbHoverStyle={thumbHoverStyle}
-                thumbModalStyle={thumbModalStyle}
                 isEyeTurn={cardIdx === activeEyeCardIdx}
               />
             </div>
