@@ -105,6 +105,42 @@ export const BENTO_VECTOR_OPTIONS: BentoVectorOption[] = [
   { id: 'mix_alternating', label: '4 · Mix (Alt)', shortDesc: 'Star → Burst → Sunburst across cards' },
 ];
 
+export type ThumbHoverStyleId =
+  | 'corner_eye'
+  | 'corner_eye_hover'
+  | 'sticker_lift'
+  | 'rally_ring'
+  | 'view_pill'
+  | 'shine_sweep';
+
+export interface ThumbHoverOption {
+  id: ThumbHoverStyleId;
+  label: string;
+  shortDesc: string;
+}
+
+export const THUMB_HOVER_OPTIONS: ThumbHoverOption[] = [
+  { id: 'corner_eye', label: '1 · Animated Eye', shortDesc: 'Hugeicons animated Eye on every pic (darts & blinks on hover)' },
+  { id: 'corner_eye_hover', label: '2 · Eye on Hover', shortDesc: 'Hugeicons animated Eye appears & blinks when hovering the pic' },
+  { id: 'sticker_lift', label: '3 · Sticker Lift', shortDesc: 'Lifts off the grid with crisp offset shadow + subtle zoom' },
+  { id: 'rally_ring', label: '4 · Yellow Pop', shortDesc: 'Rally yellow border ring + lift + gentle zoom' },
+  { id: 'view_pill', label: '5 · View Strip', shortDesc: 'Sleek translucent "View" strip rising along bottom edge' },
+  { id: 'shine_sweep', label: '6 · Shine Sweep', shortDesc: 'Diagonal gloss sheen glides across photo + crisp white frame' },
+];
+
+export type ThumbModalStyleId = 'photo_lightbox' | 'quick_view';
+
+export interface ThumbModalOption {
+  id: ThumbModalStyleId;
+  label: string;
+  shortDesc: string;
+}
+
+export const THUMB_MODAL_OPTIONS: ThumbModalOption[] = [
+  { id: 'photo_lightbox', label: '1 · Photo Lightbox', shortDesc: 'Clean image-first pop-out + sleek bottom bar with See more' },
+  { id: 'quick_view', label: '2 · Quick View', shortDesc: 'Full dialog with untruncated summary, prize, tags & See more' },
+];
+
 export interface CategoryPlayfulPalette {
   solid: string;
   bentoBg: string;

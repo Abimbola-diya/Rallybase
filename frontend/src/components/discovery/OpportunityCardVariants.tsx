@@ -1,15 +1,18 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Bookmark, Check, MapPin, Maximize2, Sparkles } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, MapPin, Sparkles } from 'lucide-react';
 import { Opportunity } from '../../types';
 import { OpportunityCategoryTheme } from '../../utils/categoryTheme';
 import { EventBanner } from '../ui/EventBanner';
 import { BentoCornerVector } from '../ui/BentoCornerVector';
+import { EyeIcon, EyeIconHandle } from '../ui/eye';
 import { OpportunityImagePreviewModal } from './OpportunityImagePreviewModal';
 import {
   BentoVectorStyleId,
   CategoryPlayfulPalette,
   CardStyleId,
+  ThumbHoverStyleId,
+  ThumbModalStyleId,
 } from './cardThemePresets';
 
 export type SwarmPropsFn = <T extends Record<string, unknown>>(
@@ -30,6 +33,8 @@ export interface SharedCardLayoutProps {
   swarmProps: SwarmPropsFn;
   cardIndex?: number;
   bentoVector?: BentoVectorStyleId;
+  thumbHoverStyle?: ThumbHoverStyleId;
+  thumbModalStyle?: ThumbModalStyleId;
 }
 
 export const MiniRallyAsterisk: React.FC<{ className?: string; color?: string }> = ({
@@ -268,10 +273,24 @@ export const BentoTicketCardContent: React.FC<
   swarmProps,
   cardIndex = 0,
   bentoVector = 'mix_alternating',
+  thumbHoverStyle = 'corner_eye',
+  thumbModalStyle = 'photo_lightbox',
   inverted = false,
 }) => {
   const CategoryIcon = theme.icon;
   const [isImagePreviewOpen, setIsImagePreviewOpen] = React.useState(false);
+  const eyeIconRef = React.useRef<EyeIconHandle>(null);
+
+  const thumbButtonHoverClass: Record<ThumbHoverStyleId, string> = {
+    corner_eye: 'border-white/85 hover:border-white hover:shadow-md',
+    corner_eye_hover: 'border-white/85 hover:border-white hover:shadow-md',
+    sticker_lift:
+      'border-white/85 hover:border-white hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#09090B]',
+    rally_ring:
+      'border-white/85 hover:border-[#FFC501] hover:-translate-y-0.5 hover:shadow-md',
+    view_pill: 'border-white/85 hover:border-white hover:shadow-md',
+    shine_sweep: 'border-white/85 hover:border-white hover:shadow-md',
+  };
 
   const coloredGridFlap = (
     <div
@@ -311,15 +330,16 @@ export const BentoTicketCardContent: React.FC<
           type="button"
           data-cursor-banner
           {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
+          onMouseEnter={() => eyeIconRef.current?.startAnimation()}
+          onFocus={() => eyeIconRef.current?.startAnimation()}
           onClick={(e) => {
             e.stopPropagation();
             setIsImagePreviewOpen(true);
           }}
-          title="View full image & preview"
           aria-label={`View full picture and details for ${opportunity.title}`}
-          className="group/thumb relative w-16 h-16 rounded-xl overflow-hidden border-2 border-white/85 hover:border-white shrink-0 shadow-sm cursor-pointer transition-[transform,border-color,box-shadow] duration-150 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC501] focus-visible:ring-offset-1"
+          className={`group/thumb relative w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 shadow-sm cursor-pointer transition-[transform,border-color,box-shadow] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC501] focus-visible:ring-offset-1 ${thumbButtonHoverClass[thumbHoverStyle]}`}
         >
-          <div className="w-full h-full transition-transform duration-200 ease-out group-hover/thumb:scale-110 group-focus-visible/thumb:scale-110">
+          <div className="w-full h-full transition-transform duration-200 ease-out group-hover/thumb:scale-105 group-focus-visible/thumb:scale-105">
             <EventBanner
               title={opportunity.title}
               type={opportunity.type}
@@ -329,14 +349,39 @@ export const BentoTicketCardContent: React.FC<
               className="!h-full"
             />
           </div>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[#09090B]/45 opacity-0 group-hover/thumb:opacity-100 group-focus-visible/thumb:opacity-100 transition-opacity duration-150 flex items-center justify-center"
-          >
-            <span className="w-7 h-7 rounded-full bg-white/95 text-[#09090B] shadow-md flex items-center justify-center scale-75 group-hover/thumb:scale-100 group-focus-visible/thumb:scale-100 transition-transform duration-150">
-              <Maximize2 className="w-3.5 h-3.5 stroke-[2.25]" />
+
+          {(thumbHoverStyle === 'corner_eye' || thumbHoverStyle === 'corner_eye_hover') && (
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute bottom-1 right-1 w-6 h-6 rounded-lg bg-[#09090B]/70 group-hover/thumb:bg-[#09090B]/90 text-white backdrop-blur-sm border border-white/25 shadow-sm flex items-center justify-center transition-[opacity,background-color] duration-150 ${
+                thumbHoverStyle === 'corner_eye_hover'
+                  ? 'opacity-0 group-hover/thumb:opacity-100 group-focus-visible/thumb:opacity-100'
+                  : 'opacity-95 group-hover/thumb:opacity-100'
+              }`}
+            >
+              <EyeIcon
+                ref={eyeIconRef}
+                size={15}
+                className="inline-flex items-center justify-center"
+              />
             </span>
-          </span>
+          )}
+
+          {thumbHoverStyle === 'view_pill' && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 py-0.5 bg-[#09090B]/75 text-white text-[9.5px] font-semibold tracking-wide text-center backdrop-blur-sm translate-y-full group-hover/thumb:translate-y-0 group-focus-visible/thumb:translate-y-0 transition-transform duration-150"
+            >
+              View
+            </span>
+          )}
+
+          {thumbHoverStyle === 'shine_sweep' && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-y-2 -left-10 w-7 rotate-12 bg-gradient-to-r from-transparent via-white/60 to-transparent -translate-x-6 group-hover/thumb:translate-x-[112px] group-focus-visible/thumb:translate-x-[112px] transition-transform duration-500 ease-out"
+            />
+          )}
         </button>
       </div>
     </div>
@@ -405,6 +450,7 @@ export const BentoTicketCardContent: React.FC<
         deadlineLabel={deadlineLabel}
         urgencyDot={urgencyDot}
         locationText={locationText}
+        modalStyle={thumbModalStyle}
       />
     </>
   );

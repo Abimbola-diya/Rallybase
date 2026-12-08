@@ -12,6 +12,8 @@ import {
   CATEGORY_PLAYFUL_PALETTE,
   HackathonColorSyncMode,
   resolvePlanarColors,
+  ThumbHoverStyleId,
+  ThumbModalStyleId,
 } from './cardThemePresets';
 import {
   BentoTicketCardContent,
@@ -40,6 +42,10 @@ interface OpportunityCardProps {
   cardIndex?: number;
   /** Header corner vector artwork inside Bento Ticket cards. */
   bentoVector?: BentoVectorStyleId;
+  /** Thumbnail hover feedback style inside Bento Ticket cards. */
+  thumbHoverStyle?: ThumbHoverStyleId;
+  /** Thumbnail click pop-out modal style inside Bento Ticket cards. */
+  thumbModalStyle?: ThumbModalStyleId;
 }
 
 const VARIANT_RENDERERS: Partial<Record<CardStyleId, React.FC<SharedCardLayoutProps>>> = {
@@ -84,6 +90,8 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   colorSyncMode = 'match_bento',
   cardIndex = 0,
   bentoVector = 'mix_alternating',
+  thumbHoverStyle = 'corner_eye',
+  thumbModalStyle = 'photo_lightbox',
 }) => {
   const swarmProps = <T extends Record<string, unknown>>(attrs: T): T | Record<string, never> =>
     disableSwarm ? {} : attrs;
@@ -150,6 +158,8 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
     swarmProps,
     cardIndex,
     bentoVector,
+    thumbHoverStyle,
+    thumbModalStyle,
   };
 
   const cardElement = (
