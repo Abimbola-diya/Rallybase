@@ -276,6 +276,8 @@ export const BentoTicketCardContent: React.FC<
 }) => {
   const CategoryIcon = theme.icon;
   const [isImagePreviewOpen, setIsImagePreviewOpen] = React.useState(false);
+  const cornerVectorColor =
+    playful.cornerVectorColors[cardIndex % playful.cornerVectorColors.length];
 
   const coloredGridFlap = (
     <div
@@ -372,7 +374,11 @@ export const BentoTicketCardContent: React.FC<
         <div className="flex items-center justify-between gap-2 pt-1 text-xs">
           <span className="font-mono font-bold text-[#09090B]">{opportunity.prizePool}</span>
           <span className="inline-flex items-center gap-1 text-[11px] text-[#52525B] truncate max-w-[135px]">
-            <LocationPinIcon tone={opportunity.type} className="w-3.5 h-3.5 shrink-0" />
+            <LocationPinIcon
+              tone={opportunity.type}
+              vectorColor={cornerVectorColor}
+              className="w-3.5 h-3.5 shrink-0"
+            />
             <span className="truncate">{locationText}</span>
           </span>
         </div>
@@ -417,6 +423,7 @@ export const BentoTicketCardContent: React.FC<
         deadlineLabel={deadlineLabel}
         urgencyDot={urgencyDot}
         locationText={locationText}
+        vectorColor={cornerVectorColor}
       />
     </>
   );

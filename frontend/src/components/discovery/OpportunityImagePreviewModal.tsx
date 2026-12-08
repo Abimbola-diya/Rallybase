@@ -18,6 +18,7 @@ interface OpportunityImagePreviewModalProps {
   deadlineLabel: string;
   urgencyDot: string;
   locationText: string;
+  vectorColor?: string;
 }
 
 /**
@@ -36,6 +37,7 @@ export const OpportunityImagePreviewModal: React.FC<OpportunityImagePreviewModal
   deadlineLabel,
   urgencyDot,
   locationText,
+  vectorColor,
 }) => {
   const uid = useId();
   const titleId = `opp-preview-title-${uid}`;
@@ -139,7 +141,7 @@ export const OpportunityImagePreviewModal: React.FC<OpportunityImagePreviewModal
           <span className="font-mono font-bold text-[#09090B]">{opportunity.prizePool}</span>
           <div className="flex items-center gap-3 text-[#52525B] flex-wrap">
             <span className="inline-flex items-center gap-1">
-              <LocationPinIcon tone={opportunity.type} className="w-4 h-4 shrink-0" />
+              <LocationPinIcon tone={opportunity.type} vectorColor={vectorColor} className="w-4 h-4 shrink-0" />
               <span>{locationText}</span>
             </span>
             <span className="sm:hidden inline-flex items-center gap-1 font-mono tabular-nums">
