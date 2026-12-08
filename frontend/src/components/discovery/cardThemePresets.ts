@@ -146,6 +146,59 @@ export const CARD_LAYOUT_RHYTHM_OPTIONS: CardLayoutRhythmOption[] = [
   },
 ];
 
+export type CarouselEdgeModeId =
+  | 'current'
+  | 'bleed'
+  | 'fade'
+  | 'depth'
+  | 'slot_swap'
+  | 'peek'
+  | 'framed_rail';
+
+export interface CarouselEdgeModeOption {
+  id: CarouselEdgeModeId;
+  label: string;
+  shortDesc: string;
+}
+
+export const CAROUSEL_EDGE_MODE_OPTIONS: CarouselEdgeModeOption[] = [
+  {
+    id: 'current',
+    label: '0 · Current',
+    shortDesc: 'Original padded container clip (baseline for comparison)',
+  },
+  {
+    id: 'bleed',
+    label: '1 · Edge Bleed',
+    shortDesc: 'Track bleeds to screen/sidebar edge so cards do not clip mid-canvas',
+  },
+  {
+    id: 'fade',
+    label: '2 · Soft Fade',
+    shortDesc: 'Edge bleed + dynamic #F3F3F6 gradient dissolve on scrollable edges',
+  },
+  {
+    id: 'depth',
+    label: '3 · Depth Exit',
+    shortDesc: 'Edge bleed + leaving cards smoothly scale & dim as they exit',
+  },
+  {
+    id: 'slot_swap',
+    label: '4 · Slot Swap',
+    shortDesc: 'Clean 3-card window cross-slide — borders are never sliced in half',
+  },
+  {
+    id: 'peek',
+    label: '5 · Peek Bleed',
+    shortDesc: 'Intentional next-card peek at the edge + soft directional fade',
+  },
+  {
+    id: 'framed_rail',
+    label: '6 · Framed Rail',
+    shortDesc: 'Subtle architectural card rail tray so the edge reads as a physical slot',
+  },
+];
+
 export type AppFontId =
   | 'instrument_sans'
   | 'plus_jakarta'
@@ -153,7 +206,6 @@ export type AppFontId =
   | 'satoshi'
   | 'general_sans'
   | 'cabinet_grotesk';
-
 export interface AppFontOption {
   id: AppFontId;
   label: string;
