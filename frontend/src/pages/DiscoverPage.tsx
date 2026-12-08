@@ -11,8 +11,8 @@ import {
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
 import {
-  CAROUSEL_EDGE_MODE_OPTIONS,
-  CarouselEdgeModeId,
+  CAROUSEL_CTA_STYLE_OPTIONS,
+  CarouselCtaStyleId,
 } from '../components/discovery/cardThemePresets';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
@@ -54,7 +54,7 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [edgeMode, setEdgeMode] = useState<CarouselEdgeModeId>('current');
+  const [ctaStyle, setCtaStyle] = useState<CarouselCtaStyleId>('stacked');
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -146,7 +146,7 @@ export const DiscoverPage: React.FC = () => {
     : baseSections;
 
   return (
-    <div className="flex-1 flex flex-col w-full min-w-0 overflow-x-clip">
+    <div className="flex-1 flex flex-col w-full min-w-0">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-10 pb-8 sm:pb-10 space-y-8 sm:space-y-10 min-w-0">
         {/* Page Header & Controls (Shares 6-cursor initial viewport pool with Sidebar + Section 0) */}
         <div data-initial-swarm className="relative space-y-4">
@@ -336,7 +336,7 @@ export const DiscoverPage: React.FC = () => {
                       colorSyncMode="match_bento"
                       bentoVector="mix_alternating"
                       layoutRhythm="full_prize_rows"
-                      edgeMode={edgeMode}
+                      ctaStyle={ctaStyle}
                     />
                   </CursorRevealSection>
                 );
@@ -348,44 +348,44 @@ export const DiscoverPage: React.FC = () => {
 
       <DiscoverClosingSection />
 
-      {/* Temporary carousel edge / transition tryout switcher */}
+      {/* Temporary carousel login CTA layout switcher */}
       <div
-        data-carousel-edge-switcher
+        data-carousel-cta-switcher
         role="region"
-        aria-label="Carousel edge behavior picker"
-        className="fixed bottom-16 lg:bottom-5 right-3 sm:right-5 z-40 max-w-[calc(100vw-24px)] sm:max-w-[540px] rounded-2xl bg-[#09090B]/95 text-white p-3 shadow-xl border border-white/15 backdrop-blur-md space-y-2"
+        aria-label="Carousel login CTA layout picker"
+        className="fixed bottom-16 lg:bottom-5 right-3 sm:right-5 z-40 max-w-[calc(100vw-24px)] sm:max-w-[520px] rounded-2xl bg-[#09090B]/95 text-white p-3 shadow-xl border border-white/15 backdrop-blur-md space-y-2"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
-              Carousel Edge Tryout
+              Log-in CTA Tryout
             </span>
             <span className="text-[11px] text-white/85 truncate block">
-              {CAROUSEL_EDGE_MODE_OPTIONS.find((opt) => opt.id === edgeMode)?.shortDesc}
+              {CAROUSEL_CTA_STYLE_OPTIONS.find((opt) => opt.id === ctaStyle)?.shortDesc}
             </span>
           </div>
           <button
             type="button"
             onClick={() => {
-              const idx = CAROUSEL_EDGE_MODE_OPTIONS.findIndex((opt) => opt.id === edgeMode);
+              const idx = CAROUSEL_CTA_STYLE_OPTIONS.findIndex((opt) => opt.id === ctaStyle);
               const next =
-                CAROUSEL_EDGE_MODE_OPTIONS[(idx + 1) % CAROUSEL_EDGE_MODE_OPTIONS.length];
-              setEdgeMode(next.id);
+                CAROUSEL_CTA_STYLE_OPTIONS[(idx + 1) % CAROUSEL_CTA_STYLE_OPTIONS.length];
+              setCtaStyle(next.id);
             }}
             className="shrink-0 rounded-lg bg-[#FFC501] text-[#09090B] px-2.5 py-1 text-[11px] font-bold hover:brightness-95 active:scale-[0.97] transition"
           >
-            Next edge →
+            Next style →
           </button>
         </div>
 
-        <div data-edge-picker-list className="flex items-center gap-1.5 flex-wrap">
-          {CAROUSEL_EDGE_MODE_OPTIONS.map((opt) => {
-            const active = edgeMode === opt.id;
+        <div data-cta-picker-list className="flex items-center gap-1.5 flex-wrap">
+          {CAROUSEL_CTA_STYLE_OPTIONS.map((opt) => {
+            const active = ctaStyle === opt.id;
             return (
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => setEdgeMode(opt.id)}
+                onClick={() => setCtaStyle(opt.id)}
                 aria-pressed={active}
                 className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${active
                   ? 'bg-white text-[#09090B] font-semibold'

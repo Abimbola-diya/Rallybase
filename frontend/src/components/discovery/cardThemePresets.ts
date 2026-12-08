@@ -146,56 +146,44 @@ export const CARD_LAYOUT_RHYTHM_OPTIONS: CardLayoutRhythmOption[] = [
   },
 ];
 
-export type CarouselEdgeModeId =
-  | 'current'
-  | 'bleed'
-  | 'fade'
-  | 'depth'
-  | 'slot_swap'
-  | 'peek'
-  | 'framed_rail';
+export type CarouselCtaStyleId =
+  | 'tight_inline'
+  | 'stacked'
+  | 'compact_pair'
+  | 'pill_chip'
+  | 'link_only';
 
-export interface CarouselEdgeModeOption {
-  id: CarouselEdgeModeId;
+export interface CarouselCtaStyleOption {
+  id: CarouselCtaStyleId;
   label: string;
   shortDesc: string;
 }
 
-export const CAROUSEL_EDGE_MODE_OPTIONS: CarouselEdgeModeOption[] = [
+export const CAROUSEL_CTA_STYLE_OPTIONS: CarouselCtaStyleOption[] = [
   {
-    id: 'current',
-    label: '0 · Current',
-    shortDesc: 'Original padded container clip (baseline for comparison)',
+    id: 'tight_inline',
+    label: '0 · Short 1-Liner',
+    shortDesc: 'Same inline flow trimmed to ~5 words so it stays compact horizontally',
   },
   {
-    id: 'bleed',
-    label: '1 · Edge Bleed',
-    shortDesc: 'Track bleeds to screen/sidebar edge so cards do not clip mid-canvas',
+    id: 'stacked',
+    label: '1 · Two-Line Stack',
+    shortDesc: 'Cheeky lead above + colored link with small arrow underneath',
   },
   {
-    id: 'fade',
-    label: '2 · Soft Fade',
-    shortDesc: 'Edge bleed + dynamic #F3F3F6 gradient dissolve on scrollable edges',
+    id: 'compact_pair',
+    label: '2 · Snappy Pair',
+    shortDesc: 'Ultra-tight 2-word hook paired with colored log-in link & arrow',
   },
   {
-    id: 'depth',
-    label: '3 · Depth Exit',
-    shortDesc: 'Edge bleed + leaving cards smoothly scale & dim as they exit',
+    id: 'pill_chip',
+    label: '3 · White Pill Chip',
+    shortDesc: 'Clean white capsule badge balanced opposite the big circular buttons',
   },
   {
-    id: 'slot_swap',
-    label: '4 · Slot Swap',
-    shortDesc: 'Clean 3-card window cross-slide — borders are never sliced in half',
-  },
-  {
-    id: 'peek',
-    label: '5 · Peek Bleed',
-    shortDesc: 'Intentional next-card peek at the edge + soft directional fade',
-  },
-  {
-    id: 'framed_rail',
-    label: '6 · Framed Rail',
-    shortDesc: 'Subtle architectural card rail tray so the edge reads as a physical slot',
+    id: 'link_only',
+    label: '4 · Link Only',
+    shortDesc: 'Minimal single colored link containing the full cheeky hook + arrow',
   },
 ];
 
