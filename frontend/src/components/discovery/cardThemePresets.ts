@@ -105,6 +105,47 @@ export const BENTO_VECTOR_OPTIONS: BentoVectorOption[] = [
   { id: 'mix_alternating', label: '4 · Mix (Alt)', shortDesc: 'Star → Burst → Sunburst across cards' },
 ];
 
+export type CardLayoutRhythmId =
+  | 'baseline'
+  | 'ruler_truncate'
+  | 'structured_slots'
+  | 'pill_bar'
+  | 'full_prize_rows';
+
+export interface CardLayoutRhythmOption {
+  id: CardLayoutRhythmId;
+  label: string;
+  shortDesc: string;
+}
+
+export const CARD_LAYOUT_RHYTHM_OPTIONS: CardLayoutRhythmOption[] = [
+  {
+    id: 'baseline',
+    label: '0 · Current',
+    shortDesc: 'Current card text flow (for before/after comparison)',
+  },
+  {
+    id: 'ruler_truncate',
+    label: '1 · Ruler 1-Line',
+    shortDesc: 'Fixed 2-line title & summary + strict 1-line organizer & prize',
+  },
+  {
+    id: 'structured_slots',
+    label: '2 · Fixed 2-Line Slots',
+    shortDesc: 'Reserves 2 lines for organizer & prize so full text stays aligned',
+  },
+  {
+    id: 'pill_bar',
+    label: '3 · Surface Pill Bar',
+    shortDesc: 'Aligned 1-line meta + summary + crisp #F4F4F6 prize/location bar',
+  },
+  {
+    id: 'full_prize_rows',
+    label: '4 · Full-Width Prize',
+    shortDesc: 'Prize gets its own full 1-line row; location pairs cleanly with tags',
+  },
+];
+
 export interface CategoryPlayfulPalette {
   solid: string;
   bentoBg: string;

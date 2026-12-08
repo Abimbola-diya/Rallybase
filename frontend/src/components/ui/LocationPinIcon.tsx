@@ -1,13 +1,7 @@
-import React, { createContext, useContext } from 'react';
+import React from 'react';
 import { OpportunityType } from '../../types';
 
-export type LocationPinTone = OpportunityType | 'amber' | 'yellow' | 'black' | 'yellow_black';
-export type LocationPinOverrideMode =
-  | 'yellow'
-  | 'black'
-  | 'yellow_black'
-  | 'theme'
-  | 'vector_match';
+export type LocationPinTone = OpportunityType | 'amber';
 
 interface PinPalette {
   body: string;
@@ -15,22 +9,13 @@ interface PinPalette {
   shadow: string;
 }
 
+const BLACK_PIN_PALETTE: PinPalette = {
+  body: '#09090B',
+  highlight: '#3F3F46',
+  shadow: '#000000',
+};
+
 const PIN_PALETTES: Record<LocationPinTone, PinPalette> = {
-  yellow: {
-    body: '#FFC501',
-    highlight: '#FFE066',
-    shadow: '#A16207',
-  },
-  black: {
-    body: '#09090B',
-    highlight: '#3F3F46',
-    shadow: '#000000',
-  },
-  yellow_black: {
-    body: '#FFC501',
-    highlight: '#FFE066',
-    shadow: '#09090B',
-  },
   hackathon: {
     body: '#A31558',
     highlight: '#C2276E',
@@ -58,24 +43,14 @@ const PIN_PALETTES: Record<LocationPinTone, PinPalette> = {
   },
 };
 
-const LocationPinOverrideContext = createContext<LocationPinOverrideMode | null>(null);
-
-export const LocationPinPreviewProvider: React.FC<{
-  mode: LocationPinOverrideMode;
-  children: React.ReactNode;
-}> = ({ mode, children }) => (
-  <LocationPinOverrideContext.Provider value={mode}>
-    {children}
-  </LocationPinOverrideContext.Provider>
-);
-
 interface LocationPinIconProps extends React.SVGProps<SVGSVGElement> {
   tone?: LocationPinTone;
   vectorColor?: string;
 }
 
 /**
- * Hand-drawn organic map pin SVG themed to match each opportunity category palette.
+ * Hand-drawn organic map pin SVG that matches the card's corner vector color
+ * (switching to crisp black when the vector is white) or falls back to category tone.
  */
 export const LocationPinIcon: React.FC<LocationPinIconProps> = ({
   tone = 'grant',
@@ -83,24 +58,19 @@ export const LocationPinIcon: React.FC<LocationPinIconProps> = ({
   className = 'w-3.5 h-3.5 shrink-0',
   ...props
 }) => {
-  const overrideMode = useContext(LocationPinOverrideContext);
-
   let palette: PinPalette;
-  if (overrideMode === 'vector_match') {
-    const normalized = vectorColor?.trim().toUpperCase();
-    if (!normalized || normalized === '#FFFFFF' || normalized === '#FFF') {
-      palette = PIN_PALETTES.black;
-    } else {
-      palette = {
-        body: vectorColor!,
-        highlight: 'rgba(255, 255, 255, 0.42)',
-        shadow: 'rgba(9, 9, 11, 0.28)',
-      };
-    }
+  if (vectorColor) {
+    const normalized = vectorColor.trim().toUpperCase();
+    palette =
+      normalized === '#FFFFFF' || normalized === '#FFF'
+        ? BLACK_PIN_PALETTE
+        : {
+            body: vectorColor,
+            highlight: 'rgba(255, 255, 255, 0.42)',
+            shadow: 'rgba(9, 9, 11, 0.28)',
+          };
   } else {
-    const resolvedTone: LocationPinTone =
-      overrideMode && overrideMode !== 'theme' ? overrideMode : tone;
-    palette = PIN_PALETTES[resolvedTone] || PIN_PALETTES.grant;
+    palette = PIN_PALETTES[tone] || PIN_PALETTES.grant;
   }
 
   return (

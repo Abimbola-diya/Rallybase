@@ -10,26 +10,14 @@ import {
   OpportunityGroupTab,
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
+import {
+  CARD_LAYOUT_RHYTHM_OPTIONS,
+  CardLayoutRhythmId,
+} from '../components/discovery/cardThemePresets';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
-import {
-  LocationPinOverrideMode,
-  LocationPinPreviewProvider,
-} from '../components/ui/LocationPinIcon';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
-
-const PIN_TONE_OPTIONS: Array<{
-  id: LocationPinOverrideMode;
-  label: string;
-  swatch: string;
-}> = [
-  { id: 'yellow', label: '1 · Yellow', swatch: '#FFC501' },
-  { id: 'black', label: '2 · Black', swatch: '#09090B' },
-  { id: 'yellow_black', label: '3 · Yellow + Ink', swatch: '#FFC501' },
-  { id: 'theme', label: '4 · Card Theme', swatch: '#A31558' },
-  { id: 'vector_match', label: '5 · Vector Color (Black for White)', swatch: '#F9A8D4' },
-];
 
 interface SectionConfig {
   type: OpportunityType;
@@ -66,7 +54,7 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [pinToneMode, setPinToneMode] = useState<LocationPinOverrideMode>('yellow');
+  const [layoutRhythm, setLayoutRhythm] = useState<CardLayoutRhythmId>('ruler_truncate');
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -158,8 +146,7 @@ export const DiscoverPage: React.FC = () => {
     : baseSections;
 
   return (
-    <LocationPinPreviewProvider mode={pinToneMode}>
-      <div className="flex-1 flex flex-col w-full min-w-0">
+    <div className="flex-1 flex flex-col w-full min-w-0">
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-10 pb-8 sm:pb-10 space-y-8 sm:space-y-10 min-w-0">
         {/* Page Header & Controls (Shares 6-cursor initial viewport pool with Sidebar + Section 0) */}
         <div data-initial-swarm className="relative space-y-4">
@@ -348,6 +335,7 @@ export const DiscoverPage: React.FC = () => {
                       cardStyle="bento_ticket"
                       colorSyncMode="match_bento"
                       bentoVector="mix_alternating"
+                      layoutRhythm={layoutRhythm}
                     />
                   </CursorRevealSection>
                 );
@@ -359,56 +347,57 @@ export const DiscoverPage: React.FC = () => {
 
       <DiscoverClosingSection />
 
-      {/* Temporary location pin color tryout switcher */}
+      {/* Temporary card text layout alignment switcher */}
       <div
-        data-pin-tone-switcher
+        data-layout-rhythm-switcher
         role="region"
-        aria-label="Location pin color tryout"
-        className="fixed bottom-16 lg:bottom-5 right-3 sm:right-5 z-40 max-w-[calc(100vw-24px)] sm:max-w-[440px] rounded-2xl bg-[#09090B]/95 text-white p-3 shadow-xl border border-white/15 backdrop-blur-md space-y-2"
+        aria-label="Card text layout alignment picker"
+        className="fixed bottom-16 lg:bottom-5 right-3 sm:right-5 z-40 max-w-[calc(100vw-24px)] sm:max-w-[540px] rounded-2xl bg-[#09090B]/95 text-white p-3 shadow-xl border border-white/15 backdrop-blur-md space-y-2"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-white/65">
-            Location Pin Color Tryout
-          </span>
+          <div className="min-w-0">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
+              Card Text Layout Tryout
+            </span>
+            <span className="text-[11px] text-white/85 truncate block">
+              {CARD_LAYOUT_RHYTHM_OPTIONS.find((opt) => opt.id === layoutRhythm)?.shortDesc}
+            </span>
+          </div>
           <button
             type="button"
             onClick={() => {
-              const idx = PIN_TONE_OPTIONS.findIndex((o) => o.id === pinToneMode);
-              setPinToneMode(PIN_TONE_OPTIONS[(idx + 1) % PIN_TONE_OPTIONS.length].id);
+              const idx = CARD_LAYOUT_RHYTHM_OPTIONS.findIndex((opt) => opt.id === layoutRhythm);
+              const next =
+                CARD_LAYOUT_RHYTHM_OPTIONS[(idx + 1) % CARD_LAYOUT_RHYTHM_OPTIONS.length];
+              setLayoutRhythm(next.id);
             }}
             className="shrink-0 rounded-lg bg-[#FFC501] text-[#09090B] px-2.5 py-1 text-[11px] font-bold hover:brightness-95 active:scale-[0.97] transition"
           >
-            Next color →
+            Next layout →
           </button>
         </div>
 
         <div className="flex items-center gap-1.5 flex-wrap">
-          {PIN_TONE_OPTIONS.map((opt) => {
-            const active = pinToneMode === opt.id;
+          {CARD_LAYOUT_RHYTHM_OPTIONS.map((opt) => {
+            const active = layoutRhythm === opt.id;
             return (
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => setPinToneMode(opt.id)}
+                onClick={() => setLayoutRhythm(opt.id)}
                 aria-pressed={active}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
+                className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
                   active
                     ? 'bg-white text-[#09090B] font-semibold'
                     : 'bg-white/10 text-white/85 hover:bg-white/20'
                 }`}
               >
-                <span
-                  aria-hidden="true"
-                  style={{ backgroundColor: opt.swatch }}
-                  className="w-2.5 h-2.5 rounded-full border border-black/30"
-                />
-                <span>{opt.label}</span>
+                {opt.label}
               </button>
             );
           })}
         </div>
       </div>
-      </div>
-    </LocationPinPreviewProvider>
+    </div>
   );
 };

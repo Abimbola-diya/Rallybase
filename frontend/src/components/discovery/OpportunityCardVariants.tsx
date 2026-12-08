@@ -10,6 +10,7 @@ import { EyeIcon } from '../ui/eye';
 import { OpportunityImagePreviewModal } from './OpportunityImagePreviewModal';
 import {
   BentoVectorStyleId,
+  CardLayoutRhythmId,
   CategoryPlayfulPalette,
   CardStyleId,
 } from './cardThemePresets';
@@ -33,6 +34,7 @@ export interface SharedCardLayoutProps {
   cardIndex?: number;
   bentoVector?: BentoVectorStyleId;
   isEyeTurn?: boolean;
+  layoutRhythm?: CardLayoutRhythmId;
 }
 
 export const MiniRallyAsterisk: React.FC<{ className?: string; color?: string }> = ({
@@ -272,6 +274,7 @@ export const BentoTicketCardContent: React.FC<
   cardIndex = 0,
   bentoVector = 'mix_alternating',
   isEyeTurn,
+  layoutRhythm = 'baseline',
   inverted = false,
 }) => {
   const CategoryIcon = theme.icon;
@@ -307,7 +310,12 @@ export const BentoTicketCardContent: React.FC<
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <Link to={`/opportunities/${opportunity.slug}`} className="block flex-1 min-w-0 group/link">
+        <Link
+          to={`/opportunities/${opportunity.slug}`}
+          className={`flex-1 min-w-0 group/link ${
+            layoutRhythm !== 'baseline' ? 'min-h-[44px] flex items-center' : 'block'
+          }`}
+        >
           <h3 {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.58 })} className="text-[16px] font-bold text-white group-hover/link:text-white/85 transition-colors tracking-tight leading-snug line-clamp-2">
             {opportunity.title}
           </h3>
@@ -356,36 +364,170 @@ export const BentoTicketCardContent: React.FC<
     </div>
   );
 
+  const locationNode = (
+    <span className="inline-flex items-center gap-1 text-[11px] text-[#52525B] truncate max-w-[135px] shrink-0">
+      <LocationPinIcon
+        tone={opportunity.type}
+        vectorColor={cornerVectorColor}
+        className="w-3.5 h-3.5 shrink-0"
+      />
+      <span className="truncate">{locationText}</span>
+    </span>
+  );
+
+  const deadlineNode = (
+    <span className="inline-flex items-center gap-1 font-mono tabular-nums shrink-0">
+      <span
+        aria-hidden="true"
+        className={`w-2.5 h-2.5 rounded-full border-[1.75px] border-[#09090B] shrink-0 ${urgencyDot}`}
+      />
+      {deadlineLabel}
+    </span>
+  );
+
+  const tagsText = opportunity.tags.slice(0, 3).map((t) => `#${t}`).join(' · ');
+
   const whiteTicketBody = (
     <div className="p-5 flex-1 flex flex-col justify-between min-w-0 bg-white">
-      <div className="space-y-3.5">
-        <div className="flex items-center justify-between gap-2 text-[11px] text-[#52525B]">
-          <span className="font-medium capitalize">{opportunity.format} · {opportunity.organizerName}</span>
-          <span className="inline-flex items-center gap-1 font-mono tabular-nums shrink-0">
-            <span aria-hidden="true" className={`w-2.5 h-2.5 rounded-full border-[1.75px] border-[#09090B] shrink-0 ${urgencyDot}`} />
-            {deadlineLabel}
-          </span>
-        </div>
+      <div className="space-y-3.5 min-w-0">
+        {layoutRhythm === 'baseline' && (
+          <>
+            <div className="flex items-center justify-between gap-2 text-[11px] text-[#52525B]">
+              <span className="font-medium capitalize">
+                {opportunity.format} · {opportunity.organizerName}
+              </span>
+              {deadlineNode}
+            </div>
 
-        <p {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })} className="text-[13px] text-[#52525B] line-clamp-2 leading-relaxed">
-          {opportunity.summary}
-        </p>
+            <p
+              {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })}
+              className="text-[13px] text-[#52525B] line-clamp-2 leading-relaxed"
+            >
+              {opportunity.summary}
+            </p>
 
-        <div className="flex items-center justify-between gap-2 pt-1 text-xs">
-          <span className="font-mono font-bold text-[#09090B]">{opportunity.prizePool}</span>
-          <span className="inline-flex items-center gap-1 text-[11px] text-[#52525B] truncate max-w-[135px]">
-            <LocationPinIcon
-              tone={opportunity.type}
-              vectorColor={cornerVectorColor}
-              className="w-3.5 h-3.5 shrink-0"
-            />
-            <span className="truncate">{locationText}</span>
-          </span>
-        </div>
+            <div className="flex items-center justify-between gap-2 pt-1 text-xs">
+              <span className="font-mono font-bold text-[#09090B]">{opportunity.prizePool}</span>
+              {locationNode}
+            </div>
 
-        <div className="text-[11px] font-medium text-[#63636B] truncate">
-          {opportunity.tags.slice(0, 3).map((t) => `#${t}`).join(' · ')}
-        </div>
+            <div className="text-[11px] font-medium text-[#63636B] truncate">{tagsText}</div>
+          </>
+        )}
+
+        {layoutRhythm === 'ruler_truncate' && (
+          <>
+            <div className="flex items-center justify-between gap-2.5 text-[11px] text-[#52525B] min-w-0">
+              <span className="font-medium capitalize truncate min-w-0">
+                {opportunity.format} · {opportunity.organizerName}
+              </span>
+              {deadlineNode}
+            </div>
+
+            <p
+              {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })}
+              className="text-[13px] text-[#52525B] line-clamp-2 leading-relaxed min-h-[43px]"
+            >
+              {opportunity.summary}
+            </p>
+
+            <div className="flex items-center justify-between gap-2.5 pt-0.5 text-xs min-w-0">
+              <span className="font-mono font-bold text-[#09090B] truncate min-w-0">
+                {opportunity.prizePool}
+              </span>
+              {locationNode}
+            </div>
+
+            <div className="text-[11px] font-medium text-[#63636B] truncate min-h-[16px]">
+              {tagsText}
+            </div>
+          </>
+        )}
+
+        {layoutRhythm === 'structured_slots' && (
+          <>
+            <div className="flex items-start justify-between gap-2.5 text-[11px] text-[#52525B] min-h-[32px] min-w-0">
+              <span className="font-medium capitalize line-clamp-2 leading-snug min-w-0">
+                {opportunity.format} · {opportunity.organizerName}
+              </span>
+              <span className="pt-0.5 shrink-0">{deadlineNode}</span>
+            </div>
+
+            <p
+              {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })}
+              className="text-[13px] text-[#52525B] line-clamp-2 leading-relaxed min-h-[43px]"
+            >
+              {opportunity.summary}
+            </p>
+
+            <div className="flex items-start justify-between gap-2.5 pt-0.5 text-xs min-h-[34px] min-w-0">
+              <span className="font-mono font-bold text-[#09090B] line-clamp-2 leading-snug min-w-0">
+                {opportunity.prizePool}
+              </span>
+              <span className="pt-0.5 shrink-0">{locationNode}</span>
+            </div>
+
+            <div className="text-[11px] font-medium text-[#63636B] truncate min-h-[16px]">
+              {tagsText}
+            </div>
+          </>
+        )}
+
+        {layoutRhythm === 'pill_bar' && (
+          <>
+            <div className="flex items-center justify-between gap-2.5 text-[11px] text-[#52525B] min-w-0">
+              <span className="font-medium capitalize truncate min-w-0">
+                {opportunity.format} · {opportunity.organizerName}
+              </span>
+              {deadlineNode}
+            </div>
+
+            <p
+              {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })}
+              className="text-[13px] text-[#52525B] line-clamp-2 leading-relaxed min-h-[43px]"
+            >
+              {opportunity.summary}
+            </p>
+
+            <div className="px-3 py-2 rounded-xl bg-[#F4F4F6] flex items-center justify-between gap-2.5 text-xs min-w-0">
+              <span className="font-mono font-bold text-[#09090B] truncate min-w-0">
+                {opportunity.prizePool}
+              </span>
+              {locationNode}
+            </div>
+
+            <div className="text-[11px] font-medium text-[#63636B] truncate min-h-[16px]">
+              {tagsText}
+            </div>
+          </>
+        )}
+
+        {layoutRhythm === 'full_prize_rows' && (
+          <>
+            <div className="flex items-center justify-between gap-2.5 text-[11px] text-[#52525B] min-w-0">
+              <span className="font-medium capitalize truncate min-w-0">
+                {opportunity.format} · {opportunity.organizerName}
+              </span>
+              {deadlineNode}
+            </div>
+
+            <p
+              {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })}
+              className="text-[13px] text-[#52525B] line-clamp-2 leading-relaxed min-h-[43px]"
+            >
+              {opportunity.summary}
+            </p>
+
+            <div className="font-mono text-[13px] font-bold text-[#09090B] truncate pt-0.5">
+              {opportunity.prizePool}
+            </div>
+
+            <div className="flex items-center justify-between gap-2.5 text-[11px] text-[#63636B] min-w-0">
+              <span className="font-medium truncate min-w-0">{tagsText}</span>
+              {locationNode}
+            </div>
+          </>
+        )}
       </div>
 
       <CardFooterButtons

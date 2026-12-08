@@ -8,6 +8,7 @@ import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { toast } from 'sonner';
 import {
   BentoVectorStyleId,
+  CardLayoutRhythmId,
   CardStyleId,
   CATEGORY_PLAYFUL_PALETTE,
   HackathonColorSyncMode,
@@ -42,6 +43,8 @@ interface OpportunityCardProps {
   bentoVector?: BentoVectorStyleId;
   /** Whether it is this card's sequential turn to blink its corner eye. */
   isEyeTurn?: boolean;
+  /** Alignment rhythm preset for Bento Ticket card text rows. */
+  layoutRhythm?: CardLayoutRhythmId;
 }
 
 const VARIANT_RENDERERS: Partial<Record<CardStyleId, React.FC<SharedCardLayoutProps>>> = {
@@ -87,6 +90,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   cardIndex = 0,
   bentoVector = 'mix_alternating',
   isEyeTurn,
+  layoutRhythm = 'baseline',
 }) => {
   const swarmProps = <T extends Record<string, unknown>>(attrs: T): T | Record<string, never> =>
     disableSwarm ? {} : attrs;
@@ -154,6 +158,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
     cardIndex,
     bentoVector,
     isEyeTurn,
+    layoutRhythm,
   };
 
   const cardElement = (
