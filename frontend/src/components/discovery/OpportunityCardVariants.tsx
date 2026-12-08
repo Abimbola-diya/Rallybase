@@ -35,6 +35,7 @@ export interface SharedCardLayoutProps {
   bentoVector?: BentoVectorStyleId;
   thumbHoverStyle?: ThumbHoverStyleId;
   thumbModalStyle?: ThumbModalStyleId;
+  isEyeTurn?: boolean;
 }
 
 export const MiniRallyAsterisk: React.FC<{ className?: string; color?: string }> = ({
@@ -275,6 +276,7 @@ export const BentoTicketCardContent: React.FC<
   bentoVector = 'mix_alternating',
   thumbHoverStyle = 'corner_eye',
   thumbModalStyle = 'photo_lightbox',
+  isEyeTurn,
   inverted = false,
 }) => {
   const CategoryIcon = theme.icon;
@@ -353,15 +355,17 @@ export const BentoTicketCardContent: React.FC<
           {(thumbHoverStyle === 'corner_eye' || thumbHoverStyle === 'corner_eye_hover') && (
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute bottom-1 right-1 w-6 h-6 rounded-lg bg-[#09090B]/70 group-hover/thumb:bg-[#09090B]/90 text-white backdrop-blur-sm border border-white/25 shadow-sm flex items-center justify-center transition-[opacity,background-color] duration-150 ${
+              className={`pointer-events-none absolute bottom-1 right-1 w-6 h-6 rounded-full bg-black/30 group-hover/thumb:bg-black/45 backdrop-blur-[2px] border border-white/15 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] flex items-center justify-center transition-[opacity,transform,background-color] duration-150 group-hover/thumb:scale-105 ${
                 thumbHoverStyle === 'corner_eye_hover'
                   ? 'opacity-0 group-hover/thumb:opacity-100 group-focus-visible/thumb:opacity-100'
                   : 'opacity-95 group-hover/thumb:opacity-100'
               }`}
             >
               <EyeIcon
-                ref={eyeIconRef}
+                ref={thumbHoverStyle === 'corner_eye' ? undefined : eyeIconRef}
                 size={15}
+                autoLoop={thumbHoverStyle === 'corner_eye' && isEyeTurn === undefined}
+                blinkTurn={thumbHoverStyle === 'corner_eye' && Boolean(isEyeTurn)}
                 className="inline-flex items-center justify-center"
               />
             </span>
@@ -376,7 +380,7 @@ export const BentoTicketCardContent: React.FC<
             </span>
           )}
 
-          {thumbHoverStyle === 'shine_sweep' && (
+          {(thumbHoverStyle === 'shine_sweep' || thumbHoverStyle === 'corner_eye') && (
             <span
               aria-hidden="true"
               className="pointer-events-none absolute -inset-y-2 -left-10 w-7 rotate-12 bg-gradient-to-r from-transparent via-white/60 to-transparent -translate-x-6 group-hover/thumb:translate-x-[112px] group-focus-visible/thumb:translate-x-[112px] transition-transform duration-500 ease-out"

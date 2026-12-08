@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Opportunity } from '../../types';
+import { useSequentialEyeSlot } from '../../lib/use-icon-animation';
 import { OpportunityCard } from './OpportunityCard';
 import {
   BentoVectorStyleId,
@@ -95,6 +96,19 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
     setScrollState(measureTrackState(track, opportunities.length));
   }, [mode, opportunities.length]);
 
+  const slotCount =
+    mode === 'carousel'
+      ? Math.max(1, scrollState.visibleCount)
+      : Math.max(1, opportunities.length);
+  const activeEyeSlot = useSequentialEyeSlot(
+    slotCount,
+    thumbHoverStyle === 'corner_eye' && opportunities.length > 0
+  );
+  const activeEyeCardIdx =
+    mode === 'carousel'
+      ? Math.min(opportunities.length - 1, scrollState.activeIndex + activeEyeSlot)
+      : activeEyeSlot;
+
   useEffect(() => {
     if (mode !== 'carousel') return;
     const track = trackRef.current;
@@ -159,6 +173,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
               bentoVector={bentoVector}
               thumbHoverStyle={thumbHoverStyle}
               thumbModalStyle={thumbModalStyle}
+              isEyeTurn={cardIdx === activeEyeCardIdx}
             />
           );
         })}
@@ -212,6 +227,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
                 bentoVector={bentoVector}
                 thumbHoverStyle={thumbHoverStyle}
                 thumbModalStyle={thumbModalStyle}
+                isEyeTurn={cardIdx === activeEyeCardIdx}
               />
             </div>
           );

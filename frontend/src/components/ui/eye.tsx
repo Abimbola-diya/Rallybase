@@ -1,7 +1,7 @@
 import type { Variants } from 'framer-motion';
-import { motion, useAnimation } from 'framer-motion';
+import { motion, useAnimation, useReducedMotion } from 'framer-motion';
 import type { HTMLAttributes } from 'react';
-import { forwardRef, useId } from 'react';
+import { forwardRef, useEffect, useId } from 'react';
 import { useIconAnimation } from '../../lib/use-icon-animation';
 import { cn } from '../../lib/utils';
 
@@ -12,6 +12,9 @@ export interface EyeIconHandle {
 
 interface EyeIconProps extends HTMLAttributes<HTMLDivElement> {
   size?: number;
+  autoLoop?: boolean;
+  loopDelayMs?: number;
+  blinkTurn?: boolean;
 }
 
 const EYE_DURATION = 0.88;
@@ -138,8 +141,21 @@ const generatedGeometryVariants: Variants = {
 };
 
 const EyeIcon = forwardRef<EyeIconHandle, EyeIconProps>(
-  ({ onMouseEnter, onMouseLeave, className, size = 28, ...props }, ref) => {
+  (
+    {
+      onMouseEnter,
+      onMouseLeave,
+      className,
+      size = 28,
+      autoLoop = false,
+      loopDelayMs = 350,
+      blinkTurn = false,
+      ...props
+    },
+    ref
+  ) => {
     const controls = useAnimation();
+    const shouldReduceMotion = useReducedMotion();
     const pupilClipId = `eye-clip-${useId().replace(/:/g, '')}`;
     const { handleMouseEnter, handleMouseLeave } = useIconAnimation({
       controls,
@@ -148,6 +164,39 @@ const EyeIcon = forwardRef<EyeIconHandle, EyeIconProps>(
       onMouseLeave,
       ref,
     });
+
+    useEffect(() => {
+      if (!blinkTurn || autoLoop || shouldReduceMotion) return;
+
+      controls.set('normal');
+      void controls.start('animate');
+    }, [autoLoop, blinkTurn, controls, shouldReduceMotion]);
+
+    useEffect(() => {
+      if (!autoLoop || shouldReduceMotion) return;
+
+      let cancelled = false;
+      let timerId: number | undefined;
+
+      const runLoop = async () => {
+        while (!cancelled) {
+          controls.set('normal');
+          await controls.start('animate');
+          if (cancelled) break;
+          await new Promise<void>((resolve) => {
+            timerId = window.setTimeout(resolve, loopDelayMs);
+          });
+        }
+      };
+
+      void runLoop();
+
+      return () => {
+        cancelled = true;
+        if (timerId !== undefined) window.clearTimeout(timerId);
+        controls.stop();
+      };
+    }, [autoLoop, controls, loopDelayMs, shouldReduceMotion]);
 
     return (
       <div

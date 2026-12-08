@@ -1,4 +1,5 @@
 import React, { useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Layers } from 'lucide-react';
 import { CATEGORY_THEMES } from '../../utils/categoryTheme';
@@ -67,8 +68,6 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
   };
 
   if (variant === 'cards') {
-    const cardKeys: OpportunityGroupTab[] = GROUP_CARDS.map((c) => c.id);
-
     return (
       <div className="space-y-5 sm:space-y-6 pt-3 sm:pt-4 min-w-0">
         {/* Full-width elongated search bar */}
@@ -84,37 +83,24 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
           />
         </div>
 
-        {/* 2x2 Avatar-paired Category Bento Cards */}
-        <div
-          role="tablist"
-          aria-label="Opportunity groups"
+        {/* 2x2 Avatar-paired Category Bento Cards (navigate to dedicated category pages) */}
+        <nav
+          aria-label="Explore opportunity categories"
           className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"
         >
           {GROUP_CARDS.map((card, idx) => {
-            const isActive = activeGroup === card.id;
             const Icon = card.icon;
             const count = counts[card.id] ?? 0;
             const beat = 2.0 + idx * 0.14;
 
             return (
-              <button
+              <Link
                 key={card.id}
-                ref={(el) => {
-                  tabRefs.current[card.id] = el;
-                }}
-                type="button"
-                role="tab"
-                id={`${idPrefix}-tab-${card.id}`}
-                aria-selected={isActive}
-                aria-controls={`${idPrefix}-panel`}
-                tabIndex={isActive || (activeGroup === 'all' && idx === 0) ? 0 : -1}
-                onKeyDown={(e) => handleKeyDown(e, idx, cardKeys)}
-                onClick={() => onSelectGroup(isActive ? 'all' : card.id)}
+                to={`/discover/${card.id}`}
+                id={`${idPrefix}-card-${card.id}`}
                 data-swarm-box="card"
                 data-swarm-beat={beat}
-                className={`group relative overflow-hidden rounded-2xl border-[3px] border-black p-4 sm:p-5 flex items-stretch justify-between gap-3 text-start text-white transition-[transform,filter,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:brightness-[1.07] active:translate-y-0 active:scale-[0.985] min-w-0 min-h-[138px] ${card.backlayClass} ${
-                  !isActive && activeGroup !== 'all' ? 'opacity-85 hover:opacity-100' : ''
-                }`}
+                className={`group relative overflow-hidden rounded-2xl border-[3px] border-black p-4 sm:p-5 flex items-stretch justify-between gap-3 text-start text-white transition-[transform,filter] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:brightness-[1.07] active:translate-y-0 active:scale-[0.985] min-w-0 min-h-[138px] ${card.backlayClass}`}
               >
                 {/* Black horizontal & vertical grid layer behind content and avatar */}
                 <span
@@ -149,11 +135,6 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                           <Icon aria-hidden="true" className="w-7 h-7 stroke-[1.75]" />
                         </span>
                       </span>
-                      {isActive && (
-                        <span className="px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-white text-[#18181B]">
-                          Active
-                        </span>
-                      )}
                     </div>
 
                     <h3
@@ -179,7 +160,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                     className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-white"
                   >
                     <span className="transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5">
-                      {isActive ? 'Show all' : 'Explore'}
+                      Explore
                     </span>
                     <span className="relative inline-flex w-4 h-3.5 overflow-hidden items-center">
                       <ArrowRight
@@ -213,10 +194,10 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                     </div>
                   )}
                 </div>
-              </button>
+              </Link>
             );
           })}
-        </div>
+        </nav>
       </div>
     );
   }

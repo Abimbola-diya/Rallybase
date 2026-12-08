@@ -120,8 +120,8 @@ export interface ThumbHoverOption {
 }
 
 export const THUMB_HOVER_OPTIONS: ThumbHoverOption[] = [
-  { id: 'corner_eye', label: '1 · Animated Eye', shortDesc: 'Hugeicons animated Eye on every pic (darts & blinks on hover)' },
-  { id: 'corner_eye_hover', label: '2 · Eye on Hover', shortDesc: 'Hugeicons animated Eye appears & blinks when hovering the pic' },
+  { id: 'corner_eye', label: '1 · Animated Eye', shortDesc: 'Transparent Eye blinking in turn + diagonal shine sweep on hover' },
+  { id: 'corner_eye_hover', label: '2 · Eye on Hover', shortDesc: 'Transparent Hugeicons Eye appears & blinks when hovering the pic' },
   { id: 'sticker_lift', label: '3 · Sticker Lift', shortDesc: 'Lifts off the grid with crisp offset shadow + subtle zoom' },
   { id: 'rally_ring', label: '4 · Yellow Pop', shortDesc: 'Rally yellow border ring + lift + gentle zoom' },
   { id: 'view_pill', label: '5 · View Strip', shortDesc: 'Sleek translucent "View" strip rising along bottom edge' },

@@ -9,6 +9,7 @@ import {
   OpportunityGroupTab,
 } from '../utils/opportunityGroups';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
+import { useSequentialEyeSlot } from '../lib/use-icon-animation';
 import { OpportunityType } from '../types';
 
 const SECTION_TITLES: Record<string, { title: string; subtitle: string }> = {
@@ -70,6 +71,8 @@ export const SectionRailPage: React.FC = () => {
     }
     return new Date(a.applicationDeadline).getTime() - new Date(b.applicationDeadline).getTime();
   });
+
+  const activeEyeSlot = useSequentialEyeSlot(sortedItems.length, sortedItems.length > 0);
 
   return (
     <div className="space-y-8 sm:space-y-10 min-w-0">
@@ -134,6 +137,7 @@ export const SectionRailPage: React.FC = () => {
                 opportunity={opp}
                 isMatched={isMatched}
                 cardIndex={cardIdx}
+                isEyeTurn={cardIdx === activeEyeSlot}
               />
             );
           })}

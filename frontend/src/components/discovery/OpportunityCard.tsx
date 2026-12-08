@@ -46,6 +46,8 @@ interface OpportunityCardProps {
   thumbHoverStyle?: ThumbHoverStyleId;
   /** Thumbnail click pop-out modal style inside Bento Ticket cards. */
   thumbModalStyle?: ThumbModalStyleId;
+  /** Whether it is this card's sequential turn to blink its corner eye. */
+  isEyeTurn?: boolean;
 }
 
 const VARIANT_RENDERERS: Partial<Record<CardStyleId, React.FC<SharedCardLayoutProps>>> = {
@@ -92,6 +94,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   bentoVector = 'mix_alternating',
   thumbHoverStyle = 'corner_eye',
   thumbModalStyle = 'photo_lightbox',
+  isEyeTurn,
 }) => {
   const swarmProps = <T extends Record<string, unknown>>(attrs: T): T | Record<string, never> =>
     disableSwarm ? {} : attrs;
@@ -160,6 +163,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
     bentoVector,
     thumbHoverStyle,
     thumbModalStyle,
+    isEyeTurn,
   };
 
   const cardElement = (

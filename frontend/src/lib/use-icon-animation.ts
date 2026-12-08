@@ -1,6 +1,6 @@
 import { spring, useAnimation, useReducedMotion } from 'framer-motion';
 import type { ForwardedRef, MouseEventHandler } from 'react';
-import { useCallback, useImperativeHandle, useRef } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
 type AnimationControls = ReturnType<typeof useAnimation>;
 
@@ -105,4 +105,35 @@ export function useIconAnimation({
   );
 
   return { handleMouseEnter, handleMouseLeave };
+}
+
+/**
+ * Cycles sequentially through `0 .. count - 1` so only one card in a visible
+ * row/grid triggers its animated eye blink at a time, in order.
+ */
+export function useSequentialEyeSlot(
+  count: number,
+  enabled = true,
+  stepMs = 2400
+): number {
+  const shouldReduceMotion = useReducedMotion();
+  const [activeSlot, setActiveSlot] = useState(0);
+
+  useEffect(() => {
+    if (!enabled || shouldReduceMotion || count <= 0) {
+      setActiveSlot(0);
+      return;
+    }
+
+    setActiveSlot(0);
+    if (count === 1) return;
+
+    const timer = window.setInterval(() => {
+      setActiveSlot((prev) => (prev + 1) % count);
+    }, stepMs);
+
+    return () => window.clearInterval(timer);
+  }, [count, enabled, shouldReduceMotion, stepMs]);
+
+  return count > 0 ? activeSlot % count : 0;
 }
