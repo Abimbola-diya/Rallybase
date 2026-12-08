@@ -294,7 +294,7 @@ export const BentoTicketCardContent: React.FC<
         <BentoCornerVector
           variant={bentoVector}
           cardIndex={cardIndex}
-          color={playful.cornerVectorColor}
+          colors={playful.cornerVectorColors}
         />
       </div>
 

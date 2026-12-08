@@ -108,7 +108,7 @@ export const BENTO_VECTOR_OPTIONS: BentoVectorOption[] = [
 export interface CategoryPlayfulPalette {
   solid: string;
   bentoBg: string;
-  cornerVectorColor: string;
+  cornerVectorColors: [string, string, string];
   softWash: string;
   matteBg: string;
   inkText: string;
@@ -120,7 +120,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   hackathon: {
     solid: '#7C3AED',
     bentoBg: '#A31558',
-    cornerVectorColor: '#C4B9FE',
+    cornerVectorColors: ['#F9A8D4', '#C4B9FE', '#7DD3FC'],
     softWash: '#FAF6FF',
     matteBg: '#EFE6FF',
     inkText: '#3B0764',
@@ -130,7 +130,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   event: {
     solid: '#EA580C',
     bentoBg: '#CE4A12',
-    cornerVectorColor: '#FDE68A',
+    cornerVectorColors: ['#FDE68A', '#A7F3D0', '#FBCFE8'],
     softWash: '#FFF9F2',
     matteBg: '#FEF3C7',
     inkText: '#92400E',
@@ -140,7 +140,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   grant: {
     solid: '#059669',
     bentoBg: '#097456',
-    cornerVectorColor: '#F9A8D4',
+    cornerVectorColors: ['#F9A8D4', '#A7F3D0', '#FDE68A'],
     softWash: '#F2FCF7',
     matteBg: '#DCFCE7',
     inkText: '#065F46',
@@ -150,7 +150,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   venture_hub: {
     solid: '#4F46E5',
     bentoBg: '#463EB8',
-    cornerVectorColor: '#A7F3D0',
+    cornerVectorColors: ['#C4B9FE', '#A7F3D0', '#F9A8D4'],
     softWash: '#F5F6FF',
     matteBg: '#E0E7FF',
     inkText: '#3730A3',

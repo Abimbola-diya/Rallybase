@@ -4,7 +4,7 @@ import { BentoVectorStyleId } from '../discovery/cardThemePresets';
 interface BentoCornerVectorProps {
   variant?: BentoVectorStyleId;
   cardIndex?: number;
-  color?: string;
+  colors?: [string, string, string];
   className?: string;
 }
 
@@ -75,22 +75,23 @@ const ALTERNATING_SHAPES: Array<'claude_burst' | 'hand_star' | 'half_sunburst'> 
 export const BentoCornerVector: React.FC<BentoCornerVectorProps> = ({
   variant = 'mix_alternating',
   cardIndex = 0,
-  color = '#C4B9FE',
+  colors = ['#F9A8D4', '#C4B9FE', '#7DD3FC'],
   className = '',
 }) => {
   const resolvedVariant =
     variant === 'mix_alternating'
       ? ALTERNATING_SHAPES[cardIndex % ALTERNATING_SHAPES.length]
       : variant;
+  const resolvedColor = colors[cardIndex % colors.length];
 
   return (
     <div
       aria-hidden="true"
       className={`inline-flex items-center justify-end h-[48px] shrink-0 ${className}`}
     >
-      {resolvedVariant === 'claude_burst' && <ClaudeBurstSvg color={color} />}
-      {resolvedVariant === 'hand_star' && <HandStarSvg color={color} />}
-      {resolvedVariant === 'half_sunburst' && <HalfSunburstSvg color={color} />}
+      {resolvedVariant === 'claude_burst' && <ClaudeBurstSvg color={resolvedColor} />}
+      {resolvedVariant === 'hand_star' && <HandStarSvg color={resolvedColor} />}
+      {resolvedVariant === 'half_sunburst' && <HalfSunburstSvg color={resolvedColor} />}
     </div>
   );
 };
