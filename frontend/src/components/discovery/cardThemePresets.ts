@@ -100,9 +100,9 @@ export interface BentoVectorOption {
 
 export const BENTO_VECTOR_OPTIONS: BentoVectorOption[] = [
   { id: 'hand_star', label: '1 · Star', shortDesc: 'Irregular 5-point hand-cut star' },
-  { id: 'half_sunburst', label: '2 · Sunburst', shortDesc: 'Rising Chowdeck fan sunburst' },
-  { id: 'claude_burst', label: '3 · Burst', shortDesc: 'Organic multi-ray starburst' },
-  { id: 'mix_alternating', label: '4 · Mix (Alt)', shortDesc: 'Star → Sunburst → Burst across cards' },
+  { id: 'claude_burst', label: '2 · Burst', shortDesc: 'Organic multi-ray starburst' },
+  { id: 'half_sunburst', label: '3 · Sunburst', shortDesc: 'Rising Chowdeck fan sunburst' },
+  { id: 'mix_alternating', label: '4 · Mix (Alt)', shortDesc: 'Star → Burst → Sunburst across cards' },
 ];
 
 export interface CategoryPlayfulPalette {

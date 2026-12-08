@@ -64,8 +64,8 @@ const HalfSunburstSvg: React.FC<{ color: string; className?: string }> = ({
 
 const ALTERNATING_SHAPES: Array<'claude_burst' | 'hand_star' | 'half_sunburst'> = [
   'hand_star',
-  'half_sunburst',
   'claude_burst',
+  'half_sunburst',
 ];
 
 /**
