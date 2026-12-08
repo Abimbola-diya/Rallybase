@@ -1,10 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Bookmark, Check, MapPin, Sparkles } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, MapPin, Maximize2, Sparkles } from 'lucide-react';
 import { Opportunity } from '../../types';
 import { OpportunityCategoryTheme } from '../../utils/categoryTheme';
 import { EventBanner } from '../ui/EventBanner';
 import { BentoCornerVector } from '../ui/BentoCornerVector';
+import { OpportunityImagePreviewModal } from './OpportunityImagePreviewModal';
 import {
   BentoVectorStyleId,
   CategoryPlayfulPalette,
@@ -270,6 +271,7 @@ export const BentoTicketCardContent: React.FC<
   inverted = false,
 }) => {
   const CategoryIcon = theme.icon;
+  const [isImagePreviewOpen, setIsImagePreviewOpen] = React.useState(false);
 
   const coloredGridFlap = (
     <div
@@ -305,20 +307,37 @@ export const BentoTicketCardContent: React.FC<
           </h3>
         </Link>
 
-        <div
+        <button
+          type="button"
           data-cursor-banner
           {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
-          className="w-16 h-16 rounded-xl overflow-hidden border-2 border-white/85 shrink-0 shadow-sm"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsImagePreviewOpen(true);
+          }}
+          title="View full image & preview"
+          aria-label={`View full picture and details for ${opportunity.title}`}
+          className="group/thumb relative w-16 h-16 rounded-xl overflow-hidden border-2 border-white/85 hover:border-white shrink-0 shadow-sm cursor-pointer transition-[transform,border-color,box-shadow] duration-150 hover:shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC501] focus-visible:ring-offset-1"
         >
-          <EventBanner
-            title={opportunity.title}
-            type={opportunity.type}
-            bannerUrl={opportunity.bannerUrl}
-            bannerTheme={opportunity.bannerTheme}
-            variant="preview"
-            className="!h-full"
-          />
-        </div>
+          <div className="w-full h-full transition-transform duration-200 ease-out group-hover/thumb:scale-110 group-focus-visible/thumb:scale-110">
+            <EventBanner
+              title={opportunity.title}
+              type={opportunity.type}
+              bannerUrl={opportunity.bannerUrl}
+              bannerTheme={opportunity.bannerTheme}
+              variant="preview"
+              className="!h-full"
+            />
+          </div>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[#09090B]/45 opacity-0 group-hover/thumb:opacity-100 group-focus-visible/thumb:opacity-100 transition-opacity duration-150 flex items-center justify-center"
+          >
+            <span className="w-7 h-7 rounded-full bg-white/95 text-[#09090B] shadow-md flex items-center justify-center scale-75 group-hover/thumb:scale-100 group-focus-visible/thumb:scale-100 transition-transform duration-150">
+              <Maximize2 className="w-3.5 h-3.5 stroke-[2.25]" />
+            </span>
+          </span>
+        </button>
       </div>
     </div>
   );
@@ -361,15 +380,32 @@ export const BentoTicketCardContent: React.FC<
     </div>
   );
 
-  return inverted ? (
+  return (
     <>
-      {whiteTicketBody}
-      {coloredGridFlap}
-    </>
-  ) : (
-    <>
-      {coloredGridFlap}
-      {whiteTicketBody}
+      {inverted ? (
+        <>
+          {whiteTicketBody}
+          {coloredGridFlap}
+        </>
+      ) : (
+        <>
+          {coloredGridFlap}
+          {whiteTicketBody}
+        </>
+      )}
+
+      <OpportunityImagePreviewModal
+        isOpen={isImagePreviewOpen}
+        onClose={() => setIsImagePreviewOpen(false)}
+        opportunity={opportunity}
+        theme={theme}
+        isMatched={isMatched}
+        isSaved={isSaved}
+        onSaveToggle={onSaveToggle}
+        deadlineLabel={deadlineLabel}
+        urgencyDot={urgencyDot}
+        locationText={locationText}
+      />
     </>
   );
 };
