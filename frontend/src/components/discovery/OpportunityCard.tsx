@@ -7,12 +7,10 @@ import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { toast } from 'sonner';
 import {
-  BentoVectorColorPresetId,
   BentoVectorStyleId,
   CardStyleId,
   CATEGORY_PLAYFUL_PALETTE,
   HackathonColorSyncMode,
-  resolveBentoVectorColors,
   resolvePlanarColors,
 } from './cardThemePresets';
 import {
@@ -42,8 +40,6 @@ interface OpportunityCardProps {
   cardIndex?: number;
   /** Header corner vector artwork inside Bento Ticket cards. */
   bentoVector?: BentoVectorStyleId;
-  /** Header corner vector color tryout preset inside Bento Ticket cards. */
-  bentoColorPreset?: BentoVectorColorPresetId;
 }
 
 const VARIANT_RENDERERS: Partial<Record<CardStyleId, React.FC<SharedCardLayoutProps>>> = {
@@ -88,7 +84,6 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   colorSyncMode = 'match_bento',
   cardIndex = 0,
   bentoVector = 'mix_alternating',
-  bentoColorPreset = 'current',
 }) => {
   const swarmProps = <T extends Record<string, unknown>>(attrs: T): T | Record<string, never> =>
     disableSwarm ? {} : attrs;
@@ -103,7 +98,6 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   const playful = {
     ...basePlayful,
     bentoBg: resolvePlanarColors(opportunity.type, colorSyncMode).bentoColor,
-    cornerVectorColors: resolveBentoVectorColors(opportunity.type, bentoColorPreset),
   };
 
   const handleSaveToggle = (e: React.MouseEvent) => {

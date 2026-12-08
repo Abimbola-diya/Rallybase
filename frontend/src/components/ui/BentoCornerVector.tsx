@@ -75,7 +75,7 @@ const ALTERNATING_SHAPES: Array<'claude_burst' | 'hand_star' | 'half_sunburst'> 
 export const BentoCornerVector: React.FC<BentoCornerVectorProps> = ({
   variant = 'mix_alternating',
   cardIndex = 0,
-  colors = ['#F9A8D4', '#C4B9FE', '#7DD3FC'],
+  colors = ['#F9A8D4', '#FFFFFF', '#7DD3FC'],
   className = '',
 }) => {
   const resolvedVariant =

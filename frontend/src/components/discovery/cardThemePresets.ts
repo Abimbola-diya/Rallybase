@@ -105,119 +105,6 @@ export const BENTO_VECTOR_OPTIONS: BentoVectorOption[] = [
   { id: 'mix_alternating', label: '4 · Mix (Alt)', shortDesc: 'Star → Burst → Sunburst across cards' },
 ];
 
-export type BentoVectorColorPresetId =
-  | 'current'
-  | 'current_white_mid'
-  | 'white_center'
-  | 'pure_white'
-  | 'high_contrast_pop'
-  | 'lime_white_pop'
-  | 'frosted_ice';
-
-export interface BentoVectorColorOption {
-  id: BentoVectorColorPresetId;
-  label: string;
-  shortDesc: string;
-  perCategory: Partial<Record<OpportunityType, [string, string, string]>>;
-  fallback: [string, string, string];
-}
-
-export const BENTO_VECTOR_COLOR_OPTIONS: BentoVectorColorOption[] = [
-  {
-    id: 'current',
-    label: '1 · Current',
-    shortDesc: 'Maintained pastel trio (Pink · Lavender · Sky)',
-    perCategory: {},
-    fallback: ['#F9A8D4', '#C4B9FE', '#7DD3FC'],
-  },
-  {
-    id: 'current_white_mid',
-    label: '2 · Current + White',
-    shortDesc: 'Current trio with crisp white on the 2nd shape (Pink · White · Sky)',
-    perCategory: {
-      hackathon: ['#F9A8D4', '#FFFFFF', '#7DD3FC'],
-      event: ['#FDE68A', '#FFFFFF', '#FBCFE8'],
-      grant: ['#F9A8D4', '#FFFFFF', '#FDE68A'],
-      venture_hub: ['#C4B9FE', '#FFFFFF', '#F9A8D4'],
-    },
-    fallback: ['#F9A8D4', '#FFFFFF', '#7DD3FC'],
-  },
-  {
-    id: 'white_center',
-    label: '3 · White Center',
-    shortDesc: 'Crisp white middle card flanked by high-contrast accents',
-    perCategory: {
-      hackathon: ['#FFC501', '#FFFFFF', '#A7F3D0'],
-      event: ['#FEF08A', '#FFFFFF', '#E0F2FE'],
-      grant: ['#FDE047', '#FFFFFF', '#FBCFE8'],
-      venture_hub: ['#FFC501', '#FFFFFF', '#6EE7B7'],
-    },
-    fallback: ['#FFC501', '#FFFFFF', '#A7F3D0'],
-  },
-  {
-    id: 'pure_white',
-    label: '4 · Crisp White',
-    shortDesc: 'Pure #FFFFFF across all cards for maximum editorial contrast',
-    perCategory: {
-      hackathon: ['#FFFFFF', '#FFFFFF', '#FFFFFF'],
-      event: ['#FFFFFF', '#FFFFFF', '#FFFFFF'],
-      grant: ['#FFFFFF', '#FFFFFF', '#FFFFFF'],
-      venture_hub: ['#FFFFFF', '#FFFFFF', '#FFFFFF'],
-    },
-    fallback: ['#FFFFFF', '#FFFFFF', '#FFFFFF'],
-  },
-  {
-    id: 'high_contrast_pop',
-    label: '5 · Bright Pop',
-    shortDesc: 'White + Canary + Electric Cyan tuned against dark card flaps',
-    perCategory: {
-      hackathon: ['#FFFFFF', '#FDE047', '#67E8F9'],
-      event: ['#FFFFFF', '#FEF08A', '#A5F3FC'],
-      grant: ['#FFFFFF', '#FDE047', '#F9A8D4'],
-      venture_hub: ['#FFFFFF', '#FFC501', '#67E8F9'],
-    },
-    fallback: ['#FFFFFF', '#FDE047', '#67E8F9'],
-  },
-  {
-    id: 'lime_white_pop',
-    label: '6 · Lime & White',
-    shortDesc: 'Electric lime + crisp white + gold for punchy contrast on plum & purple',
-    perCategory: {
-      hackathon: ['#D9F99D', '#FFFFFF', '#FDE047'],
-      event: ['#FEF9C3', '#FFFFFF', '#D9F99D'],
-      grant: ['#D9F99D', '#FFFFFF', '#FDE68A'],
-      venture_hub: ['#BEF264', '#FFFFFF', '#A5F3FC'],
-    },
-    fallback: ['#D9F99D', '#FFFFFF', '#FDE047'],
-  },
-  {
-    id: 'frosted_ice',
-    label: '7 · Frosted White',
-    shortDesc: 'Soft near-white tints (Ice · White · Cream) with high readability',
-    perCategory: {
-      hackathon: ['#E0F2FE', '#FFFFFF', '#FCE7F3'],
-      event: ['#FEF9C3', '#FFFFFF', '#ECFDF5'],
-      grant: ['#DCFCE7', '#FFFFFF', '#FEF9C3'],
-      venture_hub: ['#E0E7FF', '#FFFFFF', '#D1FAE5'],
-    },
-    fallback: ['#E0F2FE', '#FFFFFF', '#FCE7F3'],
-  },
-];
-
-export function resolveBentoVectorColors(
-  type: OpportunityType,
-  presetId: BentoVectorColorPresetId = 'current'
-): [string, string, string] {
-  if (presetId === 'current') {
-    return (CATEGORY_PLAYFUL_PALETTE[type] || CATEGORY_PLAYFUL_PALETTE.hackathon).cornerVectorColors;
-  }
-  const preset = BENTO_VECTOR_COLOR_OPTIONS.find((opt) => opt.id === presetId);
-  if (!preset) {
-    return (CATEGORY_PLAYFUL_PALETTE[type] || CATEGORY_PLAYFUL_PALETTE.hackathon).cornerVectorColors;
-  }
-  return preset.perCategory[type] ?? preset.fallback;
-}
-
 export interface CategoryPlayfulPalette {
   solid: string;
   bentoBg: string;
@@ -233,7 +120,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   hackathon: {
     solid: '#7C3AED',
     bentoBg: '#A31558',
-    cornerVectorColors: ['#F9A8D4', '#C4B9FE', '#7DD3FC'],
+    cornerVectorColors: ['#F9A8D4', '#FFFFFF', '#7DD3FC'],
     softWash: '#FAF6FF',
     matteBg: '#EFE6FF',
     inkText: '#3B0764',
@@ -243,7 +130,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   event: {
     solid: '#EA580C',
     bentoBg: '#CE4A12',
-    cornerVectorColors: ['#FDE68A', '#A7F3D0', '#FBCFE8'],
+    cornerVectorColors: ['#FDE68A', '#FFFFFF', '#FBCFE8'],
     softWash: '#FFF9F2',
     matteBg: '#FEF3C7',
     inkText: '#92400E',
@@ -253,7 +140,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   grant: {
     solid: '#059669',
     bentoBg: '#097456',
-    cornerVectorColors: ['#F9A8D4', '#A7F3D0', '#FDE68A'],
+    cornerVectorColors: ['#F9A8D4', '#FFFFFF', '#FDE68A'],
     softWash: '#F2FCF7',
     matteBg: '#DCFCE7',
     inkText: '#065F46',
@@ -263,7 +150,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   venture_hub: {
     solid: '#4F46E5',
     bentoBg: '#463EB8',
-    cornerVectorColors: ['#C4B9FE', '#A7F3D0', '#F9A8D4'],
+    cornerVectorColors: ['#C4B9FE', '#FFFFFF', '#F9A8D4'],
     softWash: '#F5F6FF',
     matteBg: '#E0E7FF',
     inkText: '#3730A3',

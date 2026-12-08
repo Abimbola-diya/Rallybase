@@ -3,12 +3,7 @@ import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Opportunity } from '../../types';
 import { OpportunityCard } from './OpportunityCard';
-import {
-  BentoVectorColorPresetId,
-  BentoVectorStyleId,
-  CardStyleId,
-  HackathonColorSyncMode,
-} from './cardThemePresets';
+import { BentoVectorStyleId, CardStyleId, HackathonColorSyncMode } from './cardThemePresets';
 
 interface OpportunityCarouselProps {
   opportunities: Opportunity[];
@@ -19,7 +14,6 @@ interface OpportunityCarouselProps {
   cardStyle?: CardStyleId;
   colorSyncMode?: HackathonColorSyncMode;
   bentoVector?: BentoVectorStyleId;
-  bentoColorPreset?: BentoVectorColorPresetId;
 }
 
 interface ScrollState {
@@ -68,7 +62,6 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
   cardStyle = 'bento_ticket',
   colorSyncMode = 'match_bento',
   bentoVector = 'mix_alternating',
-  bentoColorPreset = 'current',
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const initialPerView =
@@ -154,7 +147,6 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
               colorSyncMode={colorSyncMode}
               cardIndex={cardIdx}
               bentoVector={bentoVector}
-              bentoColorPreset={bentoColorPreset}
             />
           );
         })}
@@ -206,7 +198,6 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
                 colorSyncMode={colorSyncMode}
                 cardIndex={cardIdx}
                 bentoVector={bentoVector}
-                bentoColorPreset={bentoColorPreset}
               />
             </div>
           );

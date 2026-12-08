@@ -10,13 +10,6 @@ import {
   OpportunityGroupTab,
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
-import {
-  BENTO_VECTOR_COLOR_OPTIONS,
-  BENTO_VECTOR_OPTIONS,
-  BentoVectorColorPresetId,
-  BentoVectorStyleId,
-  resolveBentoVectorColors,
-} from '../components/discovery/cardThemePresets';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
@@ -57,8 +50,6 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [bentoVector, setBentoVector] = useState<BentoVectorStyleId>('mix_alternating');
-  const [bentoColorPreset, setBentoColorPreset] = useState<BentoVectorColorPresetId>('current');
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -338,8 +329,7 @@ export const DiscoverPage: React.FC = () => {
                       mode={isCarouselMode ? 'carousel' : 'grid'}
                       cardStyle="bento_ticket"
                       colorSyncMode="match_bento"
-                      bentoVector={bentoVector}
-                      bentoColorPreset={bentoColorPreset}
+                      bentoVector="mix_alternating"
                     />
                   </CursorRevealSection>
                 );
@@ -350,116 +340,6 @@ export const DiscoverPage: React.FC = () => {
       </div>
 
       <DiscoverClosingSection />
-
-      {/* Temporary header vector alternate selector */}
-      <div
-        data-bento-vector-switcher
-        role="region"
-        aria-label="Alternate Bento header vectors"
-        className="fixed bottom-16 lg:bottom-5 right-3 sm:right-5 z-40 max-w-[calc(100vw-24px)] sm:max-w-[540px] rounded-2xl bg-[#09090B]/95 text-white p-3 shadow-xl border border-white/15 backdrop-blur-md space-y-2"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
-              Card Corner Shape Picker
-            </span>
-            <span className="text-[11px] text-white/85 truncate block">
-              {BENTO_VECTOR_OPTIONS.find((opt) => opt.id === bentoVector)?.shortDesc}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              const idx = BENTO_VECTOR_OPTIONS.findIndex((opt) => opt.id === bentoVector);
-              const next = BENTO_VECTOR_OPTIONS[(idx + 1) % BENTO_VECTOR_OPTIONS.length];
-              setBentoVector(next.id);
-            }}
-            className="shrink-0 rounded-lg bg-[#FFC501] text-[#09090B] px-2.5 py-1 text-[11px] font-bold hover:brightness-95 active:scale-[0.97] transition"
-          >
-            Next shape →
-          </button>
-        </div>
-
-        <div data-bento-vector-list className="flex items-center gap-1.5 flex-wrap">
-          {BENTO_VECTOR_OPTIONS.map((opt) => {
-            const active = bentoVector === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setBentoVector(opt.id)}
-                aria-pressed={active}
-                className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${active
-                  ? 'bg-white text-[#09090B] font-semibold'
-                  : 'bg-white/10 text-white/85 hover:bg-white/20'
-                  }`}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="border-t border-white/15 pt-2 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
-                Corner Color Contrast Tryout
-              </span>
-              <span className="text-[11px] text-white/85 truncate block">
-                {BENTO_VECTOR_COLOR_OPTIONS.find((opt) => opt.id === bentoColorPreset)?.shortDesc}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                const idx = BENTO_VECTOR_COLOR_OPTIONS.findIndex(
-                  (opt) => opt.id === bentoColorPreset
-                );
-                const next =
-                  BENTO_VECTOR_COLOR_OPTIONS[(idx + 1) % BENTO_VECTOR_COLOR_OPTIONS.length];
-                setBentoColorPreset(next.id);
-              }}
-              className="shrink-0 rounded-lg bg-[#FFC501] text-[#09090B] px-2.5 py-1 text-[11px] font-bold hover:brightness-95 active:scale-[0.97] transition"
-            >
-              Next colors →
-            </button>
-          </div>
-
-          <div data-bento-color-list className="flex items-center gap-1.5 flex-wrap">
-            {BENTO_VECTOR_COLOR_OPTIONS.map((opt) => {
-              const active = bentoColorPreset === opt.id;
-              const previewType: OpportunityType =
-                activeGroup === 'all' ? featuredPlanar : activeGroup;
-              const swatches = resolveBentoVectorColors(previewType, opt.id);
-
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setBentoColorPreset(opt.id)}
-                  aria-pressed={active}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${active
-                    ? 'bg-white text-[#09090B] font-semibold'
-                    : 'bg-white/10 text-white/85 hover:bg-white/20'
-                    }`}
-                >
-                  <span className="inline-flex items-center -space-x-1" aria-hidden="true">
-                    {swatches.map((hex, i) => (
-                      <span
-                        key={`${opt.id}-swatch-${i}`}
-                        style={{ backgroundColor: hex }}
-                        className="w-2.5 h-2.5 rounded-full border border-black/25"
-                      />
-                    ))}
-                  </span>
-                  <span>{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
     </div>
   );
 };
