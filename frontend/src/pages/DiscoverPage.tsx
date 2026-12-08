@@ -10,10 +10,6 @@ import {
   OpportunityGroupTab,
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
-import {
-  CARD_LAYOUT_RHYTHM_OPTIONS,
-  CardLayoutRhythmId,
-} from '../components/discovery/cardThemePresets';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
@@ -54,7 +50,6 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [layoutRhythm, setLayoutRhythm] = useState<CardLayoutRhythmId>('ruler_truncate');
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -335,7 +330,7 @@ export const DiscoverPage: React.FC = () => {
                       cardStyle="bento_ticket"
                       colorSyncMode="match_bento"
                       bentoVector="mix_alternating"
-                      layoutRhythm={layoutRhythm}
+                      layoutRhythm="full_prize_rows"
                     />
                   </CursorRevealSection>
                 );
@@ -346,58 +341,6 @@ export const DiscoverPage: React.FC = () => {
       </div>
 
       <DiscoverClosingSection />
-
-      {/* Temporary card text layout alignment switcher */}
-      <div
-        data-layout-rhythm-switcher
-        role="region"
-        aria-label="Card text layout alignment picker"
-        className="fixed bottom-16 lg:bottom-5 right-3 sm:right-5 z-40 max-w-[calc(100vw-24px)] sm:max-w-[540px] rounded-2xl bg-[#09090B]/95 text-white p-3 shadow-xl border border-white/15 backdrop-blur-md space-y-2"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
-              Card Text Layout Tryout
-            </span>
-            <span className="text-[11px] text-white/85 truncate block">
-              {CARD_LAYOUT_RHYTHM_OPTIONS.find((opt) => opt.id === layoutRhythm)?.shortDesc}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              const idx = CARD_LAYOUT_RHYTHM_OPTIONS.findIndex((opt) => opt.id === layoutRhythm);
-              const next =
-                CARD_LAYOUT_RHYTHM_OPTIONS[(idx + 1) % CARD_LAYOUT_RHYTHM_OPTIONS.length];
-              setLayoutRhythm(next.id);
-            }}
-            className="shrink-0 rounded-lg bg-[#FFC501] text-[#09090B] px-2.5 py-1 text-[11px] font-bold hover:brightness-95 active:scale-[0.97] transition"
-          >
-            Next layout →
-          </button>
-        </div>
-
-        <div className="flex items-center gap-1.5 flex-wrap">
-          {CARD_LAYOUT_RHYTHM_OPTIONS.map((opt) => {
-            const active = layoutRhythm === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setLayoutRhythm(opt.id)}
-                aria-pressed={active}
-                className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${
-                  active
-                    ? 'bg-white text-[#09090B] font-semibold'
-                    : 'bg-white/10 text-white/85 hover:bg-white/20'
-                }`}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
     </div>
   );
 };

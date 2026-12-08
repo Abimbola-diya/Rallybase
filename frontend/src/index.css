@@ -9,7 +9,7 @@
 /* PP Neue Montreal */
 @font-face {
   font-family: 'PP Neue Montreal';
-  font-weight: 400;
+  font-weight: 100 400;
   font-style: normal;
   font-display: swap;
   src: url('/fonts/ppneuemontreal-book.woff') format('woff');
@@ -25,7 +25,7 @@
 
 @font-face {
   font-family: 'PP Neue Montreal';
-  font-weight: 700;
+  font-weight: 600 900;
   font-style: normal;
   font-display: swap;
   src: url('/fonts/ppneuemontreal-bold.woff') format('woff');
@@ -59,6 +59,14 @@
 /* Satoshi */
 @font-face {
   font-family: 'Satoshi';
+  font-weight: 100 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/satoshi-medium.woff') format('woff');
+}
+
+@font-face {
+  font-family: 'Satoshi';
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -67,13 +75,21 @@
 
 @font-face {
   font-family: 'Satoshi';
-  font-weight: 700;
+  font-weight: 600 900;
   font-style: normal;
   font-display: swap;
   src: url('/fonts/satoshi-bold.woff') format('woff');
 }
 
 /* General Sans */
+@font-face {
+  font-family: 'General Sans';
+  font-weight: 100 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/generalsans-medium.woff') format('woff');
+}
+
 @font-face {
   font-family: 'General Sans';
   font-weight: 500;
@@ -84,13 +100,21 @@
 
 @font-face {
   font-family: 'General Sans';
-  font-weight: 600;
+  font-weight: 600 900;
   font-style: normal;
   font-display: swap;
   src: url('/fonts/generalsans-semibold.woff') format('woff');
 }
 
 /* Cabinet Grotesk */
+@font-face {
+  font-family: 'Cabinet Grotesk';
+  font-weight: 100 400;
+  font-style: normal;
+  font-display: swap;
+  src: url('/fonts/cabinetgrotesk-medium.woff') format('woff');
+}
+
 @font-face {
   font-family: 'Cabinet Grotesk';
   font-weight: 500;
@@ -101,7 +125,7 @@
 
 @font-face {
   font-family: 'Cabinet Grotesk';
-  font-weight: 700;
+  font-weight: 600 900;
   font-style: normal;
   font-display: swap;
   src: url('/fonts/cabinetgrotesk-bold.woff') format('woff');
@@ -133,10 +157,12 @@
     --color-com: #FF2E93;
     --color-ball: #FF6B1A;
     --font-brand: 'PP Neue Montreal', system-ui, sans-serif;
+    /* Active app font ("Satoshi" and "Instrument Sans" remain loaded in index.css/main.tsx for quick switching) */
+    --font-app: "Plus Jakarta Sans";
   }
 
   html {
-    font-family: "Instrument Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-family: var(--font-app, "Plus Jakarta Sans"), "Instrument Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -438,4 +464,10 @@
     filter: none !important;
     transform: none !important;
   }
+}
+
+/* Override utility classes directly so switching --font-app updates immediately without requiring a Tailwind rebuild */
+.font-sans,
+.font-mono {
+  font-family: var(--font-app, "Plus Jakarta Sans"), "Instrument Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }

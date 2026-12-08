@@ -274,7 +274,7 @@ export const BentoTicketCardContent: React.FC<
   cardIndex = 0,
   bentoVector = 'mix_alternating',
   isEyeTurn,
-  layoutRhythm = 'baseline',
+  layoutRhythm = 'full_prize_rows',
   inverted = false,
 }) => {
   const CategoryIcon = theme.icon;

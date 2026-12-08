@@ -146,6 +146,60 @@ export const CARD_LAYOUT_RHYTHM_OPTIONS: CardLayoutRhythmOption[] = [
   },
 ];
 
+export type AppFontId =
+  | 'instrument_sans'
+  | 'plus_jakarta'
+  | 'pp_neue_montreal'
+  | 'satoshi'
+  | 'general_sans'
+  | 'cabinet_grotesk';
+
+export interface AppFontOption {
+  id: AppFontId;
+  label: string;
+  shortDesc: string;
+  cssFamily: string;
+}
+
+export const APP_FONT_OPTIONS: AppFontOption[] = [
+  {
+    id: 'instrument_sans',
+    label: '1 · Current (Instrument)',
+    shortDesc: 'Instrument Sans — current Rally default',
+    cssFamily: '"Instrument Sans"',
+  },
+  {
+    id: 'plus_jakarta',
+    label: '2 · Chowdeck (Jakarta)',
+    shortDesc: 'Plus Jakarta Sans (Chowdeck’s exact Plus Jakarta Display typeface)',
+    cssFamily: '"Plus Jakarta Sans"',
+  },
+  {
+    id: 'pp_neue_montreal',
+    label: '3 · PP Neue Montreal',
+    shortDesc: 'PP Neue Montreal — crisp Swiss grotesk brand typeface',
+    cssFamily: '"PP Neue Montreal"',
+  },
+  {
+    id: 'satoshi',
+    label: '4 · Satoshi',
+    shortDesc: 'Satoshi — modern geometric grotesk (curated addition)',
+    cssFamily: '"Satoshi"',
+  },
+  {
+    id: 'general_sans',
+    label: '5 · General Sans',
+    shortDesc: 'General Sans — clean humanist grotesk (curated addition)',
+    cssFamily: '"General Sans"',
+  },
+  {
+    id: 'cabinet_grotesk',
+    label: '6 · Cabinet Grotesk',
+    shortDesc: 'Cabinet Grotesk — bold playful editorial grotesk (curated addition)',
+    cssFamily: '"Cabinet Grotesk"',
+  },
+];
+
 export interface CategoryPlayfulPalette {
   solid: string;
   bentoBg: string;

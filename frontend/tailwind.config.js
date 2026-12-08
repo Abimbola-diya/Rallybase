@@ -28,7 +28,9 @@ export default {
         },
       },
       fontFamily: {
+        // Active app font: Plus Jakarta Sans ("Instrument Sans" & "Satoshi" kept ready in index.css / main.tsx)
         sans: [
+          'var(--font-app, "Plus Jakarta Sans")',
           '"Instrument Sans"',
           '-apple-system',
           'BlinkMacSystemFont',
@@ -36,6 +38,7 @@ export default {
           'sans-serif',
         ],
         mono: [
+          'var(--font-app, "Plus Jakarta Sans")',
           '"Instrument Sans"',
           '-apple-system',
           'BlinkMacSystemFont',
