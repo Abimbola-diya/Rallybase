@@ -133,14 +133,14 @@ export const BENTO_VECTOR_COLOR_OPTIONS: BentoVectorColorOption[] = [
   {
     id: 'current_white_mid',
     label: '2 · Current + White',
-    shortDesc: 'Current trio with 2nd color on 1st shape and crisp white on 2nd (Lavender · White · Sky)',
+    shortDesc: 'Current trio with crisp white on the 2nd shape (Pink · White · Sky)',
     perCategory: {
-      hackathon: ['#C4B9FE', '#FFFFFF', '#7DD3FC'],
-      event: ['#A7F3D0', '#FFFFFF', '#FBCFE8'],
-      grant: ['#A7F3D0', '#FFFFFF', '#FDE68A'],
-      venture_hub: ['#A7F3D0', '#FFFFFF', '#F9A8D4'],
+      hackathon: ['#F9A8D4', '#FFFFFF', '#7DD3FC'],
+      event: ['#FDE68A', '#FFFFFF', '#FBCFE8'],
+      grant: ['#F9A8D4', '#FFFFFF', '#FDE68A'],
+      venture_hub: ['#C4B9FE', '#FFFFFF', '#F9A8D4'],
     },
-    fallback: ['#C4B9FE', '#FFFFFF', '#7DD3FC'],
+    fallback: ['#F9A8D4', '#FFFFFF', '#7DD3FC'],
   },
   {
     id: 'white_center',
