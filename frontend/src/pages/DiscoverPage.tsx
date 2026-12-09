@@ -10,20 +10,8 @@ import {
   OpportunityGroupTab,
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
-import {
-  CARD1_VECTOR_COLOR_OPTIONS,
-  CARD_ACCENT_BAR_COLOR_OPTIONS,
-  CARD_BORDER_STYLE_OPTIONS,
-  CARD_FOOTER_STYLE_OPTIONS,
-  CARD_HERO_STYLE_OPTIONS,
-  CardAccentBarColorMode,
-  CardBorderStyleId,
-  CardFooterStyleId,
-  CardHeroStyleId,
-} from '../components/discovery/cardThemePresets';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
-import { DraggableSwitcherPanel } from '../components/discovery/DraggableSwitcherPanel';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 
@@ -62,14 +50,6 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [heroStyle, setHeroStyle] = useState<CardHeroStyleId>('photo_bento_band');
-  const [borderStyle, setBorderStyle] = useState<CardBorderStyleId>('hairline_1px');
-  const [footerStyle, setFooterStyle] = useState<CardFooterStyleId>('match_solid');
-  const [card1VectorColor, setCard1VectorColor] = useState<string>(
-    CARD1_VECTOR_COLOR_OPTIONS[0].hex
-  );
-  const [accentBarColorMode, setAccentBarColorMode] =
-    useState<CardAccentBarColorMode>('category_theme');
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -154,7 +134,11 @@ export const DiscoverPage: React.FC = () => {
   );
 
   const baseSections =
-    activeGroup === 'all' ? SECTIONS : SECTIONS.filter((s) => s.type === activeGroup);
+    activeGroup === 'all'
+      ? trimmedQuery
+        ? SECTIONS
+        : SECTIONS.filter((s) => s.type === 'hackathon')
+      : SECTIONS.filter((s) => s.type === activeGroup);
 
   const visibleSections = trimmedQuery
     ? baseSections.filter((s) => (opportunitiesByType[s.type]?.length ?? 0) > 0)
@@ -351,15 +335,10 @@ export const DiscoverPage: React.FC = () => {
                       colorSyncMode="match_bento"
                       bentoVector="mix_alternating"
                       layoutRhythm="full_prize_rows"
-                      heroStyle={heroStyle}
-                      borderStyle={borderStyle}
-                      footerStyle={footerStyle}
-                      accentBarColorMode={accentBarColorMode}
-                      firstVectorColor={
-                        activeCategoryType === 'hackathon'
-                          ? card1VectorColor
-                          : undefined
-                      }
+                      heroStyle="rounded_inset"
+                      borderStyle="hairline_1px"
+                      footerStyle="match_solid"
+                      accentBarColorMode="category_theme"
                     />
                   </CursorRevealSection>
                 );
@@ -370,201 +349,6 @@ export const DiscoverPage: React.FC = () => {
       </div>
 
       <DiscoverClosingSection />
-
-      {/* Temporary draggable & collapsible visual controls */}
-      <DraggableSwitcherPanel title="Visual Controls">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
-                Card Top Photo &amp; Bento Tryout
-              </span>
-              <span className="text-[11px] text-white/85 truncate block">
-                {CARD_HERO_STYLE_OPTIONS.find((opt) => opt.id === heroStyle)?.shortDesc}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                const idx = CARD_HERO_STYLE_OPTIONS.findIndex((opt) => opt.id === heroStyle);
-                const next =
-                  CARD_HERO_STYLE_OPTIONS[(idx + 1) % CARD_HERO_STYLE_OPTIONS.length];
-                setHeroStyle(next.id);
-              }}
-              className="shrink-0 rounded-lg bg-[#FFC501] text-[#09090B] px-2.5 py-1 text-[11px] font-bold hover:brightness-95 active:scale-[0.97] transition"
-            >
-              Next layout →
-            </button>
-          </div>
-
-          <div data-hero-picker-list className="flex items-center gap-1.5 flex-wrap">
-            {CARD_HERO_STYLE_OPTIONS.map((opt) => {
-              const active = heroStyle === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setHeroStyle(opt.id)}
-                  aria-pressed={active}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${active
-                    ? 'bg-white text-[#09090B] font-semibold'
-                    : 'bg-white/10 text-white/85 hover:bg-white/20'
-                    }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="border-t border-white/15 pt-2 flex items-center justify-between gap-2 flex-wrap">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-white/60">
-            Card Boundary
-          </span>
-          <div data-border-picker-list className="flex items-center gap-1.5 flex-wrap">
-            {CARD_BORDER_STYLE_OPTIONS.map((opt) => {
-              const active = borderStyle === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setBorderStyle(opt.id)}
-                  aria-pressed={active}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${active
-                    ? 'bg-white text-[#09090B] font-semibold'
-                    : 'bg-white/10 text-white/85 hover:bg-white/20'
-                    }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="border-t border-white/15 pt-2 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
-                Footer Button Colors (Saved Cards)
-              </span>
-              <span className="text-[11px] text-white/85 truncate block">
-                {CARD_FOOTER_STYLE_OPTIONS.find((opt) => opt.id === footerStyle)?.shortDesc}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                const idx = CARD_FOOTER_STYLE_OPTIONS.findIndex((opt) => opt.id === footerStyle);
-                const next =
-                  CARD_FOOTER_STYLE_OPTIONS[(idx + 1) % CARD_FOOTER_STYLE_OPTIONS.length];
-                setFooterStyle(next.id);
-              }}
-              className="shrink-0 rounded-lg bg-[#FFC501] text-[#09090B] px-2.5 py-1 text-[11px] font-bold hover:brightness-95 active:scale-[0.97] transition"
-            >
-              Next buttons →
-            </button>
-          </div>
-
-          <div data-footer-picker-list className="flex items-center gap-1.5 flex-wrap">
-            {CARD_FOOTER_STYLE_OPTIONS.map((opt) => {
-              const active = footerStyle === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setFooterStyle(opt.id)}
-                  aria-pressed={active}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${active
-                    ? 'bg-white text-[#09090B] font-semibold'
-                    : 'bg-white/10 text-white/85 hover:bg-white/20'
-                    }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="border-t border-white/15 pt-2 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-white/60 block">
-                Card 1 Vector Color
-              </span>
-              <span className="text-[11px] text-white/85 truncate block">
-                {CARD1_VECTOR_COLOR_OPTIONS.find((opt) => opt.hex === card1VectorColor)?.label} ({card1VectorColor})
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                const idx = CARD1_VECTOR_COLOR_OPTIONS.findIndex(
-                  (opt) => opt.hex === card1VectorColor
-                );
-                const next =
-                  CARD1_VECTOR_COLOR_OPTIONS[(idx + 1) % CARD1_VECTOR_COLOR_OPTIONS.length];
-                setCard1VectorColor(next.hex);
-              }}
-              className="shrink-0 rounded-lg bg-[#FFC501] text-[#09090B] px-2.5 py-1 text-[11px] font-bold hover:brightness-95 active:scale-[0.97] transition"
-            >
-              Next color →
-            </button>
-          </div>
-
-          <div data-vector-color-picker className="flex items-center gap-1.5 flex-wrap">
-            {CARD1_VECTOR_COLOR_OPTIONS.map((opt) => {
-              const active = card1VectorColor === opt.hex;
-              return (
-                <button
-                  key={opt.hex}
-                  type="button"
-                  onClick={() => setCard1VectorColor(opt.hex)}
-                  aria-pressed={active}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${active
-                    ? 'bg-white text-[#09090B] font-semibold'
-                    : 'bg-white/10 text-white/85 hover:bg-white/20'
-                    }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    style={{ backgroundColor: opt.hex }}
-                    className="w-3 h-3 rounded-full border border-white/40 shrink-0"
-                  />
-                  <span>{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="border-t border-white/15 pt-2 flex items-center justify-between gap-2 flex-wrap">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-white/60">
-            Accent Line Color
-          </span>
-          <div data-accent-line-picker className="flex items-center gap-1.5 flex-wrap">
-            {CARD_ACCENT_BAR_COLOR_OPTIONS.map((opt) => {
-              const active = accentBarColorMode === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setAccentBarColorMode(opt.id)}
-                  aria-pressed={active}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-medium transition-colors ${active
-                    ? 'bg-white text-[#09090B] font-semibold'
-                    : 'bg-white/10 text-white/85 hover:bg-white/20'
-                    }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </DraggableSwitcherPanel>
     </div>
   );
 };

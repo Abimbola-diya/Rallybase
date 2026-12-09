@@ -171,9 +171,9 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
   colorSyncMode = 'match_bento',
   bentoVector = 'mix_alternating',
   layoutRhythm = 'full_prize_rows',
-  heroStyle = 'current',
-  borderStyle = 'thick_2px',
-  footerStyle = 'current',
+  heroStyle = 'rounded_inset',
+  borderStyle = 'hairline_1px',
+  footerStyle = 'match_solid',
   accentBarColorMode = 'category_theme',
   firstVectorColor,
 }) => {

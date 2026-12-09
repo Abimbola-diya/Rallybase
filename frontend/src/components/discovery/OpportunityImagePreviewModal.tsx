@@ -1,8 +1,9 @@
 import React, { useId } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Bookmark, Check, Sparkles } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, Eye, Sparkles } from 'lucide-react';
 import { Opportunity } from '../../types';
 import { OpportunityCategoryTheme } from '../../utils/categoryTheme';
+import { formatViewCount } from '../../utils/formatViews';
 import { AccessibleModal } from '../ui/AccessibleModal';
 import { EventBanner } from '../ui/EventBanner';
 import { LocationPinIcon } from '../ui/LocationPinIcon';
@@ -140,6 +141,10 @@ export const OpportunityImagePreviewModal: React.FC<OpportunityImagePreviewModal
         <div className="flex items-center justify-between gap-3 flex-wrap rounded-xl bg-[#F4F4F6] px-3.5 py-2.5 text-xs">
           <span className="font-mono font-bold text-[#09090B]">{opportunity.prizePool}</span>
           <div className="flex items-center gap-3 text-[#52525B] flex-wrap">
+            <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+              <Eye aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75]" />
+              <span>{formatViewCount(opportunity.viewCount)} views</span>
+            </span>
             <span className="inline-flex items-center gap-1">
               <LocationPinIcon tone={opportunity.type} vectorColor={vectorColor} className="w-4 h-4 shrink-0" />
               <span>{locationText}</span>

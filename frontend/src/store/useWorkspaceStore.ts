@@ -21,16 +21,23 @@ import { generateAdaptiveWorkspaceConfig } from '../utils/workspaceConfig';
 
 const mergeOpportunitiesList = (
   customOpportunities: Opportunity[] = [],
-  overrides: Record<string, { bannerUrl?: string; bannerTheme?: BannerThemeId }> = {}
+  overrides: Record<string, { bannerUrl?: string; bannerTheme?: BannerThemeId }> = {},
+  viewDeltas: Record<string, number> = {}
 ): Opportunity[] => {
   const combined = [...customOpportunities, ...MOCK_OPPORTUNITIES];
   return combined.map((opp) => {
     const override = overrides[opp.id];
-    if (!override) return opp;
+    const delta = viewDeltas[opp.id] ?? 0;
+    const mergedViewCount = (opp.viewCount ?? 0) + delta;
     return {
       ...opp,
-      bannerUrl: override.bannerUrl !== undefined ? override.bannerUrl : opp.bannerUrl,
-      bannerTheme: override.bannerTheme !== undefined ? override.bannerTheme : opp.bannerTheme,
+      viewCount: mergedViewCount,
+      ...(override
+        ? {
+            bannerUrl: override.bannerUrl !== undefined ? override.bannerUrl : opp.bannerUrl,
+            bannerTheme: override.bannerTheme !== undefined ? override.bannerTheme : opp.bannerTheme,
+          }
+        : {}),
     };
   });
 };
@@ -42,10 +49,12 @@ interface WorkspaceStore {
   vaultItems: VaultItem[];
   customOpportunities: Opportunity[];
   opportunityBannerOverrides: Record<string, { bannerUrl?: string; bannerTheme?: BannerThemeId }>;
+  opportunityViewDeltas: Record<string, number>;
   organizerSubmissions: OrganizerSubmission[];
   
   // Dual-Role & Organizer Actions
   setRole: (role: PlatformRole) => void;
+  recordOpportunityView: (opportunityId: string) => void;
   publishOpportunity: (
     opp: Omit<Opportunity, 'id' | 'slug' | 'judges' | 'sponsors' | 'pastWinners'> & {
       id?: string;
@@ -506,10 +515,20 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
       vaultItems: DEFAULT_VAULT_ITEMS,
       customOpportunities: [],
       opportunityBannerOverrides: {},
+      opportunityViewDeltas: {},
       organizerSubmissions: MOCK_ORGANIZER_SUBMISSIONS,
 
       setRole: (role: PlatformRole) => {
         set({ activeRole: role });
+      },
+
+      recordOpportunityView: (opportunityId: string) => {
+        set((state) => ({
+          opportunityViewDeltas: {
+            ...(state.opportunityViewDeltas ?? {}),
+            [opportunityId]: (state.opportunityViewDeltas?.[opportunityId] ?? 0) + 1,
+          },
+        }));
       },
 
       publishOpportunity: (oppInput) => {
@@ -525,6 +544,7 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
           slug: oppInput.slug || id,
           applicantCount: oppInput.applicantCount ?? 1,
           submissionCount: oppInput.submissionCount ?? 0,
+          viewCount: oppInput.viewCount ?? 1,
           judges: [
             {
               id: `judge-${uniqueSuffix}`,
@@ -1176,8 +1196,9 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
 export function useAllOpportunities(): Opportunity[] {
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const overrides = useWorkspaceStore((state) => state.opportunityBannerOverrides);
+  const viewDeltas = useWorkspaceStore((state) => state.opportunityViewDeltas);
   return useMemo(
-    () => mergeOpportunitiesList(customOpportunities, overrides),
-    [customOpportunities, overrides]
+    () => mergeOpportunitiesList(customOpportunities, overrides, viewDeltas),
+    [customOpportunities, overrides, viewDeltas]
   );
 }

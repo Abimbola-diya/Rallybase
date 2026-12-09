@@ -7,6 +7,7 @@ import { EventBanner } from '../ui/EventBanner';
 import { BentoCornerVector } from '../ui/BentoCornerVector';
 import { LocationPinIcon } from '../ui/LocationPinIcon';
 import { EyeIcon } from '../ui/eye';
+import { formatViewCount } from '../../utils/formatViews';
 import { OpportunityImagePreviewModal } from './OpportunityImagePreviewModal';
 import {
   BentoVectorStyleId,
@@ -28,6 +29,7 @@ export interface SharedCardLayoutProps {
   isMatched: boolean;
   isSaved: boolean;
   onSaveToggle: (e: React.MouseEvent) => void;
+  onRecordView?: () => void;
   deadlineLabel: string;
   urgencyDot: string;
   locationText: string;
@@ -126,7 +128,7 @@ const CardFooterButtons: React.FC<{
   swarmProps,
   compact = false,
   playful,
-  footerStyle = 'current',
+  footerStyle = 'match_solid',
 }) => {
   const accentBg = playful?.bentoBg ?? '#A31558';
   const tintBg = playful?.ctaTintBg ?? '#FCE7F3';
@@ -339,6 +341,7 @@ export const BentoTicketCardContent: React.FC<
   isMatched,
   isSaved,
   onSaveToggle,
+  onRecordView,
   deadlineLabel,
   urgencyDot,
   locationText,
@@ -350,9 +353,9 @@ export const BentoTicketCardContent: React.FC<
   bentoVector = 'mix_alternating',
   isEyeTurn,
   layoutRhythm = 'full_prize_rows',
-  heroStyle = 'current',
-  borderStyle = 'thick_2px',
-  footerStyle = 'current',
+  heroStyle = 'rounded_inset',
+  borderStyle = 'hairline_1px',
+  footerStyle = 'match_solid',
   accentBarColorMode = 'category_theme',
   showCategoryPill = false,
   inverted = false,
@@ -400,21 +403,39 @@ export const BentoTicketCardContent: React.FC<
     );
   };
 
-  const renderEyePill = (size: 'sm' | 'md' = 'md', positionClass = 'bottom-2.5 right-2.5') => (
-    <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute ${positionClass} ${
-        size === 'sm' ? 'w-6 h-6' : 'w-7 h-7'
-      } rounded-full bg-black/35 group-hover/thumb:bg-black/55 backdrop-blur-[3px] border border-white/20 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] flex items-center justify-center opacity-95 group-hover/thumb:opacity-100 group-hover/thumb:scale-105 transition-[opacity,transform,background-color] duration-150`}
-    >
-      <EyeIcon
-        size={size === 'sm' ? 15 : 16}
-        autoLoop={isEyeTurn === undefined}
-        blinkTurn={Boolean(isEyeTurn)}
-        className="inline-flex items-center justify-center"
-      />
-    </span>
-  );
+  const viewCount = opportunity.viewCount ?? 0;
+
+  const openImagePreview = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onRecordView?.();
+    setIsImagePreviewOpen(true);
+  };
+
+  const renderEyePill = (size: 'sm' | 'md' = 'md', positionClass = 'bottom-2.5 right-2.5') => {
+    const label = formatViewCount(viewCount, size === 'sm');
+    const exactLabel = formatViewCount(viewCount);
+    return (
+      <span
+        data-eye-view-badge
+        data-view-count={viewCount}
+        title={`${exactLabel} views on Rally`}
+        aria-label={`${exactLabel} views`}
+        className={`pointer-events-none absolute ${positionClass} ${
+          size === 'sm'
+            ? 'h-5 px-1.5 gap-1 text-[10px]'
+            : 'h-7 pl-2 pr-2.5 gap-1.5 text-[11px]'
+        } rounded-full bg-black/55 group-hover/thumb:bg-black/75 backdrop-blur-[4px] border border-white/25 text-white font-semibold tabular-nums tracking-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] inline-flex items-center justify-center opacity-95 group-hover/thumb:opacity-100 group-hover/thumb:scale-105 transition-[opacity,transform,background-color] duration-150`}
+      >
+        <EyeIcon
+          size={size === 'sm' ? 12 : 15}
+          autoLoop={isEyeTurn === undefined}
+          blinkTurn={Boolean(isEyeTurn)}
+          className="inline-flex items-center justify-center shrink-0"
+        />
+        <span>{label}</span>
+      </span>
+    );
+  };
 
   const renderTitleLink = (tone: 'light' | 'dark' = 'light', extraClass = '') => (
     <Link
@@ -461,11 +482,8 @@ export const BentoTicketCardContent: React.FC<
         type="button"
         data-cursor-banner
         {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
-        onClick={(e) => {
-          e.stopPropagation();
-          setIsImagePreviewOpen(true);
-        }}
-        aria-label={`View full picture and details for ${opportunity.title}`}
+        onClick={openImagePreview}
+        aria-label={`View full picture and details for ${opportunity.title} (${formatViewCount(viewCount)} views)`}
         className="group/thumb relative block w-full h-full overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC501] focus-visible:ring-inset"
       >
         <div
@@ -759,11 +777,8 @@ export const BentoTicketCardContent: React.FC<
             type="button"
             data-cursor-banner
             {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsImagePreviewOpen(true);
-            }}
-            aria-label={`View full picture and details for ${opportunity.title}`}
+            onClick={openImagePreview}
+            aria-label={`View full picture and details for ${opportunity.title} (${formatViewCount(viewCount)} views)`}
             className="group/thumb relative w-16 h-16 rounded-xl overflow-hidden border-2 border-white/85 hover:border-white shrink-0 shadow-sm hover:shadow-md cursor-pointer transition-[transform,border-color,box-shadow] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC501] focus-visible:ring-offset-1"
           >
             <div className="w-full h-full transition-transform duration-200 ease-out group-hover/thumb:scale-105 group-focus-visible/thumb:scale-105">

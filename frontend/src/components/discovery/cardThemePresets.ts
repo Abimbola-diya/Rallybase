@@ -358,7 +358,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   hackathon: {
     solid: '#7C3AED',
     bentoBg: '#A31558',
-    cornerVectorColors: ['#0F766E', '#7DD3FC', '#FFFFFF'],
+    cornerVectorColors: ['#D97706', '#7DD3FC', '#FFFFFF'],
     ctaTintBg: '#FCE7F3',
     ctaTintInk: '#A31558',
     softWash: '#FAF6FF',

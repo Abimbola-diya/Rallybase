@@ -114,9 +114,9 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   bentoVector = 'mix_alternating',
   isEyeTurn,
   layoutRhythm = 'full_prize_rows',
-  heroStyle = 'current',
-  borderStyle = 'thick_2px',
-  footerStyle = 'current',
+  heroStyle = 'rounded_inset',
+  borderStyle = 'hairline_1px',
+  footerStyle = 'match_solid',
   accentBarColorMode = 'category_theme',
   showCategoryPill = false,
   firstVectorColor,
@@ -127,6 +127,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   const isSaved = useWorkspaceStore((state) => state.isSaved(opportunity.id));
   const saveOpportunity = useWorkspaceStore((state) => state.saveOpportunity);
   const unsaveOpportunity = useWorkspaceStore((state) => state.unsaveOpportunity);
+  const recordOpportunityView = useWorkspaceStore((state) => state.recordOpportunityView);
 
   const deadline = getRelativeDeadline(opportunity.applicationDeadline);
   const theme = CATEGORY_THEMES[opportunity.type] || CATEGORY_THEMES.hackathon;
@@ -184,6 +185,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
     isMatched,
     isSaved,
     onSaveToggle: handleSaveToggle,
+    onRecordView: () => recordOpportunityView(opportunity.id),
     deadlineLabel: deadline.label,
     urgencyDot,
     locationText,

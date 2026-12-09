@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
   Clock,
+  Eye,
   ExternalLink,
   FileText,
   Layers,
@@ -17,6 +18,7 @@ import {
 import { RequirementType } from '../types';
 import { getRelativeDeadline, formatEventDate } from '../utils/dateUtils';
 import { CATEGORY_THEMES } from '../utils/categoryTheme';
+import { formatViewCount } from '../utils/formatViews';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 import { EventBanner } from '../components/ui/EventBanner';
 import { toast } from 'sonner';
@@ -32,6 +34,14 @@ export const OpportunityDetailPage: React.FC = () => {
   );
   const saveOpportunity = useWorkspaceStore((state) => state.saveOpportunity);
   const unsaveOpportunity = useWorkspaceStore((state) => state.unsaveOpportunity);
+  const recordOpportunityView = useWorkspaceStore((state) => state.recordOpportunityView);
+  const recordedIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!opportunity || recordedIdRef.current === opportunity.id) return;
+    recordedIdRef.current = opportunity.id;
+    recordOpportunityView(opportunity.id);
+  }, [opportunity, recordOpportunityView]);
 
   if (!opportunity) {
     return (
@@ -130,6 +140,11 @@ export const OpportunityDetailPage: React.FC = () => {
               <span className="inline-flex items-center gap-1.5 font-mono text-[#18181B] font-medium tabular-nums">
                 <Clock aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75] text-[#63636B]" />
                 <span>{deadline.label}</span>
+              </span>
+              <span aria-hidden="true" className="text-[#63636B]">·</span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[#52525B] font-medium tabular-nums">
+                <Eye aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75] text-[#63636B]" />
+                <span>{formatViewCount(opportunity.viewCount)} views</span>
               </span>
             </div>
 

@@ -23,6 +23,7 @@ Emerging markets face severe foreign exchange volatility, high cross-border tran
     organizerName: 'Paystack & Polygon Labs',
     applicantCount: 418,
     submissionCount: 64,
+    viewCount: 3420,
     // 36 hours from now for testing urgency alerts (< 48h)
     applicationDeadline: new Date(Date.now() + 36 * 60 * 60 * 1000).toISOString(),
     registrationOpens: '2026-11-01T09:00:00Z',
@@ -288,6 +289,7 @@ Most LLM applications are simple chatbots. This hackathon challenges builders to
     organizerName: 'Anthropic & Weights & Biases',
     applicantCount: 892,
     submissionCount: 147,
+    viewCount: 7180,
     // 6 days from now
     applicationDeadline: new Date(Date.now() + 6 * 24 * 60 * 60 * 1000).toISOString(),
     registrationOpens: '2026-10-15T00:00:00Z',
@@ -458,6 +460,7 @@ Join hundreds of builders creating ultra-fast, sub-cent blockchain applications 
     organizerName: 'Superteam East Africa',
     applicantCount: 312,
     submissionCount: 51,
+    viewCount: 2490,
     // 14 days from now
     applicationDeadline: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
     registrationOpens: '2026-10-01T00:00:00Z',
@@ -582,6 +585,7 @@ Developing accessible, low-bandwidth medical diagnostic tooling and patient reco
     organizerName: 'Gates Foundation Digital Health',
     applicantCount: 204,
     submissionCount: 38,
+    viewCount: 1640,
     // 22 days from now
     applicationDeadline: new Date(Date.now() + 22 * 24 * 60 * 60 * 1000).toISOString(),
     registrationOpens: '2026-11-10T00:00:00Z',
@@ -639,6 +643,7 @@ Join 4,000+ engineers, product managers, and founders in Accra. Pitch directly o
     organizerName: 'AfroTech Global Collective',
     applicantCount: 640,
     submissionCount: 82,
+    viewCount: 4860,
     // 4 days from now
     applicationDeadline: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000).toISOString(),
     registrationOpens: '2026-09-01T00:00:00Z',
@@ -699,6 +704,7 @@ Celebrate groundbreaking open-source software built by African engineers. Select
     organizerName: 'Open Source Community Lagos',
     applicantCount: 520,
     submissionCount: 41,
+    viewCount: 3910,
     // 18 days from now
     applicationDeadline: new Date(Date.now() + 18 * 24 * 60 * 60 * 1000).toISOString(),
     registrationOpens: '2026-11-01T00:00:00Z',
@@ -747,6 +753,7 @@ Supporting teams developing transparent, auditable energy tracking on public blo
     organizerName: 'Ethereum Foundation',
     applicantCount: 146,
     submissionCount: 29,
+    viewCount: 940,
     // 8 days from now
     applicationDeadline: new Date(Date.now() + 8 * 24 * 60 * 60 * 1000).toISOString(),
     registrationOpens: '2026-10-20T00:00:00Z',
@@ -802,6 +809,7 @@ Empowering global researchers and engineers to solve technical safety challenges
     organizerName: 'OpenAI Research Grants',
     applicantCount: 385,
     submissionCount: 73,
+    viewCount: 2780,
     // 28 days from now
     applicationDeadline: new Date(Date.now() + 28 * 24 * 60 * 60 * 1000).toISOString(),
     registrationOpens: '2026-11-01T00:00:00Z',
@@ -851,6 +859,7 @@ Techstars Lagos provides hands-on mentorship from world-class operators, $120,00
     organizerName: 'Techstars Global',
     applicantCount: 740,
     submissionCount: 118,
+    viewCount: 5620,
     // 11 days from now
     applicationDeadline: new Date(Date.now() + 11 * 24 * 60 * 60 * 1000).toISOString(),
     registrationOpens: '2026-10-01T00:00:00Z',
@@ -927,6 +936,7 @@ Co-building transformative agricultural technologies that decrease post-harvest 
     organizerName: 'Founders Factory Africa',
     applicantCount: 295,
     submissionCount: 44,
+    viewCount: 2150,
     // 30 days from now
     applicationDeadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
     registrationOpens: '2026-11-01T00:00:00Z',

@@ -111,6 +111,7 @@ export interface Opportunity {
   organizerName?: string;
   applicantCount?: number;
   submissionCount?: number;
+  viewCount?: number;
   applicationDeadline: string; // ISO 8601 UTC
   registrationOpens: string;
   eventStart?: string;
