@@ -138,8 +138,8 @@
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-    /* Surface & Ink tokens (Flat borderless & shadowless planar hierarchy) */
-    --bg-canvas: #F3F3F6;
+    /* Surface & Ink tokens (Two-panel floating white canvas over #F5F5F5 backing) */
+    --bg-canvas: #F5F5F5;
     --bg-card: #FFFFFF;
     --bg-subtle: #EFEFF2;
     --bg-hover: #E5E5EA;
@@ -437,10 +437,11 @@
   background: #C5A6FD;
 }
 
-/* Flat Planar Paper Surface Card (no borders, no shadows) */
+/* Crisp Surface Card on White Canvas */
 .surface-card {
   background-color: var(--bg-card);
-  transition: background-color 150ms ease;
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .no-scrollbar {

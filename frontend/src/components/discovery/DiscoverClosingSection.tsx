@@ -8,6 +8,10 @@ import { ArrowRight, ArrowUp } from 'lucide-react';
  */
 export const DiscoverClosingSection: React.FC = () => {
   const scrollToTop = () => {
+    const mainSurface = document.querySelector('[data-main-surface]');
+    if (mainSurface && mainSurface.scrollTop > 0) {
+      mainSurface.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

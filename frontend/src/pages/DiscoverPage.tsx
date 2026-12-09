@@ -14,6 +14,7 @@ import { CursorRevealSection } from '../components/discovery/CursorRevealSection
 import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
 import { FontComparePill } from '../components/discovery/FontComparePill';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
+import { pickDiscoverGreeting } from '../utils/discoverGreetings';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 
 interface SectionConfig {
@@ -51,6 +52,7 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
+  const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -150,35 +152,15 @@ export const DiscoverPage: React.FC = () => {
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-10 pb-8 sm:pb-10 space-y-8 sm:space-y-10 min-w-0">
         {/* Page Header & Controls (Shares 6-cursor initial viewport pool with Sidebar + Section 0) */}
         <div data-initial-swarm className="relative space-y-4">
-          <div className="space-y-2">
-            <h1 data-swarm-text data-swarm-beat="0.0" className="rally-h1 font-bold text-[#18181B] tracking-tight">
-              Go for everything worth going for.
+          <div className="pt-1 pb-0.5 text-center">
+            <h1
+              data-discover-greeting
+              data-swarm-text
+              data-swarm-beat="0.0"
+              className="rally-h1 font-bold text-[#18181B] tracking-tight"
+            >
+              {heroGreeting}
             </h1>
-            <p className="rally-sub text-[#52525B] max-w-[65ch] leading-relaxed">
-              <span className="inline-flex items-baseline whitespace-nowrap">
-                <span data-swarm-text data-swarm-beat="0.85" className="font-bold text-[#090319]">
-                  Rally
-                </span>
-                {/* Scaled Chowdeck-yellow (#FFC501) 5-arm tilted vector asterisk sitting beside top edge of Rally */}
-                <svg
-                  data-swarm-pop
-                  data-swarm-beat="1.05"
-                  viewBox="0 0 100 100"
-                  aria-hidden="true"
-                  className="w-[8.5px] h-[8.5px] self-start mt-[1px] ms-[1.5px] me-[3.5px] flex-shrink-0"
-                >
-                  <circle cx="50" cy="50" r="12" fill="#FFC501" />
-                  <line x1="50" y1="50" x2="92" y2="51.5" stroke="#FFC501" strokeWidth="20" strokeLinecap="butt" />
-                  <line x1="50" y1="50" x2="64.4" y2="10.5" stroke="#FFC501" strokeWidth="20" strokeLinecap="butt" />
-                  <line x1="50" y1="50" x2="16.9" y2="24.1" stroke="#FFC501" strokeWidth="20" strokeLinecap="butt" />
-                  <line x1="50" y1="50" x2="15.2" y2="73.5" stroke="#FFC501" strokeWidth="20" strokeLinecap="butt" />
-                  <line x1="50" y1="50" x2="61.6" y2="90.4" stroke="#FFC501" strokeWidth="20" strokeLinecap="butt" />
-                </svg>
-              </span>{' '}
-              <span data-swarm-text data-swarm-beat="1.1">
-                gives techies one place to bring it all together and see things through, without losing track along the way.
-              </span>
-            </p>
           </div>
 
           {/* Group Category Bento Cards */}

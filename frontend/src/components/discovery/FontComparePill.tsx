@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { GripHorizontal, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
+import { ShellVisualMode, useShellVisualStore } from '../../store/useShellVisualStore';
 
 export type CompareFontId = 'plus_jakarta' | 'geist' | 'instrument_sans';
 export type MainFontScaleId = 'small' | 'medium' | 'original';
@@ -34,6 +35,11 @@ const SCALE_OPTIONS: Array<{ id: MainFontScaleId; label: string }> = [
   { id: 'original', label: 'Original Size' },
 ];
 
+const SHELL_OPTIONS: Array<{ id: ShellVisualMode; label: string }> = [
+  { id: 'dual_white', label: 'White Panels (New)' },
+  { id: 'classic_grey', label: 'Classic Grey (Before)' },
+];
+
 const VIEWPORT_PADDING = 8;
 
 function clampPosition(x: number, y: number, width: number, height: number) {
@@ -52,6 +58,8 @@ function clampPosition(x: number, y: number, width: number, height: number) {
 export const FontComparePill: React.FC = () => {
   const [fontId, setFontId] = useState<CompareFontId>('plus_jakarta');
   const [scaleId, setScaleId] = useState<MainFontScaleId>('small');
+  const shellMode = useShellVisualStore((state) => state.mode);
+  const setShellMode = useShellVisualStore((state) => state.setMode);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
@@ -283,6 +291,31 @@ export const FontComparePill: React.FC = () => {
                     key={opt.id}
                     type="button"
                     onClick={() => applyScale(opt.id)}
+                    aria-pressed={active}
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors ${active
+                      ? 'bg-white text-[#09090B] font-semibold'
+                      : 'bg-white/10 text-white/85 hover:bg-white/20'
+                      }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="border-t border-white/15 pt-2 flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-white/60">
+              Sidebar &amp; Canvas
+            </span>
+            <div data-shell-picker className="flex items-center gap-1.5 flex-wrap">
+              {SHELL_OPTIONS.map((opt) => {
+                const active = shellMode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setShellMode(opt.id)}
                     aria-pressed={active}
                     className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors ${active
                       ? 'bg-white text-[#09090B] font-semibold'

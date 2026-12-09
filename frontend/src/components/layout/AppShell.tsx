@@ -18,6 +18,7 @@ import { CalendarSyncModal } from '../calendar/CalendarSyncModal';
 import { ReusableVaultModal } from '../vault/ReusableVaultModal';
 import { CreateOpportunityModal } from '../organizer/CreateOpportunityModal';
 import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
+import { useShellVisualStore } from '../../store/useShellVisualStore';
 import { PlatformRole } from '../../types';
 import { BrandBadgeMark } from '../intro/BrandBallLogo';
 import { ChromeSwarmContainer } from '../swarm/SwarmReveal';
@@ -33,6 +34,8 @@ export const AppShell: React.FC = () => {
   const activeRole = useWorkspaceStore((state) => state.activeRole);
   const setRole = useWorkspaceStore((state) => state.setRole);
   const organizerSubmissions = useWorkspaceStore((state) => state.organizerSubmissions);
+  const shellMode = useShellVisualStore((state) => state.mode);
+  const isClassicShell = shellMode === 'classic_grey';
 
   const pendingSubmissionsCount = organizerSubmissions.filter(
     (s) => s.status === 'pending'
@@ -158,7 +161,11 @@ export const AppShell: React.FC = () => {
       <ChromeSwarmContainer
         scopeSelector="[data-initial-swarm]"
         ready={location.pathname !== '/'}
-        className="min-h-[100dvh] bg-[#F3F3F6] text-[#18181B] flex flex-col md:flex-row antialiased"
+        className={
+          isClassicShell
+            ? 'min-h-[100dvh] bg-[#F3F3F6] text-[#18181B] flex flex-col md:flex-row antialiased'
+            : 'min-h-[100dvh] md:h-[100dvh] md:overflow-hidden bg-white md:bg-[#F5F5F5] text-[#18181B] flex flex-col md:flex-row md:p-2 md:gap-2 antialiased'
+        }
       >
         {/* Desktop & Tablet Sidebar (>= 768px) */}
         <Sidebar
@@ -168,7 +175,15 @@ export const AppShell: React.FC = () => {
         />
 
         {/* Main Content Area */}
-        <div className="flex-1 flex flex-col min-w-0 min-h-[100dvh] bg-[#F3F3F6]">
+        <div
+          data-main-surface
+          data-shell-mode={shellMode}
+          className={
+            isClassicShell
+              ? 'flex-1 flex flex-col min-w-0 min-h-[100dvh] bg-[#F3F3F6]'
+              : 'flex-1 flex flex-col min-w-0 min-h-[100dvh] md:min-h-0 md:h-full bg-white md:rounded-2xl md:overflow-y-auto md:overflow-x-hidden'
+          }
+        >
           {/* Mobile Top Header (< 768px) - Reflows safely down to 320px and clears safe-area notch */}
           <header
             data-initial-swarm
