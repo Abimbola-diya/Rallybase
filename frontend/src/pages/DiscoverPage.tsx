@@ -11,7 +11,6 @@ import {
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
-import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
 import { FontComparePill } from '../components/discovery/FontComparePill';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
 import { pickDiscoverGreeting } from '../utils/discoverGreetings';
@@ -149,7 +148,7 @@ export const DiscoverPage: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col w-full min-w-0">
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-10 pb-8 sm:pb-10 space-y-8 sm:space-y-10 min-w-0">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-10 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12 space-y-8 sm:space-y-10 min-w-0">
         {/* Page Header & Controls (Shares 6-cursor initial viewport pool with Sidebar + Section 0) */}
         <div data-initial-swarm className="relative space-y-4">
           <div className="pt-1 pb-0.5 text-center">
@@ -331,7 +330,6 @@ export const DiscoverPage: React.FC = () => {
         </div>
       </div>
 
-      <DiscoverClosingSection />
       <FontComparePill />
     </div>
   );

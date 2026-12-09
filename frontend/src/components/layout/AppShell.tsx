@@ -187,7 +187,9 @@ export const AppShell: React.FC = () => {
           {/* Mobile Top Header (< 768px) - Reflows safely down to 320px and clears safe-area notch */}
           <header
             data-initial-swarm
-            className="md:hidden flex items-center justify-between gap-1.5 min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top)] ps-[max(0.625rem,env(safe-area-inset-left))] pe-[max(0.625rem,env(safe-area-inset-right))] bg-white/95 backdrop-blur-xl sticky top-0 z-30"
+            className={`md:hidden flex items-center justify-between gap-1.5 min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top)] ps-[max(0.625rem,env(safe-area-inset-left))] pe-[max(0.625rem,env(safe-area-inset-right))] backdrop-blur-xl sticky top-0 z-30 ${
+              isClassicShell ? 'bg-[#F3F3F6]/95' : 'bg-white/95'
+            }`}
           >
             <NavLink
               to={activeRole === 'organizer' ? '/organizer' : '/discover'}

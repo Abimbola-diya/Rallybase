@@ -1,6 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { GripHorizontal, Maximize2, Minimize2, RotateCcw } from 'lucide-react';
-import { ShellVisualMode, useShellVisualStore } from '../../store/useShellVisualStore';
+import {
+  SearchBorderMode,
+  SearchEdgeMode,
+  SearchLengthMode,
+  ShellVisualMode,
+  useShellVisualStore,
+} from '../../store/useShellVisualStore';
 
 export type CompareFontId = 'plus_jakarta' | 'geist' | 'instrument_sans';
 export type MainFontScaleId = 'small' | 'medium' | 'original';
@@ -35,9 +41,58 @@ const SCALE_OPTIONS: Array<{ id: MainFontScaleId; label: string }> = [
   { id: 'original', label: 'Original Size' },
 ];
 
-const SHELL_OPTIONS: Array<{ id: ShellVisualMode; label: string }> = [
-  { id: 'dual_white', label: 'White Panels (New)' },
-  { id: 'classic_grey', label: 'Classic Grey (Before)' },
+interface ShellOption {
+  id: ShellVisualMode;
+  label: string;
+  sidebarSwatch: string;
+  mainSwatch: string;
+  backingSwatch: string;
+  activeClass: string;
+}
+
+const SHELL_OPTIONS: ShellOption[] = [
+  {
+    id: 'dual_white',
+    label: 'White Panels (New)',
+    sidebarSwatch: '#FFFFFF',
+    mainSwatch: '#FFFFFF',
+    backingSwatch: '#F5F5F5',
+    activeClass: 'bg-white text-[#09090B] font-semibold',
+  },
+  {
+    id: 'classic_grey',
+    label: 'Classic Grey (Before)',
+    sidebarSwatch: '#EAEAEF',
+    mainSwatch: '#F3F3F6',
+    backingSwatch: '#D4D4DC',
+    activeClass: 'bg-[#EAEAEF] text-[#18181B] font-semibold',
+  },
+];
+
+const SEARCH_EDGE_OPTIONS: Array<{
+  id: SearchEdgeMode;
+  label: string;
+  previewRadiusClass: string;
+}> = [
+  { id: 'square', label: 'Square Edge', previewRadiusClass: 'rounded-none' },
+  { id: 'rounded', label: 'Round (12px)', previewRadiusClass: 'rounded-[3px]' },
+  { id: 'pill', label: 'Full Pill', previewRadiusClass: 'rounded-full' },
+];
+
+const SEARCH_LENGTH_OPTIONS: Array<{
+  id: SearchLengthMode;
+  label: string;
+}> = [
+  { id: 'compact', label: 'Reduced Length' },
+  { id: 'full', label: 'Full Length' },
+];
+
+const SEARCH_BORDER_OPTIONS: Array<{
+  id: SearchBorderMode;
+  label: string;
+}> = [
+  { id: 'light', label: 'Light (Faint)' },
+  { id: 'black', label: 'Full Black' },
 ];
 
 const VIEWPORT_PADDING = 8;
@@ -60,6 +115,12 @@ export const FontComparePill: React.FC = () => {
   const [scaleId, setScaleId] = useState<MainFontScaleId>('small');
   const shellMode = useShellVisualStore((state) => state.mode);
   const setShellMode = useShellVisualStore((state) => state.setMode);
+  const searchEdge = useShellVisualStore((state) => state.searchEdge);
+  const setSearchEdge = useShellVisualStore((state) => state.setSearchEdge);
+  const searchLength = useShellVisualStore((state) => state.searchLength);
+  const setSearchLength = useShellVisualStore((state) => state.setSearchLength);
+  const searchBorder = useShellVisualStore((state) => state.searchBorder);
+  const setSearchBorder = useShellVisualStore((state) => state.setSearchBorder);
   const [isMinimized, setIsMinimized] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
@@ -96,12 +157,17 @@ export const FontComparePill: React.FC = () => {
     } else {
       document.documentElement.setAttribute('data-main-scale', scaleId);
     }
-  }, [fontId, scaleId]);
+    const isClassic = shellMode === 'classic_grey';
+    document.documentElement.setAttribute('data-shell-mode', shellMode);
+    document.documentElement.style.setProperty('--bg-canvas', isClassic ? '#F3F3F6' : '#F5F5F5');
+  }, [fontId, scaleId, shellMode]);
 
   useEffect(() => {
     return () => {
       document.documentElement.style.removeProperty('--font-app');
       document.documentElement.removeAttribute('data-main-scale');
+      document.documentElement.removeAttribute('data-shell-mode');
+      document.documentElement.style.removeProperty('--bg-canvas');
     };
   }, []);
 
@@ -317,12 +383,127 @@ export const FontComparePill: React.FC = () => {
                     type="button"
                     onClick={() => setShellMode(opt.id)}
                     aria-pressed={active}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors ${active
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors ${active
+                      ? opt.activeClass
+                      : 'bg-white/10 text-white/85 hover:bg-white/20'
+                      }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex items-center gap-0.5 rounded-[3px] p-[1.5px] border border-black/15"
+                      style={{ backgroundColor: opt.backingSwatch }}
+                    >
+                      <span
+                        className="w-1.5 h-2.5 rounded-[1.5px]"
+                        style={{ backgroundColor: opt.sidebarSwatch }}
+                      />
+                      <span
+                        className="w-2.5 h-2.5 rounded-[1.5px]"
+                        style={{ backgroundColor: opt.mainSwatch }}
+                      />
+                    </span>
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="border-t border-white/15 pt-2 flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-white/60">
+              Search Edge
+            </span>
+            <div data-search-edge-picker className="flex items-center gap-1.5 flex-wrap">
+              {SEARCH_EDGE_OPTIONS.map((opt) => {
+                const active = searchEdge === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSearchEdge(opt.id)}
+                    aria-pressed={active}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors ${active
                       ? 'bg-white text-[#09090B] font-semibold'
                       : 'bg-white/10 text-white/85 hover:bg-white/20'
                       }`}
                   >
-                    {opt.label}
+                    <span
+                      aria-hidden="true"
+                      className={`w-4 h-2.5 border-[1.5px] ${opt.previewRadiusClass} ${
+                        active ? 'border-[#09090B] bg-black/5' : 'border-white/80 bg-white/10'
+                      }`}
+                    />
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="border-t border-white/15 pt-2 flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-white/60">
+              Search Length
+            </span>
+            <div data-search-length-picker className="flex items-center gap-1.5 flex-wrap">
+              {SEARCH_LENGTH_OPTIONS.map((opt) => {
+                const active = searchLength === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSearchLength(opt.id)}
+                    aria-pressed={active}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors ${active
+                      ? 'bg-white text-[#09090B] font-semibold'
+                      : 'bg-white/10 text-white/85 hover:bg-white/20'
+                      }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`w-5 h-2.5 rounded-[2px] flex items-center justify-center px-[2px] ${
+                        active ? 'bg-black/10' : 'bg-white/10'
+                      }`}
+                    >
+                      <span
+                        className={`h-1 rounded-full ${
+                          opt.id === 'compact' ? 'w-2.5' : 'w-full'
+                        } ${active ? 'bg-[#09090B]' : 'bg-white/80'}`}
+                      />
+                    </span>
+                    <span>{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="border-t border-white/15 pt-2 flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-white/60">
+              Search Border
+            </span>
+            <div data-search-border-picker className="flex items-center gap-1.5 flex-wrap">
+              {SEARCH_BORDER_OPTIONS.map((opt) => {
+                const active = searchBorder === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setSearchBorder(opt.id)}
+                    aria-pressed={active}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors ${active
+                      ? 'bg-white text-[#09090B] font-semibold'
+                      : 'bg-white/10 text-white/85 hover:bg-white/20'
+                      }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`w-4 h-2.5 rounded-[3px] bg-white ${
+                        opt.id === 'light'
+                          ? 'border border-[#D4D4D8]'
+                          : 'border-[2px] border-[#09090B]'
+                      }`}
+                    />
+                    <span>{opt.label}</span>
                   </button>
                 );
               })}

@@ -338,7 +338,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           if (isCollapsed) {
             const collapsedClasses = `relative flex items-center justify-center w-9 h-9 mx-auto rounded-lg transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${isActive
-              ? `${isClassic ? 'bg-white' : 'bg-[#EFEFF1]'} text-[#18181B] font-semibold`
+              ? `${isClassic ? 'bg-white' : 'bg-[#73737326]'} text-[#18181B] font-semibold`
               : `${isClassic ? 'text-[#52525B] hover:bg-white/60' : 'text-[#18181B] hover:bg-[#F5F5F7]'} hover:text-[#18181B]`
               }`;
             const collapsedContent = (
@@ -384,7 +384,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }
 
           const expandedClasses = `group flex items-center justify-between px-3 py-2 rounded-lg text-[12px] leading-4 transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${isActive
-            ? `${isClassic ? 'bg-white' : 'bg-[#EFEFF1]'} text-[#18181B] font-medium`
+            ? `${isClassic ? 'bg-white' : 'bg-[#73737326]'} text-[#18181B] font-medium`
             : `${isClassic ? 'text-[#52525B] hover:bg-white/60' : 'text-[#18181B] hover:bg-[#F5F5F7]'} font-normal hover:text-[#18181B]`
             }`;
           const expandedContent = (
@@ -520,7 +520,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           title={pin.title}
                           aria-current={isPinActive ? 'page' : undefined}
                           className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12px] leading-4 transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${isPinActive
-                            ? `${isClassic ? 'bg-white' : 'bg-[#EFEFF1]'} text-[#18181B] font-medium`
+                            ? `${isClassic ? 'bg-white' : 'bg-[#73737326]'} text-[#18181B] font-medium`
                             : `${isClassic ? 'text-[#52525B] hover:bg-white/60' : 'text-[#18181B] hover:bg-[#F5F5F7]'} font-normal hover:text-[#18181B]`
                             }`}
                         >

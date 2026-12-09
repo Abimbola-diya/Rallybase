@@ -444,6 +444,10 @@
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
+:root[data-shell-mode="classic_grey"] .surface-card {
+  border-color: transparent;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
