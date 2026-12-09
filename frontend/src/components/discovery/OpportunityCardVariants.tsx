@@ -10,6 +10,10 @@ import { EyeIcon } from '../ui/eye';
 import { OpportunityImagePreviewModal } from './OpportunityImagePreviewModal';
 import {
   BentoVectorStyleId,
+  CardAccentBarColorMode,
+  CardBorderStyleId,
+  CardFooterStyleId,
+  CardHeroStyleId,
   CardLayoutRhythmId,
   CategoryPlayfulPalette,
   CardStyleId,
@@ -35,6 +39,11 @@ export interface SharedCardLayoutProps {
   bentoVector?: BentoVectorStyleId;
   isEyeTurn?: boolean;
   layoutRhythm?: CardLayoutRhythmId;
+  heroStyle?: CardHeroStyleId;
+  borderStyle?: CardBorderStyleId;
+  footerStyle?: CardFooterStyleId;
+  accentBarColorMode?: CardAccentBarColorMode;
+  showCategoryPill?: boolean;
 }
 
 export const MiniRallyAsterisk: React.FC<{ className?: string; color?: string }> = ({
@@ -107,52 +116,118 @@ const CardFooterButtons: React.FC<{
   swarmBeat: number;
   swarmProps: SwarmPropsFn;
   compact?: boolean;
-}> = ({ opportunity, isSaved, onSaveToggle, swarmBeat, swarmProps, compact = false }) => (
-  <div data-cursor-cta className={`${compact ? 'pt-2.5 mt-1' : 'pt-4 mt-3'} flex items-center justify-between gap-2.5 flex-wrap`}>
-    <button
-      type="button"
-      {...swarmProps({ 'data-swarm-row': true, 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.32 })}
-      onClick={onSaveToggle}
-      aria-pressed={isSaved}
-      aria-label={isSaved ? `Remove ${opportunity.title} from Saved Queue` : `Save ${opportunity.title} to Workspace`}
-      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs transition-[transform,background-color,color] duration-150 active:scale-[0.96] min-h-[36px] ${
-        isSaved ? 'btn-tactile-accent' : 'btn-tactile-secondary'
-      }`}
-    >
-      {isSaved ? (
-        <>
-          <Check {...swarmProps({ 'data-swarm-row-icon': true })} aria-hidden="true" className="w-3.5 h-3.5 stroke-[2.25]" />
-          <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.4 })}>Saved</span>
-        </>
-      ) : (
-        <>
-          <Bookmark {...swarmProps({ 'data-swarm-row-icon': true })} aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
-          <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.4 })}>Save</span>
-        </>
-      )}
-    </button>
+  playful?: CategoryPlayfulPalette;
+  footerStyle?: CardFooterStyleId;
+}> = ({
+  opportunity,
+  isSaved,
+  onSaveToggle,
+  swarmBeat,
+  swarmProps,
+  compact = false,
+  playful,
+  footerStyle = 'current',
+}) => {
+  const accentBg = playful?.bentoBg ?? '#A31558';
+  const tintBg = playful?.ctaTintBg ?? '#FCE7F3';
+  const tintInk = playful?.ctaTintInk ?? '#A31558';
 
-    {isSaved ? (
-      <Link
-        to={`/workspaces/${opportunity.id}`}
-        {...swarmProps({ 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.36 })}
-        className="btn-tactile-primary ps-4 pe-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 min-h-[36px] group/btn"
+  const usesTintedSaved =
+    isSaved && (footerStyle === 'match_solid' || footerStyle === 'tint_saved');
+
+  const savedClass = !isSaved
+    ? 'btn-tactile-secondary'
+    : footerStyle === 'current'
+      ? 'btn-tactile-accent'
+      : usesTintedSaved
+        ? 'font-semibold hover:brightness-95'
+        : 'btn-tactile-secondary font-semibold';
+
+  const savedStyle: React.CSSProperties | undefined = usesTintedSaved
+    ? { backgroundColor: tintBg, color: tintInk }
+    : undefined;
+
+  const checkColor =
+    footerStyle === 'soft_airy'
+      ? accentBg
+      : footerStyle === 'neutral_mono'
+        ? '#097456'
+        : undefined;
+
+  const primaryCtaClass =
+    footerStyle === 'current'
+      ? 'btn-tactile-primary'
+      : footerStyle === 'match_solid'
+        ? 'text-white hover:brightness-95'
+        : footerStyle === 'soft_airy'
+          ? 'hover:brightness-95'
+          : footerStyle === 'neutral_mono'
+            ? 'bg-white border border-[#18181B]/18 text-[#18181B] hover:bg-[#F4F4F6]'
+            : 'btn-tactile-secondary';
+
+  const primaryCtaStyle: React.CSSProperties | undefined =
+    footerStyle === 'match_solid'
+      ? { backgroundColor: accentBg, color: '#FFFFFF' }
+      : footerStyle === 'soft_airy'
+        ? { backgroundColor: tintBg, color: tintInk }
+        : undefined;
+
+  return (
+    <div
+      data-cursor-cta
+      data-footer-style={footerStyle}
+      className={`${compact ? 'pt-2.5 mt-1' : 'pt-4 mt-3'} flex items-center justify-between gap-2.5 flex-wrap`}
+    >
+      <button
+        type="button"
+        {...swarmProps({ 'data-swarm-row': true, 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.32 })}
+        onClick={onSaveToggle}
+        aria-pressed={isSaved}
+        aria-label={isSaved ? `Remove ${opportunity.title} from Saved Queue` : `Save ${opportunity.title} to Workspace`}
+        style={savedStyle}
+        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs transition-[transform,background-color,color,filter] duration-150 active:scale-[0.96] min-h-[36px] ${savedClass}`}
       >
-        <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.44 })}>Open Workspace</span>
-        <ArrowRight {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.52 })} aria-hidden="true" className="w-3.5 h-3.5 stroke-[2] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
-      </Link>
-    ) : (
-      <Link
-        to={`/opportunities/${opportunity.slug}`}
-        {...swarmProps({ 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.36 })}
-        className="btn-tactile-secondary ps-4 pe-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 min-h-[36px] group/btn"
-      >
-        <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.44 })}>Preview</span>
-        <ArrowRight {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.52 })} aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
-      </Link>
-    )}
-  </div>
-);
+        {isSaved ? (
+          <>
+            <Check
+              {...swarmProps({ 'data-swarm-row-icon': true })}
+              aria-hidden="true"
+              style={checkColor ? { color: checkColor } : undefined}
+              className="w-3.5 h-3.5 stroke-[2.25]"
+            />
+            <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.4 })}>Saved</span>
+          </>
+        ) : (
+          <>
+            <Bookmark {...swarmProps({ 'data-swarm-row-icon': true })} aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
+            <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.4 })}>Save</span>
+          </>
+        )}
+      </button>
+
+      {isSaved ? (
+        <Link
+          to={`/workspaces/${opportunity.id}`}
+          {...swarmProps({ 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.36 })}
+          style={primaryCtaStyle}
+          className={`ps-4 pe-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 min-h-[36px] group/btn transition-[transform,background-color,color,filter] duration-150 active:scale-[0.96] ${primaryCtaClass}`}
+        >
+          <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.44 })}>Open Workspace</span>
+          <ArrowRight {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.52 })} aria-hidden="true" className="w-3.5 h-3.5 stroke-[2] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
+        </Link>
+      ) : (
+        <Link
+          to={`/opportunities/${opportunity.slug}`}
+          {...swarmProps({ 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.36 })}
+          className="btn-tactile-secondary ps-4 pe-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 min-h-[36px] group/btn"
+        >
+          <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.44 })}>Preview</span>
+          <ArrowRight {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.52 })} aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
+        </Link>
+      )}
+    </div>
+  );
+};
 
 /**
  * 12 · Split Full: Bento Ticket inverted white top with tags & CTA buttons + full-bleed bottom photo.
@@ -275,6 +350,11 @@ export const BentoTicketCardContent: React.FC<
   bentoVector = 'mix_alternating',
   isEyeTurn,
   layoutRhythm = 'full_prize_rows',
+  heroStyle = 'current',
+  borderStyle = 'thick_2px',
+  footerStyle = 'current',
+  accentBarColorMode = 'category_theme',
+  showCategoryPill = false,
   inverted = false,
 }) => {
   const CategoryIcon = theme.icon;
@@ -282,87 +362,434 @@ export const BentoTicketCardContent: React.FC<
   const cornerVectorColor =
     playful.cornerVectorColors[cardIndex % playful.cornerVectorColors.length];
 
-  const coloredGridFlap = (
-    <div
-      style={{
-        backgroundColor: playful.bentoBg,
-        backgroundImage:
-          'linear-gradient(to right, rgba(0, 0, 0, 0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 1px, transparent 1px)',
-        backgroundSize: '22px 22px',
-      }}
-      className={`relative p-4 sm:p-5 text-white space-y-2.5 ${
-        inverted ? 'border-t-2' : 'border-b-2'
-      } border-[#18181B]/85`}
-    >
-      <div className="flex items-start justify-between gap-3 min-h-[48px]">
-        <div className="flex items-center gap-2 flex-wrap pt-0.5">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/15 text-white text-[11px] font-semibold backdrop-blur-sm">
+  const seamBorderClass =
+    borderStyle === 'thick_2px'
+      ? inverted
+        ? 'border-t-2 border-[#18181B]/85'
+        : 'border-b-2 border-[#18181B]/85'
+      : borderStyle === 'hairline_1px'
+        ? inverted
+          ? 'border-t border-black/[0.08]'
+          : 'border-b border-black/[0.08]'
+        : '';
+
+  const gridTextureStyle: React.CSSProperties = {
+    backgroundColor: playful.bentoBg,
+    backgroundImage:
+      'linear-gradient(to right, rgba(0, 0, 0, 0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.22) 1px, transparent 1px)',
+    backgroundSize: '22px 22px',
+  };
+
+  const renderCategoryPills = (solidAccent = false) => {
+    if (!showCategoryPill && !isMatched) return null;
+    return (
+      <div className="flex items-center gap-2 flex-wrap">
+        {showCategoryPill && (
+          <span
+            style={solidAccent ? { backgroundColor: playful.bentoBg } : undefined}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-white text-[11px] font-semibold ${
+              solidAccent ? 'shadow-sm' : 'bg-white/15 backdrop-blur-sm'
+            }`}
+          >
             <CategoryIcon aria-hidden="true" className="w-3 h-3 stroke-[2]" />
             <span>{theme.label}</span>
           </span>
-          {isMatched && <MatchedBadge />}
-        </div>
-        <BentoCornerVector
-          variant={bentoVector}
-          cardIndex={cardIndex}
-          colors={playful.cornerVectorColors}
-        />
+        )}
+        {isMatched && <MatchedBadge />}
       </div>
+    );
+  };
 
-      <div className="flex items-center justify-between gap-3">
-        <Link
-          to={`/opportunities/${opportunity.slug}`}
-          className={`flex-1 min-w-0 group/link ${
-            layoutRhythm !== 'baseline' ? 'min-h-[44px] flex items-center' : 'block'
+  const renderEyePill = (size: 'sm' | 'md' = 'md', positionClass = 'bottom-2.5 right-2.5') => (
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none absolute ${positionClass} ${
+        size === 'sm' ? 'w-6 h-6' : 'w-7 h-7'
+      } rounded-full bg-black/35 group-hover/thumb:bg-black/55 backdrop-blur-[3px] border border-white/20 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] flex items-center justify-center opacity-95 group-hover/thumb:opacity-100 group-hover/thumb:scale-105 transition-[opacity,transform,background-color] duration-150`}
+    >
+      <EyeIcon
+        size={size === 'sm' ? 15 : 16}
+        autoLoop={isEyeTurn === undefined}
+        blinkTurn={Boolean(isEyeTurn)}
+        className="inline-flex items-center justify-center"
+      />
+    </span>
+  );
+
+  const renderTitleLink = (tone: 'light' | 'dark' = 'light', extraClass = '') => (
+    <Link
+      to={`/opportunities/${opportunity.slug}`}
+      className={`min-w-0 group/link ${
+        layoutRhythm !== 'baseline' ? 'min-h-[44px] flex items-center' : 'block'
+      } ${extraClass}`}
+    >
+      <h3
+        {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.58 })}
+        className={`text-[16px] font-bold transition-colors tracking-tight leading-snug line-clamp-2 ${
+          tone === 'light'
+            ? 'text-white group-hover/link:text-white/85'
+            : 'text-[#09090B] group-hover/link:text-[#3F3F46]'
+        }`}
+      >
+        {opportunity.title}
+      </h3>
+    </Link>
+  );
+
+  const renderFullCoverPhoto = ({
+    heightClass = 'h-40',
+    roundedClass = '',
+    duotone = false,
+    scrimGradient,
+    gridOpacity = 0,
+    eyePosition = 'bottom-2.5 right-2.5',
+    children,
+  }: {
+    heightClass?: string;
+    roundedClass?: string;
+    duotone?: boolean;
+    scrimGradient?: string;
+    gridOpacity?: number;
+    eyePosition?: string;
+    children?: React.ReactNode;
+  }) => (
+    <div
+      className={`relative w-full ${heightClass} ${roundedClass} overflow-hidden`}
+      style={duotone ? { backgroundColor: playful.bentoBg } : undefined}
+    >
+      <button
+        type="button"
+        data-cursor-banner
+        {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsImagePreviewOpen(true);
+        }}
+        aria-label={`View full picture and details for ${opportunity.title}`}
+        className="group/thumb relative block w-full h-full overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC501] focus-visible:ring-inset"
+      >
+        <div
+          className={`w-full h-full transition-transform duration-300 ease-out group-hover/thumb:scale-[1.04] ${
+            duotone ? 'grayscale contrast-125 mix-blend-multiply opacity-85' : ''
           }`}
         >
-          <h3 {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.58 })} className="text-[16px] font-bold text-white group-hover/link:text-white/85 transition-colors tracking-tight leading-snug line-clamp-2">
-            {opportunity.title}
-          </h3>
-        </Link>
-
-        <button
-          type="button"
-          data-cursor-banner
-          {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsImagePreviewOpen(true);
-          }}
-          aria-label={`View full picture and details for ${opportunity.title}`}
-          className="group/thumb relative w-16 h-16 rounded-xl overflow-hidden border-2 border-white/85 hover:border-white shrink-0 shadow-sm hover:shadow-md cursor-pointer transition-[transform,border-color,box-shadow] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC501] focus-visible:ring-offset-1"
-        >
-          <div className="w-full h-full transition-transform duration-200 ease-out group-hover/thumb:scale-105 group-focus-visible/thumb:scale-105">
-            <EventBanner
-              title={opportunity.title}
-              type={opportunity.type}
-              bannerUrl={opportunity.bannerUrl}
-              bannerTheme={opportunity.bannerTheme}
-              variant="preview"
-              className="!h-full"
-            />
-          </div>
-
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-1 right-1 w-6 h-6 rounded-full bg-black/30 group-hover/thumb:bg-black/45 backdrop-blur-[2px] border border-white/15 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] flex items-center justify-center opacity-95 group-hover/thumb:opacity-100 group-hover/thumb:scale-105 transition-[opacity,transform,background-color] duration-150"
-          >
-            <EyeIcon
-              size={15}
-              autoLoop={isEyeTurn === undefined}
-              blinkTurn={Boolean(isEyeTurn)}
-              className="inline-flex items-center justify-center"
-            />
-          </span>
-
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-y-2 -left-10 w-7 rotate-12 bg-gradient-to-r from-transparent via-white/60 to-transparent -translate-x-6 group-hover/thumb:translate-x-[112px] group-focus-visible/thumb:translate-x-[112px] transition-transform duration-500 ease-out"
+          <EventBanner
+            title={opportunity.title}
+            type={opportunity.type}
+            bannerUrl={opportunity.bannerUrl}
+            bannerTheme={opportunity.bannerTheme}
+            variant="card"
+            className="!h-full"
           />
-        </button>
-      </div>
+        </div>
+
+        {scrimGradient && (
+          <div
+            aria-hidden="true"
+            style={{ background: scrimGradient }}
+            className="pointer-events-none absolute inset-0"
+          />
+        )}
+
+        {gridOpacity > 0 && (
+          <div
+            aria-hidden="true"
+            style={{
+              backgroundImage: `linear-gradient(to right, rgba(0, 0, 0, ${gridOpacity}) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, ${gridOpacity}) 1px, transparent 1px)`,
+              backgroundSize: '22px 22px',
+            }}
+            className="pointer-events-none absolute inset-0"
+          />
+        )}
+
+        {renderEyePill('md', eyePosition)}
+
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-y-4 -left-16 w-12 rotate-12 bg-gradient-to-r from-transparent via-white/35 to-transparent -translate-x-10 group-hover/thumb:translate-x-[460px] transition-transform duration-700 ease-out"
+        />
+      </button>
+
+      {children}
     </div>
   );
+
+  const renderHeroSection = () => {
+    if (heroStyle === 'photo_bento_band') {
+      return (
+        <div className={seamBorderClass}>
+          {renderFullCoverPhoto({
+            heightClass: 'h-40',
+            children: (
+              <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-start justify-between gap-2 z-10">
+                <div className="min-w-0">{renderCategoryPills(true)}</div>
+              </div>
+            ),
+          })}
+          <div
+            style={gridTextureStyle}
+            className="px-4 py-3.5 sm:px-5 text-white flex items-center justify-between gap-3"
+          >
+            {renderTitleLink('light', 'flex-1')}
+            <BentoCornerVector
+              variant={bentoVector}
+              cardIndex={cardIndex}
+              colors={playful.cornerVectorColors}
+              className="w-9 h-9"
+            />
+          </div>
+        </div>
+      );
+    }
+
+    if (heroStyle === 'scrim_cover') {
+      return (
+        <div className={seamBorderClass}>
+          {renderFullCoverPhoto({
+            heightClass: 'h-48',
+            scrimGradient: `linear-gradient(180deg, ${playful.bentoBg}24 0%, ${playful.bentoBg}99 48%, ${playful.bentoBg}F5 88%, ${playful.bentoBg} 100%)`,
+            gridOpacity: 0.16,
+            eyePosition: 'bottom-3 right-3',
+            children: (
+              <div className="pointer-events-none absolute inset-0 p-4 sm:p-5 flex flex-col justify-between z-10">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">{renderCategoryPills(true)}</div>
+                  <BentoCornerVector
+                    variant={bentoVector}
+                    cardIndex={cardIndex}
+                    colors={playful.cornerVectorColors}
+                  />
+                </div>
+                <div className="pr-10 pointer-events-auto">
+                  {renderTitleLink('light')}
+                </div>
+              </div>
+            ),
+          })}
+        </div>
+      );
+    }
+
+    if (heroStyle === 'editorial_clean') {
+      return (
+        <div className={seamBorderClass}>
+          {renderFullCoverPhoto({
+            heightClass: 'h-40',
+            children: (
+              <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-start justify-between gap-2 z-10">
+                <div className="min-w-0">{renderCategoryPills(true)}</div>
+                <div className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.28)]">
+                  <BentoCornerVector
+                    variant={bentoVector}
+                    cardIndex={cardIndex}
+                    colors={playful.cornerVectorColors}
+                    className="w-9 h-9"
+                  />
+                </div>
+              </div>
+            ),
+          })}
+          <div
+            style={{
+              backgroundColor: playful.softWash,
+              backgroundImage:
+                'linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px)',
+              backgroundSize: '20px 20px',
+            }}
+            className="px-5 py-3.5"
+          >
+            {renderTitleLink('dark')}
+          </div>
+        </div>
+      );
+    }
+
+    if (heroStyle === 'framed_banner') {
+      return (
+        <div
+          style={gridTextureStyle}
+          className={`relative p-4 sm:p-5 text-white space-y-3 ${seamBorderClass}`}
+        >
+          {renderFullCoverPhoto({
+            heightClass: 'h-32',
+            roundedClass: 'rounded-xl border border-white/75',
+            children: (
+              <>
+                <div className="pointer-events-none absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2 z-10">
+                  <div className="min-w-0">{renderCategoryPills(true)}</div>
+                  <div className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.3)]">
+                    <BentoCornerVector
+                      variant={bentoVector}
+                      cardIndex={cardIndex}
+                      colors={playful.cornerVectorColors}
+                      className="w-8 h-8"
+                    />
+                  </div>
+                </div>
+              </>
+            ),
+          })}
+          {renderTitleLink('light')}
+        </div>
+      );
+    }
+
+    if (heroStyle === 'notch_cutout') {
+      return (
+        <div className={seamBorderClass}>
+          {renderFullCoverPhoto({
+            heightClass: 'h-48',
+            eyePosition: 'bottom-3 right-3',
+            children: (
+              <>
+                <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-start justify-between gap-2 z-10">
+                  <div className="min-w-0">{renderCategoryPills(true)}</div>
+                  <div className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.32)]">
+                    <BentoCornerVector
+                      variant={bentoVector}
+                      cardIndex={cardIndex}
+                      colors={playful.cornerVectorColors}
+                    />
+                  </div>
+                </div>
+                <div
+                  style={gridTextureStyle}
+                  className="pointer-events-auto absolute bottom-0 left-0 z-10 max-w-[82%] rounded-tr-[18px] px-4 py-3 sm:px-5"
+                >
+                  {renderTitleLink('light')}
+                </div>
+              </>
+            ),
+          })}
+        </div>
+      );
+    }
+
+    if (heroStyle === 'duotone_grid') {
+      return (
+        <div className={seamBorderClass}>
+          {renderFullCoverPhoto({
+            heightClass: 'h-48',
+            duotone: true,
+            scrimGradient: `linear-gradient(180deg, ${playful.bentoBg}15 0%, ${playful.bentoBg}66 52%, ${playful.bentoBg}E6 100%)`,
+            gridOpacity: 0.22,
+            eyePosition: 'bottom-3 right-3',
+            children: (
+              <div className="pointer-events-none absolute inset-0 p-4 sm:p-5 flex flex-col justify-between z-10">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">{renderCategoryPills(false)}</div>
+                  <BentoCornerVector
+                    variant={bentoVector}
+                    cardIndex={cardIndex}
+                    colors={playful.cornerVectorColors}
+                  />
+                </div>
+                <div className="pr-10 pointer-events-auto">
+                  {renderTitleLink('light')}
+                </div>
+              </div>
+            ),
+          })}
+        </div>
+      );
+    }
+
+    if (heroStyle === 'rounded_inset') {
+      const accentBarColor =
+        accentBarColorMode === 'match_vector'
+          ? cornerVectorColor === '#FFFFFF'
+            ? playful.bentoBg
+            : cornerVectorColor
+          : playful.bentoBg;
+
+      return (
+        <div className={`bg-white ${seamBorderClass}`}>
+          {renderFullCoverPhoto({
+            heightClass: 'h-44',
+            roundedClass: '',
+            children: (
+              <div className="pointer-events-none absolute top-3 left-3 z-10">
+                {renderCategoryPills(true)}
+              </div>
+            ),
+          })}
+          <div className="px-5 pt-3.5 pb-3 flex items-center justify-between gap-3">
+            <div className="flex items-stretch gap-2.5 flex-1 min-w-0">
+              <span
+                aria-hidden="true"
+                data-accent-bar
+                style={{ backgroundColor: accentBarColor }}
+                className="w-1 rounded-full shrink-0 my-0.5 transition-colors duration-150"
+              />
+              {renderTitleLink('dark', 'flex-1')}
+            </div>
+            <BentoCornerVector
+              variant={bentoVector}
+              cardIndex={cardIndex}
+              colors={
+                playful.cornerVectorColors.map((c) =>
+                  c === '#FFFFFF' ? playful.bentoBg : c
+                ) as [string, string, string]
+              }
+              className="w-8 h-8"
+            />
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div
+        style={gridTextureStyle}
+        className={`relative p-4 sm:p-5 text-white space-y-2.5 ${seamBorderClass}`}
+      >
+        <div className="flex items-start justify-between gap-3 min-h-[48px]">
+          <div className="pt-0.5 min-w-0">{renderCategoryPills(false)}</div>
+          <BentoCornerVector
+            variant={bentoVector}
+            cardIndex={cardIndex}
+            colors={playful.cornerVectorColors}
+          />
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          {renderTitleLink('light', 'flex-1')}
+
+          <button
+            type="button"
+            data-cursor-banner
+            {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsImagePreviewOpen(true);
+            }}
+            aria-label={`View full picture and details for ${opportunity.title}`}
+            className="group/thumb relative w-16 h-16 rounded-xl overflow-hidden border-2 border-white/85 hover:border-white shrink-0 shadow-sm hover:shadow-md cursor-pointer transition-[transform,border-color,box-shadow] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC501] focus-visible:ring-offset-1"
+          >
+            <div className="w-full h-full transition-transform duration-200 ease-out group-hover/thumb:scale-105 group-focus-visible/thumb:scale-105">
+              <EventBanner
+                title={opportunity.title}
+                type={opportunity.type}
+                bannerUrl={opportunity.bannerUrl}
+                bannerTheme={opportunity.bannerTheme}
+                variant="preview"
+                className="!h-full"
+              />
+            </div>
+
+            {renderEyePill('sm', 'bottom-1 right-1')}
+
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-y-2 -left-10 w-7 rotate-12 bg-gradient-to-r from-transparent via-white/60 to-transparent -translate-x-6 group-hover/thumb:translate-x-[112px] group-focus-visible/thumb:translate-x-[112px] transition-transform duration-500 ease-out"
+            />
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const coloredGridFlap = renderHeroSection();
 
   const locationNode = (
     <span className="inline-flex items-center gap-1 text-[11px] text-[#52525B] truncate max-w-[135px] shrink-0">
@@ -536,6 +963,8 @@ export const BentoTicketCardContent: React.FC<
         onSaveToggle={onSaveToggle}
         swarmBeat={swarmBeat}
         swarmProps={swarmProps}
+        playful={playful}
+        footerStyle={footerStyle}
       />
     </div>
   );

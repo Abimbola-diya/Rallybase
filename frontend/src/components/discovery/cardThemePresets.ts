@@ -146,45 +146,146 @@ export const CARD_LAYOUT_RHYTHM_OPTIONS: CardLayoutRhythmOption[] = [
   },
 ];
 
-export type CarouselCtaStyleId =
-  | 'tight_inline'
-  | 'stacked'
-  | 'compact_pair'
-  | 'pill_chip'
-  | 'link_only';
+export type CardHeroStyleId =
+  | 'current'
+  | 'photo_bento_band'
+  | 'scrim_cover'
+  | 'editorial_clean'
+  | 'framed_banner'
+  | 'notch_cutout'
+  | 'duotone_grid'
+  | 'rounded_inset';
 
-export interface CarouselCtaStyleOption {
-  id: CarouselCtaStyleId;
+export interface CardHeroStyleOption {
+  id: CardHeroStyleId;
   label: string;
   shortDesc: string;
 }
 
-export const CAROUSEL_CTA_STYLE_OPTIONS: CarouselCtaStyleOption[] = [
+export const CARD_HERO_STYLE_OPTIONS: CardHeroStyleOption[] = [
   {
-    id: 'tight_inline',
-    label: '0 · Short 1-Liner',
-    shortDesc: 'Same inline flow trimmed to ~5 words so it stays compact horizontally',
+    id: 'current',
+    label: '0 · Current (64px)',
+    shortDesc: 'Small 64×64 thumbnail inside the colored bento grid flap',
   },
   {
-    id: 'stacked',
-    label: '1 · Two-Line Stack',
-    shortDesc: 'Cheeky lead above + colored link with small arrow underneath',
+    id: 'photo_bento_band',
+    label: '1 · Photo + Bento Band',
+    shortDesc: 'Full-width top photo above a crisp colored bento grid title band & vector',
   },
   {
-    id: 'compact_pair',
-    label: '2 · Snappy Pair',
-    shortDesc: 'Ultra-tight 2-word hook paired with colored log-in link & arrow',
+    id: 'scrim_cover',
+    label: '2 · Color Scrim Cover',
+    shortDesc: 'Full-width photo with directional bento color scrim, grid lines & floating vector',
   },
   {
-    id: 'pill_chip',
-    label: '3 · White Pill Chip',
-    shortDesc: 'Clean white capsule badge balanced opposite the big circular buttons',
+    id: 'editorial_clean',
+    label: '3 · Editorial Clean',
+    shortDesc: 'Pure untinted top photo + pastel grid title strip & corner vector watermark',
   },
   {
-    id: 'link_only',
-    label: '4 · Link Only',
-    shortDesc: 'Minimal single colored link containing the full cheeky hook + arrow',
+    id: 'framed_banner',
+    label: '4 · Framed Bento Banner',
+    shortDesc: 'Colored bento grid frame holding a full-width rounded 16:9 cover banner',
   },
+  {
+    id: 'notch_cutout',
+    label: '5 · Bento Folder Notch',
+    shortDesc: 'Full-width photo with a colored bento folder tab tucked bottom-left for the title',
+  },
+  {
+    id: 'duotone_grid',
+    label: '6 · Duotone Poster',
+    shortDesc: 'Bento-colored duotone blend photography + architectural grid & vector mark',
+  },
+  {
+    id: 'rounded_inset',
+    label: '7 · Full Top + Accent Bar',
+    shortDesc: 'Full-width top photo over white card + crisp accented title bar',
+  },
+];
+
+export type CardBorderStyleId = 'thick_2px' | 'hairline_1px' | 'borderless';
+
+export interface CardBorderStyleOption {
+  id: CardBorderStyleId;
+  label: string;
+}
+
+export const CARD_BORDER_STYLE_OPTIONS: CardBorderStyleOption[] = [
+  { id: 'thick_2px', label: '2px Current' },
+  { id: 'hairline_1px', label: '1px Hairline' },
+  { id: 'borderless', label: 'Borderless' },
+];
+
+export type CardFooterStyleId =
+  | 'current'
+  | 'match_solid'
+  | 'soft_airy'
+  | 'neutral_mono'
+  | 'tint_saved';
+
+export interface CardFooterStyleOption {
+  id: CardFooterStyleId;
+  label: string;
+  shortDesc: string;
+}
+
+export const CARD_FOOTER_STYLE_OPTIONS: CardFooterStyleOption[] = [
+  {
+    id: 'current',
+    label: '0 · Current (Purple/Black)',
+    shortDesc: 'Lavender Saved + solid black Open Workspace',
+  },
+  {
+    id: 'match_solid',
+    label: '1 · Match Bento Color',
+    shortDesc: 'Pastel Saved + solid category-colored Open Workspace button',
+  },
+  {
+    id: 'soft_airy',
+    label: '2 · Soft Tint Airy',
+    shortDesc: 'Neutral Saved pill + soft category-tinted Open Workspace CTA',
+  },
+  {
+    id: 'neutral_mono',
+    label: '3 · Pure Neutral',
+    shortDesc: 'Neutral grey Saved + crisp outlined Open Workspace (zero color clash)',
+  },
+  {
+    id: 'tint_saved',
+    label: '4 · Tint Saved + Clean CTA',
+    shortDesc: 'Category-tinted Saved badge + light #F4F4F6 Open Workspace button',
+  },
+];
+
+export interface Card1VectorColorOption {
+  hex: string;
+  label: string;
+}
+
+export const CARD1_VECTOR_COLOR_OPTIONS: Card1VectorColorOption[] = [
+  { hex: '#0F766E', label: 'Deep Teal' },
+  { hex: '#09090B', label: 'Ink Black' },
+  { hex: '#1E3A8A', label: 'Cobalt Navy' },
+  { hex: '#4338CA', label: 'Deep Indigo' },
+  { hex: '#047857', label: 'Emerald' },
+  { hex: '#B45309', label: 'Burnt Amber' },
+  { hex: '#C2410C', label: 'Rust Orange' },
+  { hex: '#581C87', label: 'Royal Plum' },
+  { hex: '#D97706', label: 'Ochre Gold' },
+];
+
+export type CardAccentBarColorMode = 'category_theme' | 'match_vector';
+
+export interface CardAccentBarColorOption {
+  id: CardAccentBarColorMode;
+  label: string;
+}
+
+export const CARD_ACCENT_BAR_COLOR_OPTIONS: CardAccentBarColorOption[] = [
+  { id: 'category_theme', label: 'Category Theme' },
+  { id: 'match_vector', label: 'Match Vector Shape' },
 ];
 
 export type AppFontId =
@@ -244,6 +345,8 @@ export interface CategoryPlayfulPalette {
   solid: string;
   bentoBg: string;
   cornerVectorColors: [string, string, string];
+  ctaTintBg: string;
+  ctaTintInk: string;
   softWash: string;
   matteBg: string;
   inkText: string;
@@ -255,7 +358,9 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
   hackathon: {
     solid: '#7C3AED',
     bentoBg: '#A31558',
-    cornerVectorColors: ['#F9A8D4', '#FFFFFF', '#7DD3FC'],
+    cornerVectorColors: ['#0F766E', '#7DD3FC', '#FFFFFF'],
+    ctaTintBg: '#FCE7F3',
+    ctaTintInk: '#A31558',
     softWash: '#FAF6FF',
     matteBg: '#EFE6FF',
     inkText: '#3B0764',
@@ -266,6 +371,8 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
     solid: '#EA580C',
     bentoBg: '#CE4A12',
     cornerVectorColors: ['#FDE68A', '#FFFFFF', '#FBCFE8'],
+    ctaTintBg: '#FFEDD5',
+    ctaTintInk: '#9A3412',
     softWash: '#FFF9F2',
     matteBg: '#FEF3C7',
     inkText: '#92400E',
@@ -276,6 +383,8 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
     solid: '#059669',
     bentoBg: '#097456',
     cornerVectorColors: ['#F9A8D4', '#FFFFFF', '#FDE68A'],
+    ctaTintBg: '#DCFCE7',
+    ctaTintInk: '#065F46',
     softWash: '#F2FCF7',
     matteBg: '#DCFCE7',
     inkText: '#065F46',
@@ -286,6 +395,8 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
     solid: '#4F46E5',
     bentoBg: '#463EB8',
     cornerVectorColors: ['#C4B9FE', '#FFFFFF', '#F9A8D4'],
+    ctaTintBg: '#E0E7FF',
+    ctaTintInk: '#3730A3',
     softWash: '#F5F6FF',
     matteBg: '#E0E7FF',
     inkText: '#3730A3',

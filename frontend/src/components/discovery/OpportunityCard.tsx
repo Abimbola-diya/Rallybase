@@ -8,6 +8,10 @@ import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { toast } from 'sonner';
 import {
   BentoVectorStyleId,
+  CardAccentBarColorMode,
+  CardBorderStyleId,
+  CardFooterStyleId,
+  CardHeroStyleId,
   CardLayoutRhythmId,
   CardStyleId,
   CATEGORY_PLAYFUL_PALETTE,
@@ -45,6 +49,18 @@ interface OpportunityCardProps {
   isEyeTurn?: boolean;
   /** Alignment rhythm preset for Bento Ticket card text rows. */
   layoutRhythm?: CardLayoutRhythmId;
+  /** Top image / bento header style for Bento Ticket cards. */
+  heroStyle?: CardHeroStyleId;
+  /** Outer & divider stroke thickness for Bento Ticket cards. */
+  borderStyle?: CardBorderStyleId;
+  /** Footer button palette alignment style. */
+  footerStyle?: CardFooterStyleId;
+  /** Vertical title accent bar color mode on layout 7. */
+  accentBarColorMode?: CardAccentBarColorMode;
+  /** Whether to show the redundant category pill in the card header. */
+  showCategoryPill?: boolean;
+  /** Optional color override for the first corner vector in the row. */
+  firstVectorColor?: string;
 }
 
 const VARIANT_RENDERERS: Partial<Record<CardStyleId, React.FC<SharedCardLayoutProps>>> = {
@@ -80,6 +96,13 @@ const ARTICLE_CLASSES: Record<CardStyleId, string> = {
     'bg-white rounded-[20px] border border-[#18181B]/75 hover:border-[#09090B] transition-colors duration-150',
 };
 
+const BENTO_BORDER_CLASSES: Record<CardBorderStyleId, string> = {
+  thick_2px: 'bg-white rounded-2xl border-[2px] border-[#18181B]/85',
+  hairline_1px:
+    'bg-white rounded-2xl border border-[#18181B]/12 hover:border-[#18181B]/28',
+  borderless: 'bg-white rounded-2xl border border-black/[0.04]',
+};
+
 export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   opportunity,
   isMatched = false,
@@ -91,6 +114,12 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   bentoVector = 'mix_alternating',
   isEyeTurn,
   layoutRhythm = 'full_prize_rows',
+  heroStyle = 'current',
+  borderStyle = 'thick_2px',
+  footerStyle = 'current',
+  accentBarColorMode = 'category_theme',
+  showCategoryPill = false,
+  firstVectorColor,
 }) => {
   const swarmProps = <T extends Record<string, unknown>>(attrs: T): T | Record<string, never> =>
     disableSwarm ? {} : attrs;
@@ -105,6 +134,13 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   const playful = {
     ...basePlayful,
     bentoBg: resolvePlanarColors(opportunity.type, colorSyncMode).bentoColor,
+    cornerVectorColors: (firstVectorColor
+      ? [
+          firstVectorColor,
+          basePlayful.cornerVectorColors[1],
+          basePlayful.cornerVectorColors[2],
+        ]
+      : basePlayful.cornerVectorColors) as [string, string, string],
   };
 
   const handleSaveToggle = (e: React.MouseEvent) => {
@@ -159,17 +195,29 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
     bentoVector,
     isEyeTurn,
     layoutRhythm,
+    heroStyle,
+    borderStyle,
+    footerStyle,
+    accentBarColorMode,
+    showCategoryPill,
   };
+
+  const cardSurfaceClasses =
+    cardStyle === 'bento_ticket'
+      ? BENTO_BORDER_CLASSES[borderStyle]
+      : ARTICLE_CLASSES[cardStyle];
 
   const cardElement = (
     <motion.article
       layout
       data-cursor-card
       data-card-style={cardStyle}
+      data-hero-style={heroStyle}
+      data-border-style={borderStyle}
       {...swarmProps({ 'data-swarm-box': 'card', 'data-swarm-beat': swarmBeat })}
       transition={{ type: 'spring', duration: 0.32, bounce: 0.05 }}
       style={articleStyle}
-      className={`relative z-10 group h-full overflow-hidden flex flex-col min-w-0 transition-colors duration-150 ${ARTICLE_CLASSES[cardStyle]}`}
+      className={`relative z-10 group h-full overflow-hidden flex flex-col min-w-0 transition-colors duration-150 ${cardSurfaceClasses}`}
     >
       {VariantRenderer ? (
         <VariantRenderer {...sharedProps} />

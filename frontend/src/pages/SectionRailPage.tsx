@@ -138,6 +138,7 @@ export const SectionRailPage: React.FC = () => {
                 isMatched={isMatched}
                 cardIndex={cardIdx}
                 isEyeTurn={cardIdx === activeEyeSlot}
+                showCategoryPill={activeGroup === 'all'}
               />
             );
           })}

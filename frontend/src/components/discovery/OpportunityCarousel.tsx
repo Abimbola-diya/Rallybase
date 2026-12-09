@@ -8,9 +8,12 @@ import { OpportunityCard } from './OpportunityCard';
 import {
   BentoVectorStyleId,
   CATEGORY_PLAYFUL_PALETTE,
+  CardAccentBarColorMode,
+  CardBorderStyleId,
+  CardFooterStyleId,
+  CardHeroStyleId,
   CardLayoutRhythmId,
   CardStyleId,
-  CarouselCtaStyleId,
   HackathonColorSyncMode,
 } from './cardThemePresets';
 
@@ -24,46 +27,25 @@ interface OpportunityCarouselProps {
   colorSyncMode?: HackathonColorSyncMode;
   bentoVector?: BentoVectorStyleId;
   layoutRhythm?: CardLayoutRhythmId;
-  ctaStyle?: CarouselCtaStyleId;
+  heroStyle?: CardHeroStyleId;
+  borderStyle?: CardBorderStyleId;
+  footerStyle?: CardFooterStyleId;
+  accentBarColorMode?: CardAccentBarColorMode;
+  firstVectorColor?: string;
 }
 
-interface PromptVariants {
-  fullLead: string;
-  shortLead: string;
-  fullCta: string;
-  shortCta: string;
-  soloCta: string;
-}
+const CHEEKY_LOGIN_PROMPTS: Record<OpportunityType, string> = {
+  hackathon: 'Log in to ungate better picks',
+  event: 'Log in for sharper invites',
+  grant: 'Log in to unlock hidden funding',
+  venture_hub: 'Log in for the top cohorts',
+};
 
-const CHEEKY_LOGIN_PROMPTS: Record<OpportunityType, PromptVariants> = {
-  hackathon: {
-    fullLead: "We're gatekeeping the best ones.",
-    shortLead: 'Gatekeeping the rest.',
-    fullCta: 'Log in for better picks',
-    shortCta: 'Log in for picks',
-    soloCta: 'Log in to ungate better picks',
-  },
-  event: {
-    fullLead: 'Only scratching the surface here.',
-    shortLead: 'Just the warmup.',
-    fullCta: 'Log in for sharper invites',
-    shortCta: 'Log in for invites',
-    soloCta: 'Log in for sharper invites',
-  },
-  grant: {
-    fullLead: "Don't leave funding on the table.",
-    shortLead: 'More in the vault.',
-    fullCta: 'Log in for tailored matches',
-    shortCta: 'Log in for matches',
-    soloCta: 'Log in to unlock hidden funding',
-  },
-  venture_hub: {
-    fullLead: 'The top cohorts are in the back.',
-    shortLead: 'Best cohorts wait.',
-    fullCta: 'Log in to unlock them',
-    shortCta: 'Log in to unlock',
-    soloCta: 'Log in for the top cohorts',
-  },
+const CTA_HOVER_COLORS: Record<OpportunityType, string> = {
+  hackathon: '#7D0D42',
+  event: '#A2370B',
+  grant: '#06553E',
+  venture_hub: '#332C8F',
 };
 
 interface ScrollState {
@@ -189,7 +171,11 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
   colorSyncMode = 'match_bento',
   bentoVector = 'mix_alternating',
   layoutRhythm = 'full_prize_rows',
-  ctaStyle = 'stacked',
+  heroStyle = 'current',
+  borderStyle = 'thick_2px',
+  footerStyle = 'current',
+  accentBarColorMode = 'category_theme',
+  firstVectorColor,
 }) => {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const initialPerView =
@@ -284,6 +270,11 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
               bentoVector={bentoVector}
               isEyeTurn={cardIdx === activeEyeCardIdx}
               layoutRhythm={layoutRhythm}
+              heroStyle={heroStyle}
+              borderStyle={borderStyle}
+              footerStyle={footerStyle}
+              accentBarColorMode={accentBarColorMode}
+              firstVectorColor={firstVectorColor}
             />
           );
         })}
@@ -339,6 +330,11 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
                 bentoVector={bentoVector}
                 isEyeTurn={cardIdx === activeEyeCardIdx}
                 layoutRhythm={layoutRhythm}
+                heroStyle={heroStyle}
+                borderStyle={borderStyle}
+                footerStyle={footerStyle}
+                accentBarColorMode={accentBarColorMode}
+                firstVectorColor={firstVectorColor}
               />
             </div>
           );
@@ -347,82 +343,31 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
 
       {opportunities.length > 0 && (
         <div className="flex items-center justify-between gap-4 pt-1">
-          {(() => {
-            const handleLoginClick = (e: React.MouseEvent) => {
+          <a
+            href="#login"
+            data-carousel-login-link
+            onClick={(e) => {
               e.preventDefault();
               toast('Sign in coming soon', {
                 description:
                   'Use Edit your recommendations above to tune your live feed right now.',
               });
-            };
-
-            const leadText =
-              ctaStyle === 'stacked' ? loginPrompt.fullLead : loginPrompt.shortLead;
-            const ctaText =
-              ctaStyle === 'link_only'
-                ? loginPrompt.soloCta
-                : ctaStyle === 'compact_pair' || ctaStyle === 'pill_chip'
-                  ? loginPrompt.shortCta
-                  : loginPrompt.fullCta;
-
-            const linkEl = (
-              <a
-                href="#login"
-                data-carousel-login-link
-                onClick={handleLoginClick}
-                className="group/cta inline-flex items-center gap-1 font-semibold text-[#0A62C5] hover:text-[#084D9C] focus-visible:text-[#084D9C] hover:underline focus-visible:underline underline-offset-4 decoration-[#0A62C5]/60 decoration-2 transition-colors duration-150 cursor-pointer focus-visible:outline-none whitespace-nowrap"
-              >
-                <span>{ctaText}</span>
-                <ArrowRight
-                  aria-hidden="true"
-                  className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover/cta:translate-x-0.5 rtl:-scale-x-100"
-                />
-              </a>
-            );
-
-            if (ctaStyle === 'pill_chip') {
-              return (
-                <div
-                  data-carousel-cta={ctaStyle}
-                  className="inline-flex items-center gap-2 rounded-full bg-white border border-[#18181B]/10 px-3.5 py-1.5 text-xs min-w-0"
-                >
-                  <span className="font-medium text-[#52525B] truncate">
-                    {leadText}
-                  </span>
-                  {linkEl}
-                </div>
-              );
+            }}
+            style={
+              {
+                '--cta-color': navPalette.bentoBg,
+                '--cta-hover-color':
+                  CTA_HOVER_COLORS[resolvedCategoryType] || '#7D0D42',
+              } as React.CSSProperties
             }
-
-            if (ctaStyle === 'stacked') {
-              return (
-                <div data-carousel-cta={ctaStyle} className="space-y-0.5 text-xs min-w-0">
-                  <p className="font-medium text-[#52525B] leading-snug">
-                    {leadText}
-                  </p>
-                  <div>{linkEl}</div>
-                </div>
-              );
-            }
-
-            if (ctaStyle === 'link_only') {
-              return (
-                <div data-carousel-cta={ctaStyle} className="text-xs min-w-0">
-                  {linkEl}
-                </div>
-              );
-            }
-
-            return (
-              <p
-                data-carousel-cta={ctaStyle}
-                className="text-xs font-medium text-[#52525B] leading-snug flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0"
-              >
-                <span>{leadText}</span>
-                {linkEl}
-              </p>
-            );
-          })()}
+            className="group/cta inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[var(--cta-color)] hover:text-[var(--cta-hover-color)] focus-visible:text-[var(--cta-hover-color)] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 cursor-pointer focus-visible:outline-none whitespace-nowrap"
+          >
+            <span>{loginPrompt}</span>
+            <ArrowRight
+              aria-hidden="true"
+              className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover/cta:translate-x-0.5 rtl:-scale-x-100"
+            />
+          </a>
 
           <div className="flex items-center gap-3 shrink-0">
             <CarouselArrowButton
