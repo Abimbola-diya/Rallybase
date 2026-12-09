@@ -159,6 +159,47 @@
     --font-brand: 'PP Neue Montreal', system-ui, sans-serif;
     /* Active app font ("Satoshi" and "Instrument Sans" remain loaded in index.css/main.tsx for quick switching) */
     --font-app: "Plus Jakarta Sans";
+
+    /* Small (Sleek) default main page type scale matching 12px Geist sidebar proportions */
+    --scale-discover-h1: 1.25rem;
+    --scale-discover-sub: 0.75rem;
+    --scale-bento-title: 0.8125rem;
+    --scale-bento-desc: 0.6875rem;
+    --scale-bento-cta: 0.6875rem;
+    --scale-card-title: 0.8125rem;
+    --scale-card-body: 0.71875rem;
+    --scale-card-prize: 0.75rem;
+    --scale-card-meta: 0.625rem;
+    --scale-card-btn: 0.6875rem;
+    --scale-closing-h2: clamp(1.25rem, 2.1vw, 1.625rem);
+  }
+
+  :root[data-main-scale="medium"] {
+    --scale-discover-h1: 1.5rem;
+    --scale-discover-sub: 0.8125rem;
+    --scale-bento-title: 0.875rem;
+    --scale-bento-desc: 0.75rem;
+    --scale-bento-cta: 0.71875rem;
+    --scale-card-title: 0.90625rem;
+    --scale-card-body: 0.75rem;
+    --scale-card-prize: 0.78125rem;
+    --scale-card-meta: 0.65625rem;
+    --scale-card-btn: 0.71875rem;
+    --scale-closing-h2: clamp(1.375rem, 2.5vw, 1.875rem);
+  }
+
+  :root[data-main-scale="original"] {
+    --scale-discover-h1: 1.875rem;
+    --scale-discover-sub: 0.875rem;
+    --scale-bento-title: 1rem;
+    --scale-bento-desc: 0.8125rem;
+    --scale-bento-cta: 0.75rem;
+    --scale-card-title: 1rem;
+    --scale-card-body: 0.8125rem;
+    --scale-card-prize: 0.8125rem;
+    --scale-card-meta: 0.6875rem;
+    --scale-card-btn: 0.75rem;
+    --scale-closing-h2: clamp(1.5rem, 3vw, 2.25rem);
   }
 
   html {
@@ -271,6 +312,18 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  .rally-h1 { font-size: var(--scale-discover-h1); }
+  .rally-sub { font-size: var(--scale-discover-sub); }
+  .rally-bento-title { font-size: var(--scale-bento-title); }
+  .rally-bento-desc { font-size: var(--scale-bento-desc); }
+  .rally-bento-cta { font-size: var(--scale-bento-cta); }
+  .rally-card-title { font-size: var(--scale-card-title); }
+  .rally-card-body { font-size: var(--scale-card-body); }
+  .rally-card-prize { font-size: var(--scale-card-prize); }
+  .rally-card-meta { font-size: var(--scale-card-meta); }
+  .rally-card-btn { font-size: var(--scale-card-btn); }
+  .rally-closing-h2 { font-size: var(--scale-closing-h2); }
 
   /* Reduced motion fallback */
   @media (prefers-reduced-motion: reduce) {

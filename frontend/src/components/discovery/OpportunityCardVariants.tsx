@@ -187,7 +187,7 @@ const CardFooterButtons: React.FC<{
         aria-pressed={isSaved}
         aria-label={isSaved ? `Remove ${opportunity.title} from Saved Queue` : `Save ${opportunity.title} to Workspace`}
         style={savedStyle}
-        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs transition-[transform,background-color,color,filter] duration-150 active:scale-[0.96] min-h-[36px] ${savedClass}`}
+        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl rally-card-btn transition-[transform,background-color,color,filter] duration-150 active:scale-[0.96] min-h-[32px] ${savedClass}`}
       >
         {isSaved ? (
           <>
@@ -212,7 +212,7 @@ const CardFooterButtons: React.FC<{
           to={`/workspaces/${opportunity.id}`}
           {...swarmProps({ 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.36 })}
           style={primaryCtaStyle}
-          className={`ps-4 pe-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 min-h-[36px] group/btn transition-[transform,background-color,color,filter] duration-150 active:scale-[0.96] ${primaryCtaClass}`}
+          className={`ps-3.5 pe-3 py-1.5 rounded-xl rally-card-btn font-semibold inline-flex items-center gap-1.5 min-h-[32px] group/btn transition-[transform,background-color,color,filter] duration-150 active:scale-[0.96] ${primaryCtaClass}`}
         >
           <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.44 })}>Open Workspace</span>
           <ArrowRight {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.52 })} aria-hidden="true" className="w-3.5 h-3.5 stroke-[2] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
@@ -221,7 +221,7 @@ const CardFooterButtons: React.FC<{
         <Link
           to={`/opportunities/${opportunity.slug}`}
           {...swarmProps({ 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.36 })}
-          className="btn-tactile-secondary ps-4 pe-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 min-h-[36px] group/btn"
+          className="btn-tactile-secondary ps-3.5 pe-3 py-1.5 rounded-xl rally-card-btn font-medium inline-flex items-center gap-1.5 min-h-[32px] group/btn"
         >
           <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.44 })}>Preview</span>
           <ArrowRight {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.52 })} aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
@@ -292,7 +292,7 @@ export const SplitFlipFullCardContent: React.FC<SharedCardLayoutProps> = ({
 
           <div className="flex items-center justify-between gap-2 pt-0.5 text-xs">
             <span className="font-mono font-bold text-[#09090B] truncate">{opportunity.prizePool}</span>
-            <span className="inline-flex items-center gap-1 text-[11px] text-[#52525B] truncate max-w-[135px] shrink-0">
+            <span className="inline-flex items-center gap-1 rally-card-meta text-[#52525B] truncate max-w-[135px] shrink-0">
               <LocationPinIcon tone={opportunity.type} className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">{locationText}</span>
             </span>
@@ -446,7 +446,7 @@ export const BentoTicketCardContent: React.FC<
     >
       <h3
         {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.58 })}
-        className={`text-[16px] font-bold transition-colors tracking-tight leading-snug line-clamp-2 ${
+        className={`rally-card-title font-bold transition-colors tracking-tight leading-snug line-clamp-2 ${
           tone === 'light'
             ? 'text-white group-hover/link:text-white/85'
             : 'text-[#09090B] group-hover/link:text-[#3F3F46]'
@@ -807,7 +807,7 @@ export const BentoTicketCardContent: React.FC<
   const coloredGridFlap = renderHeroSection();
 
   const locationNode = (
-    <span className="inline-flex items-center gap-1 text-[11px] text-[#52525B] truncate max-w-[135px] shrink-0">
+    <span className="inline-flex items-center gap-1 rally-card-meta text-[#52525B] truncate max-w-[135px] shrink-0">
       <LocationPinIcon
         tone={opportunity.type}
         vectorColor={cornerVectorColor}
@@ -946,7 +946,7 @@ export const BentoTicketCardContent: React.FC<
 
         {layoutRhythm === 'full_prize_rows' && (
           <>
-            <div className="flex items-center justify-between gap-2.5 text-[11px] text-[#52525B] min-w-0">
+            <div className="flex items-center justify-between gap-2.5 rally-card-meta text-[#52525B] min-w-0">
               <span className="font-medium capitalize truncate min-w-0">
                 {opportunity.format} · {opportunity.organizerName}
               </span>
@@ -955,16 +955,16 @@ export const BentoTicketCardContent: React.FC<
 
             <p
               {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })}
-              className="text-[13px] text-[#52525B] line-clamp-2 leading-relaxed min-h-[43px]"
+              className="rally-card-body text-[#52525B] line-clamp-2 leading-relaxed min-h-[36px]"
             >
               {opportunity.summary}
             </p>
 
-            <div className="font-mono text-[13px] font-bold text-[#09090B] truncate pt-0.5">
+            <div className="font-mono rally-card-prize font-bold text-[#09090B] truncate pt-0.5">
               {opportunity.prizePool}
             </div>
 
-            <div className="flex items-center justify-between gap-2.5 text-[11px] text-[#63636B] min-w-0">
+            <div className="flex items-center justify-between gap-2.5 rally-card-meta text-[#63636B] min-w-0">
               <span className="font-medium truncate min-w-0">{tagsText}</span>
               {locationNode}
             </div>

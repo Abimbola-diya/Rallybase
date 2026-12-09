@@ -26,10 +26,10 @@ export const DiscoverClosingSection: React.FC = () => {
         <div className="relative z-10 max-w-7xl mx-auto">
           <div className="rounded-[24px] bg-[#FFC501] text-[#09090B] px-6 py-10 sm:px-12 sm:py-14 md:py-16 text-center">
             <div className="max-w-2xl mx-auto space-y-4">
-              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#09090B]">
+              <h2 className="rally-closing-h2 font-bold tracking-tight text-[#09090B]">
                 From discovery to shipped project.
               </h2>
-              <p className="text-sm sm:text-[15px] text-[#18181B]/80 leading-relaxed max-w-[52ch] mx-auto">
+              <p className="rally-sub text-[#18181B]/80 leading-relaxed max-w-[52ch] mx-auto">
                 Save deadlines, prep team submissions, and keep hackathons, grants, and accelerator cohorts moving in one place.
               </p>
               <div className="pt-2 flex flex-wrap items-center justify-center gap-3">

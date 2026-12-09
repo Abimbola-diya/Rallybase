@@ -208,19 +208,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside
       data-initial-swarm
       aria-label="Primary Sidebar Navigation"
-      className={`hidden md:flex md:sticky md:top-0 md:h-[100dvh] md:overflow-y-auto flex-col flex-shrink-0 bg-[#EAEAEF] select-none transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] z-20 ${isCollapsed ? 'w-16' : 'w-60'
+      style={{
+        fontFamily:
+          '"Geist", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      }}
+      className={`hidden md:flex md:sticky md:top-0 md:h-[100dvh] md:overflow-y-auto flex-col flex-shrink-0 bg-[#EAEAEF] select-none transition-[width] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] z-20 ${isCollapsed ? 'w-14' : 'w-[228px]'
         }`}
     >
       {/* 1. Brand Header */}
-      <div className="h-16 px-3.5 flex items-center justify-between">
+      <div className="h-14 px-3.5 flex items-center justify-between">
         {!isCollapsed ? (
           <div className="flex items-center justify-between w-full gap-2">
             <NavLink
               to={activeRole === 'organizer' ? '/organizer' : '/discover'}
-              className="flex items-center gap-2.5 rounded-lg py-1 group active:scale-[0.96] transition-transform duration-150"
+              className="flex items-center gap-2.5 rounded-lg py-0.5 group active:scale-[0.96] transition-transform duration-150"
             >
               <span data-swarm-pop data-swarm-beat="0" className="inline-flex">
-                <BrandBadgeMark sizeClass="w-6 h-6" roundedClass="rounded-[5px]" ballClass="w-6 h-6" />
+                <BrandBadgeMark sizeClass="w-5 h-5" roundedClass="rounded-[5px]" ballClass="w-5 h-5" />
               </span>
               <span data-swarm-text data-swarm-beat="0.1" className="text-[13px] font-semibold text-[#18181B] tracking-tight">
                 HackWorkspace
@@ -232,12 +236,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
               data-swarm-quiet
               data-swarm-beat="0.2"
               onClick={() => setIsCollapsed(true)}
-              className="w-8 h-8 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#E7E7EB] active:scale-[0.96] transition-[transform,background-color,color] duration-150 flex items-center justify-center"
+              className="w-7 h-7 rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#E7E7EB] active:scale-[0.96] transition-[transform,background-color,color] duration-150 flex items-center justify-center"
               title="Collapse sidebar"
               aria-label="Collapse sidebar"
               aria-expanded={true}
             >
-              <PanelLeftClose aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
+              <PanelLeftClose aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.75]" />
             </button>
           </div>
         ) : (
@@ -252,14 +256,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               aria-label="Expand sidebar"
               aria-expanded={false}
             >
-              <BrandBadgeMark sizeClass="w-8 h-8" roundedClass="rounded-lg" ballClass="w-7 h-7" />
+              <BrandBadgeMark sizeClass="w-7 h-7" roundedClass="rounded-lg" ballClass="w-6 h-6" />
             </button>
           </div>
         )}
       </div>
 
       {/* Role Switcher (Developer <-> Organizer) */}
-      <div className="px-2.5 pb-2">
+      <div className="px-3 pb-3">
         {!isCollapsed ? (
           <div
             data-swarm-box="tray"
@@ -273,12 +277,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
               data-swarm-row
               onClick={() => handleRoleSwitch('developer')}
               aria-pressed={activeRole === 'developer'}
-              className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs transition-[background-color,color,transform] duration-150 min-h-[32px] active:scale-[0.96] ${activeRole === 'developer'
+              className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11.5px] leading-4 transition-[background-color,color,transform] duration-150 min-h-[28px] active:scale-[0.96] ${activeRole === 'developer'
                 ? 'bg-white text-[#18181B] font-semibold'
                 : 'text-[#52525B] font-medium hover:text-[#18181B]'
                 }`}
             >
-              <Code2 data-swarm-row-icon aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.8]" />
+              <Code2 data-swarm-row-icon aria-hidden="true" className="w-3 h-3 stroke-[1.75]" />
               <span data-swarm-text data-swarm-beat="1.0">Developer</span>
             </button>
             <button
@@ -286,12 +290,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
               data-swarm-row
               onClick={() => handleRoleSwitch('organizer')}
               aria-pressed={activeRole === 'organizer'}
-              className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-xs transition-[background-color,color,transform] duration-150 min-h-[32px] active:scale-[0.96] ${activeRole === 'organizer'
+              className={`flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-lg text-[11.5px] leading-4 transition-[background-color,color,transform] duration-150 min-h-[28px] active:scale-[0.96] ${activeRole === 'organizer'
                 ? 'bg-white text-[#18181B] font-semibold'
                 : 'text-[#52525B] font-medium hover:text-[#18181B]'
                 }`}
             >
-              <Megaphone data-swarm-row-icon aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.8]" />
+              <Megaphone data-swarm-row-icon aria-hidden="true" className="w-3 h-3 stroke-[1.75]" />
               <span data-swarm-text data-swarm-beat="1.1">Organizer</span>
             </button>
           </div>
@@ -305,19 +309,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
             }
             title={`Role: ${activeRole === 'developer' ? 'Developer (click for Organizer)' : 'Organizer (click for Developer)'}`}
             aria-label={`Switch to ${activeRole === 'developer' ? 'Organizer' : 'Developer'} role`}
-            className="w-10 h-10 mx-auto rounded-xl bg-white text-[#18181B] flex items-center justify-center active:scale-[0.96] transition-transform"
+            className="w-9 h-9 mx-auto rounded-lg bg-white text-[#18181B] flex items-center justify-center active:scale-[0.96] transition-transform"
           >
             {activeRole === 'developer' ? (
-              <Code2 aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+              <Code2 aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.85]" />
             ) : (
-              <Megaphone aria-hidden="true" className="w-4 h-4 stroke-[2]" />
+              <Megaphone aria-hidden="true" className="w-3.5 h-3.5 stroke-[1.85]" />
             )}
           </button>
         )}
       </div>
 
       {/* 2. Primary Navigation */}
-      <nav aria-label="Primary pages" className="px-2.5 py-2 flex flex-col gap-1">
+      <nav aria-label="Primary pages" className="px-3 py-1 flex flex-col gap-1.5">
         {primaryNavItems.map((item, navIdx) => {
           const Icon = item.icon;
           const isActive = item.path
@@ -327,7 +331,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             : false;
 
           if (isCollapsed) {
-            const collapsedClasses = `relative flex items-center justify-center w-10 h-10 mx-auto rounded-xl transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${isActive
+            const collapsedClasses = `relative flex items-center justify-center w-9 h-9 mx-auto rounded-lg transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${isActive
               ? 'bg-white text-[#18181B] font-semibold'
               : 'text-[#52525B] hover:bg-white/60 hover:text-[#18181B]'
               }`;
@@ -337,12 +341,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   data-swarm-quiet
                   data-swarm-beat={1.8 + navIdx * 0.15}
                   aria-hidden="true"
-                  className={`w-4 h-4 ${isActive ? 'stroke-[2]' : 'stroke-[1.75]'}`}
+                  className={`w-[15px] h-[15px] ${isActive ? 'stroke-[2]' : 'stroke-[1.65]'}`}
                 />
                 {item.badge !== undefined && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-2 end-2 w-2 h-2 rounded-full bg-[#18181B]"
+                    className="absolute top-1.5 end-1.5 w-1.5 h-1.5 rounded-full bg-[#18181B]"
                   />
                 )}
               </>
@@ -373,19 +377,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
             );
           }
 
-          const expandedClasses = `group flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${isActive
-            ? 'bg-white text-[#18181B] font-semibold'
-            : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-white/60'
+          const expandedClasses = `group flex items-center justify-between px-3 py-2 rounded-lg text-[12px] leading-4 transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${isActive
+            ? 'bg-white text-[#18181B] font-medium'
+            : 'text-[#52525B] font-normal hover:text-[#18181B] hover:bg-white/60'
             }`;
           const expandedContent = (
             <div data-swarm-row className="flex items-center justify-between w-full gap-2 min-w-0">
-              <div className="flex items-center gap-2.5 min-w-0">
+              <div className="flex items-center gap-3 min-w-0">
                 <Icon
                   data-swarm-row-icon
                   aria-hidden="true"
-                  className={`w-4 h-4 flex-shrink-0 ${isActive
-                    ? 'text-[#18181B] stroke-[2]'
-                    : 'text-[#52525B] stroke-[1.75] group-hover:text-[#18181B]'
+                  className={`w-[15px] h-[15px] flex-shrink-0 ${isActive
+                    ? 'text-[#18181B] stroke-[1.9]'
+                    : 'text-[#52525B] stroke-[1.65] group-hover:text-[#18181B]'
                     }`}
                 />
                 <span data-swarm-text data-swarm-beat={1.75 + navIdx * 0.18} className="truncate">{item.label}</span>
@@ -395,7 +399,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <span
                   data-swarm-quiet
                   data-swarm-beat={1.9 + navIdx * 0.18}
-                  className="px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-[#DECAFF] text-[#18181B] tabular-nums"
+                  className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#DECAFF] text-[#18181B] tabular-nums"
                 >
                   {item.badge}
                 </span>
@@ -428,9 +432,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* 3. Action Tools Section — icons drop & labels type synchronously with cursors */}
-      <div className="px-2.5 py-2 flex flex-col gap-1">
+      <div className="px-3 pt-2.5 pb-1 flex flex-col gap-1.5">
         {!isCollapsed && (
-          <div data-swarm-text data-swarm-beat="2.75" className="px-3 pt-3.5 pb-1 text-xs font-semibold text-[#63636B]">
+          <div data-swarm-text data-swarm-beat="2.75" className="px-3 pt-3 pb-1 text-[11px] font-medium text-[#71717A] border-t border-black/[0.07]">
             Tools
           </div>
         )}
@@ -446,9 +450,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={tool.action}
                 title={tool.label}
                 aria-label={tool.label}
-                className="flex items-center justify-center w-10 h-10 mx-auto rounded-xl text-[#52525B] hover:text-[#18181B] hover:bg-white/60 transition-[transform,background-color,color] duration-150 active:scale-[0.96]"
+                className="flex items-center justify-center w-9 h-9 mx-auto rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-white/60 transition-[transform,background-color,color] duration-150 active:scale-[0.96]"
               >
-                <Icon aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
+                <Icon aria-hidden="true" className="w-[15px] h-[15px] stroke-[1.65]" />
               </button>
             );
           }
@@ -459,9 +463,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               data-swarm-row
               key={tool.label}
               onClick={tool.action}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-[#52525B] hover:text-[#18181B] hover:bg-white/60 transition-[transform,background-color,color] duration-150 text-start active:scale-[0.96]"
+              className="flex items-center gap-3 px-3 py-2 rounded-lg text-[12px] leading-4 font-normal text-[#52525B] hover:text-[#18181B] hover:bg-white/60 transition-[transform,background-color,color] duration-150 text-start active:scale-[0.96]"
             >
-              <Icon data-swarm-row-icon aria-hidden="true" className="w-4 h-4 stroke-[1.75] text-[#52525B]" />
+              <Icon data-swarm-row-icon aria-hidden="true" className="w-[15px] h-[15px] stroke-[1.65] text-[#52525B] shrink-0" />
               <span data-swarm-text data-swarm-beat={2.9 + toolIdx * 0.16} className="truncate">{tool.label}</span>
             </button>
           );
@@ -469,20 +473,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* 4. Collapsible Pinned Workspaces — header + first items cursor-built, remainder synced */}
-      <div className="flex-1 px-2.5 py-2 overflow-y-auto no-scrollbar">
+      <div className="flex-1 px-3 pt-2.5 pb-2 overflow-y-auto no-scrollbar">
         {!isCollapsed ? (
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             <button
               type="button"
               onClick={() => setPinnedExpanded(!pinnedExpanded)}
               aria-expanded={pinnedExpanded}
-              className="flex items-center justify-between w-full px-3 py-1.5 rounded-lg text-xs font-semibold text-[#63636B] hover:text-[#18181B] transition-colors"
+              className="flex items-center justify-between w-full px-3 pt-3 pb-1 rounded-lg text-[11px] font-medium text-[#71717A] hover:text-[#18181B] transition-colors border-t border-black/[0.07]"
             >
               <span data-swarm-text data-swarm-beat="3.25">{activeRole === 'organizer' ? 'Live Listings' : 'Pinned'}</span>
               {pinnedExpanded ? (
-                <ChevronDown data-swarm-quiet data-swarm-beat="3.3" aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
+                <ChevronDown data-swarm-quiet data-swarm-beat="3.3" aria-hidden="true" className="w-3 h-3 stroke-[1.85]" />
               ) : (
-                <ChevronRight data-swarm-quiet data-swarm-beat="3.3" aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
+                <ChevronRight data-swarm-quiet data-swarm-beat="3.3" aria-hidden="true" className="w-3 h-3 stroke-[1.85]" />
               )}
             </button>
 
@@ -493,7 +497,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   animate={shouldReduceMotion ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
                   exit={shouldReduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
                   transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: [0.23, 1, 0.32, 1] }}
-                  className="flex flex-col gap-0.5 overflow-hidden"
+                  className="flex flex-col gap-1.5 overflow-hidden"
                 >
                   {pinnedList.length > 0 ? (
                     pinnedList.map((pin, pinIdx) => {
@@ -509,15 +513,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           to={pin.to}
                           title={pin.title}
                           aria-current={isPinActive ? 'page' : undefined}
-                          className={`group flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${isPinActive
-                            ? 'bg-white text-[#18181B] font-semibold'
-                            : 'text-[#52525B] font-medium hover:text-[#18181B] hover:bg-white/60'
+                          className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12px] leading-4 transition-[transform,background-color,color] duration-150 active:scale-[0.96] ${isPinActive
+                            ? 'bg-white text-[#18181B] font-medium'
+                            : 'text-[#52525B] font-normal hover:text-[#18181B] hover:bg-white/60'
                             }`}
                         >
                           <div
                             data-swarm-row-icon={useCursorRow ? true : undefined}
                             aria-hidden="true"
-                            className={`w-5 h-5 rounded-md ${badgeStyle} font-bold text-[10px] flex items-center justify-center flex-shrink-0`}
+                            className={`w-4 h-4 rounded ${badgeStyle} font-semibold text-[9px] flex items-center justify-center flex-shrink-0`}
                           >
                             {pin.initial}
                           </div>
@@ -536,7 +540,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       to="/discover"
                       data-swarm-quiet
                       data-swarm-beat="3.4"
-                      className="px-3 py-2 text-[13px] text-[#52525B] hover:text-[#18181B] transition-colors flex items-center gap-1.5"
+                      className="px-3 py-2 text-[12px] leading-4 text-[#52525B] hover:text-[#18181B] transition-colors flex items-center gap-2"
                     >
                       <Sparkles aria-hidden="true" className="w-3.5 h-3.5" />
                       <span>Pin a workspace</span>
@@ -558,7 +562,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   title={pin.title}
                   aria-label={pin.title}
                   aria-current={isPinActive ? 'page' : undefined}
-                  className={`w-8 h-8 rounded-lg hover:opacity-90 active:scale-[0.96] font-bold text-xs flex items-center justify-center transition-[transform,opacity,background-color] duration-150 ${isPinActive ? 'bg-[#18181B] text-white' : badgeStyle
+                  className={`w-7 h-7 rounded-md hover:opacity-90 active:scale-[0.96] font-semibold text-[11px] flex items-center justify-center transition-[transform,opacity,background-color] duration-150 ${isPinActive ? 'bg-[#18181B] text-white' : badgeStyle
                     }`}
                 >
                   {pin.initial}
@@ -570,27 +574,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* 5. Footer Utility — synced behind Pinned */}
-      <div data-swarm-quiet data-swarm-beat="3.85" className="p-3 flex flex-col gap-2">
+      <div data-swarm-quiet data-swarm-beat="3.85" className="p-3 flex flex-col gap-1.5">
         {!isCollapsed ? (
           <div
             title={`Timezone: ${tzName} (${tzAbbr})`}
-            className="px-3 py-2 rounded-xl bg-white text-[11px] text-[#52525B] flex items-center gap-2 min-w-0"
+            className="px-3 py-2 rounded-lg bg-white text-[11px] text-[#52525B] flex items-center gap-1.5 min-w-0 tabular-nums"
           >
-            <Clock aria-hidden="true" className="w-3.5 h-3.5 text-[#63636B] flex-shrink-0" />
-            <span className="font-mono font-semibold text-[#18181B] flex-shrink-0">{tzAbbr}</span>
+            <Clock aria-hidden="true" className="w-3 h-3 text-[#63636B] flex-shrink-0" />
+            <span className="font-semibold text-[#18181B] flex-shrink-0">{tzAbbr}</span>
             <span aria-hidden="true" className="text-[#63636B]">·</span>
-            <span className="truncate text-[#52525B] font-mono">{tzName}</span>
+            <span className="truncate text-[#52525B]">{tzName}</span>
           </div>
         ) : (
           <button
             type="button"
             onClick={() => setIsCollapsed(false)}
-            className="flex items-center justify-center w-10 h-10 mx-auto rounded-xl text-[#52525B] hover:text-[#18181B] hover:bg-[#EBECEF] active:scale-[0.96] transition-[transform,background-color,color] duration-150"
+            className="flex items-center justify-center w-9 h-9 mx-auto rounded-lg text-[#52525B] hover:text-[#18181B] hover:bg-[#EBECEF] active:scale-[0.96] transition-[transform,background-color,color] duration-150"
             title="Expand sidebar"
             aria-label="Expand sidebar"
             aria-expanded={false}
           >
-            <PanelLeftOpen aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
+            <PanelLeftOpen aria-hidden="true" className="w-[15px] h-[15px] stroke-[1.65]" />
           </button>
         )}
       </div>

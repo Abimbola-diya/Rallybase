@@ -12,6 +12,7 @@ import {
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { DiscoverClosingSection } from '../components/discovery/DiscoverClosingSection';
+import { FontComparePill } from '../components/discovery/FontComparePill';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 
@@ -150,10 +151,10 @@ export const DiscoverPage: React.FC = () => {
         {/* Page Header & Controls (Shares 6-cursor initial viewport pool with Sidebar + Section 0) */}
         <div data-initial-swarm className="relative space-y-4">
           <div className="space-y-2">
-            <h1 data-swarm-text data-swarm-beat="0.0" className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight">
+            <h1 data-swarm-text data-swarm-beat="0.0" className="rally-h1 font-bold text-[#18181B] tracking-tight">
               Go for everything worth going for.
             </h1>
-            <p className="text-sm text-[#52525B] max-w-[65ch] leading-relaxed">
+            <p className="rally-sub text-[#52525B] max-w-[65ch] leading-relaxed">
               <span className="inline-flex items-baseline whitespace-nowrap">
                 <span data-swarm-text data-swarm-beat="0.85" className="font-bold text-[#090319]">
                   Rally
@@ -349,6 +350,7 @@ export const DiscoverPage: React.FC = () => {
       </div>
 
       <DiscoverClosingSection />
+      <FontComparePill />
     </div>
   );
 };

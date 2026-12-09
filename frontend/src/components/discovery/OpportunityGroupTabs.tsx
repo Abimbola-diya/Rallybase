@@ -100,7 +100,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                 id={`${idPrefix}-card-${card.id}`}
                 data-swarm-box="card"
                 data-swarm-beat={beat}
-                className={`group relative overflow-hidden rounded-2xl border-[3px] border-black p-4 sm:p-5 flex items-stretch justify-between gap-3 text-start text-white transition-[transform,filter] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:brightness-[1.07] active:translate-y-0 active:scale-[0.985] min-w-0 min-h-[138px] ${card.backlayClass}`}
+                className={`group relative overflow-hidden rounded-2xl border-[2.5px] border-black p-3.5 sm:p-4 flex items-stretch justify-between gap-3 text-start text-white transition-[transform,filter] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-1 hover:brightness-[1.07] active:translate-y-0 active:scale-[0.985] min-w-0 min-h-[116px] ${card.backlayClass}`}
               >
                 {/* Black horizontal & vertical grid layer behind content and avatar */}
                 <span
@@ -140,7 +140,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                     <h3
                       data-swarm-text
                       data-swarm-beat={beat + 0.18}
-                      className="text-[15px] sm:text-base font-semibold text-white tracking-tight mt-2.5"
+                      className="rally-bento-title font-semibold text-white tracking-tight mt-2"
                     >
                       {card.label}
                     </h3>
@@ -148,7 +148,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                     <p
                       data-swarm-text
                       data-swarm-beat={beat + 0.26}
-                      className="text-[12.5px] sm:text-[13px] text-white/80 leading-snug mt-1 line-clamp-2"
+                      className="rally-bento-desc text-white/80 leading-snug mt-0.5 line-clamp-2"
                     >
                       {card.description}
                     </p>
@@ -157,7 +157,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                   <div
                     data-swarm-quiet
                     data-swarm-beat={beat + 0.36}
-                    className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-white"
+                    className="mt-2.5 inline-flex items-center gap-1.5 rally-bento-cta font-semibold text-white"
                   >
                     <span className="transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5">
                       Explore
