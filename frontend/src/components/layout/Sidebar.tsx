@@ -213,7 +213,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       aria-label="Primary Sidebar Navigation"
       style={{
         fontFamily:
-          '"Geist", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+          'var(--font-app, "Geist"), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
       }}
       className={`hidden md:flex md:flex-col flex-shrink-0 select-none transition-[width,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] z-20 md:overflow-y-auto ${
         isClassic

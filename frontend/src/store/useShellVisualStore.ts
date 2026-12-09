@@ -3,7 +3,7 @@ import { create } from 'zustand';
 export type ShellVisualMode = 'dual_white' | 'classic_grey';
 export type SearchEdgeMode = 'square' | 'rounded' | 'pill';
 export type SearchLengthMode = 'compact' | 'full';
-export type SearchBorderMode = 'light' | 'black';
+export type SearchBorderMode = 'light' | 'medium' | 'black';
 
 interface ShellVisualState {
   mode: ShellVisualMode;

@@ -288,12 +288,14 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
         : 'rounded-none';
 
   const searchLengthClass =
-    !isOpen && searchLength === 'compact' ? 'max-w-[580px] mx-auto' : '';
+    !isOpen && searchLength === 'compact' ? 'max-w-[820px] mx-auto' : '';
 
   const searchBorderClass =
     searchBorder === 'light'
       ? 'border border-[#E5E5EA] shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-[#D4D4DC] focus-within:border-[#A1A1AA]'
-      : 'border-[2.5px] border-black';
+      : searchBorder === 'medium'
+        ? 'border border-[#3F3F46] hover:border-[#18181B] focus-within:border-black'
+        : 'border-[2.5px] border-black';
 
   return (
     <>
@@ -335,8 +337,13 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
               data-swarm-beat="0"
               data-swarm-shade="#D6DAE5"
               data-swarm-hold="0.5"
-              className={`pointer-events-none absolute inset-0 rounded-2xl bg-[#FEFEFE] ${searchBorder === 'light' ? 'border border-[#E4E4E7]' : 'border-[3px] border-black'
-                }`}
+              className={`pointer-events-none absolute inset-0 rounded-2xl bg-[#FEFEFE] ${
+                searchBorder === 'light'
+                  ? 'border border-[#E4E4E7]'
+                  : searchBorder === 'medium'
+                    ? 'border border-[#3F3F46]'
+                    : 'border-[3px] border-black'
+              }`}
             />
           )}
 

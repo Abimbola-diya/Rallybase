@@ -20,12 +20,12 @@ interface FontOption {
 const FONT_OPTIONS: FontOption[] = [
   {
     id: 'plus_jakarta',
-    label: 'Plus Jakarta (Current)',
+    label: 'Plus Jakarta Sans',
     cssFamily: '"Plus Jakarta Sans"',
   },
   {
     id: 'geist',
-    label: 'Geist (Sidebar Font)',
+    label: 'Geist',
     cssFamily: '"Geist"',
   },
   {
@@ -92,6 +92,7 @@ const SEARCH_BORDER_OPTIONS: Array<{
   label: string;
 }> = [
   { id: 'light', label: 'Light (Faint)' },
+  { id: 'medium', label: 'Thin Ink (1px)' },
   { id: 'black', label: 'Full Black' },
 ];
 
@@ -311,7 +312,7 @@ export const FontComparePill: React.FC = () => {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-white/60">
-                Main Page Font (Sidebar: 12px Geist)
+                App &amp; Sidebar Font
               </span>
               <button
                 type="button"
@@ -500,7 +501,9 @@ export const FontComparePill: React.FC = () => {
                       className={`w-4 h-2.5 rounded-[3px] bg-white ${
                         opt.id === 'light'
                           ? 'border border-[#D4D4D8]'
-                          : 'border-[2px] border-[#09090B]'
+                          : opt.id === 'medium'
+                            ? 'border border-[#3F3F46]'
+                            : 'border-[2px] border-[#09090B]'
                       }`}
                     />
                     <span>{opt.label}</span>
