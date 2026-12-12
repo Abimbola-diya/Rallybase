@@ -156,7 +156,7 @@ export const DiscoverPage: React.FC = () => {
               data-discover-greeting
               data-swarm-text
               data-swarm-beat="0.0"
-              className="rally-h1 font-bold text-[#18181B] tracking-tight"
+              className="text-2xl sm:text-3xl font-bold text-[#18181B] tracking-tight"
             >
               {heroGreeting}
             </h1>
