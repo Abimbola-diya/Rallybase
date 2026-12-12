@@ -17,7 +17,6 @@ import { SwarmCursorLayer } from '../swarm/SwarmReveal';
 import { AnimatedSearchPlaceholder } from './AnimatedSearchPlaceholder';
 import { ThinkingFaceSearchIcon } from './ThinkingFaceSearchIcon';
 import { SearchPaletteArtwork } from './SearchPaletteArtwork';
-import { useShellVisualStore } from '../../store/useShellVisualStore';
 
 interface DiscoverSearchBarProps {
   id: string;
@@ -99,9 +98,6 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
 }) => {
   const navigate = useNavigate();
   const shouldReduceMotion = useReducedMotion();
-  const searchEdge = useShellVisualStore((state) => state.searchEdge);
-  const searchLength = useShellVisualStore((state) => state.searchLength);
-  const searchBorder = useShellVisualStore((state) => state.searchBorder);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const paletteRootRef = useRef<HTMLDivElement | null>(null);
@@ -280,23 +276,6 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
     }
   };
 
-  const searchRadiusClass =
-    searchEdge === 'pill'
-      ? 'rounded-full'
-      : searchEdge === 'rounded'
-        ? 'rounded-xl'
-        : 'rounded-none';
-
-  const searchLengthClass =
-    !isOpen && searchLength === 'compact' ? 'max-w-[820px] mx-auto' : '';
-
-  const searchBorderClass =
-    searchBorder === 'light'
-      ? 'border border-[#E5E5EA] shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-[#D4D4DC] focus-within:border-[#A1A1AA]'
-      : searchBorder === 'medium'
-        ? 'border border-[#3F3F46] hover:border-[#18181B] focus-within:border-black'
-        : 'border-[2.5px] border-black';
-
   return (
     <>
       {isOpen && (
@@ -337,34 +316,24 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
               data-swarm-beat="0"
               data-swarm-shade="#D6DAE5"
               data-swarm-hold="0.5"
-              className={`pointer-events-none absolute inset-0 rounded-2xl bg-[#FEFEFE] ${
-                searchBorder === 'light'
-                  ? 'border border-[#E4E4E7]'
-                  : searchBorder === 'medium'
-                    ? 'border border-[#3F3F46]'
-                    : 'border-[3px] border-black'
-              }`}
+              className="pointer-events-none absolute inset-0 rounded-2xl bg-[#FEFEFE] border border-[#3F3F46]"
             />
           )}
 
-          {/* Persistent search bar (edge, length, and border toggleable via compare controls) */}
+          {/* Persistent centered rounded search bar */}
           <div
             data-search-bar-container
-            data-search-edge={searchEdge}
-            data-search-length={searchLength}
-            data-search-border={searchBorder}
             data-swarm-box={isOpen ? undefined : 'tray'}
             data-swarm-beat={isOpen ? undefined : '1.85'}
-            className={`relative z-10 w-full ${searchLengthClass} bg-white ${searchBorderClass} ${searchRadiusClass} overflow-hidden transition-[max-width,border-radius,border-color,background-color,box-shadow] duration-200 focus-within:bg-[#FAFAFC] ${isOpen ? '!opacity-100' : ''
+            className={`relative z-10 w-full ${
+              !isOpen ? 'max-w-[820px] mx-auto' : ''
+            } bg-white border border-[#3F3F46] hover:border-[#18181B] focus-within:border-black rounded-xl overflow-hidden transition-[border-color,background-color] duration-150 focus-within:bg-[#FAFAFC] ${isOpen ? '!opacity-100' : ''
               }`}
           >
             <label htmlFor={id} className="sr-only">
               Search opportunities
             </label>
-            <ThinkingFaceSearchIcon
-              className={`w-9 h-9 sm:w-[40px] sm:h-[40px] absolute top-1/2 -translate-y-1/2 pointer-events-none z-10 ${searchEdge === 'pill' ? 'start-3.5 sm:start-4' : 'start-2.5 sm:start-3'
-                }`}
-            />
+            <ThinkingFaceSearchIcon className="w-9 h-9 sm:w-[40px] sm:h-[40px] absolute start-2.5 sm:start-3 top-1/2 -translate-y-1/2 pointer-events-none z-10" />
             <AnimatedSearchPlaceholder
               active={!isOpen && !value && !shouldReduceMotion}
               initialDelayMs={1400}
@@ -387,14 +356,11 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                 if (e.target.value.trim()) setPaletteSwarmPhase('done');
                 onChange(e.target.value);
               }}
-              className={`relative z-10 w-full ${searchRadiusClass} bg-transparent text-[#18181B] placeholder:text-[#63636B] ps-[56px] sm:ps-[62px] py-2.5 sm:py-3 text-base sm:text-[13.5px] min-h-[44px] [&::-webkit-search-cancel-button]:appearance-none focus-visible:outline-none ${isOpen ? 'pe-20' : value ? 'pe-10' : 'pe-10 sm:pe-28'
+              className={`relative z-10 w-full rounded-xl bg-transparent text-[#18181B] placeholder:text-[#63636B] ps-[56px] sm:ps-[62px] py-2.5 sm:py-3 text-base sm:text-[13.5px] min-h-[44px] [&::-webkit-search-cancel-button]:appearance-none focus-visible:outline-none ${isOpen ? 'pe-20' : value ? 'pe-10' : 'pe-10 sm:pe-28'
                 }`}
             />
 
-            <div
-              className={`absolute top-1/2 -translate-y-1/2 flex items-center gap-1.5 z-20 ${searchEdge === 'pill' ? 'end-3.5' : 'end-2.5'
-                }`}
-            >
+            <div className="absolute end-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5 z-20">
               {!isOpen && !value && (
                 <div
                   aria-hidden="true"
@@ -418,8 +384,7 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                     inputRef.current?.focus();
                   }}
                   aria-label="Clear search"
-                  className={`w-7 h-7 ${searchEdge === 'square' ? 'rounded-none' : 'rounded-full'
-                    } inline-flex items-center justify-center text-[#52525B] hover:text-[#18181B] hover:bg-black/5 transition-colors`}
+                  className="w-7 h-7 rounded-full inline-flex items-center justify-center text-[#52525B] hover:text-[#18181B] hover:bg-black/5 transition-colors"
                 >
                   <X aria-hidden="true" className="w-3.5 h-3.5 stroke-[2]" />
                 </button>

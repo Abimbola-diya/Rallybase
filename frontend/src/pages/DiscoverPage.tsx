@@ -11,7 +11,6 @@ import {
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
-import { FontComparePill } from '../components/discovery/FontComparePill';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
 import { pickDiscoverGreeting } from '../utils/discoverGreetings';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
@@ -329,8 +328,6 @@ export const DiscoverPage: React.FC = () => {
           </LayoutGroup>
         </div>
       </div>
-
-      <FontComparePill />
     </div>
   );
 };
