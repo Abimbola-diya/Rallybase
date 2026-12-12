@@ -214,12 +214,13 @@ function addCurvedGlide(
   }
 
   const proxy = { u: 0 };
+  let tiltPeak = 0;
   tl.to(
     proxy,
     {
       u: 1,
-      duration: Math.max(0.07, dur),
-      ease: 'power2.inOut',
+      duration: Math.max(0.14, dur),
+      ease: 'power3.inOut',
       onStart: () => {
         const liveX = Number(gsap.getProperty(cursor.el, 'x'));
         const liveY = Number(gsap.getProperty(cursor.el, 'y'));
@@ -236,13 +237,14 @@ function addCurvedGlide(
         const dx = endX - fromX;
         const dy = endY - fromY;
         const dist = Math.hypot(dx, dy);
+        tiltPeak = clamp(dx / 45, -6.5, 6.5);
         if (dist < 4) {
           cx = (fromX + endX) * 0.5;
           cy = (fromY + endY) * 0.5;
         } else {
           const nx = -dy / dist;
           const ny = dx / dist;
-          const bulge = Math.min(44, Math.max(8, dist * 0.19)) * bulgeSign;
+          const bulge = clamp(dist * 0.23, 12, 62) * bulgeSign;
           cx = (fromX + endX) * 0.5 + nx * bulge;
           cy = (fromY + endY) * 0.5 + ny * bulge;
         }
@@ -252,7 +254,13 @@ function addCurvedGlide(
         const inv = 1 - u;
         const px = inv * inv * fromX + 2 * inv * u * cx + u * u * endX;
         const py = inv * inv * fromY + 2 * inv * u * cy + u * u * endY;
-        gsap.set(cursor.el, { x: px, y: py });
+        const tilt = Math.sin(u * Math.PI) * tiltPeak;
+        gsap.set(cursor.el, { x: px, y: py, rotation: tilt });
+      },
+      onComplete: () => {
+        gsap.set(cursor.el, { x: endX, y: endY, rotation: 0 });
+        cursor.x = endX;
+        cursor.y = endY;
       },
     },
     startT
@@ -275,9 +283,9 @@ function moveCursorTo(
 ) {
   const bulgeSign = seed % 2 === 0 ? 1 : -1;
   if (!cursor.hasEntered) {
-    const offX = ((seed % 5) - 2) * 10 - 16;
-    const offY = ((seed % 3) - 1) * 10 - 14;
-    const enterT = Math.max(0, arriveAt - 0.2);
+    const offX = ((seed % 5) - 2) * 14 - 24;
+    const offY = ((seed % 3) - 1) * 14 - 20;
+    const enterT = Math.max(0, arriveAt - 0.28);
     const enterX = targetX + offX;
     const enterY = targetY + offY;
     tl.set(
@@ -286,7 +294,8 @@ function moveCursorTo(
         x: enterX,
         y: enterY,
         opacity: 0,
-        scale: 0.78,
+        scale: 0.86,
+        rotation: 0,
       },
       enterT
     );
@@ -300,7 +309,7 @@ function moveCursorTo(
         enterT
       );
     }
-    tl.to(cursor.el, { opacity: 1, scale: 1, duration: 0.16, ease: 'power2.out' }, enterT);
+    tl.to(cursor.el, { opacity: 1, scale: 1, duration: 0.14, ease: 'sine.out' }, enterT);
     cursor.x = enterX;
     cursor.y = enterY;
     addCurvedGlide(
@@ -309,7 +318,7 @@ function moveCursorTo(
       targetX,
       targetY,
       enterT,
-      Math.max(0.13, arriveAt - enterT),
+      Math.max(0.22, arriveAt - enterT),
       bulgeSign,
       false,
       getLiveTarget
@@ -318,8 +327,10 @@ function moveCursorTo(
     return;
   }
 
-  const availGap = Math.max(0.13, arriveAt - cursor.freeAt);
-  const glideDur = Math.min(0.32, availGap);
+  const availGap = Math.max(0.18, arriveAt - cursor.freeAt);
+  const dist = Math.hypot(targetX - cursor.x, targetY - cursor.y);
+  const preferredDur = clamp(0.18 + dist / 1600, 0.2, 0.44);
+  const glideDur = Math.min(preferredDur, availGap);
   const glideStart = Math.max(cursor.freeAt, arriveAt - glideDur);
   addCurvedGlide(tl, cursor, targetX, targetY, glideStart, glideDur, bulgeSign, false, getLiveTarget);
 }
@@ -431,6 +442,34 @@ function measureVisibleCharLimit(
 }
 
 /**
+ * Computes the off-viewport exit/staging point aligned toward an unstarted off-screen target
+ * so cursors travel smoothly past the edge rather than accumulating over visible UI.
+ */
+function getOffViewportStagingPoint(el: HTMLElement, overlayEl: HTMLElement): { x: number; y: number } {
+  const b = getLiveBox(el, overlayEl);
+  const oW = b.oRect.width || window.innerWidth || 1200;
+  const oH = b.oRect.height || window.innerHeight || 800;
+  const vH = Math.min(oH, window.innerHeight || oH);
+  const vW = Math.min(oW, window.innerWidth || oW);
+  const tx = b.x + Math.min(28, b.w * 0.2);
+  const ty = b.y + Math.min(18, b.h * 0.3);
+
+  if (b.rect.bottom >= vH - 38 || b.y >= vH - 52) {
+    return { x: clamp(tx, 24, Math.max(28, vW - 28)), y: vH + 34 };
+  }
+  if (b.rect.top <= 16) {
+    return { x: clamp(tx, 24, Math.max(28, vW - 28)), y: -34 };
+  }
+  if (b.rect.right >= vW - 12 || b.x >= vW - 28) {
+    return { x: vW + 34, y: clamp(ty, 24, Math.max(28, vH - 24)) };
+  }
+  if (b.rect.left <= 12) {
+    return { x: -34, y: clamp(ty, 24, Math.max(28, vH - 24)) };
+  }
+  return { x: clamp(tx, 24, Math.max(28, vW - 28)), y: vH + 34 };
+}
+
+/**
  * Coordinates a 6-cursor organic Figma swarm gated strictly per-element by viewport visibility:
  * - Parallel overlapping marquees & soft-grey skeleton staging across cards, wells, chips, and buttons
  * - Continuous cursor handoff across scroll waves (cancelling exit fade if new items enter view)
@@ -531,21 +570,21 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     const parsedHold = holdAttr !== null ? parseFloat(holdAttr) : NaN;
     const shadeHold = Number.isFinite(parsedHold) ? parsedHold : 0.38;
 
-    let dur = 0.34;
+    let dur = 0.36;
     if (kind === 'box') {
       dur =
         boxStyle === 'btn' || boxStyle === 'chip'
           ? clamp(0.22 + r.width / 750, 0.22, 0.34)
-          : clamp(0.36 + (r.width + r.height) / 1500, 0.36, 0.56);
+          : clamp(0.4 + (r.width + r.height) / 1350, 0.4, 0.6);
     } else if (kind === 'media') {
-      dur = 0.54;
+      dur = 0.58;
     } else if (kind === 'text') {
       const charCount = (el.textContent ?? '').replace(/\s+/g, ' ').trim().length;
       dur = clamp(0.26 + charCount * 0.025, 0.28, 1.35);
     } else if (kind === 'line') {
-      dur = 0.36;
+      dur = 0.38;
     } else if (kind === 'pop') {
-      dur = 0.2;
+      dur = 0.22;
     } else if (kind === 'quiet') {
       dur = 0.28;
     }
@@ -753,12 +792,28 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
       }
     }
 
-    // Fade out any cursors from an earlier larger wave that aren't reused in this wave's pool
-    cursorEls.forEach((el) => {
+    // Preserve entered cursors across waves; surplus cursors glide off-edge rather than fading in place
+    cursorEls.forEach((el, idx) => {
       if (!el || activeCursorSet.has(el)) return;
       const curOpacity = Number(gsap.getProperty(el, 'opacity'));
       if (Number.isFinite(curOpacity) && curOpacity > 0.01) {
-        gsap.to(el, { opacity: 0, scale: 0.84, duration: 0.24, ease: 'power2.out' });
+        const curX = Number(gsap.getProperty(el, 'x')) || 0;
+        const curY = Number(gsap.getProperty(el, 'y')) || 0;
+        const oRect = overlayEl.getBoundingClientRect();
+        const edgeX = curX < oRect.width * 0.5 ? -36 : oRect.width + 36;
+        const surplusCursor: CursorState = {
+          index: idx,
+          el,
+          x: curX,
+          y: curY,
+          freeAt: 0,
+          hasEntered: true,
+          lastUseEnd: 0,
+        };
+        const outTl = gsap.timeline();
+        addCurvedGlide(outTl, surplusCursor, edgeX, curY, 0, 0.28, idx % 2 === 0 ? 1 : -1);
+        outTl.set(el, { opacity: 0 }, 0.28);
+        activeTimelines.push(outTl);
       }
     });
 
@@ -773,8 +828,9 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
       let bestScore = Infinity;
 
       for (const c of cursors) {
-        const wait = Math.max(0, c.freeAt - targetTime);
         const dist = c.hasEntered ? Math.hypot(task.x - c.x, task.y - c.y) : 95;
+        const travelNeed = c.hasEntered ? clamp(0.18 + dist / 1600, 0.2, 0.44) + 0.06 : 0.08;
+        const wait = Math.max(0, c.freeAt + travelNeed - targetTime);
         // Encourage dispersing all 6 cursors across parallel cards/elements instead of reusing 1 cursor
         const freshBonus = c.hasEntered ? 0 : -65;
         const dispersion = ((task.seed + c.index * 19) % 29);
@@ -814,11 +870,70 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         // Check immediately if more items entered the viewport while this wave ran
         const hasMoreVisible = validTargets.some((t) => !startedTargets.has(t) && isTaskInViewport(t));
         if (hasMoreVisible) {
-          scheduleViewportCheck(40);
+          scheduleViewportCheck(30);
           return;
         }
 
-        // Otherwise linger cleanly, then drift outward and fade out
+        const remainingUnstarted = validTargets.filter(
+          (t) => !startedTargets.has(t) && t.kind !== 'quiet'
+        );
+
+        const getWaitingTargetPt = (cursorIdx: number) => {
+          const target = remainingUnstarted[cursorIdx % remainingUnstarted.length];
+          return getOffViewportStagingPoint(target.el, overlayEl);
+        };
+
+        const getEdgeExitPt = (c: CursorState) => {
+          const oRect = overlayEl.getBoundingClientRect();
+          const oW = Math.min(oRect.width || 1200, window.innerWidth || 1200);
+          const oH = Math.min(oRect.height || 800, window.innerHeight || 800);
+          const cx = Number.isFinite(Number(gsap.getProperty(c.el, 'x')))
+            ? Number(gsap.getProperty(c.el, 'x'))
+            : c.x;
+          const cy = Number.isFinite(Number(gsap.getProperty(c.el, 'y')))
+            ? Number(gsap.getProperty(c.el, 'y'))
+            : c.y;
+          const dLeft = cx;
+          const dRight = oW - cx;
+          const dTop = cy;
+          const dBottom = oH - cy;
+          const minD = Math.min(dLeft, dRight, dTop, dBottom);
+          const offset = ((c.index % 3) - 1) * 20;
+          if (minD === dLeft) return { x: -34, y: clamp(cy + offset, 12, oH - 12) };
+          if (minD === dRight) return { x: oW + 34, y: clamp(cy + offset, 12, oH - 12) };
+          if (minD === dTop) return { x: clamp(cx + offset, 12, oW - 12), y: -34 };
+          return { x: clamp(cx + offset, 12, oW - 12), y: oH + 34 };
+        };
+
+        if (remainingUnstarted.length > 0) {
+          // More targets exist below/off-screen: move assigned cursors visibly to wait at their next planned position (no fade-out)
+          const parkTl = gsap.timeline({
+            onComplete: () => {
+              if (activeExitTl === parkTl) activeExitTl = null;
+            },
+          });
+          activeExitTl = parkTl;
+          activeTimelines.push(parkTl);
+
+          cursors.forEach((c) => {
+            if (!c.hasEntered || c.hasExitedInWave) return;
+            const stagger = (c.index % 3) * 0.05;
+            if (c.index < remainingUnstarted.length) {
+              const pt = getWaitingTargetPt(c.index);
+              addCurvedGlide(parkTl, c, pt.x, pt.y, 0.18 + stagger, 0.5, c.index % 2 === 0 ? 1 : -1, false, () =>
+                getWaitingTargetPt(c.index)
+              );
+              gsap.set(c.el, { opacity: 1, scale: 1 });
+            } else {
+              const outPt = getEdgeExitPt(c);
+              addCurvedGlide(parkTl, c, outPt.x, outPt.y, 0.22 + stagger, 0.48, c.index % 2 === 0 ? 1 : -1);
+              parkTl.set(c.el, { opacity: 0 }, 0.72 + stagger);
+            }
+          });
+          return;
+        }
+
+        // All targets done: physically glide cursors off the canvas edge at full opacity (never fade out in place)
         const exitTl = gsap.timeline({
           onComplete: () => {
             if (activeExitTl === exitTl) activeExitTl = null;
@@ -828,19 +943,12 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         activeExitTl = exitTl;
         activeTimelines.push(exitTl);
 
-        const maxEnd = cursors.reduce((m, c) => (c.hasEntered && c.lastUseEnd > m ? c.lastUseEnd : m), 0);
-        const waveTotal = tl.duration();
-
         cursors.forEach((c) => {
           if (!c.hasEntered || c.hasExitedInWave) return;
-          const sinceEnd = Math.max(0, waveTotal - c.lastUseEnd);
-          const targetLinger = 0.44 + (c.index % 3) * 0.07;
-          const remainingLinger = Math.max(0.14, targetLinger - sinceEnd * 0.5);
-          const exitT = Math.max(0.08, remainingLinger + (c.lastUseEnd < maxEnd - 0.5 ? 0.08 : 0));
-          const driftDx = (c.index % 2 === 0 ? 1 : -1) * 18 + 5;
-          const driftDy = (c.index % 3 === 0 ? -1 : 1) * 14;
-          addCurvedGlide(exitTl, c, driftDx, driftDy, exitT, 0.34, c.index % 2 === 0 ? 1 : -1, true);
-          exitTl.to(c.el, { opacity: 0, scale: 0.84, duration: 0.34, ease: 'power2.out' }, exitT);
+          const exitT = 0.22 + (c.index % 3) * 0.06;
+          const outPt = getEdgeExitPt(c);
+          addCurvedGlide(exitTl, c, outPt.x, outPt.y, exitT, 0.5, c.index % 2 === 0 ? 1 : -1);
+          exitTl.set(c.el, { opacity: 0 }, exitT + 0.5);
         });
       },
     });
@@ -855,8 +963,17 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
       const earliestForTask = Math.max(task.startT, gateT);
 
       const cursor = pickCursor(task, earliestForTask);
-      const breathPause = 0.06 + (task.seed % 5) * 0.012;
-      const actualStart = cursor ? Math.max(earliestForTask, cursor.freeAt + breathPause) : earliestForTask;
+      let actualStart = earliestForTask;
+      if (cursor) {
+        if (cursor.hasEntered) {
+          const dist = Math.hypot(task.x - cursor.x, task.y - cursor.y);
+          const travelDur = clamp(0.18 + dist / 1600, 0.2, 0.44);
+          const settlePause = 0.06 + (task.seed % 4) * 0.012;
+          actualStart = Math.max(earliestForTask, cursor.freeAt + settlePause + travelDur);
+        } else {
+          actualStart = Math.max(earliestForTask, cursor.freeAt + 0.08);
+        }
+      }
 
       if (task.kind === 'box') {
         const toneStyle = MARQUEE_TONES[task.tone];
@@ -892,14 +1009,15 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
             return { x: b.x, y: b.y };
           });
           const dragProxy = { u: 0 };
+          const wristSign = task.seed % 2 === 0 ? 1 : -1;
           tl.set(marquee, { opacity: 1, scaleX: 0.04, scaleY: 0.04 }, actualStart);
-          tl.to(marquee, { scaleX: 1, scaleY: 1, duration: task.dur, ease: 'power2.out' }, actualStart);
+          tl.to(marquee, { scaleX: 1, scaleY: 1, duration: task.dur, ease: 'power2.inOut' }, actualStart);
           tl.to(
             dragProxy,
             {
               u: 1,
               duration: task.dur,
-              ease: 'power2.out',
+              ease: 'power2.inOut',
               onStart: () => {
                 if (!task.el.isConnected) return;
                 const b = getLiveBox(task.el, overlayEl);
@@ -914,19 +1032,23 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
               },
               onUpdate: () => {
                 if (!task.el.isConnected) return;
+                const u = dragProxy.u;
+                const arc = Math.sin(u * Math.PI) * Math.min(7, liveH * 0.06) * wristSign;
                 gsap.set(cursor.el, {
-                  x: liveX + liveW * dragProxy.u,
-                  y: liveY + liveH * dragProxy.u,
+                  x: liveX + liveW * u + arc * 0.5,
+                  y: liveY + liveH * u - arc,
+                  rotation: Math.sin(u * Math.PI) * 2.8 * wristSign,
                 });
               },
               onComplete: () => {
+                gsap.set(cursor.el, { x: liveX + liveW, y: liveY + liveH, rotation: 0 });
                 cursor.x = liveX + liveW;
                 cursor.y = liveY + liveH;
               },
             },
             actualStart
           );
-          const holdCorner = task.boxStyle === 'btn' || task.boxStyle === 'chip' ? 0.05 : 0.08;
+          const holdCorner = task.boxStyle === 'btn' || task.boxStyle === 'chip' ? 0.08 : 0.12;
           cursor.x = task.x + task.w;
           cursor.y = task.y + task.h;
           cursor.freeAt = actualStart + task.dur + holdCorner;
@@ -1019,7 +1141,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         waveNodes.push(ghost);
         createdNodes.push(ghost);
 
-        const drawDur = task.dur * 0.56;
+        const drawDur = task.dur * 0.65;
         let liveX = task.x;
         let liveY = task.y;
         let liveW = task.w;
@@ -1032,14 +1154,15 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
             return { x: b.x, y: b.y };
           });
           const dragProxy = { u: 0 };
+          const wristSign = task.seed % 2 === 0 ? 1 : -1;
           tl.set(ghost, { opacity: 1, scaleX: 0.05, scaleY: 0.05 }, actualStart);
-          tl.to(ghost, { scaleX: 1, scaleY: 1, duration: drawDur, ease: 'power2.out' }, actualStart);
+          tl.to(ghost, { scaleX: 1, scaleY: 1, duration: drawDur, ease: 'power2.inOut' }, actualStart);
           tl.to(
             dragProxy,
             {
               u: 1,
               duration: drawDur,
-              ease: 'power2.out',
+              ease: 'power2.inOut',
               onStart: () => {
                 if (!task.el.isConnected) return;
                 const b = getLiveBox(task.el, overlayEl);
@@ -1055,12 +1178,16 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
               },
               onUpdate: () => {
                 if (!task.el.isConnected) return;
+                const u = dragProxy.u;
+                const arc = Math.sin(u * Math.PI) * Math.min(7, liveH * 0.06) * wristSign;
                 gsap.set(cursor.el, {
-                  x: liveX + liveW * dragProxy.u,
-                  y: liveY + liveH * dragProxy.u,
+                  x: liveX + liveW * u + arc * 0.5,
+                  y: liveY + liveH * u - arc,
+                  rotation: Math.sin(u * Math.PI) * 2.8 * wristSign,
                 });
               },
               onComplete: () => {
+                gsap.set(cursor.el, { x: liveX + liveW, y: liveY + liveH, rotation: 0 });
                 cursor.x = liveX + liveW;
                 cursor.y = liveY + liveH;
               },
@@ -1069,7 +1196,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           );
           cursor.x = task.x + task.w;
           cursor.y = task.y + task.h;
-          cursor.freeAt = actualStart + drawDur + 0.08;
+          cursor.freeAt = actualStart + drawDur + 0.1;
           cursor.lastUseEnd = actualStart + drawDur;
         } else {
           tl.set(ghost, { opacity: 1, scaleX: 0.05, scaleY: 0.05 }, actualStart);
@@ -1262,9 +1389,9 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
                       live.y,
                       live.y + live.h + 2
                     );
-                    lastTrackedX = cx;
-                    lastTrackedY = cy;
-                    gsap.set(cursor.el, { x: cx, y: cy });
+                    lastTrackedX += (cx - lastTrackedX) * 0.36;
+                    lastTrackedY += (cy - lastTrackedY) * 0.36;
+                    gsap.set(cursor.el, { x: lastTrackedX, y: lastTrackedY, rotation: 0 });
                   }
                 } catch {
                   // Ignore edge collapse
@@ -1312,7 +1439,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
               return { x: b.x + b.w, y: b.y + b.h * 0.5 };
             }
           );
-          cursor.freeAt = actualStart + task.dur + 0.08;
+          cursor.freeAt = actualStart + task.dur + 0.1;
           cursor.lastUseEnd = actualStart + task.dur;
         }
         tl.to(task.el, { scaleX: 1, duration: task.dur, ease: 'power2.out' }, actualStart);
@@ -1329,7 +1456,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           });
           tl.to(cursor.el, { scale: 0.82, duration: 0.06, ease: 'power2.out' }, actualStart);
           tl.to(cursor.el, { scale: 1, duration: 0.08, ease: 'power2.out' }, actualStart + 0.06);
-          cursor.freeAt = actualStart + task.dur + 0.08;
+          cursor.freeAt = actualStart + task.dur + 0.1;
           cursor.lastUseEnd = actualStart + task.dur;
         }
         tl.to(task.el, { opacity: 1, scale: 1, duration: task.dur, ease: 'back.out(1.6)' }, actualStart);
@@ -1381,17 +1508,23 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
       }
     });
 
-    // 4. Fade out any cursor that finishes its last task well before the wave ends so it never sits frozen
+    // 4. Move any early-finishing cursor directly toward its next planned upcoming target (gliding cleanly past the edge if off-screen so cursors never accumulate on visible UI)
     const waveTotal = tl.duration();
+    const upcomingNonQuiet = validTargets.filter((t) => !startedTargets.has(t) && t.kind !== 'quiet');
     cursors.forEach((c) => {
       if (!c.hasEntered) return;
-      if (c.lastUseEnd === 0 || waveTotal - c.lastUseEnd > 0.55) {
-        const exitT = c.lastUseEnd === 0 ? 0.12 : c.lastUseEnd + 0.42;
-        const driftDx = (c.index % 2 === 0 ? 1 : -1) * 18 + 5;
-        const driftDy = (c.index % 3 === 0 ? -1 : 1) * 14;
-        addCurvedGlide(tl, c, driftDx, driftDy, exitT, 0.32, c.index % 2 === 0 ? 1 : -1, true);
-        tl.to(c.el, { opacity: 0, scale: 0.84, duration: 0.32, ease: 'power2.out' }, exitT);
-        c.hasExitedInWave = true;
+      if (c.lastUseEnd === 0 || waveTotal - c.lastUseEnd > 0.42) {
+        const moveT = c.lastUseEnd === 0 ? 0.14 : c.lastUseEnd + 0.22;
+        if (upcomingNonQuiet.length > 0 && c.index < upcomingNonQuiet.length) {
+          const getUpcomingPt = () => {
+            const nextT = upcomingNonQuiet[c.index];
+            if (!nextT.el.isConnected) return { x: c.x, y: c.y };
+            return getOffViewportStagingPoint(nextT.el, overlayEl);
+          };
+          const initPt = getUpcomingPt();
+          addCurvedGlide(tl, c, initPt.x, initPt.y, moveT, 0.5, c.index % 2 === 0 ? 1 : -1, false, getUpcomingPt);
+          c.hasExitedInWave = true;
+        }
       }
     });
   };
@@ -1419,7 +1552,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     observer = null;
     domObserver?.disconnect();
     domObserver = null;
-    window.removeEventListener('scroll', handleViewportChange);
+    document.removeEventListener('scroll', handleViewportChange, { capture: true });
     window.removeEventListener('resize', handleViewportChange);
   };
 
@@ -1442,7 +1575,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     domObserver.observe(rootEl, { childList: true, subtree: true });
   }
 
-  window.addEventListener('scroll', handleViewportChange, { passive: true });
+  document.addEventListener('scroll', handleViewportChange, { passive: true, capture: true });
   window.addEventListener('resize', handleViewportChange, { passive: true });
 
   // Kick off the initial visible wave immediately on mount

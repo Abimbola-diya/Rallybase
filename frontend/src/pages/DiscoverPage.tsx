@@ -11,6 +11,7 @@ import {
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
+import { DiscoverToolsSection } from '../components/discovery/DiscoverToolsSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
 import { pickDiscoverGreeting } from '../utils/discoverGreetings';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
@@ -326,6 +327,8 @@ export const DiscoverPage: React.FC = () => {
               })
             )}
           </LayoutGroup>
+
+          <DiscoverToolsSection />
         </div>
       </div>
     </div>

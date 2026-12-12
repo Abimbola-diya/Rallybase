@@ -32,8 +32,8 @@ export const SwarmCursorLayer: React.FC<{
           className="absolute top-0 left-0 will-change-transform"
         >
           <svg
-            width="19"
-            height="19"
+            width="18.4"
+            height="18.4"
             viewBox="0 0 20 20"
             fill="none"
             className="drop-shadow-[0_1.5px_2px_rgba(9,3,25,0.22)]"
@@ -100,7 +100,7 @@ export const ChromeSwarmContainer: React.FC<ChromeSwarmContainerProps> = ({
       scopeRoots: scopes,
       beatStep: 0.34,
       startDelay: 0.14,
-      maxCursors: 8,
+      maxCursors: 6,
       onComplete: () => {
         if (!cancelled) {
           completedRef.current = true;
@@ -127,7 +127,7 @@ export const ChromeSwarmContainer: React.FC<ChromeSwarmContainerProps> = ({
       >
         {children}
         {effectivePhase !== 'done' && (
-          <SwarmCursorLayer cursorRefs={cursorRefs} overlayRef={overlayRef} count={8} />
+          <SwarmCursorLayer cursorRefs={cursorRefs} overlayRef={overlayRef} count={6} />
         )}
       </div>
     </InitialSwarmPhaseContext.Provider>
