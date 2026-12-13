@@ -10,11 +10,14 @@ import { HackathonColorSyncMode, resolvePlanarColors } from './cardThemePresets'
 
 export type PlanarCategory = 'hackathon' | 'event' | 'grant';
 
+export type HeaderPositionVariant = 'flush' | 'wide-left';
+
 interface HackathonSectionHeaderProps {
   headerBeat: number;
   activePlanar?: PlanarCategory;
   onSelectPlanar?: (category: PlanarCategory) => void;
   colorSyncMode?: HackathonColorSyncMode;
+  headerPositionVariant?: HeaderPositionVariant;
 }
 
 /**
@@ -1083,6 +1086,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
   activePlanar,
   onSelectPlanar,
   colorSyncMode = 'match_bento',
+  headerPositionVariant = 'flush',
 }) => {
   const [internalPlanar, setInternalPlanar] = useState<PlanarCategory>('hackathon');
   const [isRecommendationsOpen, setIsRecommendationsOpen] = useState(false);
@@ -1096,11 +1100,20 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
   return (
     <div
       data-cursor-header
-      className="flex flex-col lg:flex-row lg:items-center justify-between gap-7 lg:gap-10 xl:gap-16 pt-5 pb-4 sm:pt-7 sm:pb-6"
+      data-position-variant={headerPositionVariant}
+      className={`flex flex-col lg:flex-row lg:items-center justify-between gap-7 pt-5 pb-4 sm:pt-7 sm:pb-6 ${
+        headerPositionVariant === 'wide-left'
+          ? 'lg:gap-14 xl:gap-24'
+          : 'lg:gap-10 xl:gap-16'
+      }`}
     >
       <div
         data-cursor-header-title
-        className="shrink-0"
+        className={
+          headerPositionVariant === 'wide-left'
+            ? 'shrink-0 lg:-ms-4 xl:-ms-7'
+            : 'shrink-0'
+        }
       >
         <h2 className="text-[34px] sm:text-[46px] lg:text-[48px] xl:text-[56px] font-extrabold tracking-[-0.035em] leading-[1.0] text-[#09090B]">
           <span

@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { LayoutGroup } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, GripVertical } from 'lucide-react';
 import { Opportunity, OpportunityType } from '../types';
 import { CATEGORY_THEMES } from '../utils/categoryTheme';
 import { OpportunityGroupTabs } from '../components/discovery/OpportunityGroupTabs';
@@ -51,6 +52,55 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
+  const [headerDirection, setHeaderDirection] = useState<'wide-left' | 'flush'>('wide-left');
+  const [pillPos, setPillPos] = useState<{ x: number; y: number } | null>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    moved: boolean;
+  } | null>(null);
+
+  const handlePillPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: rect.left,
+      originY: rect.top,
+      moved: false,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePillPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (!d.moved && Math.hypot(dx, dy) < 4) return;
+    d.moved = true;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const maxX = Math.max(8, window.innerWidth - rect.width - 8);
+    const maxY = Math.max(8, window.innerHeight - rect.height - 8);
+    setPillPos({
+      x: Math.min(maxX, Math.max(8, d.originX + dx)),
+      y: Math.min(maxY, Math.max(8, d.originY + dy)),
+    });
+  };
+
+  const handlePillPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragRef.current?.pointerId === e.pointerId) {
+      dragRef.current = null;
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    }
+  };
   const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
@@ -248,6 +298,7 @@ export const DiscoverPage: React.FC = () => {
                         activePlanar={featuredPlanar}
                         onSelectPlanar={setFeaturedPlanar}
                         colorSyncMode="match_bento"
+                        headerPositionVariant={headerDirection}
                       />
                     ) : (
                       <div data-cursor-header className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -328,9 +379,63 @@ export const DiscoverPage: React.FC = () => {
             )}
           </LayoutGroup>
 
-          <DiscoverToolsSection />
+          <DiscoverToolsSection
+            headerPositionVariant={headerDirection}
+          />
         </div>
       </div>
+
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            data-header-direction-toggle
+            onPointerDown={handlePillPointerDown}
+            onPointerMove={handlePillPointerMove}
+            onPointerUp={handlePillPointerUp}
+            onPointerCancel={handlePillPointerUp}
+            style={
+              pillPos
+                ? { left: pillPos.x, top: pillPos.y }
+                : { right: 20, bottom: 20 }
+            }
+            className="fixed z-[9999] flex items-center gap-1 rounded-full bg-[#18181B] text-white px-2.5 py-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none cursor-grab active:cursor-grabbing touch-none"
+          >
+            <span
+              className="inline-flex items-center gap-1 px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60"
+              title="Drag to move"
+            >
+              <GripVertical className="w-3 h-3 shrink-0" aria-hidden="true" />
+              Headers
+            </span>
+            <button
+              type="button"
+              data-direction-choice="wide-left"
+              onClick={() => setHeaderDirection('wide-left')}
+              aria-pressed={headerDirection === 'wide-left'}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                headerDirection === 'wide-left'
+                  ? 'bg-white text-[#18181B]'
+                  : 'text-white/75 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              Both Close
+            </button>
+            <button
+              type="button"
+              data-direction-choice="flush"
+              onClick={() => setHeaderDirection('flush')}
+              aria-pressed={headerDirection === 'flush'}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                headerDirection === 'flush'
+                  ? 'bg-white text-[#18181B]'
+                  : 'text-white/75 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              Both Shifted
+            </button>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
