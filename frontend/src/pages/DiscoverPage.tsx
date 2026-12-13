@@ -12,7 +12,15 @@ import {
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
-import { DiscoverToolsSection } from '../components/discovery/DiscoverToolsSection';
+import {
+  DiscoverToolsSection,
+  TOOLS_ASTERISK_OPTIONS,
+  TOOLS_BREAK_OPTIONS,
+  TOOLS_CONNECTOR_OPTIONS,
+  type ToolsAsteriskPlacement,
+  type ToolsBreakVariant,
+  type ToolsConnectorVariant,
+} from '../components/discovery/DiscoverToolsSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
 import { pickDiscoverGreeting } from '../utils/discoverGreetings';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
@@ -53,6 +61,9 @@ export const DiscoverPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
   const [headerDirection, setHeaderDirection] = useState<'wide-left' | 'flush'>('wide-left');
+  const [toolsBreak, setToolsBreak] = useState<ToolsBreakVariant>('soft-card');
+  const [toolsConnector, setToolsConnector] = useState<ToolsConnectorVariant>('gold-pin');
+  const [toolsAsterisk, setToolsAsterisk] = useState<ToolsAsteriskPlacement>('right-1');
   const [pillPos, setPillPos] = useState<{ x: number; y: number } | null>(null);
   const dragRef = useRef<{
     pointerId: number;
@@ -381,6 +392,9 @@ export const DiscoverPage: React.FC = () => {
 
           <DiscoverToolsSection
             headerPositionVariant={headerDirection}
+            sectionBreakVariant={toolsBreak}
+            connectorVariant={toolsConnector}
+            asteriskPlacement={toolsAsterisk}
           />
         </div>
       </div>
@@ -398,41 +412,109 @@ export const DiscoverPage: React.FC = () => {
                 ? { left: pillPos.x, top: pillPos.y }
                 : { right: 20, bottom: 20 }
             }
-            className="fixed z-[9999] flex items-center gap-1 rounded-full bg-[#18181B] text-white px-2.5 py-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none cursor-grab active:cursor-grabbing touch-none"
+            className="fixed z-[9999] flex flex-col gap-1.5 rounded-2xl bg-[#18181B] text-white px-2.5 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none cursor-grab active:cursor-grabbing touch-none max-w-[min(92vw,540px)]"
           >
-            <span
-              className="inline-flex items-center gap-1 px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60"
-              title="Drag to move"
-            >
-              <GripVertical className="w-3 h-3 shrink-0" aria-hidden="true" />
-              Headers
-            </span>
-            <button
-              type="button"
-              data-direction-choice="wide-left"
-              onClick={() => setHeaderDirection('wide-left')}
-              aria-pressed={headerDirection === 'wide-left'}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                headerDirection === 'wide-left'
-                  ? 'bg-white text-[#18181B]'
-                  : 'text-white/75 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              Both Close
-            </button>
-            <button
-              type="button"
-              data-direction-choice="flush"
-              onClick={() => setHeaderDirection('flush')}
-              aria-pressed={headerDirection === 'flush'}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                headerDirection === 'flush'
-                  ? 'bg-white text-[#18181B]'
-                  : 'text-white/75 hover:text-white hover:bg-white/10'
-              }`}
-            >
-              Both Shifted
-            </button>
+            <div className="flex flex-wrap items-center gap-1">
+              <span
+                className="inline-flex items-center gap-1 px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]"
+                title="Drag to move"
+              >
+                <GripVertical className="w-3 h-3 shrink-0" aria-hidden="true" />
+                Headers
+              </span>
+              <button
+                type="button"
+                data-direction-choice="wide-left"
+                onClick={() => setHeaderDirection('wide-left')}
+                aria-pressed={headerDirection === 'wide-left'}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                  headerDirection === 'wide-left'
+                    ? 'bg-white text-[#18181B]'
+                    : 'text-white/75 hover:text-white hover:bg-white/10'
+                }`}
+              >
+                Both Close
+              </button>
+              <button
+                type="button"
+                data-direction-choice="flush"
+                onClick={() => setHeaderDirection('flush')}
+                aria-pressed={headerDirection === 'flush'}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                  headerDirection === 'flush'
+                    ? 'bg-white text-[#18181B]'
+                    : 'text-white/75 hover:text-white hover:bg-white/10'
+                }`}
+              >
+                Both Shifted
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
+              <span className="inline-flex items-center px-1.5 ps-5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]">
+                Section
+              </span>
+              {TOOLS_BREAK_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-break-choice={opt.id}
+                  onClick={() => setToolsBreak(opt.id)}
+                  aria-pressed={toolsBreak === opt.id}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    toolsBreak === opt.id
+                      ? 'bg-white text-[#18181B]'
+                      : 'text-white/75 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
+              <span className="inline-flex items-center px-1.5 ps-5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]">
+                Connector
+              </span>
+              {TOOLS_CONNECTOR_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-connector-choice={opt.id}
+                  onClick={() => setToolsConnector(opt.id)}
+                  aria-pressed={toolsConnector === opt.id}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    toolsConnector === opt.id
+                      ? 'bg-white text-[#18181B]'
+                      : 'text-white/75 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
+              <span className="inline-flex items-center px-1.5 ps-5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]">
+                Asterisk
+              </span>
+              {TOOLS_ASTERISK_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-asterisk-choice={opt.id}
+                  onClick={() => setToolsAsterisk(opt.id)}
+                  aria-pressed={toolsAsterisk === opt.id}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    toolsAsterisk === opt.id
+                      ? 'bg-white text-[#18181B]'
+                      : 'text-white/75 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>,
           document.body
         )}
