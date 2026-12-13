@@ -327,9 +327,9 @@ function moveCursorTo(
     return;
   }
 
-  const availGap = Math.max(0.18, arriveAt - cursor.freeAt);
+  const availGap = Math.max(0.24, arriveAt - cursor.freeAt);
   const dist = Math.hypot(targetX - cursor.x, targetY - cursor.y);
-  const preferredDur = clamp(0.18 + dist / 1600, 0.2, 0.44);
+  const preferredDur = clamp(0.28 + dist / 1350, 0.28, 0.58);
   const glideDur = Math.min(preferredDur, availGap);
   const glideStart = Math.max(cursor.freeAt, arriveAt - glideDur);
   addCurvedGlide(tl, cursor, targetX, targetY, glideStart, glideDur, bulgeSign, false, getLiveTarget);
@@ -570,23 +570,23 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     const parsedHold = holdAttr !== null ? parseFloat(holdAttr) : NaN;
     const shadeHold = Number.isFinite(parsedHold) ? parsedHold : 0.38;
 
-    let dur = 0.36;
+    let dur = 0.42;
     if (kind === 'box') {
       dur =
         boxStyle === 'btn' || boxStyle === 'chip'
-          ? clamp(0.22 + r.width / 750, 0.22, 0.34)
-          : clamp(0.4 + (r.width + r.height) / 1350, 0.4, 0.6);
+          ?clamp(0.26 + r.width / 750, 0.26, 0.4)
+          : clamp(0.46 + (r.width + r.height) / 1200, 0.46, 0.68);
     } else if (kind === 'media') {
-      dur = 0.58;
+      dur = 0.66;
     } else if (kind === 'text') {
       const charCount = (el.textContent ?? '').replace(/\s+/g, ' ').trim().length;
-      dur = clamp(0.26 + charCount * 0.025, 0.28, 1.35);
+      dur = clamp(0.28 + charCount * 0.025, 0.3, 1.38);
     } else if (kind === 'line') {
-      dur = 0.38;
+      dur = 0.42;
     } else if (kind === 'pop') {
-      dur = 0.22;
+      dur = 0.24;
     } else if (kind === 'quiet') {
-      dur = 0.28;
+      dur = 0.3;
     }
 
     const hintAttr = el.getAttribute('data-swarm-cursor');
@@ -636,7 +636,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
 
   if (validTargets.length === 0) {
     onComplete?.();
-    return () => {};
+    return () => { };
   }
 
   validTargets.sort((a, b) => a.beat - b.beat);
@@ -829,7 +829,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
 
       for (const c of cursors) {
         const dist = c.hasEntered ? Math.hypot(task.x - c.x, task.y - c.y) : 95;
-        const travelNeed = c.hasEntered ? clamp(0.18 + dist / 1600, 0.2, 0.44) + 0.06 : 0.08;
+        const travelNeed = c.hasEntered ? clamp(0.28 + dist / 1350, 0.28, 0.58) + 0.1 : 0.08;
         const wait = Math.max(0, c.freeAt + travelNeed - targetTime);
         // Encourage dispersing all 6 cursors across parallel cards/elements instead of reusing 1 cursor
         const freshBonus = c.hasEntered ? 0 : -65;
@@ -920,9 +920,9 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
             const stagger = (c.index % 3) * 0.05;
             if (c.index < remainingUnstarted.length) {
               const pt = getWaitingTargetPt(c.index);
-              addCurvedGlide(parkTl, c, pt.x, pt.y, 0.18 + stagger, 0.5, c.index % 2 === 0 ? 1 : -1, false, () =>
-                getWaitingTargetPt(c.index)
-              );
+                addCurvedGlide(parkTl, c, pt.x, pt.y, 0.18 + stagger, 0.5, c.index % 2 === 0 ? 1 : -1, false, () =>
+                  getWaitingTargetPt(c.index)
+                );
               gsap.set(c.el, { opacity: 1, scale: 1 });
             } else {
               const outPt = getEdgeExitPt(c);
@@ -967,11 +967,11 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
       if (cursor) {
         if (cursor.hasEntered) {
           const dist = Math.hypot(task.x - cursor.x, task.y - cursor.y);
-          const travelDur = clamp(0.18 + dist / 1600, 0.2, 0.44);
-          const settlePause = 0.06 + (task.seed % 4) * 0.012;
+          const travelDur = clamp(0.28 + dist / 1350, 0.28, 0.58);
+          const settlePause = 0.1 + (task.seed % 4) * 0.015;
           actualStart = Math.max(earliestForTask, cursor.freeAt + settlePause + travelDur);
         } else {
-          actualStart = Math.max(earliestForTask, cursor.freeAt + 0.08);
+          actualStart = Math.max(earliestForTask, cursor.freeAt + 0.1);
         }
       }
 
@@ -1048,7 +1048,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
             },
             actualStart
           );
-          const holdCorner = task.boxStyle === 'btn' || task.boxStyle === 'chip' ? 0.08 : 0.12;
+          const holdCorner = task.boxStyle === 'btn' || task.boxStyle === 'chip' ? 0.1 : 0.16;
           cursor.x = task.x + task.w;
           cursor.y = task.y + task.h;
           cursor.freeAt = actualStart + task.dur + holdCorner;
@@ -1196,7 +1196,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           );
           cursor.x = task.x + task.w;
           cursor.y = task.y + task.h;
-          cursor.freeAt = actualStart + drawDur + 0.1;
+          cursor.freeAt = actualStart + drawDur + 0.14;
           cursor.lastUseEnd = actualStart + drawDur;
         } else {
           tl.set(ghost, { opacity: 1, scaleX: 0.05, scaleY: 0.05 }, actualStart);
@@ -1410,7 +1410,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           actualStart
         );
 
-        const settleHold = 0.09 + (task.seed % 4) * 0.015;
+        const settleHold = 0.13 + (task.seed % 4) * 0.018;
         if (cursor) {
           cursor.freeAt = actualStart + streamDur + settleHold;
           cursor.lastUseEnd = actualStart + streamDur;
@@ -1439,7 +1439,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
               return { x: b.x + b.w, y: b.y + b.h * 0.5 };
             }
           );
-          cursor.freeAt = actualStart + task.dur + 0.1;
+          cursor.freeAt = actualStart + task.dur + 0.14;
           cursor.lastUseEnd = actualStart + task.dur;
         }
         tl.to(task.el, { scaleX: 1, duration: task.dur, ease: 'power2.out' }, actualStart);
@@ -1456,7 +1456,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           });
           tl.to(cursor.el, { scale: 0.82, duration: 0.06, ease: 'power2.out' }, actualStart);
           tl.to(cursor.el, { scale: 1, duration: 0.08, ease: 'power2.out' }, actualStart + 0.06);
-          cursor.freeAt = actualStart + task.dur + 0.1;
+          cursor.freeAt = actualStart + task.dur + 0.14;
           cursor.lastUseEnd = actualStart + task.dur;
         }
         tl.to(task.el, { opacity: 1, scale: 1, duration: task.dur, ease: 'back.out(1.6)' }, actualStart);
