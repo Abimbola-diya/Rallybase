@@ -1116,7 +1116,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
             </span>{' '}
             <SwarmCategoryWord category={currentPlanar} headerBeat={headerBeat} />
           </span>
-          <span className="mt-1 sm:mt-1.5 inline-flex items-center whitespace-nowrap">
+          <span className="mt-2 sm:mt-2.5 inline-flex items-center whitespace-nowrap">
             <span data-swarm-text data-swarm-beat={headerBeat + 0.16} className="inline-block whitespace-nowrap">
               for you
             </span>
