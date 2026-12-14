@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { LayoutGroup } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, GripVertical, SlidersHorizontal, X } from 'lucide-react';
 import { Opportunity, OpportunityType } from '../types';
 import { CATEGORY_THEMES } from '../utils/categoryTheme';
 import { OpportunityGroupTabs } from '../components/discovery/OpportunityGroupTabs';
@@ -11,7 +12,11 @@ import {
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
-import { DiscoverToolsSection } from '../components/discovery/DiscoverToolsSection';
+import {
+  DiscoverToolsSection,
+  TOOLS_ARRANGEMENT_OPTIONS,
+  type ToolsArrangementVariant,
+} from '../components/discovery/DiscoverToolsSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
 import { pickDiscoverGreeting } from '../utils/discoverGreetings';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
@@ -51,6 +56,56 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
+  const [toolsArrangement, setToolsArrangement] = useState<ToolsArrangementVariant>('tree');
+  const [isControlsOpen, setIsControlsOpen] = useState(true);
+  const [pillPos, setPillPos] = useState<{ x: number; y: number } | null>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    moved: boolean;
+  } | null>(null);
+
+  const handlePillPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    dragRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originX: rect.left,
+      originY: rect.top,
+      moved: false,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePillPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (!d.moved && Math.hypot(dx, dy) < 4) return;
+    d.moved = true;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const maxX = Math.max(8, window.innerWidth - rect.width - 8);
+    const maxY = Math.max(8, window.innerHeight - rect.height - 8);
+    setPillPos({
+      x: Math.min(maxX, Math.max(8, d.originX + dx)),
+      y: Math.min(maxY, Math.max(8, d.originY + dy)),
+    });
+  };
+
+  const handlePillPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragRef.current?.pointerId === e.pointerId) {
+      dragRef.current = null;
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    }
+  };
   const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
@@ -336,9 +391,76 @@ export const DiscoverPage: React.FC = () => {
             asteriskPlacement="off"
             asteriskColor="orange"
             puzzleVariant="flat-black"
+            toolsArrangement={toolsArrangement}
           />
         </div>
       </div>
+
+      {typeof document !== 'undefined' &&
+        createPortal(
+          isControlsOpen ? (
+            <div
+              data-tools-arrangement-toggle
+              onPointerDown={handlePillPointerDown}
+              onPointerMove={handlePillPointerMove}
+              onPointerUp={handlePillPointerUp}
+              onPointerCancel={handlePillPointerUp}
+              style={
+                pillPos
+                  ? { left: pillPos.x, top: pillPos.y }
+                  : { right: 20, bottom: 20 }
+              }
+              className="fixed z-[9999] flex items-center gap-1 rounded-full bg-[#18181B] text-white px-2.5 py-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none cursor-grab active:cursor-grabbing touch-none"
+            >
+              <span
+                className="inline-flex items-center gap-1 px-1 text-[10px] font-semibold uppercase tracking-wider text-white/60"
+                title="Drag to move"
+              >
+                <GripVertical className="w-3 h-3 shrink-0" aria-hidden="true" />
+                Layout
+              </span>
+              {TOOLS_ARRANGEMENT_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-arrangement-choice={opt.id}
+                  onClick={() => setToolsArrangement(opt.id)}
+                  aria-pressed={toolsArrangement === opt.id}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    toolsArrangement === opt.id
+                      ? 'bg-white text-[#18181B]'
+                      : 'text-white/75 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+              <button
+                type="button"
+                data-controls-close
+                onClick={() => setIsControlsOpen(false)}
+                aria-label="Close visual control"
+                title="Close visual control"
+                className="ms-0.5 rounded-full p-1 text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              data-controls-open
+              onClick={() => setIsControlsOpen(true)}
+              aria-label="Open layout control"
+              style={{ right: 20, bottom: 20 }}
+              className="fixed z-[9999] inline-flex items-center gap-1.5 rounded-full bg-[#18181B] text-white px-3 py-1.5 text-[11px] font-semibold shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 hover:bg-[#27272A] transition-colors cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-white/80" aria-hidden="true" />
+              Layout
+            </button>
+          ),
+          document.body
+        )}
     </div>
   );
 };
