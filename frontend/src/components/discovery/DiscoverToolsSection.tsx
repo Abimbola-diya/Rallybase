@@ -212,12 +212,32 @@ const SECTION_CONTAINER_CLASSES: Record<ToolsBreakVariant, string> = {
   none: 'pt-4 sm:pt-6 space-y-6 sm:space-y-7',
 };
 
-export type ToolsConnectorVariant = 'gold-pin' | 'solid' | 'ring' | 'dashed' | 'none';
+export type ToolsPuzzleVariant = '3d-ink' | 'flat-coral' | 'flat-black';
+
+export const TOOLS_PUZZLE_OPTIONS: ReadonlyArray<{
+  id: ToolsPuzzleVariant;
+  label: string;
+}> = [
+    { id: '3d-ink', label: '3D Ink' },
+    { id: 'flat-coral', label: 'Flat Coral' },
+    { id: 'flat-black', label: 'Flat Black' },
+  ];
+
+export type ToolsConnectorVariant =
+  | 'spin-bridge'
+  | 'spin-hub'
+  | 'gold-pin'
+  | 'solid'
+  | 'ring'
+  | 'dashed'
+  | 'none';
 
 export const TOOLS_CONNECTOR_OPTIONS: ReadonlyArray<{
   id: ToolsConnectorVariant;
   label: string;
 }> = [
+    { id: 'spin-bridge', label: 'Spin Bridge' },
+    { id: 'spin-hub', label: 'Spin Hub' },
     { id: 'gold-pin', label: 'Gold + Ink' },
     { id: 'solid', label: 'Coral Pin' },
     { id: 'ring', label: 'Halo Nodes' },
@@ -228,9 +248,61 @@ export const TOOLS_CONNECTOR_OPTIONS: ReadonlyArray<{
 const CoralNodeLine: React.FC<{
   variant: Exclude<ToolsConnectorVariant, 'none'>;
   isDarkSurface: boolean;
+  asteriskColor: ToolsAsteriskColor;
   className?: string;
   svgClassName?: string;
-}> = ({ variant, isDarkSurface, className = '', svgClassName }) => {
+}> = ({ variant, isDarkSurface, asteriskColor, className = '', svgClassName }) => {
+  const spinFill =
+    asteriskColor === 'black'
+      ? isDarkSurface
+        ? '#F4F4F5'
+        : '#09090B'
+      : '#F26939';
+
+  if (variant === 'spin-bridge') {
+    const dotBg =
+      asteriskColor === 'black'
+        ? isDarkSurface
+          ? 'bg-[#F4F4F5]/80'
+          : 'bg-[#09090B]/80'
+        : 'bg-[#F26939]/80';
+    const stemFrom =
+      asteriskColor === 'black'
+        ? isDarkSurface
+          ? 'from-[#F4F4F5]/50 to-[#F4F4F5]/20'
+          : 'from-[#09090B]/45 to-[#09090B]/15'
+        : 'from-[#F26939]/55 to-[#F26939]/25';
+    const stemTo =
+      asteriskColor === 'black'
+        ? isDarkSurface
+          ? 'from-[#F4F4F5]/20 to-[#F4F4F5]/50'
+          : 'from-[#09090B]/15 to-[#09090B]/45'
+        : 'from-[#F26939]/25 to-[#F26939]/55';
+
+    return (
+      <div className={`flex items-center w-full ${className}`} aria-hidden="true">
+        <span className={`w-1.5 h-1.5 rounded-full ${dotBg} shrink-0`} />
+        <span className={`flex-1 h-[1.5px] bg-gradient-to-r ${stemFrom} mx-1.5`} />
+        <RollingAsterisk
+          fill={spinFill}
+          className="w-[46px] h-[46px] xl:w-[56px] xl:h-[56px]"
+        />
+        <span className={`flex-1 h-[1.5px] bg-gradient-to-r ${stemTo} mx-1.5`} />
+        <span className={`w-1.5 h-1.5 rounded-full ${dotBg} shrink-0`} />
+      </div>
+    );
+  }
+
+  if (variant === 'spin-hub') {
+    return (
+      <div className={`flex items-center justify-center ${className}`} aria-hidden="true">
+        <RollingAsterisk
+          fill={spinFill}
+          className="w-[78px] h-[78px] xl:w-[98px] xl:h-[98px] -my-2"
+        />
+      </div>
+    );
+  }
   if (variant === 'gold-pin') {
     return (
       <div className={`flex items-center ${className}`} aria-hidden="true">
@@ -303,10 +375,23 @@ export const TOOLS_ASTERISK_OPTIONS: ReadonlyArray<{
     { id: 'off', label: 'Off' },
   ];
 
+export type ToolsAsteriskColor = 'orange' | 'black';
+
+export const TOOLS_ASTERISK_COLOR_OPTIONS: ReadonlyArray<{
+  id: ToolsAsteriskColor;
+  label: string;
+}> = [
+    { id: 'orange', label: 'Orange' },
+    { id: 'black', label: 'Black' },
+  ];
+
 /**
- * Animated orange 5-arm asterisk that rolls smoothly into place and spins continuously.
+ * Animated 5-arm asterisk that rolls smoothly into place and spins continuously.
  */
-const RollingAsterisk: React.FC<{ className?: string }> = ({ className = '' }) => {
+const RollingAsterisk: React.FC<{ className?: string; fill?: string }> = ({
+  className = '',
+  fill = '#F26939',
+}) => {
   const shouldReduceMotion = useReducedMotion();
 
   return (
@@ -331,7 +416,7 @@ const RollingAsterisk: React.FC<{ className?: string }> = ({ className = '' }) =
       >
         <path
           d="M80.0307 0.00873785C80.0847 0.00748785 80.1405 -0.00801227 80.1927 0.00548773C80.2113 0.0102377 80.6855 0.213487 80.709 0.232737C80.9425 0.423487 117.659 65.0895 119.821 69.854C136.335 51.051 154.635 32.6607 171.369 13.8672C178.479 19.7797 185.624 25.6515 192.802 31.482C197.449 35.2795 202.664 39.7255 207.437 43.2702C200.742 50.0635 193.442 58.279 186.904 65.3217L153.756 101.066C159.994 102.647 170.334 107.655 176.689 110.444L209.699 124.922C215.717 127.56 222.474 130.712 228.534 133.065C221.179 147.157 213.894 162.686 206.862 177.039C199.787 173.328 191.254 169.477 183.957 165.967L139.837 144.774L130.949 140.536C130.839 143.02 130.349 146.649 130.078 149.19L128.27 165.871C126.143 185.348 123.642 205.533 121.84 224.988C106.262 223.301 88.7452 222.003 73.0685 220.801C76.5567 194.058 79.432 167.027 83.0383 140.322C77.453 141.893 68.943 143.351 63.0027 144.677L5.4755 157.053L1.99925 126.977C1.454 122.105 0.895 115.105 0 110.412L49.4135 100.679C57.6287 99.0277 66.2478 96.777 74.486 95.4207C70.496 87.8275 65.6763 80.4195 61.7745 72.8392C53.489 56.7417 44.4347 41.1377 35.4883 25.3915C37.45 24.3985 39.4418 23.2562 41.358 22.1675C54.2665 14.8325 67.145 7.38324 80.0307 0.00873785Z"
-          fill="#F26939"
+          fill={fill}
         />
       </motion.svg>
     </motion.span>
@@ -343,6 +428,8 @@ interface DiscoverToolsSectionProps {
   sectionBreakVariant?: ToolsBreakVariant;
   connectorVariant?: ToolsConnectorVariant;
   asteriskPlacement?: ToolsAsteriskPlacement;
+  asteriskColor?: ToolsAsteriskColor;
+  puzzleVariant?: ToolsPuzzleVariant;
 }
 
 /**
@@ -352,10 +439,18 @@ interface DiscoverToolsSectionProps {
 export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   headerPositionVariant = 'wide-left',
   sectionBreakVariant = 'soft-card',
-  connectorVariant = 'solid',
-  asteriskPlacement = 'right-1',
+  connectorVariant = 'spin-bridge',
+  asteriskPlacement = 'off',
+  asteriskColor = 'orange',
+  puzzleVariant = '3d-ink',
 }) => {
   const isDarkSurface = sectionBreakVariant === 'dark-studio';
+  const asteriskFill =
+    asteriskColor === 'black'
+      ? isDarkSurface
+        ? '#F4F4F5'
+        : '#09090B'
+      : '#F26939';
   const navigate = useNavigate();
   const allOpportunities = useAllOpportunities();
   const savedWorkspaces = useWorkspaceStore((state) => state.savedWorkspaces);
@@ -424,6 +519,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
           <CoralNodeLine
             variant="solid"
             isDarkSurface={false}
+            asteriskColor={asteriskColor}
             svgClassName="w-[54px] h-auto"
           />
         </div>
@@ -434,244 +530,292 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         data-position-variant={headerPositionVariant}
         data-connector-variant={connectorVariant}
         className={`flex flex-col lg:flex-row lg:items-center justify-between gap-7 ${connectorVariant !== 'none'
-            ? 'lg:gap-3 xl:gap-4 pt-2 pb-2 sm:pt-3 sm:pb-3'
-            : headerPositionVariant === 'flush'
-              ? 'lg:gap-10 xl:gap-16 pt-2 pb-4 sm:pt-3 sm:pb-6'
-              : 'lg:gap-14 xl:gap-24 pt-2 pb-2 sm:pt-3 sm:pb-3'
+          ? 'lg:gap-3 xl:gap-4 pt-2 pb-2 sm:pt-3 sm:pb-3'
+          : headerPositionVariant === 'flush'
+            ? 'lg:gap-10 xl:gap-16 pt-2 pb-4 sm:pt-3 sm:pb-6'
+            : 'lg:gap-14 xl:gap-24 pt-2 pb-2 sm:pt-3 sm:pb-3'
           }`}
       >
         <div
           data-asterisk-placement={asteriskPlacement}
           className={`${headerPositionVariant === 'flush'
-              ? 'shrink-0'
-              : 'shrink-0 lg:-ms-4 xl:-ms-7'
-              } ${asteriskPlacement === 'right-title' ? 'flex items-center gap-3.5 sm:gap-4' : ''}`}
-            >
-        <h2
-          id="discover-tools-heading"
-          className={`text-[34px] sm:text-[46px] lg:text-[48px] xl:text-[56px] font-extrabold tracking-[-0.035em] leading-[1.0] ${isDarkSurface ? 'text-white' : 'text-[#09090B]'
-            }`}
+            ? 'shrink-0'
+            : 'shrink-0 lg:-ms-4 xl:-ms-7'
+            } ${asteriskPlacement === 'right-title' ? 'flex items-center gap-3.5 sm:gap-4' : ''}`}
         >
-          <span className="flex items-center">
-            <span
-              data-swarm-text
-              data-swarm-beat="6.1"
-              className="inline-block"
-            >
-              Tools behind
-            </span>
-            {asteriskPlacement === 'right-1' && (
-              <RollingAsterisk className="ms-3 sm:ms-3.5 w-[32px] h-[32px] sm:w-[40px] sm:h-[40px] xl:w-[46px] xl:h-[46px] -my-1" />
-            )}
-          </span>
-          <span className="mt-2 sm:mt-2.5 flex items-center">
-            <span
-              data-swarm-text
-              data-swarm-beat="6.22"
-              className="inline-block"
-            >
-              big ideas
-            </span>
-            <span
-              data-swarm-media
-              data-swarm-beat="6.3"
-              className="inline-block shrink-0 select-none align-middle ms-4 sm:ms-5 w-[48px] h-[48px] sm:w-[62px] sm:h-[62px] xl:w-[72px] xl:h-[72px] -my-1.5 sm:-my-2 translate-y-0.5"
-              aria-hidden="true"
-            >
-              <svg
-                viewBox="0 0 1083 1072"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-full h-full"
+          <h2
+            id="discover-tools-heading"
+            className={`text-[34px] sm:text-[46px] lg:text-[48px] xl:text-[56px] font-extrabold tracking-[-0.035em] leading-[1.0] ${isDarkSurface ? 'text-white' : 'text-[#09090B]'
+              }`}
+          >
+            <span className="flex items-center">
+              <span
+                data-swarm-text
+                data-swarm-beat="6.1"
+                className="inline-block"
               >
-                <path
-                  d="M416.206 0.105998C416.815 0.0704025 417.424 0.0355957 418.033 0C466.532 0.551338 511.047 27.6334 531.115 71.7491C551.523 116.619 545.749 161.669 523.252 204.004C514.396 220.676 495.678 233.884 513.881 252.548C517.502 256.21 520.062 256.067 525.063 256.509C538.4 256.985 551.879 256.517 565.247 256.354L632.135 255.795L832.579 253.608C828.086 333.06 825.468 412.606 824.724 492.18C824.344 516.294 823.087 541.738 825.373 565.571C825.009 571.544 837.784 583.361 843.155 579.952C876.915 558.539 903.746 540.354 946.303 539.096C984.438 537.965 1014.66 552.085 1043.3 578.148C1095.14 625.333 1093.84 694.151 1046.97 744.467C1004.85 789.033 934.272 796.92 879.075 771.742C872.003 768.562 865.177 764.86 858.651 760.668C850.63 755.447 838.298 743.771 829.771 753.232C826.812 756.507 826.559 759.418 826.527 763.776C826.29 801.152 828.086 838.488 828.908 875.831L832.769 1027.87C833.204 1042.6 832.927 1057.24 833.599 1071.92C786.771 1071.9 739.943 1071.53 693.123 1070.8C645.369 1070.69 597.623 1069.93 549.893 1068.53C576.029 1017.66 580.901 966.11 556.079 913.436C535.893 869.883 499.194 836.17 454.098 819.717C420.634 809.426 384.543 811.894 352.79 826.638C314.893 844.341 285.576 876.369 271.284 915.683C252.29 966.656 259.268 1016.16 281.279 1064.56C205.196 1063.1 129.097 1062.72 53.0036 1063.44C35.2041 1063.73 17.8556 1063.52 0 1064.2C0.0640723 1052.86 1.38744 1041.32 1.62633 1029.94C2.00048 1012.12 3.28191 994.302 3.83088 976.496C5.60434 915.912 6.68566 855.312 7.07484 794.705C57.8399 823.672 112.433 833.749 166.487 806.222C247.193 765.129 285.155 676.859 242.741 593.352C222.841 554.212 188.111 524.652 146.291 511.276C97.7529 495.683 50.6163 503.525 5.94923 526.266C6.19365 436.022 3.73279 346.016 4.53014 255.404C29.1497 256.95 56.6636 256.867 81.3259 256.924L180.204 257.094L272.93 257.274C288.052 257.236 303.037 257.238 318.212 256.841C329.348 258.512 332.237 239.205 327.526 232.662C304.233 200.651 284.01 161.75 289.843 120.727C298.794 57.771 352.785 4.86791 416.206 0.105998Z"
-                  fill="#E65E5D"
+                Tools behind
+              </span>
+              {asteriskPlacement === 'right-1' && (
+                <RollingAsterisk
+                  fill={asteriskFill}
+                  className="ms-3 sm:ms-3.5 w-[32px] h-[32px] sm:w-[40px] sm:h-[40px] xl:w-[46px] xl:h-[46px] -my-1"
                 />
-              </svg>
+              )}
             </span>
-          </span>
-        </h2>
-        {asteriskPlacement === 'right-title' && (
-          <RollingAsterisk className="w-[42px] h-[42px] sm:w-[54px] sm:h-[54px] xl:w-[62px] xl:h-[62px]" />
-        )}
-      </div>
-
-      {connectorVariant !== 'none' && (
-        <div
-          data-tools-connector
-          data-swarm-quiet
-          data-swarm-beat="6.36"
-          className="hidden lg:flex flex-1 items-center justify-center min-w-[32px] px-0.5 xl:px-1"
-        >
-          <CoralNodeLine
-            variant={connectorVariant}
-            isDarkSurface={isDarkSurface}
-            className={
-              connectorVariant === 'solid' || connectorVariant === 'gold-pin'
-                ? 'w-full justify-center'
-                : 'w-full'
-            }
-          />
+            <span className="mt-2 sm:mt-2.5 flex items-center">
+              <span
+                data-swarm-text
+                data-swarm-beat="6.22"
+                className="inline-block"
+              >
+                big ideas
+              </span>
+              <span
+                data-swarm-media
+                data-swarm-beat="6.3"
+                data-puzzle-variant={puzzleVariant}
+                className={`inline-block shrink-0 select-none align-middle ${puzzleVariant === '3d-ink'
+                    ? 'ms-3.5 sm:ms-4 w-[52px] h-[48px] sm:w-[66px] sm:h-[61px] xl:w-[76px] xl:h-[70px] -my-2 translate-y-0.5'
+                    : 'ms-4 sm:ms-5 w-[48px] h-[48px] sm:w-[62px] sm:h-[62px] xl:w-[72px] xl:h-[72px] -my-1.5 sm:-my-2 translate-y-0.5'
+                  }`}
+                aria-hidden="true"
+              >
+                {puzzleVariant === '3d-ink' ? (
+                  <svg
+                    viewBox="52 52 312 280"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="w-full h-full"
+                  >
+                    <path
+                      d="M123.704 58.125C131.608 57.9925 139.513 57.9332 147.418 57.9472C150.787 57.9437 158.384 57.747 161.342 58.37C166.328 61.9992 163.47 65.9577 164.115 70.9087C165.59 82.2305 175.559 93.5267 187.203 94.784C191.796 95.28 195.674 94.0142 199.77 92.1505C199.059 88.3027 199.897 85.2475 202.072 82.0082C205.86 76.3657 211.335 62.3315 216.966 58.9672C218.998 57.7535 234.679 57.9827 237.977 57.9775C248.568 57.9262 259.16 57.9907 269.748 58.1707C278.88 58.1602 288.01 58.3015 297.135 58.5942C301.143 58.7005 305.23 58.6885 309.215 59.0045C312.585 59.2717 315.5 62.5137 315.54 65.872C315.578 68.8667 315.2 72.0235 314.955 75.038C314.57 79.4605 314.345 83.8957 314.283 88.3347C313.845 108.137 314.263 127.95 315.533 147.717C333.855 145.948 350.565 156.646 355.778 174.66C359.365 187.063 354.905 196.97 348.585 207.257C345.858 211.698 343.428 217.067 340.688 221.577C335.335 231.007 326.12 239.476 315.48 242.335C315.445 257.62 316.468 273.377 316.828 288.712C316.748 290.29 317.065 293.642 316.48 295.027C313.63 301.782 309.745 308.55 306.81 315.275C305.075 319.25 301.508 324.82 296.875 325.35C290.113 326.122 282.153 325.792 275.325 325.8L236.548 326.032C232.072 326.17 216.185 327.085 213.1 325.935C211.809 325.455 210.539 324.107 210.129 322.805C209.654 321.297 209.875 319.495 209.944 317.94C210.19 312.4 210.279 307.085 207.741 301.972C204.37 295.177 197.345 289.247 190.197 286.86C183.16 284.51 175.386 285.982 168.894 289.247C169.003 292.115 169.432 295.445 168.906 298.262C168.358 301.195 159.152 318.78 157.091 321.84C155.93 323.565 154.454 325.267 152.729 326.45C149.76 328.485 137.362 326.727 133.415 326.47C118.734 325.54 104.028 325.047 89.3182 324.995C81.2979 324.965 72.7959 325.667 64.8222 324.98C61.5002 324.657 59.2884 321.405 59.1547 318.272C58.9339 313.1 58.5637 307.807 58.5664 302.637C58.5769 281.99 57.1022 261.27 57.9804 240.656C58.0654 238.661 64.4044 227.447 65.8237 225.126C68.4284 220.868 71.2322 213.151 76.3704 211.444C78.3997 210.867 84.5212 212.696 86.8149 213.126C90.3854 213.794 100.921 215.606 103.969 213.697C104.387 213.1 104.501 213.068 104.397 212.195C103.627 205.749 101.053 199.083 95.8967 194.935C89.4044 189.793 80.8217 187.607 72.6554 188.107C68.2357 188.377 62.8564 191.279 59.3212 188.258C58.0687 187.188 57.7732 184.163 57.7719 182.65C57.7667 176.8 58.2404 170.95 58.4039 165.102C58.9032 146.881 59.7497 128.672 60.9429 110.483C61.3267 104.755 61.7214 93.6742 63.1837 88.373C64.2374 84.5537 75.8772 64.027 78.5719 61.1897C79.9079 59.7835 81.0024 59.054 82.9084 58.629C87.4754 57.6105 92.9197 58.2502 97.6247 58.2555C106.318 58.288 115.011 58.2445 123.704 58.125Z"
+                      fill={isDarkSurface ? '#F4F4F5' : 'black'}
+                    />
+                    <path
+                      d="M138.004 68.6252C143.899 68.5615 149.795 68.6145 155.688 68.7845C155.644 71.2912 155.527 75.1537 155.841 77.587C156.807 84.4487 159.992 90.8242 164.715 95.8762C186.647 119.334 219.311 96.2825 219.751 69.0212C223.022 68.8407 226.297 68.7332 229.573 68.699C247.511 68.6002 265.45 68.7512 283.385 69.1517L297.558 69.5137C299.365 69.5692 301.195 69.6062 303.025 69.7035C305.705 69.8457 307.255 69.6897 307.065 72.988C306.99 74.2602 306.773 75.5897 306.658 76.8605C306.41 79.7117 306.213 82.567 306.068 85.4252C304.893 107.312 305.59 131.457 307.298 153.512C307.77 159.585 313.28 158.291 317.713 158.301C333.963 158.336 352.14 175.884 347.905 192.697C344.908 204.91 329.823 214.132 317.57 212.322C311.95 211.491 307.103 215.311 306.378 220.761C305.693 225.93 306.535 233.324 306.65 238.723L308.245 294.23C284.383 293.99 259.92 294.728 235.938 294.768L229.833 294.74C231.326 284.158 229.233 273.388 221.658 265.523C215.022 258.633 208.052 254.523 198.151 254.285C188.682 254.058 179.008 258.093 172.024 264.445C163.256 272.905 160.754 284.12 160.479 295.825C135.947 294.285 110.97 292.743 86.3755 293.895C84.1253 294 81.269 294.458 79.503 292.89C78.2278 289.168 78.4388 264.658 78.276 258.678C77.9635 247.21 77.7863 234.357 77.7598 222.819C83.7053 224.537 94.8045 226.127 100.768 224.549C126.905 217.636 133.534 176.228 110.079 162.226C99.9598 156.185 88.7523 156.185 77.771 158.882C77.9768 142.665 78.8583 125.798 79.574 109.596C80.164 96.2407 80.8813 82.2887 82.3325 69.016C100.89 69.0877 119.449 68.9575 138.004 68.6252Z"
+                      fill={isDarkSurface ? '#18181B' : 'white'}
+                    />
+                    <path
+                      d="M191.654 265.098C199.636 263.565 208.384 268.62 213.81 273.98C221.64 281.715 222.102 288.828 221.41 299.25C221.295 300.985 221.587 302.928 222.927 304.09C224.245 305.41 225.108 305.455 227.046 305.593C229.753 305.785 232.812 305.608 235.554 305.56C239.803 305.508 244.053 305.483 248.302 305.483L303.997 305.01C302.332 307.918 300.602 311.895 299.155 314.99C292.87 315.09 286.387 315.015 280.085 315.025L218.333 315.565C218.648 309.05 218.797 301.605 216.321 295.518C213.277 288.033 205.314 280.278 197.866 277.218C188.324 273.298 179.613 274.815 170.493 278.53C172.996 274.253 174.652 271.73 179.121 269.19C183.343 266.793 186.891 265.683 191.654 265.098Z"
+                      fill={isDarkSurface ? '#27272A' : 'white'}
+                    />
+                    <path
+                      d="M69.0388 233.884C69.1543 234.016 69.2701 234.148 69.3858 234.28C69.6926 250.065 69.6198 266.383 70.1531 282.125C70.3258 287.593 69.9816 293.013 70.7796 298.443C71.2143 301.4 73.9481 304.418 77.0028 304.63C80.3518 304.865 84.0231 304.55 87.4021 304.435C92.2146 304.298 97.0291 304.243 101.843 304.263C110.257 304.298 118.668 304.503 127.073 304.875C136.193 305.208 147.983 305.748 157.1 306.778C155.816 309.445 154.359 312.195 153.007 314.843L151.922 316.838C148.753 316.268 138.196 315.725 134.617 315.513C118.892 314.598 103.142 314.175 87.3903 314.25C84.3791 314.273 70.3643 315.075 68.6226 314.118C68.1053 313.833 67.8391 313.44 67.6903 312.89C66.7101 309.278 67.3021 304.43 67.1931 300.665C66.8136 287.545 66.6581 274.463 66.4828 261.34L66.2036 247.118C66.1108 239.945 65.4088 240.225 69.0388 233.884Z"
+                      fill={isDarkSurface ? '#27272A' : 'white'}
+                    />
+                    <path
+                      d="M71.6367 88.7964C71.9447 88.9079 72.0957 89.0174 72.3812 89.1809C72.1842 92.0646 72.0859 95.0804 71.9542 98.0274C70.9472 120.559 69.2067 143.332 69.6667 165.848C69.6962 167.298 71.8849 168.783 73.0249 169.495C75.9104 169.625 78.5644 168.881 81.4224 168.393C88.0179 167.265 94.7997 168.134 100.898 170.888C115.013 177.108 119.594 192.247 113.369 205.917L112.991 206.208C112.416 205.787 112.019 202.036 111.797 200.997C107.284 179.848 84.9864 174.772 66.2324 179.579C66.7862 157.374 67.4832 133.161 69.0302 111.006L69.9619 98.0321C70.1404 95.6589 70.1472 90.4886 71.6367 88.7964Z"
+                      fill={isDarkSurface ? '#27272A' : 'white'}
+                    />
+                    <path
+                      d="M333.695 219.013L333.84 219.243C333.745 219.954 332.195 221.688 331.643 222.357C327.138 227.818 321.68 230.513 315.075 232.513C314.828 231.24 314.815 225.145 314.793 223.504C322.253 223.014 326.908 222.511 333.695 219.013Z"
+                      fill={isDarkSurface ? '#27272A' : 'white'}
+                    />
+                  </svg>
+                ) : (
+                  <svg
+                    viewBox="0 0 1083 1072"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="w-full h-full"
+                  >
+                    <path
+                      d="M416.206 0.105998C416.815 0.0704025 417.424 0.0355957 418.033 0C466.532 0.551338 511.047 27.6334 531.115 71.7491C551.523 116.619 545.749 161.669 523.252 204.004C514.396 220.676 495.678 233.884 513.881 252.548C517.502 256.21 520.062 256.067 525.063 256.509C538.4 256.985 551.879 256.517 565.247 256.354L632.135 255.795L832.579 253.608C828.086 333.06 825.468 412.606 824.724 492.18C824.344 516.294 823.087 541.738 825.373 565.571C825.009 571.544 837.784 583.361 843.155 579.952C876.915 558.539 903.746 540.354 946.303 539.096C984.438 537.965 1014.66 552.085 1043.3 578.148C1095.14 625.333 1093.84 694.151 1046.97 744.467C1004.85 789.033 934.272 796.92 879.075 771.742C872.003 768.562 865.177 764.86 858.651 760.668C850.63 755.447 838.298 743.771 829.771 753.232C826.812 756.507 826.559 759.418 826.527 763.776C826.29 801.152 828.086 838.488 828.908 875.831L832.769 1027.87C833.204 1042.6 832.927 1057.24 833.599 1071.92C786.771 1071.9 739.943 1071.53 693.123 1070.8C645.369 1070.69 597.623 1069.93 549.893 1068.53C576.029 1017.66 580.901 966.11 556.079 913.436C535.893 869.883 499.194 836.17 454.098 819.717C420.634 809.426 384.543 811.894 352.79 826.638C314.893 844.341 285.576 876.369 271.284 915.683C252.29 966.656 259.268 1016.16 281.279 1064.56C205.196 1063.1 129.097 1062.72 53.0036 1063.44C35.2041 1063.73 17.8556 1063.52 0 1064.2C0.0640723 1052.86 1.38744 1041.32 1.62633 1029.94C2.00048 1012.12 3.28191 994.302 3.83088 976.496C5.60434 915.912 6.68566 855.312 7.07484 794.705C57.8399 823.672 112.433 833.749 166.487 806.222C247.193 765.129 285.155 676.859 242.741 593.352C222.841 554.212 188.111 524.652 146.291 511.276C97.7529 495.683 50.6163 503.525 5.94923 526.266C6.19365 436.022 3.73279 346.016 4.53014 255.404C29.1497 256.95 56.6636 256.867 81.3259 256.924L180.204 257.094L272.93 257.274C288.052 257.236 303.037 257.238 318.212 256.841C329.348 258.512 332.237 239.205 327.526 232.662C304.233 200.651 284.01 161.75 289.843 120.727C298.794 57.771 352.785 4.86791 416.206 0.105998Z"
+                      fill={puzzleVariant === 'flat-black' ? (isDarkSurface ? '#F4F4F5' : '#09090B') : '#E65E5D'}
+                    />
+                  </svg>
+                )}
+              </span>
+            </span>
+          </h2>
+          {asteriskPlacement === 'right-title' && (
+            <RollingAsterisk
+              fill={asteriskFill}
+              className="w-[42px] h-[42px] sm:w-[54px] sm:h-[54px] xl:w-[62px] xl:h-[62px]"
+            />
+          )}
         </div>
-      )}
 
-      <div className={asteriskPlacement === 'right-copy' ? 'flex items-center gap-3.5 sm:gap-4 lg:shrink-0' : 'lg:shrink-0'}>
-        <p
-          data-swarm-text
-          data-swarm-beat="6.45"
-          className={`text-[16px] sm:text-[18px] lg:text-[19px] xl:text-[21px] leading-[1.5] font-medium tracking-[-0.015em] text-start ${asteriskPlacement === 'right-copy'
+        {connectorVariant !== 'none' && (
+          <div
+            data-tools-connector
+            data-swarm-quiet
+            data-swarm-beat="6.36"
+            className="hidden lg:flex flex-1 items-center justify-center min-w-[32px] px-0.5 xl:px-1"
+          >
+            <CoralNodeLine
+              variant={connectorVariant}
+              isDarkSurface={isDarkSurface}
+              asteriskColor={asteriskColor}
+              className={
+                connectorVariant === 'solid' || connectorVariant === 'gold-pin'
+                  ? 'w-full justify-center'
+                  : 'w-full'
+              }
+            />
+          </div>
+        )}
+
+        <div className={asteriskPlacement === 'right-copy' ? 'flex items-center gap-3.5 sm:gap-4 lg:shrink-0' : 'lg:shrink-0'}>
+          <p
+            data-swarm-text
+            data-swarm-beat="6.45"
+            className={`text-[16px] sm:text-[18px] lg:text-[19px] xl:text-[21px] leading-[1.5] font-medium tracking-[-0.015em] text-start ${asteriskPlacement === 'right-copy'
               ? 'lg:max-w-[390px] xl:max-w-[445px]'
               : 'lg:max-w-[445px] xl:max-w-[520px]'
-            } ${isDarkSurface ? 'text-[#D4D4D8]' : 'text-[#18181B]'}`}
-        >
-          There&apos;s quite a bit between having an idea and making it happen. Because having a good idea is only half the work. We&apos;ve put together a few tools to make that part a whole lot easier.
-        </p>
-        {asteriskPlacement === 'right-copy' && (
-          <RollingAsterisk className="w-[38px] h-[38px] sm:w-[46px] sm:h-[46px] xl:w-[54px] xl:h-[54px]" />
-        )}
-      </div>
-    </div>
-
-          {/* Centered horizontal Magnific-inspired tool row */ }
-  <div className="flex flex-wrap items-start justify-center gap-4 sm:gap-7">
-    {DISCOVER_TOOLS.map((tool, idx) => (
-      <button
-        key={tool.id}
-        type="button"
-        data-tool-id={tool.id}
-        onClick={() => launchTool(tool)}
-        title={tool.description}
-        className={`group flex flex-col items-center gap-2 min-w-[68px] focus-visible:outline-none focus-visible:ring-2 rounded-xl p-1 ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
-          }`}
-      >
-        <span
-          data-swarm-pop
-          data-swarm-beat={6.8 + idx * 0.12}
-          className={`w-12 h-12 rounded-xl ${tool.tileClass} flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95`}
-        >
-          {tool.icon}
-        </span>
-        <span
-          data-swarm-quiet
-          data-swarm-beat={6.92 + idx * 0.12}
-          className={`inline-flex items-center gap-1 text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
-            }`}
-        >
-          <span>{tool.label}</span>
-          {tool.badge && (
-            <span className="px-1.5 py-0.5 rounded bg-[#FCE7F3] text-[#DB2777] text-[9.5px] font-semibold leading-none">
-              {tool.badge}
-            </span>
+              } ${isDarkSurface ? 'text-[#D4D4D8]' : 'text-[#18181B]'}`}
+          >
+            There&apos;s quite a bit between having an idea and making it happen. Because having a good idea is only half the work. We&apos;ve put together a few tools to make that part a whole lot easier.
+          </p>
+          {asteriskPlacement === 'right-copy' && (
+            <RollingAsterisk
+              fill={asteriskFill}
+              className="w-[38px] h-[38px] sm:w-[46px] sm:h-[46px] xl:w-[54px] xl:h-[54px]"
+            />
           )}
-        </span>
-      </button>
-    ))}
+        </div>
+      </div>
 
-    {/* All tools expander tile */}
-    <button
-      type="button"
-      data-tool-id="all-tools"
-      aria-expanded={showAllTools}
-      onClick={() => setShowAllTools((prev) => !prev)}
-      className={`group flex flex-col items-center gap-2 min-w-[68px] focus-visible:outline-none focus-visible:ring-2 rounded-xl p-1 ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
-        }`}
-    >
-      <span
-        data-swarm-pop
-        data-swarm-beat={6.8 + DISCOVER_TOOLS.length * 0.12}
-        className={`w-12 h-12 rounded-xl flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95 ${showAllTools
-            ? isDarkSurface
-              ? 'bg-white/15'
-              : 'bg-[#EDEDEF]'
-            : isDarkSurface
-              ? 'bg-white/[0.06] group-hover:bg-white/15'
-              : 'bg-transparent group-hover:bg-[#F4F4F6]'
-          }`}
-      >
-        <HugeiconsIcon
-          icon={ALL_TOOLS_GRID_ICON}
-          size={20}
-          color={isDarkSurface ? '#F4F4F5' : '#18181B'}
-          strokeWidth={1.5}
-        />
-      </span>
-      <span
-        data-swarm-quiet
-        data-swarm-beat={6.92 + DISCOVER_TOOLS.length * 0.12}
-        className={`text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
-          }`}
-      >
-        All tools
-      </span>
-    </button>
-  </div>
-
-  {/* Expanded tools index when "All tools" is toggled */ }
-  {
-    showAllTools && (
-      <div
-        data-all-tools-drawer
-        className={`max-w-5xl mx-auto rounded-2xl border p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 ${isDarkSurface
-            ? 'bg-white/[0.04] border-white/10'
-            : 'bg-[#FAFAFC] border-[#E4E4E7]'
-          }`}
-      >
-        {[
-          ...DISCOVER_TOOLS,
-          {
-            id: 'calendar-sync',
-            label: 'Calendar Sync',
-            description: 'Subscribe to deadline feeds and reminder checkpoints across tools.',
-            tileClass: 'bg-[#FEF3C7] group-hover:bg-[#FDE68A]',
-            modalAction: 'calendar' as const,
-            icon: (
-              <HugeiconsIcon
-                icon={Calendar03Icon}
-                size={20}
-                color="#B45309"
-                strokeWidth={1.65}
-              />
-            ),
-          },
-        ].map((tool) => (
+      {/* Centered horizontal Magnific-inspired tool row */}
+      <div className="flex flex-wrap items-start justify-center gap-4 sm:gap-7">
+        {DISCOVER_TOOLS.map((tool, idx) => (
           <button
             key={tool.id}
             type="button"
+            data-tool-id={tool.id}
             onClick={() => launchTool(tool)}
-            className="group flex items-start gap-3 rounded-xl bg-white border border-black/[0.06] p-3 text-start hover:border-black/20 transition-colors"
+            title={tool.description}
+            className={`group flex flex-col items-center gap-2 min-w-[68px] focus-visible:outline-none focus-visible:ring-2 rounded-xl p-1 ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
+              }`}
           >
             <span
-              className={`w-10 h-10 rounded-lg ${tool.tileClass} flex items-center justify-center flex-shrink-0`}
+              data-swarm-pop
+              data-swarm-beat={6.8 + idx * 0.12}
+              className={`w-12 h-12 rounded-xl ${tool.tileClass} flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95`}
             >
               {tool.icon}
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="flex items-center justify-between gap-2 text-[12.5px] font-semibold text-[#18181B]">
-                <span className="truncate">{tool.label}</span>
-                <ArrowUpRight
-                  aria-hidden="true"
-                  className="w-3.5 h-3.5 text-[#71717A] group-hover:text-[#18181B] flex-shrink-0 transition-colors"
-                />
-              </span>
-              <span className="block text-[11px] leading-snug text-[#63636B] mt-0.5 line-clamp-2">
-                {tool.description}
-              </span>
+            <span
+              data-swarm-quiet
+              data-swarm-beat={6.92 + idx * 0.12}
+              className={`inline-flex items-center gap-1 text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
+                }`}
+            >
+              <span>{tool.label}</span>
+              {tool.badge && (
+                <span className="px-1.5 py-0.5 rounded bg-[#FCE7F3] text-[#DB2777] text-[9.5px] font-semibold leading-none">
+                  {tool.badge}
+                </span>
+              )}
             </span>
           </button>
         ))}
-      </div>
-    )
-  }
 
-          <ReusableVaultModal
-            isOpen={vaultModalOpen}
-            onClose={() => setVaultModalOpen(false)}
-          />
-          <CalendarSyncModal
-            isOpen={calendarModalOpen}
-            onClose={() => setCalendarModalOpen(false)}
-          />
-      </section >
-    );
-  };
+        {/* All tools expander tile */}
+        <button
+          type="button"
+          data-tool-id="all-tools"
+          aria-expanded={showAllTools}
+          onClick={() => setShowAllTools((prev) => !prev)}
+          className={`group flex flex-col items-center gap-2 min-w-[68px] focus-visible:outline-none focus-visible:ring-2 rounded-xl p-1 ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
+            }`}
+        >
+          <span
+            data-swarm-pop
+            data-swarm-beat={6.8 + DISCOVER_TOOLS.length * 0.12}
+            className={`w-12 h-12 rounded-xl flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95 ${showAllTools
+              ? isDarkSurface
+                ? 'bg-white/15'
+                : 'bg-[#EDEDEF]'
+              : isDarkSurface
+                ? 'bg-white/[0.06] group-hover:bg-white/15'
+                : 'bg-transparent group-hover:bg-[#F4F4F6]'
+              }`}
+          >
+            <HugeiconsIcon
+              icon={ALL_TOOLS_GRID_ICON}
+              size={20}
+              color={isDarkSurface ? '#F4F4F5' : '#18181B'}
+              strokeWidth={1.5}
+            />
+          </span>
+          <span
+            data-swarm-quiet
+            data-swarm-beat={6.92 + DISCOVER_TOOLS.length * 0.12}
+            className={`text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
+              }`}
+          >
+            All tools
+          </span>
+        </button>
+      </div>
+
+      {/* Expanded tools index when "All tools" is toggled */}
+      {
+        showAllTools && (
+          <div
+            data-all-tools-drawer
+            className={`max-w-5xl mx-auto rounded-2xl border p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 ${isDarkSurface
+              ? 'bg-white/[0.04] border-white/10'
+              : 'bg-[#FAFAFC] border-[#E4E4E7]'
+              }`}
+          >
+            {[
+              ...DISCOVER_TOOLS,
+              {
+                id: 'calendar-sync',
+                label: 'Calendar Sync',
+                description: 'Subscribe to deadline feeds and reminder checkpoints across tools.',
+                tileClass: 'bg-[#FEF3C7] group-hover:bg-[#FDE68A]',
+                modalAction: 'calendar' as const,
+                icon: (
+                  <HugeiconsIcon
+                    icon={Calendar03Icon}
+                    size={20}
+                    color="#B45309"
+                    strokeWidth={1.65}
+                  />
+                ),
+              },
+            ].map((tool) => (
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => launchTool(tool)}
+                className="group flex items-start gap-3 rounded-xl bg-white border border-black/[0.06] p-3 text-start hover:border-black/20 transition-colors"
+              >
+                <span
+                  className={`w-10 h-10 rounded-lg ${tool.tileClass} flex items-center justify-center flex-shrink-0`}
+                >
+                  {tool.icon}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2 text-[12.5px] font-semibold text-[#18181B]">
+                    <span className="truncate">{tool.label}</span>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 text-[#71717A] group-hover:text-[#18181B] flex-shrink-0 transition-colors"
+                    />
+                  </span>
+                  <span className="block text-[11px] leading-snug text-[#63636B] mt-0.5 line-clamp-2">
+                    {tool.description}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+        )
+      }
+
+      <ReusableVaultModal
+        isOpen={vaultModalOpen}
+        onClose={() => setVaultModalOpen(false)}
+      />
+      <CalendarSyncModal
+        isOpen={calendarModalOpen}
+        onClose={() => setCalendarModalOpen(false)}
+      />
+    </section >
+  );
+};

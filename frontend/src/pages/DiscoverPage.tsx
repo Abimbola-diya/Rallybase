@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { LayoutGroup } from 'framer-motion';
-import { ArrowRight, GripVertical } from 'lucide-react';
+import { ArrowRight, GripVertical, SlidersHorizontal, X } from 'lucide-react';
 import { Opportunity, OpportunityType } from '../types';
 import { CATEGORY_THEMES } from '../utils/categoryTheme';
 import { OpportunityGroupTabs } from '../components/discovery/OpportunityGroupTabs';
@@ -14,12 +14,16 @@ import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import {
   DiscoverToolsSection,
+  TOOLS_ASTERISK_COLOR_OPTIONS,
   TOOLS_ASTERISK_OPTIONS,
   TOOLS_BREAK_OPTIONS,
   TOOLS_CONNECTOR_OPTIONS,
+  TOOLS_PUZZLE_OPTIONS,
+  type ToolsAsteriskColor,
   type ToolsAsteriskPlacement,
   type ToolsBreakVariant,
   type ToolsConnectorVariant,
+  type ToolsPuzzleVariant,
 } from '../components/discovery/DiscoverToolsSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
 import { pickDiscoverGreeting } from '../utils/discoverGreetings';
@@ -60,10 +64,13 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [headerDirection, setHeaderDirection] = useState<'wide-left' | 'flush'>('wide-left');
-  const [toolsBreak, setToolsBreak] = useState<ToolsBreakVariant>('soft-card');
-  const [toolsConnector, setToolsConnector] = useState<ToolsConnectorVariant>('gold-pin');
-  const [toolsAsterisk, setToolsAsterisk] = useState<ToolsAsteriskPlacement>('right-1');
+  const [headerDirection, setHeaderDirection] = useState<'wide-left' | 'flush'>('flush');
+  const [toolsBreak, setToolsBreak] = useState<ToolsBreakVariant>('none');
+  const [toolsConnector, setToolsConnector] = useState<ToolsConnectorVariant>('spin-hub');
+  const [toolsAsterisk, setToolsAsterisk] = useState<ToolsAsteriskPlacement>('off');
+  const [toolsAsteriskColor, setToolsAsteriskColor] = useState<ToolsAsteriskColor>('orange');
+  const [toolsPuzzle, setToolsPuzzle] = useState<ToolsPuzzleVariant>('3d-ink');
+  const [isControlsOpen, setIsControlsOpen] = useState(true);
   const [pillPos, setPillPos] = useState<{ x: number; y: number } | null>(null);
   const dragRef = useRef<{
     pointerId: number;
@@ -395,60 +402,75 @@ export const DiscoverPage: React.FC = () => {
             sectionBreakVariant={toolsBreak}
             connectorVariant={toolsConnector}
             asteriskPlacement={toolsAsterisk}
+            asteriskColor={toolsAsteriskColor}
+            puzzleVariant={toolsPuzzle}
           />
         </div>
       </div>
 
       {typeof document !== 'undefined' &&
         createPortal(
-          <div
-            data-header-direction-toggle
-            onPointerDown={handlePillPointerDown}
-            onPointerMove={handlePillPointerMove}
-            onPointerUp={handlePillPointerUp}
-            onPointerCancel={handlePillPointerUp}
-            style={
-              pillPos
-                ? { left: pillPos.x, top: pillPos.y }
-                : { right: 20, bottom: 20 }
-            }
-            className="fixed z-[9999] flex flex-col gap-1.5 rounded-2xl bg-[#18181B] text-white px-2.5 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none cursor-grab active:cursor-grabbing touch-none max-w-[min(92vw,540px)]"
-          >
-            <div className="flex flex-wrap items-center gap-1">
-              <span
-                className="inline-flex items-center gap-1 px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]"
-                title="Drag to move"
-              >
-                <GripVertical className="w-3 h-3 shrink-0" aria-hidden="true" />
-                Headers
-              </span>
-              <button
-                type="button"
-                data-direction-choice="wide-left"
-                onClick={() => setHeaderDirection('wide-left')}
-                aria-pressed={headerDirection === 'wide-left'}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                  headerDirection === 'wide-left'
-                    ? 'bg-white text-[#18181B]'
-                    : 'text-white/75 hover:text-white hover:bg-white/10'
-                }`}
-              >
-                Both Close
-              </button>
-              <button
-                type="button"
-                data-direction-choice="flush"
-                onClick={() => setHeaderDirection('flush')}
-                aria-pressed={headerDirection === 'flush'}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                  headerDirection === 'flush'
-                    ? 'bg-white text-[#18181B]'
-                    : 'text-white/75 hover:text-white hover:bg-white/10'
-                }`}
-              >
-                Both Shifted
-              </button>
-            </div>
+          isControlsOpen ? (
+            <div
+              data-header-direction-toggle
+              onPointerDown={handlePillPointerDown}
+              onPointerMove={handlePillPointerMove}
+              onPointerUp={handlePillPointerUp}
+              onPointerCancel={handlePillPointerUp}
+              style={
+                pillPos
+                  ? { left: pillPos.x, top: pillPos.y }
+                  : { right: 20, bottom: 20 }
+              }
+              className="fixed z-[9999] flex flex-col gap-1.5 rounded-2xl bg-[#18181B] text-white px-2.5 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none cursor-grab active:cursor-grabbing touch-none max-w-[min(92vw,540px)]"
+            >
+              <div className="flex items-start justify-between gap-1">
+                <div className="flex flex-wrap items-center gap-1 flex-1 min-w-0">
+                  <span
+                    className="inline-flex items-center gap-1 px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]"
+                    title="Drag to move"
+                  >
+                    <GripVertical className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    Headers
+                  </span>
+                  <button
+                    type="button"
+                    data-direction-choice="wide-left"
+                    onClick={() => setHeaderDirection('wide-left')}
+                    aria-pressed={headerDirection === 'wide-left'}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                      headerDirection === 'wide-left'
+                        ? 'bg-white text-[#18181B]'
+                        : 'text-white/75 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    Both Close
+                  </button>
+                  <button
+                    type="button"
+                    data-direction-choice="flush"
+                    onClick={() => setHeaderDirection('flush')}
+                    aria-pressed={headerDirection === 'flush'}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                      headerDirection === 'flush'
+                        ? 'bg-white text-[#18181B]'
+                        : 'text-white/75 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    Both Shifted
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  data-controls-close
+                  onClick={() => setIsControlsOpen(false)}
+                  aria-label="Close visual controls"
+                  title="Close visual controls"
+                  className="shrink-0 rounded-full p-1 text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
 
             <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
               <span className="inline-flex items-center px-1.5 ps-5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]">
@@ -496,6 +518,28 @@ export const DiscoverPage: React.FC = () => {
 
             <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
               <span className="inline-flex items-center px-1.5 ps-5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]">
+                Puzzle
+              </span>
+              {TOOLS_PUZZLE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-puzzle-choice={opt.id}
+                  onClick={() => setToolsPuzzle(opt.id)}
+                  aria-pressed={toolsPuzzle === opt.id}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    toolsPuzzle === opt.id
+                      ? 'bg-white text-[#18181B]'
+                      : 'text-white/75 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
+              <span className="inline-flex items-center px-1.5 ps-5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]">
                 Asterisk
               </span>
               {TOOLS_ASTERISK_OPTIONS.map((opt) => (
@@ -515,7 +559,42 @@ export const DiscoverPage: React.FC = () => {
                 </button>
               ))}
             </div>
-          </div>,
+
+            <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
+              <span className="inline-flex items-center px-1.5 ps-5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]">
+                Spin Color
+              </span>
+              {TOOLS_ASTERISK_COLOR_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-spin-color-choice={opt.id}
+                  onClick={() => setToolsAsteriskColor(opt.id)}
+                  aria-pressed={toolsAsteriskColor === opt.id}
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                    toolsAsteriskColor === opt.id
+                      ? 'bg-white text-[#18181B]'
+                      : 'text-white/75 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          ) : (
+            <button
+              type="button"
+              data-controls-open
+              onClick={() => setIsControlsOpen(true)}
+              aria-label="Open visual controls"
+              style={{ right: 20, bottom: 20 }}
+              className="fixed z-[9999] inline-flex items-center gap-1.5 rounded-full bg-[#18181B] text-white px-3 py-1.5 text-[11px] font-semibold shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 hover:bg-[#27272A] transition-colors cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-white/80" aria-hidden="true" />
+              Controls
+            </button>
+          ),
           document.body
         )}
     </div>
