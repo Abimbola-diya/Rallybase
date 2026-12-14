@@ -14,7 +14,9 @@ import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import {
   DiscoverToolsSection,
+  HORIZONTAL_DROP_STYLE_OPTIONS,
   TOOLS_ARRANGEMENT_OPTIONS,
+  type HorizontalDropStyle,
   type ToolsArrangementVariant,
 } from '../components/discovery/DiscoverToolsSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
@@ -57,6 +59,7 @@ export const DiscoverPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
   const [toolsArrangement, setToolsArrangement] = useState<ToolsArrangementVariant>('tree');
+  const [horizontalDropStyle, setHorizontalDropStyle] = useState<HorizontalDropStyle>('straight');
   const [isControlsOpen, setIsControlsOpen] = useState(true);
   const [pillPos, setPillPos] = useState<{ x: number; y: number } | null>(null);
   const dragRef = useRef<{
@@ -392,6 +395,7 @@ export const DiscoverPage: React.FC = () => {
             asteriskColor="orange"
             puzzleVariant="flat-black"
             toolsArrangement={toolsArrangement}
+            horizontalDropStyle={horizontalDropStyle}
           />
         </div>
       </div>
@@ -410,41 +414,74 @@ export const DiscoverPage: React.FC = () => {
                   ? { left: pillPos.x, top: pillPos.y }
                   : { right: 20, bottom: 20 }
               }
-              className="fixed z-[9999] flex items-center gap-1 rounded-full bg-[#18181B] text-white px-2.5 py-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none cursor-grab active:cursor-grabbing touch-none"
+              className="fixed z-[9999] flex flex-col gap-1.5 rounded-2xl bg-[#18181B] text-white px-2.5 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none cursor-grab active:cursor-grabbing touch-none"
             >
-              <span
-                className="inline-flex items-center gap-1 px-1 text-[10px] font-semibold uppercase tracking-wider text-white/60"
-                title="Drag to move"
-              >
-                <GripVertical className="w-3 h-3 shrink-0" aria-hidden="true" />
-                Layout
-              </span>
-              {TOOLS_ARRANGEMENT_OPTIONS.map((opt) => (
+              <div className="flex items-center justify-between gap-1">
+                <div className="flex items-center gap-1">
+                  <span
+                    className="inline-flex items-center gap-1 px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]"
+                    title="Drag to move"
+                  >
+                    <GripVertical className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    Layout
+                  </span>
+                  {TOOLS_ARRANGEMENT_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-arrangement-choice={opt.id}
+                      onClick={() => setToolsArrangement(opt.id)}
+                      aria-pressed={toolsArrangement === opt.id}
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        toolsArrangement === opt.id
+                          ? 'bg-white text-[#18181B]'
+                          : 'text-white/75 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
                 <button
-                  key={opt.id}
                   type="button"
-                  data-arrangement-choice={opt.id}
-                  onClick={() => setToolsArrangement(opt.id)}
-                  aria-pressed={toolsArrangement === opt.id}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                    toolsArrangement === opt.id
-                      ? 'bg-white text-[#18181B]'
-                      : 'text-white/75 hover:text-white hover:bg-white/10'
-                  }`}
+                  data-controls-close
+                  onClick={() => setIsControlsOpen(false)}
+                  aria-label="Close visual control"
+                  title="Close visual control"
+                  className="ms-1 rounded-full p-1 text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                 >
-                  {opt.label}
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
-              ))}
-              <button
-                type="button"
-                data-controls-close
-                onClick={() => setIsControlsOpen(false)}
-                aria-label="Close visual control"
-                title="Close visual control"
-                className="ms-0.5 rounded-full p-1 text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
+              </div>
+
+              <div className="flex items-center gap-1 pt-1 border-t border-white/10">
+                <span className="inline-flex items-center px-1.5 ps-5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]">
+                  Horiz
+                </span>
+                {HORIZONTAL_DROP_STYLE_OPTIONS.map((opt) => {
+                  const isActive =
+                    toolsArrangement === 'horizontal' && horizontalDropStyle === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-horizontal-drop-choice={opt.id}
+                      onClick={() => {
+                        setToolsArrangement('horizontal');
+                        setHorizontalDropStyle(opt.id);
+                      }}
+                      aria-pressed={isActive}
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-white text-[#18181B]'
+                          : 'text-white/75 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           ) : (
             <button

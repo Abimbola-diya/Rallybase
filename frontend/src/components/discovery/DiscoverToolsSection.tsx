@@ -164,6 +164,16 @@ export const TOOLS_ARRANGEMENT_OPTIONS: ReadonlyArray<{
     { id: 'horizontal', label: 'Horizontal' },
   ];
 
+export type HorizontalDropStyle = 'straight' | 'curved';
+
+export const HORIZONTAL_DROP_STYLE_OPTIONS: ReadonlyArray<{
+  id: HorizontalDropStyle;
+  label: string;
+}> = [
+    { id: 'straight', label: 'Straight' },
+    { id: 'curved', label: 'Curved' },
+  ];
+
 const TOOL_LAYER_CONFIGS: ReadonlyArray<{
   ids: ReadonlyArray<string>;
   rowClassName: string;
@@ -441,6 +451,7 @@ interface DiscoverToolsSectionProps {
   asteriskColor?: ToolsAsteriskColor;
   puzzleVariant?: ToolsPuzzleVariant;
   toolsArrangement?: ToolsArrangementVariant;
+  horizontalDropStyle?: HorizontalDropStyle;
 }
 
 /**
@@ -455,6 +466,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   asteriskColor = 'orange',
   puzzleVariant = 'flat-black',
   toolsArrangement = 'tree',
+  horizontalDropStyle = 'straight',
 }) => {
   const isDarkSurface = sectionBreakVariant === 'dark-studio';
   const asteriskFill =
@@ -929,61 +941,65 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
               <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
 
               {layers.map((layer, layerIdx) => {
-                if (toolsArrangement === 'horizontal' && layer.targets.length > 0) {
-                  const minX = Math.min(rootX, ...layer.targets);
-                  const maxX = Math.max(rootX, ...layer.targets);
+                  if (
+                    toolsArrangement === 'horizontal' &&
+                    horizontalDropStyle === 'straight' &&
+                    layer.targets.length > 0
+                  ) {
+                    const minX = Math.min(rootX, ...layer.targets);
+                    const maxX = Math.max(rootX, ...layer.targets);
+                    return (
+                      <g key={layerIdx} data-tools-tree-layer={layerIdx}>
+                        <path
+                          d={`M ${minX} ${layer.busY} L ${maxX} ${layer.busY}`}
+                          stroke={treeStroke}
+                          strokeWidth={1.35}
+                          strokeLinecap="round"
+                        />
+                        {layer.targets.map((cx, branchIdx) => (
+                          <g key={branchIdx}>
+                            <path
+                              d={`M ${cx} ${layer.busY} L ${cx} ${layer.endY}`}
+                              stroke={treeStroke}
+                              strokeWidth={1.35}
+                              strokeLinecap="round"
+                            />
+                            <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
+                          </g>
+                        ))}
+                      </g>
+                    );
+                  }
+
                   return (
                     <g key={layerIdx} data-tools-tree-layer={layerIdx}>
-                      <path
-                        d={`M ${minX} ${layer.busY} L ${maxX} ${layer.busY}`}
-                        stroke={treeStroke}
-                        strokeWidth={1.35}
-                        strokeLinecap="round"
-                      />
-                      {layer.targets.map((cx, branchIdx) => (
-                        <g key={branchIdx}>
-                          <path
-                            d={`M ${cx} ${layer.busY} L ${cx} ${layer.endY}`}
-                            stroke={treeStroke}
-                            strokeWidth={1.35}
-                            strokeLinecap="round"
-                          />
-                          <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
-                        </g>
-                      ))}
+                      {layerIdx > 0 && layerIdx < layers.length - 1 && (
+                        <circle cx={rootX} cy={layer.busY} r={1.8} fill={treeDot} />
+                      )}
+                      {layer.targets.map((cx, branchIdx) => {
+                        const dx = Math.abs(cx - rootX);
+                        const r = Math.min(10, dx / 2, Math.max(4, layer.endY - layer.busY - 2));
+                        const dir = cx > rootX ? 1 : -1;
+                        const d =
+                          dx < 1
+                            ? `M ${rootX} ${layer.busY} L ${cx} ${layer.endY}`
+                            : `M ${rootX} ${layer.busY} L ${cx - dir * r} ${layer.busY} Q ${cx} ${layer.busY} ${cx} ${layer.busY + r} L ${cx} ${layer.endY}`;
+                        return (
+                          <g key={branchIdx}>
+                            <path
+                              d={d}
+                              stroke={treeStroke}
+                              strokeWidth={1.35}
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                            <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
+                          </g>
+                        );
+                      })}
                     </g>
                   );
-                }
-
-                return (
-                  <g key={layerIdx} data-tools-tree-layer={layerIdx}>
-                    {layerIdx > 0 && layerIdx < layers.length - 1 && (
-                      <circle cx={rootX} cy={layer.busY} r={1.8} fill={treeDot} />
-                    )}
-                    {layer.targets.map((cx, branchIdx) => {
-                      const dx = Math.abs(cx - rootX);
-                      const r = Math.min(10, dx / 2, Math.max(4, layer.endY - layer.busY - 2));
-                      const dir = cx > rootX ? 1 : -1;
-                      const d =
-                        dx < 1
-                          ? `M ${rootX} ${layer.busY} L ${cx} ${layer.endY}`
-                          : `M ${rootX} ${layer.busY} L ${cx - dir * r} ${layer.busY} Q ${cx} ${layer.busY} ${cx} ${layer.busY + r} L ${cx} ${layer.endY}`;
-                      return (
-                        <g key={branchIdx}>
-                          <path
-                            d={d}
-                            stroke={treeStroke}
-                            strokeWidth={1.35}
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                          <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
-                        </g>
-                      );
-                    })}
-                  </g>
-                );
-              })}
+                })}
             </svg>
           );
         })()}
