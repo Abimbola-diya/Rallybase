@@ -513,6 +513,16 @@ export const RIGHT_COPY_DESIGN_OPTIONS: ReadonlyArray<{
     { id: 'coral-ledger', label: 'Coral Ledger' },
   ];
 
+export type SpecMarkStyle = 'nested' | 'equal';
+
+export const SPEC_MARK_STYLE_OPTIONS: ReadonlyArray<{
+  id: SpecMarkStyle;
+  label: string;
+}> = [
+    { id: 'nested', label: 'Nested' },
+    { id: 'equal', label: 'Equal' },
+  ];
+
 const WEDGE_HATCH_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8] as const;
 
 /**
@@ -520,9 +530,10 @@ const WEDGE_HATCH_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8] as const;
  */
 const EditorialCopyFrame: React.FC<{
   variant: RightCopyDesignVariant;
+  specMarkStyle: SpecMarkStyle;
   isDarkSurface: boolean;
   children: React.ReactNode;
-}> = ({ variant, isDarkSurface, children }) => {
+}> = ({ variant, specMarkStyle, isDarkSurface, children }) => {
   const uid = React.useId().replace(/:/g, '');
   const inkStroke = isDarkSurface ? '#F4F4F5' : '#18181B';
   const mutedInk = isDarkSurface ? 'rgba(244,244,245,0.45)' : 'rgba(24,24,27,0.42)';
@@ -669,49 +680,34 @@ const EditorialCopyFrame: React.FC<{
       )}
 
       {variant === 'blueprint-spec' && (
-        <>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-4 left-0 right-0 flex items-center gap-2"
-          >
-            <span className="h-[1px] flex-1 bg-[#18181B]/35 relative">
-              <span className="absolute -left-0.5 -top-[3px] w-[1px] h-[7px] bg-[#18181B]/65 rotate-[22deg]" />
-              <span className="absolute -right-0.5 -top-[3px] w-[1px] h-[7px] bg-[#18181B]/65 rotate-[22deg]" />
-            </span>
-            <span
-              className="text-[9.5px] font-mono tracking-[0.14em] uppercase"
-              style={{ color: mutedInk }}
-            >
-              02 // bridge
-            </span>
-          </div>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 16 120"
-            preserveAspectRatio="none"
-            fill="none"
-            className="pointer-events-none absolute top-0.5 bottom-0.5 -left-4 w-[10px] h-[calc(100%-4px)]"
-          >
-            <defs>
-              <pattern
-                id={`hatch-spec-${uid}`}
-                width="6"
-                height="6"
-                patternUnits="userSpaceOnUse"
-                patternTransform="rotate(42)"
-              >
-                <line x1="0" y1="0" x2="0" y2="6" stroke={inkStroke} strokeWidth="0.95" strokeOpacity="0.6" />
-              </pattern>
-            </defs>
-            <rect x="2" y="2" width="5.5" height="116" fill="#F8C846" fillOpacity="0.65" />
-            <rect x="2" y="2" width="5.5" height="116" fill={`url(#hatch-spec-${uid})`} />
-            <path d="M9.5 0 C 9 40, 10.2 80, 9.5 120" stroke={inkStroke} strokeWidth="1.1" strokeOpacity="0.7" />
-          </svg>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-2 -right-2 w-3 h-3 border-r border-b border-[#18181B]/55"
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 28 28"
+          fill="none"
+          className="pointer-events-none absolute -bottom-2.5 -right-2.5 w-[26px] h-[26px]"
+        >
+          <path
+            d={specMarkStyle === 'equal' ? 'M 10 26 L 26 26 L 26 10' : 'M 2 26 L 26 26 L 26 2'}
+            stroke={inkStroke}
+            strokeWidth="1.5"
+            strokeOpacity="0.82"
+            strokeLinecap="square"
           />
-        </>
+          <path
+            d="M 6 22 L 22 22 L 22 6"
+            stroke={inkStroke}
+            strokeWidth="1.4"
+            strokeOpacity="0.62"
+            strokeLinecap="square"
+          />
+          <path
+            d={specMarkStyle === 'equal' ? 'M 2 18 L 18 18 L 18 2' : 'M 10 18 L 18 18 L 18 10'}
+            stroke={inkStroke}
+            strokeWidth="1.3"
+            strokeOpacity="0.45"
+            strokeLinecap="square"
+          />
+        </svg>
       )}
 
       {variant === 'corner-hatch' && (
@@ -824,6 +820,7 @@ interface DiscoverToolsSectionProps {
   toolsArrangement?: ToolsArrangementVariant;
   horizontalDropStyle?: HorizontalDropStyle;
   rightCopyDesign?: RightCopyDesignVariant;
+  specMarkStyle?: SpecMarkStyle;
 }
 
 /**
@@ -840,6 +837,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   toolsArrangement = 'tree',
   horizontalDropStyle = 'straight',
   rightCopyDesign = 'clean',
+  specMarkStyle = 'nested',
 }) => {
   const isDarkSurface = sectionBreakVariant === 'dark-studio';
   const asteriskFill =
@@ -1507,7 +1505,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         )}
 
         <div className={asteriskPlacement === 'right-copy' ? 'flex items-center gap-3.5 sm:gap-4 min-[680px]:shrink-0' : 'min-[680px]:shrink-0'}>
-          <EditorialCopyFrame variant={rightCopyDesign} isDarkSurface={isDarkSurface}>
+          <EditorialCopyFrame variant={rightCopyDesign} specMarkStyle={specMarkStyle} isDarkSurface={isDarkSurface}>
             <p
               data-swarm-text
               data-swarm-beat="6.45"
