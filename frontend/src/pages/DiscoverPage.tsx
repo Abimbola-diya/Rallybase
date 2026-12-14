@@ -1,8 +1,8 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { LayoutGroup } from 'framer-motion';
-import { ArrowRight, GripVertical, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowRight, SlidersHorizontal, X } from 'lucide-react';
 import { Opportunity, OpportunityType } from '../types';
 import { CATEGORY_THEMES } from '../utils/categoryTheme';
 import { OpportunityGroupTabs } from '../components/discovery/OpportunityGroupTabs';
@@ -14,14 +14,8 @@ import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import {
   DiscoverToolsSection,
-  HORIZONTAL_DROP_STYLE_OPTIONS,
-  RIGHT_COPY_DESIGN_OPTIONS,
-  SPEC_MARK_STYLE_OPTIONS,
-  TOOLS_ARRANGEMENT_OPTIONS,
-  type HorizontalDropStyle,
-  type RightCopyDesignVariant,
-  type SpecMarkStyle,
-  type ToolsArrangementVariant,
+  TREE_LINE_COLOR_OPTIONS,
+  type TreeLineColor,
 } from '../components/discovery/DiscoverToolsSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
 import { pickDiscoverGreeting } from '../utils/discoverGreetings';
@@ -62,59 +56,8 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [toolsArrangement, setToolsArrangement] = useState<ToolsArrangementVariant>('tree');
-  const [horizontalDropStyle, setHorizontalDropStyle] = useState<HorizontalDropStyle>('straight');
-  const [rightCopyDesign, setRightCopyDesign] = useState<RightCopyDesignVariant>('clean');
-  const [specMarkStyle, setSpecMarkStyle] = useState<SpecMarkStyle>('nested');
+  const [treeLineColor, setTreeLineColor] = useState<TreeLineColor>('black');
   const [isControlsOpen, setIsControlsOpen] = useState(true);
-  const [pillPos, setPillPos] = useState<{ x: number; y: number } | null>(null);
-  const dragRef = useRef<{
-    pointerId: number;
-    startX: number;
-    startY: number;
-    originX: number;
-    originY: number;
-    moved: boolean;
-  } | null>(null);
-
-  const handlePillPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button')) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    dragRef.current = {
-      pointerId: e.pointerId,
-      startX: e.clientX,
-      startY: e.clientY,
-      originX: rect.left,
-      originY: rect.top,
-      moved: false,
-    };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-
-  const handlePillPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const d = dragRef.current;
-    if (!d || d.pointerId !== e.pointerId) return;
-    const dx = e.clientX - d.startX;
-    const dy = e.clientY - d.startY;
-    if (!d.moved && Math.hypot(dx, dy) < 4) return;
-    d.moved = true;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const maxX = Math.max(8, window.innerWidth - rect.width - 8);
-    const maxY = Math.max(8, window.innerHeight - rect.height - 8);
-    setPillPos({
-      x: Math.min(maxX, Math.max(8, d.originX + dx)),
-      y: Math.min(maxY, Math.max(8, d.originY + dy)),
-    });
-  };
-
-  const handlePillPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (dragRef.current?.pointerId === e.pointerId) {
-      dragRef.current = null;
-      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-        e.currentTarget.releasePointerCapture(e.pointerId);
-      }
-    }
-  };
   const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
@@ -400,10 +343,10 @@ export const DiscoverPage: React.FC = () => {
             asteriskPlacement="off"
             asteriskColor="orange"
             puzzleVariant="flat-black"
-            toolsArrangement={toolsArrangement}
-            horizontalDropStyle={horizontalDropStyle}
-            rightCopyDesign={rightCopyDesign}
-            specMarkStyle={specMarkStyle}
+            toolsArrangement="radial-arc"
+            rightCopyDesign="blueprint-spec"
+            specMarkStyle="equal"
+            treeLineColor={treeLineColor}
           />
         </div>
       </div>
@@ -412,150 +355,54 @@ export const DiscoverPage: React.FC = () => {
         createPortal(
           isControlsOpen ? (
             <div
-              data-tools-arrangement-toggle
-              onPointerDown={handlePillPointerDown}
-              onPointerMove={handlePillPointerMove}
-              onPointerUp={handlePillPointerUp}
-              onPointerCancel={handlePillPointerUp}
-              style={
-                pillPos
-                  ? { left: pillPos.x, top: pillPos.y }
-                  : { right: 20, bottom: 20 }
-              }
-              className="fixed z-[9999] flex flex-col gap-1.5 rounded-2xl bg-[#18181B] text-white px-2.5 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none cursor-grab active:cursor-grabbing touch-none max-w-[min(92vw,540px)]"
+              data-tools-line-toggle
+              style={{ right: 20, bottom: 20 }}
+              className="fixed z-[9999] flex items-center gap-1 rounded-full bg-[#18181B] text-white px-2.5 py-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none"
             >
-              <div className="flex items-start justify-between gap-1">
-                <div className="flex flex-wrap items-center gap-1 flex-1 min-w-0">
-                  <span
-                    className="inline-flex items-center gap-1 px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]"
-                    title="Drag to move"
+              <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60">
+                Lines
+              </span>
+              {TREE_LINE_COLOR_OPTIONS.map((opt) => {
+                const isActive = treeLineColor === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    data-tree-line-choice={opt.id}
+                    onClick={() => setTreeLineColor(opt.id)}
+                    aria-pressed={isActive}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-white text-[#18181B]'
+                        : 'text-white/75 hover:text-white hover:bg-white/10'
+                    }`}
                   >
-                    <GripVertical className="w-3 h-3 shrink-0" aria-hidden="true" />
-                    Layout
-                  </span>
-                  {TOOLS_ARRANGEMENT_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      data-arrangement-choice={opt.id}
-                      onClick={() => setToolsArrangement(opt.id)}
-                      aria-pressed={toolsArrangement === opt.id}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                        toolsArrangement === opt.id
-                          ? 'bg-white text-[#18181B]'
-                          : 'text-white/75 hover:text-white hover:bg-white/10'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  data-controls-close
-                  onClick={() => setIsControlsOpen(false)}
-                  aria-label="Close visual control"
-                  title="Close visual control"
-                  className="ms-1 rounded-full p-1 text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="flex items-center gap-1 pt-1 border-t border-white/10">
-                <span className="inline-flex items-center px-1.5 ps-5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]">
-                  Horiz
-                </span>
-                {HORIZONTAL_DROP_STYLE_OPTIONS.map((opt) => {
-                  const isActive =
-                    toolsArrangement === 'horizontal' && horizontalDropStyle === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      data-horizontal-drop-choice={opt.id}
-                      onClick={() => {
-                        setToolsArrangement('horizontal');
-                        setHorizontalDropStyle(opt.id);
-                      }}
-                      aria-pressed={isActive}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-white text-[#18181B]'
-                          : 'text-white/75 hover:text-white hover:bg-white/10'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
-                <span className="inline-flex items-center px-1.5 ps-5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]">
-                  Copy
-                </span>
-                {RIGHT_COPY_DESIGN_OPTIONS.map((opt) => {
-                  const isActive = rightCopyDesign === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      data-copy-design-choice={opt.id}
-                      onClick={() => setRightCopyDesign(opt.id)}
-                      aria-pressed={isActive}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-white text-[#18181B]'
-                          : 'text-white/75 hover:text-white hover:bg-white/10'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex items-center gap-1 pt-1 border-t border-white/10">
-                <span className="inline-flex items-center px-1.5 ps-5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]">
-                  Spec
-                </span>
-                {SPEC_MARK_STYLE_OPTIONS.map((opt) => {
-                  const isActive =
-                    rightCopyDesign === 'blueprint-spec' && specMarkStyle === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      data-spec-mark-choice={opt.id}
-                      onClick={() => {
-                        setRightCopyDesign('blueprint-spec');
-                        setSpecMarkStyle(opt.id);
-                      }}
-                      aria-pressed={isActive}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-white text-[#18181B]'
-                          : 'text-white/75 hover:text-white hover:bg-white/10'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
+                    {opt.label}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                data-controls-close
+                onClick={() => setIsControlsOpen(false)}
+                aria-label="Close line color control"
+                title="Close line color control"
+                className="ms-0.5 rounded-full p-1 text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
             </div>
           ) : (
             <button
               type="button"
               data-controls-open
               onClick={() => setIsControlsOpen(true)}
-              aria-label="Open layout control"
+              aria-label="Open line color control"
               style={{ right: 20, bottom: 20 }}
               className="fixed z-[9999] inline-flex items-center gap-1.5 rounded-full bg-[#18181B] text-white px-3 py-1.5 text-[11px] font-semibold shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 hover:bg-[#27272A] transition-colors cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-white/80" aria-hidden="true" />
-              Layout
+              Lines
             </button>
           ),
           document.body

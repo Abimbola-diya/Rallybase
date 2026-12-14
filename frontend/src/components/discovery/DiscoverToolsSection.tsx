@@ -11,12 +11,11 @@ import {
   DialpadSquare01Icon,
   NotebookPenIcon,
   PresentationLineChart02Icon,
-  ShapesIcon,
+  Route01Icon,
   UserGroupIcon,
   Video01Icon,
 } from '@hugeicons/core-free-icons';
 import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
-import { ReusableVaultModal } from '../vault/ReusableVaultModal';
 import { CalendarSyncModal } from '../calendar/CalendarSyncModal';
 
 interface ToolItem {
@@ -26,7 +25,7 @@ interface ToolItem {
   tileClass: string;
   badge?: string;
   workspaceTab?: string;
-  modalAction?: 'vault' | 'calendar';
+  modalAction?: 'calendar';
   icon: React.ReactNode;
 }
 
@@ -43,6 +42,20 @@ const DISCOVER_TOOLS: ToolItem[] = [
         size={24}
         color="#7C3AED"
         strokeWidth={1.65}
+      />
+    ),
+  },
+  {
+    id: 'spaces',
+    label: 'Spaces',
+    description: 'Organize multi-track hackathon rooms, team workflows, and shared project hubs.',
+    tileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
+    icon: (
+      <HugeiconsIcon
+        icon={Route01Icon}
+        size={23}
+        color="#18181B"
+        strokeWidth={1.75}
       />
     ),
   },
@@ -108,7 +121,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
   },
   {
     id: 'team-finder',
-    label: 'Team Finder',
+    label: 'Teams',
     description: 'Find teammates with complementary engineering, design, and pitch skills.',
     tileClass: 'bg-[#E8F6EE] group-hover:bg-[#D8EFE2]',
     badge: 'New',
@@ -134,21 +147,6 @@ const DISCOVER_TOOLS: ToolItem[] = [
         size={23}
         color="#8C6239"
         strokeWidth={1.65}
-      />
-    ),
-  },
-  {
-    id: 'reusable-vault',
-    label: 'Reusable Vault',
-    description: 'Store founder bios, problem statements, and copy snippets to reuse anywhere.',
-    tileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
-    modalAction: 'vault',
-    icon: (
-      <HugeiconsIcon
-        icon={ShapesIcon}
-        size={23}
-        color="#18181B"
-        strokeWidth={1.7}
       />
     ),
   },
@@ -183,16 +181,16 @@ const DUAL_WING_CONFIGS: ReadonlyArray<{
       id: 'ideate-craft',
       label: 'Ideate & Craft',
       layers: [
-        ['idea-lab', 'slide-deck'],
-        ['demo-studio', 'pitch-coach'],
+        ['idea-lab', 'spaces'],
+        ['slide-deck', 'demo-studio'],
       ],
     },
     {
       id: 'team-ship',
       label: 'Team & Ship',
       layers: [
-        ['proposal-ai', 'team-finder'],
-        ['build-log', 'reusable-vault'],
+        ['pitch-coach', 'proposal-ai'],
+        ['team-finder', 'build-log'],
       ],
     },
   ];
@@ -222,10 +220,10 @@ const TOOL_LAYER_CONFIGS: ReadonlyArray<{
   ids: ReadonlyArray<string>;
   rowClassName: string;
 }> = [
-    { ids: ['idea-lab', 'proposal-ai'], rowClassName: 'w-full max-w-[290px] sm:w-[38%] sm:max-w-[350px] justify-between gap-4' },
-    { ids: ['slide-deck', 'team-finder'], rowClassName: 'w-full max-w-[290px] sm:w-[58%] sm:max-w-[540px] justify-between gap-4' },
-    { ids: ['demo-studio', 'build-log'], rowClassName: 'w-full max-w-[290px] sm:w-[78%] sm:max-w-[730px] justify-between gap-4' },
-    { ids: ['pitch-coach', 'reusable-vault'], rowClassName: 'w-full max-w-[290px] sm:w-[96%] sm:max-w-[910px] justify-between gap-4' },
+    { ids: ['idea-lab', 'pitch-coach'], rowClassName: 'w-full max-w-[290px] sm:w-[38%] sm:max-w-[350px] justify-between gap-4' },
+    { ids: ['spaces', 'proposal-ai'], rowClassName: 'w-full max-w-[290px] sm:w-[58%] sm:max-w-[540px] justify-between gap-4' },
+    { ids: ['slide-deck', 'team-finder'], rowClassName: 'w-full max-w-[290px] sm:w-[78%] sm:max-w-[730px] justify-between gap-4' },
+    { ids: ['demo-studio', 'build-log'], rowClassName: 'w-full max-w-[290px] sm:w-[96%] sm:max-w-[910px] justify-between gap-4' },
   ];
 
 const HORIZONTAL_LAYER_CONFIG: ReadonlyArray<{
@@ -275,6 +273,16 @@ const SECTION_CONTAINER_CLASSES: Record<ToolsBreakVariant, string> = {
     'mt-4 rounded-3xl bg-gradient-to-b from-[#F5F5F7] via-[#FAFAFC] to-white px-6 sm:px-10 lg:px-12 pt-8 sm:pt-10 pb-4 sm:pb-6 space-y-6 sm:space-y-7',
   none: 'pt-4 sm:pt-6 space-y-6 sm:space-y-7',
 };
+
+export type TreeLineColor = 'subtle' | 'black';
+
+export const TREE_LINE_COLOR_OPTIONS: ReadonlyArray<{
+  id: TreeLineColor;
+  label: string;
+}> = [
+    { id: 'subtle', label: 'Current Gray' },
+    { id: 'black', label: 'Black' },
+  ];
 
 export type ToolsPuzzleVariant = '3d-ink' | 'flat-coral' | 'flat-black';
 
@@ -821,6 +829,7 @@ interface DiscoverToolsSectionProps {
   horizontalDropStyle?: HorizontalDropStyle;
   rightCopyDesign?: RightCopyDesignVariant;
   specMarkStyle?: SpecMarkStyle;
+  treeLineColor?: TreeLineColor;
 }
 
 /**
@@ -834,10 +843,11 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   asteriskPlacement = 'off',
   asteriskColor = 'orange',
   puzzleVariant = 'flat-black',
-  toolsArrangement = 'tree',
+  toolsArrangement = 'radial-arc',
   horizontalDropStyle = 'straight',
-  rightCopyDesign = 'clean',
-  specMarkStyle = 'nested',
+  rightCopyDesign = 'blueprint-spec',
+  specMarkStyle = 'equal',
+  treeLineColor = 'subtle',
 }) => {
   const isDarkSurface = sectionBreakVariant === 'dark-studio';
   const asteriskFill =
@@ -850,7 +860,6 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   const allOpportunities = useAllOpportunities();
   const savedWorkspaces = useWorkspaceStore((state) => state.savedWorkspaces);
   const [showAllTools, setShowAllTools] = useState(false);
-  const [vaultModalOpen, setVaultModalOpen] = useState(false);
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
   const treeRootRef = useRef<HTMLDivElement>(null);
   const allToolsBtnRef = useRef<HTMLButtonElement>(null);
@@ -1272,10 +1281,6 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   });
 
   const launchTool = (tool: ToolItem) => {
-    if (tool.modalAction === 'vault') {
-      setVaultModalOpen(true);
-      return;
-    }
     if (tool.modalAction === 'calendar') {
       setCalendarModalOpen(true);
       return;
@@ -1567,8 +1572,20 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
           }`}
       >
         {treeGeometry && (() => {
-          const treeStroke = isDarkSurface ? 'rgba(255,255,255,0.22)' : '#D4D4D8';
-          const treeDot = isDarkSurface ? 'rgba(255,255,255,0.34)' : '#C4C4CC';
+          const treeStroke = isDarkSurface
+            ? treeLineColor === 'black'
+              ? 'rgba(255,255,255,0.88)'
+              : 'rgba(255,255,255,0.22)'
+            : treeLineColor === 'black'
+              ? '#18181B'
+              : '#D4D4D8';
+          const treeDot = isDarkSurface
+            ? treeLineColor === 'black'
+              ? 'rgba(255,255,255,0.92)'
+              : 'rgba(255,255,255,0.34)'
+            : treeLineColor === 'black'
+              ? '#18181B'
+              : '#C4C4CC';
 
           if (treeGeometry.mode === 'workflow' && treeGeometry.segments.length > 0) {
             const { width, height, segments } = treeGeometry;
@@ -2062,10 +2079,6 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         )
       }
 
-      <ReusableVaultModal
-        isOpen={vaultModalOpen}
-        onClose={() => setVaultModalOpen(false)}
-      />
       <CalendarSyncModal
         isOpen={calendarModalOpen}
         onClose={() => setCalendarModalOpen(false)}
