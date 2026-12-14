@@ -14,7 +14,9 @@ import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import {
   DiscoverToolsSection,
+  TOOL_TILE_COLOR_OPTIONS,
   TREE_LINE_COLOR_OPTIONS,
+  type ToolTileColorStyle,
   type TreeLineColor,
 } from '../components/discovery/DiscoverToolsSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
@@ -56,7 +58,8 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [treeLineColor, setTreeLineColor] = useState<TreeLineColor>('black');
+  const [treeLineColor, setTreeLineColor] = useState<TreeLineColor>('subtle');
+  const [toolTileColorStyle, setToolTileColorStyle] = useState<ToolTileColorStyle>('spaces-mono');
   const [isControlsOpen, setIsControlsOpen] = useState(true);
   const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
@@ -347,6 +350,7 @@ export const DiscoverPage: React.FC = () => {
             rightCopyDesign="blueprint-spec"
             specMarkStyle="equal"
             treeLineColor={treeLineColor}
+            toolTileColorStyle={toolTileColorStyle}
           />
         </div>
       </div>
@@ -357,56 +361,92 @@ export const DiscoverPage: React.FC = () => {
             <div
               data-tools-line-toggle
               style={{ right: 20, bottom: 20 }}
-              className="fixed z-[9999] flex items-center gap-1 rounded-full bg-[#18181B] text-white px-2.5 py-1.5 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none"
+              className="fixed z-[9999] flex flex-col gap-1.5 rounded-2xl bg-[#18181B] text-white px-3 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none max-w-[min(92vw,760px)]"
             >
-              <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60">
-                Lines
-              </span>
-              {TREE_LINE_COLOR_OPTIONS.map((opt) => {
-                const isActive = treeLineColor === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    data-tree-line-choice={opt.id}
-                    onClick={() => setTreeLineColor(opt.id)}
-                    aria-pressed={isActive}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                      isActive
-                        ? 'bg-white text-[#18181B]'
-                        : 'text-white/75 hover:text-white hover:bg-white/10'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1 flex-1 min-w-0">
+                  <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[46px]">
+                    Tiles
+                  </span>
+                  {TOOL_TILE_COLOR_OPTIONS.map((opt) => {
+                    const isActive = toolTileColorStyle === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        data-tool-tile-choice={opt.id}
+                        onClick={() => setToolTileColorStyle(opt.id)}
+                        aria-pressed={isActive}
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                          isActive
+                            ? 'bg-white text-[#18181B]'
+                            : 'text-white/75 hover:text-white hover:bg-white/10'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  data-controls-close
+                  onClick={() => setIsControlsOpen(false)}
+                  aria-label="Close style controls"
+                  title="Close style controls"
+                  className="ms-0.5 rounded-full p-1 text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
+                <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[46px]">
+                  Lines
+                </span>
+                {TREE_LINE_COLOR_OPTIONS.map((opt) => {
+                  const isActive = treeLineColor === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-tree-line-choice={opt.id}
+                      onClick={() => setTreeLineColor(opt.id)}
+                      aria-pressed={isActive}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-white text-[#18181B]'
+                          : 'text-white/75 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        style={{ background: opt.swatch }}
+                        className={`w-2 h-2 rounded-full shrink-0 border ${
+                          isActive ? 'border-[#18181B]/25' : 'border-white/30'
+                        }`}
+                      />
+                      {opt.label}
+                    </button>
                 );
               })}
-              <button
-                type="button"
-                data-controls-close
-                onClick={() => setIsControlsOpen(false)}
-                aria-label="Close line color control"
-                title="Close line color control"
-                className="ms-0.5 rounded-full p-1 text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
             </div>
-          ) : (
-            <button
-              type="button"
-              data-controls-open
-              onClick={() => setIsControlsOpen(true)}
-              aria-label="Open line color control"
-              style={{ right: 20, bottom: 20 }}
-              className="fixed z-[9999] inline-flex items-center gap-1.5 rounded-full bg-[#18181B] text-white px-3 py-1.5 text-[11px] font-semibold shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 hover:bg-[#27272A] transition-colors cursor-pointer"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-white/80" aria-hidden="true" />
-              Lines
-            </button>
-          ),
-          document.body
+            </div>
+  ) : (
+    <button
+      type="button"
+      data-controls-open
+      onClick={() => setIsControlsOpen(true)}
+      aria-label="Open style controls"
+      style={{ right: 20, bottom: 20 }}
+      className="fixed z-[9999] inline-flex items-center gap-1.5 rounded-full bg-[#18181B] text-white px-3 py-1.5 text-[11px] font-semibold shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 hover:bg-[#27272A] transition-colors cursor-pointer"
+    >
+      <SlidersHorizontal className="w-3.5 h-3.5 text-white/80" aria-hidden="true" />
+      Style
+    </button>
+  ),
+    document.body
         )}
-    </div>
+    </div >
   );
 };
