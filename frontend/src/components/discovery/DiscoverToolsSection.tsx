@@ -1845,8 +1845,9 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
           }
           : undefined
       }
-      className={SECTION_CONTAINER_CLASSES[sectionBreakVariant]}
+      className={`${SECTION_CONTAINER_CLASSES[sectionBreakVariant]} w-full pt-10 sm:pt-12`}
     >
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 space-y-6 sm:space-y-7">
       {sectionBreakVariant === 'hairline-pill' && (
         <div
           className={
@@ -2598,25 +2599,22 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
       )}
 
       {/* Interactive Two-Column Tool Explainer ("Tools." / "What it does.") with half-height full-bleed dark backdrop */}
-      <div className="relative mt-6 sm:mt-8 -mb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:-mb-12 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12">
+      </div>
+      <div className="relative w-full mt-6 sm:mt-8 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12">
         <div
           aria-hidden="true"
           data-explainer-backdrop
-          style={{
-            left: '50%',
-            width: '100vw',
-            marginLeft: '-50vw',
-          }}
-          className="pointer-events-none absolute top-[45%] bottom-0 bg-[#09090B] z-0"
+          className="pointer-events-none absolute inset-x-0 top-[44%] bottom-0 bg-[#09090B] z-0"
         />
-        <div
-          data-tools-explainer
-          className={`relative z-10 rounded-[24px] sm:rounded-[28px] border-[1.5px] p-5 sm:p-8 lg:p-9 ${
-            isDarkSurface
-              ? 'bg-[#141417] border-white/15 text-[#F4F4F5]'
-              : 'bg-white border-[#09090B] text-[#18181B] shadow-[0_10px_30px_rgba(9,9,11,0.06)]'
-          }`}
-        >
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
+          <div
+            data-tools-explainer
+            className={`rounded-[24px] sm:rounded-[28px] border-[1.5px] p-5 sm:p-8 lg:p-9 ${
+              isDarkSurface
+                ? 'bg-[#141417] border-white/15 text-[#F4F4F5]'
+                : 'bg-white border-[#09090B] text-[#18181B] shadow-[0_10px_30px_rgba(9,9,11,0.06)]'
+            }`}
+          >
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] gap-7 lg:gap-10 items-start">
           {/* Left column: Selectable Tools list */}
           <div className="min-w-0">
@@ -2747,6 +2745,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
               </div>
             </div>
           </div>
+        </div>
         </div>
         </div>
       </div>

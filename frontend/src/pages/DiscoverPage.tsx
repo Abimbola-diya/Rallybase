@@ -158,7 +158,7 @@ export const DiscoverPage: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col w-full min-w-0">
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-10 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12 space-y-8 sm:space-y-10 min-w-0">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-10 space-y-8 sm:space-y-10 min-w-0">
         {/* Page Header & Controls (Shares 6-cursor initial viewport pool with Sidebar + Section 0) */}
         <div data-initial-swarm className="relative space-y-4">
           <div className="pt-1 pb-0.5 text-center">
@@ -338,22 +338,22 @@ export const DiscoverPage: React.FC = () => {
               })
             )}
           </LayoutGroup>
-
-          <DiscoverToolsSection
-            headerPositionVariant="flush"
-            sectionBreakVariant="none"
-            connectorVariant="spin-hub"
-            asteriskPlacement="off"
-            asteriskColor="orange"
-            puzzleVariant="flat-black"
-            toolsArrangement="radial-arc"
-            rightCopyDesign="blueprint-spec"
-            specMarkStyle="equal"
-            treeLineColor={treeLineColor}
-            toolTileColorStyle={toolTileColorStyle}
-          />
         </div>
       </div>
+
+      <DiscoverToolsSection
+        headerPositionVariant="flush"
+        sectionBreakVariant="none"
+        connectorVariant="spin-hub"
+        asteriskPlacement="off"
+        asteriskColor="orange"
+        puzzleVariant="flat-black"
+        toolsArrangement="radial-arc"
+        rightCopyDesign="blueprint-spec"
+        specMarkStyle="equal"
+        treeLineColor={treeLineColor}
+        toolTileColorStyle={toolTileColorStyle}
+      />
 
       {typeof document !== 'undefined' &&
         createPortal(
