@@ -15,8 +15,10 @@ import { CursorRevealSection } from '../components/discovery/CursorRevealSection
 import {
   DiscoverToolsSection,
   HORIZONTAL_DROP_STYLE_OPTIONS,
+  RIGHT_COPY_DESIGN_OPTIONS,
   TOOLS_ARRANGEMENT_OPTIONS,
   type HorizontalDropStyle,
+  type RightCopyDesignVariant,
   type ToolsArrangementVariant,
 } from '../components/discovery/DiscoverToolsSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
@@ -60,6 +62,7 @@ export const DiscoverPage: React.FC = () => {
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
   const [toolsArrangement, setToolsArrangement] = useState<ToolsArrangementVariant>('tree');
   const [horizontalDropStyle, setHorizontalDropStyle] = useState<HorizontalDropStyle>('straight');
+  const [rightCopyDesign, setRightCopyDesign] = useState<RightCopyDesignVariant>('clean');
   const [isControlsOpen, setIsControlsOpen] = useState(true);
   const [pillPos, setPillPos] = useState<{ x: number; y: number } | null>(null);
   const dragRef = useRef<{
@@ -396,6 +399,7 @@ export const DiscoverPage: React.FC = () => {
             puzzleVariant="flat-black"
             toolsArrangement={toolsArrangement}
             horizontalDropStyle={horizontalDropStyle}
+            rightCopyDesign={rightCopyDesign}
           />
         </div>
       </div>
@@ -470,6 +474,31 @@ export const DiscoverPage: React.FC = () => {
                         setToolsArrangement('horizontal');
                         setHorizontalDropStyle(opt.id);
                       }}
+                      aria-pressed={isActive}
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-white text-[#18181B]'
+                          : 'text-white/75 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
+                <span className="inline-flex items-center px-1.5 ps-5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[78px]">
+                  Copy
+                </span>
+                {RIGHT_COPY_DESIGN_OPTIONS.map((opt) => {
+                  const isActive = rightCopyDesign === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-copy-design-choice={opt.id}
+                      onClick={() => setRightCopyDesign(opt.id)}
                       aria-pressed={isActive}
                       className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                         isActive

@@ -487,6 +487,238 @@ const RollingAsterisk: React.FC<{ className?: string; fill?: string }> = ({
   );
 };
 
+export type RightCopyDesignVariant =
+  | 'clean'
+  | 'hatched-wash'
+  | 'ink-highlight'
+  | 'storyboard-note'
+  | 'blueprint-spec'
+  | 'corner-hatch'
+  | 'overlap-duo';
+
+export const RIGHT_COPY_DESIGN_OPTIONS: ReadonlyArray<{
+  id: RightCopyDesignVariant;
+  label: string;
+}> = [
+    { id: 'clean', label: 'Plain' },
+    { id: 'hatched-wash', label: 'Hatched Wash' },
+    { id: 'ink-highlight', label: 'Ink Hatch' },
+    { id: 'storyboard-note', label: 'Storyboard' },
+    { id: 'blueprint-spec', label: 'Spec Marks' },
+    { id: 'corner-hatch', label: 'Diagonal Ink' },
+    { id: 'overlap-duo', label: 'Split Canvas' },
+  ];
+
+/**
+ * Editorial ink-and-hatch framing variants inspired by sketchbook storyboards.
+ */
+const EditorialCopyFrame: React.FC<{
+  variant: RightCopyDesignVariant;
+  isDarkSurface: boolean;
+  children: React.ReactNode;
+}> = ({ variant, isDarkSurface, children }) => {
+  const uid = React.useId().replace(/:/g, '');
+  const inkStroke = isDarkSurface ? '#F4F4F5' : '#18181B';
+  const mutedInk = isDarkSurface ? 'rgba(244,244,245,0.45)' : 'rgba(24,24,27,0.42)';
+
+  if (variant === 'clean') {
+    return <>{children}</>;
+  }
+
+  return (
+    <div data-right-copy-design={variant} className="relative isolate">
+      {variant === 'hatched-wash' && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-2.5 -bottom-3 left-[26%] -right-3 rounded-[2px] bg-[#FCECC1]/75"
+          />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 180 44"
+            fill="none"
+            className="pointer-events-none absolute -bottom-5 -right-4 w-[132px] h-[32px] opacity-80"
+          >
+            <defs>
+              <pattern
+                id={`hatch-wash-${uid}`}
+                width="10"
+                height="10"
+                patternUnits="userSpaceOnUse"
+                patternTransform="rotate(38)"
+              >
+                <path d="M 0 0 L 0 10" stroke={inkStroke} strokeWidth="1.1" strokeOpacity="0.65" />
+              </pattern>
+            </defs>
+            <path
+              d="M14 36 C 58 31, 118 23, 174 8 L 176 28 C 118 39, 54 41, 8 42 Z"
+              fill="#F8C846"
+              fillOpacity="0.65"
+            />
+            <path
+              d="M14 36 C 58 31, 118 23, 174 8 L 176 28 C 118 39, 54 41, 8 42 Z"
+              fill={`url(#hatch-wash-${uid})`}
+            />
+            <path
+              d="M6 40 C 56 38, 120 26, 174 10"
+              stroke={inkStroke}
+              strokeWidth="1.05"
+              strokeOpacity="0.72"
+              strokeLinecap="round"
+            />
+          </svg>
+        </>
+      )}
+
+      {variant === 'storyboard-note' && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none hidden sm:flex items-end gap-1.5 absolute -top-9 right-4 select-none"
+          >
+            <span
+              style={{ fontFamily: "'Segoe Print', 'Bradley Hand', cursive" }}
+              className="text-[11px] leading-[1.15] font-semibold tracking-[0.04em] text-[#18181B]/80 -rotate-2 text-end"
+            >
+              THAT PART
+              <br />
+              THE TOOLKIT
+            </span>
+            <svg viewBox="0 0 42 36" fill="none" className="w-[36px] h-[30px] translate-y-2.5">
+              <path
+                d="M4 5 C 19 2, 10 19, 25 17 C 31 16, 30 23, 33 27"
+                stroke={inkStroke}
+                strokeWidth="1.35"
+                strokeLinecap="round"
+              />
+              <path d="M27.5 23 L 36.5 32.5 L 35 21 Z" fill={inkStroke} />
+            </svg>
+          </div>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 120 42"
+            fill="none"
+            className="pointer-events-none absolute -bottom-3 -right-2 w-[108px] h-[36px] opacity-65"
+          >
+            <path
+              d="M16 39 L 44 12 M28 40 L 59 10 M41 40 L 74 8 M54 40 L 89 6 M67 40 L 104 4 M80 40 L 116 5 M93 40 L 118 16"
+              stroke={inkStroke}
+              strokeWidth="1.05"
+              strokeLinecap="round"
+            />
+          </svg>
+        </>
+      )}
+
+      {variant === 'blueprint-spec' && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-4 left-0 right-0 flex items-center gap-2"
+          >
+            <span className="h-[1px] flex-1 bg-[#18181B]/35 relative">
+              <span className="absolute -left-0.5 -top-[3px] w-[1px] h-[7px] bg-[#18181B]/65 rotate-[22deg]" />
+              <span className="absolute -right-0.5 -top-[3px] w-[1px] h-[7px] bg-[#18181B]/65 rotate-[22deg]" />
+            </span>
+            <span
+              className="text-[9.5px] font-mono tracking-[0.14em] uppercase"
+              style={{ color: mutedInk }}
+            >
+              02 // bridge
+            </span>
+          </div>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 16 120"
+            preserveAspectRatio="none"
+            fill="none"
+            className="pointer-events-none absolute top-0.5 bottom-0.5 -left-4 w-[10px] h-[calc(100%-4px)]"
+          >
+            <defs>
+              <pattern
+                id={`hatch-spec-${uid}`}
+                width="6"
+                height="6"
+                patternUnits="userSpaceOnUse"
+                patternTransform="rotate(42)"
+              >
+                <line x1="0" y1="0" x2="0" y2="6" stroke={inkStroke} strokeWidth="0.95" strokeOpacity="0.6" />
+              </pattern>
+            </defs>
+            <rect x="2" y="2" width="5.5" height="116" fill="#F8C846" fillOpacity="0.65" />
+            <rect x="2" y="2" width="5.5" height="116" fill={`url(#hatch-spec-${uid})`} />
+            <path d="M9.5 0 C 9 40, 10.2 80, 9.5 120" stroke={inkStroke} strokeWidth="1.1" strokeOpacity="0.7" />
+          </svg>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-2 -right-2 w-3 h-3 border-r border-b border-[#18181B]/55"
+          />
+        </>
+      )}
+
+      {variant === 'corner-hatch' && (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 240 120"
+          fill="none"
+          className="pointer-events-none absolute -bottom-3 -right-3 w-[68%] h-[88%] opacity-85"
+        >
+          <defs>
+            <clipPath id={`clip-corner-${uid}`}>
+              <polygon points="85,120 240,12 240,120" />
+            </clipPath>
+          </defs>
+          <polygon points="85,120 240,12 240,120" fill="#FCBA16" fillOpacity="0.34" />
+          <g clipPath={`url(#clip-corner-${uid})`}>
+            {[0, 14, 28, 42, 56, 70, 84, 98, 112, 126, 140, 154, 168].map((offset, idx) => (
+              <path
+                key={idx}
+                d={`M ${68 + offset} 124 Q ${128 + offset} 66 ${182 + offset} 6`}
+                stroke={inkStroke}
+                strokeWidth="1.1"
+                strokeOpacity="0.62"
+                strokeLinecap="round"
+              />
+            ))}
+          </g>
+        </svg>
+      )}
+
+      {variant === 'overlap-duo' && (
+        <>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-7 -bottom-3 left-[30%] -right-3 bg-[#F3DDD3]/75"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-5 left-[33%] text-[10.5px] font-medium tracking-[-0.01em] text-[#18181B]/75 border-b border-[#18181B]/55 pb-0.5"
+          >
+            Tools Behind Ideas
+          </span>
+        </>
+      )}
+
+      {variant === 'ink-highlight' && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-5 left-0 right-0 flex items-center gap-2 text-[9.5px] font-mono uppercase tracking-[0.12em]"
+          style={{ color: mutedInk }}
+        >
+          <span className="shrink-0">idea</span>
+          <span className="h-[1px] flex-1 bg-[#18181B]/30 relative">
+            <span className="absolute -left-0.5 -top-[3px] w-[1px] h-[7px] bg-[#18181B]/55" />
+            <span className="absolute -right-0.5 -top-[3px] w-[1px] h-[7px] bg-[#18181B]/55" />
+          </span>
+          <span className="shrink-0">build</span>
+        </div>
+      )}
+
+      <div className="relative z-10">{children}</div>
+    </div>
+  );
+};
+
 interface DiscoverToolsSectionProps {
   headerPositionVariant?: 'wide-left' | 'flush';
   sectionBreakVariant?: ToolsBreakVariant;
@@ -496,6 +728,7 @@ interface DiscoverToolsSectionProps {
   puzzleVariant?: ToolsPuzzleVariant;
   toolsArrangement?: ToolsArrangementVariant;
   horizontalDropStyle?: HorizontalDropStyle;
+  rightCopyDesign?: RightCopyDesignVariant;
 }
 
 /**
@@ -511,6 +744,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   puzzleVariant = 'flat-black',
   toolsArrangement = 'tree',
   horizontalDropStyle = 'straight',
+  rightCopyDesign = 'clean',
 }) => {
   const isDarkSurface = sectionBreakVariant === 'dark-studio';
   const asteriskFill =
@@ -586,13 +820,22 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
       segments: Array<{ x1: number; x2: number; y: number }>;
     };
 
-  const [treeGeometry, setTreeGeometry] = useState<TreeGeometry | null>(null);
+  const [treeGeometry, setTreeGeometryRaw] = useState<TreeGeometry | null>(null);
+  const measureFnRef = useRef<(() => void) | null>(null);
 
   useLayoutEffect(() => {
     const rootEl = treeRootRef.current;
     const allToolsEl = allToolsBtnRef.current;
     const layersWrapEl = toolsRowRef.current;
     if (!rootEl || !allToolsEl) return;
+
+    const setTreeGeometry = (next: TreeGeometry | null) => {
+      setTreeGeometryRaw((prev) => {
+        if (prev === next) return prev;
+        if (!prev || !next) return next;
+        return JSON.stringify(prev) === JSON.stringify(next) ? prev : next;
+      });
+    };
 
     const measure = () => {
       const rootRect = rootEl.getBoundingClientRect();
@@ -895,25 +1138,45 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
       });
     };
 
+    measureFnRef.current = measure;
+
     let raf2 = 0;
     const rafId = window.requestAnimationFrame(() => {
       measure();
       raf2 = window.requestAnimationFrame(measure);
     });
     const timerId = window.setTimeout(measure, 180);
+    const settleTimerId = window.setTimeout(measure, 380);
     const observer = new ResizeObserver(() => measure());
     observer.observe(rootEl);
+    observer.observe(allToolsEl);
     if (layersWrapEl) observer.observe(layersWrapEl);
+    const mutationObserver = new MutationObserver(() => {
+      window.requestAnimationFrame(measure);
+    });
+    mutationObserver.observe(rootEl, { attributes: true, attributeFilter: ['class', 'style'] });
+    document.fonts?.ready.then(() => {
+      window.requestAnimationFrame(measure);
+    }).catch(() => { });
     window.addEventListener('resize', measure);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       if (raf2) window.cancelAnimationFrame(raf2);
       window.clearTimeout(timerId);
+      window.clearTimeout(settleTimerId);
       observer.disconnect();
+      mutationObserver.disconnect();
       window.removeEventListener('resize', measure);
     };
   }, [toolsArrangement]);
+
+  useLayoutEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      measureFnRef.current?.();
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  });
 
   const launchTool = (tool: ToolItem) => {
     if (tool.modalAction === 'vault') {
@@ -1149,16 +1412,48 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         )}
 
         <div className={asteriskPlacement === 'right-copy' ? 'flex items-center gap-3.5 sm:gap-4 min-[680px]:shrink-0' : 'min-[680px]:shrink-0'}>
-          <p
-            data-swarm-text
-            data-swarm-beat="6.45"
-            className={`text-[15px] sm:text-[16px] min-[680px]:text-[clamp(13px,1.65cqw,20px)] leading-[1.5] font-medium tracking-[-0.015em] text-start ${asteriskPlacement === 'right-copy'
-              ? 'min-[680px]:max-w-[min(430px,36cqw)]'
-              : 'min-[680px]:max-w-[min(460px,40cqw)]'
-              } ${isDarkSurface ? 'text-[#D4D4D8]' : 'text-[#18181B]'}`}
-          >
-            There&apos;s quite a bit between having an idea and making it happen. Because having a good idea is only half the work. We&apos;ve put together a few tools to make that part a whole lot easier.
-          </p>
+          <EditorialCopyFrame variant={rightCopyDesign} isDarkSurface={isDarkSurface}>
+            <p
+              data-swarm-text
+              data-swarm-beat="6.45"
+              className={`text-[15px] sm:text-[16px] min-[680px]:text-[clamp(13px,1.65cqw,20px)] leading-[1.5] font-medium tracking-[-0.015em] text-start ${asteriskPlacement === 'right-copy'
+                ? 'min-[680px]:max-w-[min(430px,36cqw)]'
+                : 'min-[680px]:max-w-[min(460px,40cqw)]'
+                } ${isDarkSurface ? 'text-[#D4D4D8]' : 'text-[#18181B]'}`}
+            >
+              There&apos;s quite a bit between having an idea and making it happen. Because having a good idea is{' '}
+              {rightCopyDesign === 'ink-highlight' ? (
+                <span className="relative inline-block">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 180 26"
+                    preserveAspectRatio="none"
+                    fill="none"
+                    className="pointer-events-none absolute -inset-x-1 bottom-0 w-[calc(100%+8px)] h-[14px]"
+                  >
+                    <defs>
+                      <pattern
+                        id="inline-hatch-hl"
+                        width="7"
+                        height="7"
+                        patternUnits="userSpaceOnUse"
+                        patternTransform="rotate(40)"
+                      >
+                        <line x1="0" y1="0" x2="0" y2="7" stroke="#18181B" strokeWidth="1" strokeOpacity="0.45" />
+                      </pattern>
+                    </defs>
+                    <path d="M2 14 L177 9 L179 21 L1 24 Z" fill="#F8C846" fillOpacity="0.62" />
+                    <path d="M2 14 L177 9 L179 21 L1 24 Z" fill="url(#inline-hatch-hl)" />
+                    <path d="M2 23 Q 90 19 178 21" stroke="#18181B" strokeWidth="1.25" strokeOpacity="0.72" strokeLinecap="round" />
+                  </svg>
+                  <span className="relative z-10">only half the work.</span>
+                </span>
+              ) : (
+                'only half the work.'
+              )}{' '}
+              We&apos;ve put together a few tools to make that part a whole lot easier.
+            </p>
+          </EditorialCopyFrame>
           {asteriskPlacement === 'right-copy' && (
             <RollingAsterisk
               fill={asteriskFill}
