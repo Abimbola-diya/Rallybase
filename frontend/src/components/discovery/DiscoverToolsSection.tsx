@@ -154,7 +154,13 @@ const DISCOVER_TOOLS: ToolItem[] = [
   },
 ];
 
-export type ToolsArrangementVariant = 'tree' | 'horizontal';
+export type ToolsArrangementVariant =
+  | 'tree'
+  | 'horizontal'
+  | 'dual-wing'
+  | 'radial-arc'
+  | 'workflow'
+  | 'bento';
 
 export const TOOLS_ARRANGEMENT_OPTIONS: ReadonlyArray<{
   id: ToolsArrangementVariant;
@@ -162,7 +168,45 @@ export const TOOLS_ARRANGEMENT_OPTIONS: ReadonlyArray<{
 }> = [
     { id: 'tree', label: 'Tree' },
     { id: 'horizontal', label: 'Horizontal' },
+    { id: 'dual-wing', label: 'Dual Wing' },
+    { id: 'radial-arc', label: 'Radial Arc' },
+    { id: 'workflow', label: 'Workflow' },
+    { id: 'bento', label: 'Bento' },
   ];
+
+const DUAL_WING_CONFIGS: ReadonlyArray<{
+  id: string;
+  label: string;
+  layers: ReadonlyArray<readonly [string, string]>;
+}> = [
+    {
+      id: 'ideate-craft',
+      label: 'Ideate & Craft',
+      layers: [
+        ['idea-lab', 'slide-deck'],
+        ['demo-studio', 'pitch-coach'],
+      ],
+    },
+    {
+      id: 'team-ship',
+      label: 'Team & Ship',
+      layers: [
+        ['proposal-ai', 'team-finder'],
+        ['build-log', 'reusable-vault'],
+      ],
+    },
+  ];
+
+const RADIAL_ARC_OFFSETS = [
+  'sm:translate-y-9',
+  'sm:translate-y-4',
+  'sm:translate-y-1',
+  'sm:translate-y-0',
+  'sm:translate-y-0',
+  'sm:translate-y-1',
+  'sm:translate-y-4',
+  'sm:translate-y-9',
+] as const;
 
 export type HorizontalDropStyle = 'straight' | 'curved';
 
@@ -318,7 +362,7 @@ const CoralNodeLine: React.FC<{
       <div className={`flex items-center justify-center px-1 min-[680px]:px-2 ${className}`} aria-hidden="true">
         <RollingAsterisk
           fill={spinFill}
-          className="w-[40px] h-[40px] min-[680px]:w-[clamp(36px,5.6cqw,74px)] min-[680px]:h-[clamp(36px,5.6cqw,74px)]"
+          className="w-[34px] h-[34px] min-[680px]:w-[clamp(30px,4.5cqw,56px)] min-[680px]:h-[clamp(30px,4.5cqw,56px)]"
         />
       </div>
     );
@@ -508,6 +552,38 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         leftX: number;
         rightX: number;
       }>;
+    }
+    | {
+      mode: 'wings';
+      width: number;
+      height: number;
+      rootX: number;
+      startY: number;
+      topBusY: number;
+      wings: Array<{
+        centerX: number;
+        badgeTopY: number;
+        badgeBottomY: number;
+        layers: Array<{
+          busY: number;
+          endY: number;
+          targets: number[];
+        }>;
+      }>;
+    }
+    | {
+      mode: 'radial';
+      width: number;
+      height: number;
+      rootX: number;
+      startY: number;
+      targets: Array<{ x: number; y: number }>;
+    }
+    | {
+      mode: 'workflow';
+      width: number;
+      height: number;
+      segments: Array<{ x1: number; x2: number; y: number }>;
     };
 
   const [treeGeometry, setTreeGeometry] = useState<TreeGeometry | null>(null);
@@ -516,21 +592,212 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
     const rootEl = treeRootRef.current;
     const allToolsEl = allToolsBtnRef.current;
     const layersWrapEl = toolsRowRef.current;
-    if (!rootEl || !allToolsEl || !layersWrapEl) return;
+    if (!rootEl || !allToolsEl) return;
 
     const measure = () => {
       const rootRect = rootEl.getBoundingClientRect();
       const allRect = allToolsEl.getBoundingClientRect();
-      const layerEls = Array.from(
-        layersWrapEl.querySelectorAll<HTMLElement>('[data-tools-layer]')
-      );
-      if (rootRect.width <= 0 || layerEls.length === 0) {
+      if (rootRect.width <= 0) {
         setTreeGeometry(null);
         return;
       }
 
       const rootX = allRect.left + allRect.width / 2 - rootRect.left;
       const startY = allRect.bottom - rootRect.top + 10;
+
+      if (toolsArrangement === 'workflow') {
+        const boxes = Array.from(
+          rootEl.querySelectorAll<HTMLElement>('[data-tool-id] [data-swarm-pop]')
+        ).map((el) => el.getBoundingClientRect());
+        const segments: Array<{ x1: number; x2: number; y: number }> = [];
+        for (let i = 1; i < boxes.length; i++) {
+          const prev = boxes[i - 1];
+          const curr = boxes[i];
+          if (Math.abs(prev.top - curr.top) < 12) {
+            const x1 = prev.right - rootRect.left + 6;
+            const x2 = curr.left - rootRect.left - 6;
+            if (x2 - x1 > 8) {
+              segments.push({
+                x1,
+                x2,
+                y: prev.top + prev.height / 2 - rootRect.top,
+              });
+            }
+          }
+        }
+        setTreeGeometry(
+          segments.length > 0
+            ? { mode: 'workflow', width: rootRect.width, height: rootRect.height, segments }
+            : null
+        );
+        return;
+      }
+
+      if (!layersWrapEl) {
+        setTreeGeometry(null);
+        return;
+      }
+
+      if (toolsArrangement === 'radial-arc') {
+        const tileBoxes = Array.from(
+          layersWrapEl.querySelectorAll<HTMLElement>('[data-tool-id] [data-swarm-pop]')
+        );
+        if (tileBoxes.length === 0) {
+          setTreeGeometry(null);
+          return;
+        }
+        const boxRects = tileBoxes.map((el) => el.getBoundingClientRect());
+        const tops = boxRects.map((r) => r.top);
+        if (Math.max(...tops) - Math.min(...tops) > 65) {
+          setTreeGeometry(null);
+          return;
+        }
+        setTreeGeometry({
+          mode: 'radial',
+          width: rootRect.width,
+          height: rootRect.height,
+          rootX,
+          startY,
+          targets: boxRects.map((r) => ({
+            x: r.left + r.width / 2 - rootRect.left,
+            y: r.top - rootRect.top - 7,
+          })),
+        });
+        return;
+      }
+
+      if (toolsArrangement === 'dual-wing') {
+        const wingEls = Array.from(
+          layersWrapEl.querySelectorAll<HTMLElement>('[data-tools-wing]')
+        );
+        if (wingEls.length !== 2) {
+          setTreeGeometry(null);
+          return;
+        }
+        const wingRects = wingEls.map((el) => el.getBoundingClientRect());
+        if (Math.abs(wingRects[0].top - wingRects[1].top) > 24) {
+          setTreeGeometry(null);
+          return;
+        }
+
+        const measuredWings: Array<{
+          centerX: number;
+          badgeTopY: number;
+          badgeBottomY: number;
+          layers: Array<{ busY: number; endY: number; targets: number[] }>;
+        }> = [];
+
+        for (const wingEl of wingEls) {
+          const badgeEl = wingEl.querySelector<HTMLElement>('[data-wing-badge]');
+          const wingLayers = Array.from(
+            wingEl.querySelectorAll<HTMLElement>('[data-tools-layer]')
+          );
+          if (!badgeEl || wingLayers.length === 0) {
+            setTreeGeometry(null);
+            return;
+          }
+          const badgeRect = badgeEl.getBoundingClientRect();
+          const centerX = badgeRect.left + badgeRect.width / 2 - rootRect.left;
+          const badgeTopY = badgeRect.top - rootRect.top - 7;
+          const badgeBottomY = badgeRect.bottom - rootRect.top + 8;
+
+          let prevBottom = badgeBottomY;
+          const parsedLayers: Array<{ busY: number; endY: number; targets: number[] }> = [];
+
+          for (let li = 0; li < wingLayers.length; li++) {
+            const buttons = Array.from(
+              wingLayers[li].querySelectorAll<HTMLElement>('[data-tool-id]')
+            );
+            const boxes = buttons
+              .map((b) => b.querySelector<HTMLElement>('[data-swarm-pop]'))
+              .filter((el): el is HTMLElement => el !== null);
+            if (boxes.length !== buttons.length || boxes.length === 0) {
+              setTreeGeometry(null);
+              return;
+            }
+            const boxRects = boxes.map((el) => el.getBoundingClientRect());
+            const btnRects = buttons.map((el) => el.getBoundingClientRect());
+            const endY = Math.min(...boxRects.map((r) => r.top - rootRect.top)) - 7;
+            if (endY - prevBottom < 12) {
+              setTreeGeometry(null);
+              return;
+            }
+            const busY = prevBottom + (endY - prevBottom) * 0.48;
+            parsedLayers.push({
+              busY,
+              endY,
+              targets: boxRects.map((r) => r.left + r.width / 2 - rootRect.left),
+            });
+            prevBottom = Math.max(...btnRects.map((r) => r.bottom - rootRect.top));
+          }
+
+          measuredWings.push({
+            centerX,
+            badgeTopY,
+            badgeBottomY,
+            layers: parsedLayers,
+          });
+        }
+
+        const minBadgeTopY = Math.min(...measuredWings.map((w) => w.badgeTopY));
+        const topBusY = startY + (minBadgeTopY - startY) * 0.5;
+        setTreeGeometry({
+          mode: 'wings',
+          width: rootRect.width,
+          height: rootRect.height,
+          rootX,
+          startY,
+          topBusY,
+          wings: measuredWings,
+        });
+        return;
+      }
+
+      if (toolsArrangement === 'bento') {
+        const cards = Array.from(
+          layersWrapEl.querySelectorAll<HTMLElement>('[data-bento-card]')
+        );
+        if (cards.length === 0) {
+          setTreeGeometry(null);
+          return;
+        }
+        const cardRects = cards.map((c) => c.getBoundingClientRect());
+        const minTop = Math.min(...cardRects.map((r) => r.top));
+        const topRow = cardRects.filter((r) => Math.abs(r.top - minTop) < 10);
+        if (topRow.length < 2) {
+          setTreeGeometry(null);
+          return;
+        }
+        const endY = minTop - rootRect.top - 7;
+        const busY = startY + (endY - startY) * 0.5;
+        if (endY - startY < 16) {
+          setTreeGeometry(null);
+          return;
+        }
+        setTreeGeometry({
+          mode: 'stepped',
+          width: rootRect.width,
+          height: rootRect.height,
+          rootX,
+          startY,
+          layers: [
+            {
+              busY,
+              endY,
+              targets: topRow.map((r) => r.left + r.width / 2 - rootRect.left),
+            },
+          ],
+        });
+        return;
+      }
+
+      const layerEls = Array.from(
+        layersWrapEl.querySelectorAll<HTMLElement>('[data-tools-layer]')
+      );
+      if (layerEls.length === 0) {
+        setTreeGeometry(null);
+        return;
+      }
 
       if (toolsArrangement === 'tree' && rootRect.width < 520) {
         const arms: Array<{ y: number; leftX: number; rightX: number }> = [];
@@ -628,14 +895,21 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
       });
     };
 
-    const rafId = window.requestAnimationFrame(measure);
+    let raf2 = 0;
+    const rafId = window.requestAnimationFrame(() => {
+      measure();
+      raf2 = window.requestAnimationFrame(measure);
+    });
+    const timerId = window.setTimeout(measure, 180);
     const observer = new ResizeObserver(() => measure());
     observer.observe(rootEl);
-    observer.observe(layersWrapEl);
+    if (layersWrapEl) observer.observe(layersWrapEl);
     window.addEventListener('resize', measure);
 
     return () => {
       window.cancelAnimationFrame(rafId);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      window.clearTimeout(timerId);
       observer.disconnect();
       window.removeEventListener('resize', measure);
     };
@@ -659,6 +933,39 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
     const tabSuffix = tool.workspaceTab ? `?tab=${tool.workspaceTab}` : '';
     navigate(`/workspaces/${targetWorkspaceId}${tabSuffix}`);
   };
+
+  const renderToolTile = (tool: ToolItem, beatIdx: number, extraClassName = '') => (
+    <button
+      key={tool.id}
+      type="button"
+      data-tool-id={tool.id}
+      onClick={() => launchTool(tool)}
+      title={tool.description}
+      className={`group flex flex-col items-center gap-2 min-w-[74px] focus-visible:outline-none focus-visible:ring-2 rounded-2xl p-1 ${extraClassName} ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
+        }`}
+    >
+      <span
+        data-swarm-pop
+        data-swarm-beat={6.8 + beatIdx * 0.1}
+        className={`w-14 h-14 rounded-2xl ${tool.tileClass} flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95`}
+      >
+        {tool.icon}
+      </span>
+      <span
+        data-swarm-quiet
+        data-swarm-beat={6.9 + beatIdx * 0.1}
+        className={`inline-flex items-center gap-1 text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
+          }`}
+      >
+        <span>{tool.label}</span>
+        {tool.badge && (
+          <span className="px-1.5 py-0.5 rounded bg-[#FCE7F3] text-[#DB2777] text-[9.5px] font-semibold leading-none">
+            {tool.badge}
+          </span>
+        )}
+      </span>
+    </button>
+  );
 
   return (
     <section
@@ -729,7 +1036,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         >
           <h2
             id="discover-tools-heading"
-            className={`text-[32px] sm:text-[38px] min-[680px]:text-[clamp(26px,4.5cqw,54px)] font-extrabold tracking-[-0.035em] leading-[1.0] ${isDarkSurface ? 'text-white' : 'text-[#09090B]'
+            className={`text-[32px] sm:text-[38px] min-[680px]:text-[clamp(26px,4.7cqw,56px)] font-extrabold tracking-[-0.032em] leading-[1.0] ${isDarkSurface ? 'text-white' : 'text-[#09090B]'
               }`}
           >
             <span className="flex items-center">
@@ -760,8 +1067,8 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                 data-swarm-beat="6.3"
                 data-puzzle-variant={puzzleVariant}
                 className={`inline-block shrink-0 select-none align-middle ${puzzleVariant === '3d-ink'
-                  ? 'ms-3 sm:ms-4 w-[44px] h-[41px] min-[680px]:w-[clamp(38px,6.2cqw,74px)] min-[680px]:h-[clamp(35px,5.7cqw,68px)] -my-2 translate-y-0.5'
-                  : 'ms-3.5 sm:ms-5 w-[42px] h-[42px] min-[680px]:w-[clamp(36px,5.8cqw,70px)] min-[680px]:h-[clamp(36px,5.8cqw,70px)] -my-1.5 min-[680px]:-my-2 translate-y-0.5'
+                  ? 'ms-3 sm:ms-4 w-[40px] h-[37px] min-[680px]:w-[clamp(34px,5.5cqw,64px)] min-[680px]:h-[clamp(31px,5.1cqw,60px)] -my-2 translate-y-0.5'
+                  : 'ms-3 sm:ms-4 w-[38px] h-[38px] min-[680px]:w-[clamp(32px,5.2cqw,60px)] min-[680px]:h-[clamp(32px,5.2cqw,60px)] -my-1.5 min-[680px]:-my-2 translate-y-0.5'
                   }`}
                 aria-hidden="true"
               >
@@ -846,8 +1153,8 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             data-swarm-text
             data-swarm-beat="6.45"
             className={`text-[15px] sm:text-[16px] min-[680px]:text-[clamp(13px,1.65cqw,20px)] leading-[1.5] font-medium tracking-[-0.015em] text-start ${asteriskPlacement === 'right-copy'
-              ? 'min-[680px]:max-w-[min(430px,38cqw)]'
-              : 'min-[680px]:max-w-[min(485px,44cqw)]'
+              ? 'min-[680px]:max-w-[min(430px,36cqw)]'
+              : 'min-[680px]:max-w-[min(460px,40cqw)]'
               } ${isDarkSurface ? 'text-[#D4D4D8]' : 'text-[#18181B]'}`}
           >
             There&apos;s quite a bit between having an idea and making it happen. Because having a good idea is only half the work. We&apos;ve put together a few tools to make that part a whole lot easier.
@@ -861,16 +1168,154 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         </div>
       </div>
 
-      {/* Centered Magnific-inspired layered tree: All tools centered above 4 stepped pairs (2, 2, 2, 2) */}
+      {/* Centered Magnific-inspired tools canvas supporting 6 visual arrangements */}
       <div
         ref={treeRootRef}
         data-tools-tree-root
         style={{ containerType: 'inline-size' }}
-        className="w-full relative pt-4 sm:pt-6 lg:pt-8 flex flex-col items-center"
+        className={`w-full relative pt-10 sm:pt-14 lg:pt-16 ${toolsArrangement === 'workflow'
+          ? 'flex flex-wrap lg:flex-nowrap items-start justify-center gap-5 sm:gap-6 lg:gap-[clamp(14px,2.2cqw,34px)]'
+          : 'flex flex-col items-center'
+          }`}
       >
         {treeGeometry && (() => {
           const treeStroke = isDarkSurface ? 'rgba(255,255,255,0.22)' : '#D4D4D8';
           const treeDot = isDarkSurface ? 'rgba(255,255,255,0.34)' : '#C4C4CC';
+
+          if (treeGeometry.mode === 'workflow' && treeGeometry.segments.length > 0) {
+            const { width, height, segments } = treeGeometry;
+            return (
+              <svg
+                data-tools-tree
+                data-tools-tree-mode="workflow"
+                data-swarm-quiet
+                data-swarm-beat={6.85}
+                aria-hidden="true"
+                width={width}
+                height={height}
+                viewBox={`0 0 ${width} ${height}`}
+                fill="none"
+                className="pointer-events-none absolute inset-0 overflow-visible"
+              >
+                {segments.map((seg, idx) => (
+                  <g key={idx} data-tools-tree-layer={idx}>
+                    <path
+                      d={`M ${seg.x1} ${seg.y} L ${seg.x2} ${seg.y}`}
+                      stroke={treeStroke}
+                      strokeWidth={1.35}
+                      strokeLinecap="round"
+                    />
+                    <circle cx={(seg.x1 + seg.x2) / 2} cy={seg.y} r={2} fill={treeDot} />
+                  </g>
+                ))}
+              </svg>
+            );
+          }
+
+          if (treeGeometry.mode === 'radial' && treeGeometry.targets.length > 0) {
+            const { width, height, rootX, startY, targets } = treeGeometry;
+            return (
+              <svg
+                data-tools-tree
+                data-tools-tree-mode="radial"
+                data-swarm-quiet
+                data-swarm-beat={6.85}
+                aria-hidden="true"
+                width={width}
+                height={height}
+                viewBox={`0 0 ${width} ${height}`}
+                fill="none"
+                className="pointer-events-none absolute inset-0 overflow-visible"
+              >
+                <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
+                {targets.map((pt, idx) => {
+                  const spanY = Math.max(24, pt.y - startY);
+                  const cp1Y = startY + spanY * 0.56;
+                  const cp2Y = pt.y - spanY * 0.34;
+                  return (
+                    <g key={idx} data-tools-tree-layer={idx}>
+                      <path
+                        d={`M ${rootX} ${startY} C ${rootX} ${cp1Y}, ${pt.x} ${cp2Y}, ${pt.x} ${pt.y}`}
+                        stroke={treeStroke}
+                        strokeWidth={1.35}
+                        strokeLinecap="round"
+                      />
+                      <circle cx={pt.x} cy={pt.y} r={2} fill={treeDot} />
+                    </g>
+                  );
+                })}
+              </svg>
+            );
+          }
+
+          if (treeGeometry.mode === 'wings' && treeGeometry.wings.length === 2) {
+            const { width, height, rootX, startY, topBusY, wings } = treeGeometry;
+            return (
+              <svg
+                data-tools-tree
+                data-tools-tree-mode="wings"
+                data-swarm-quiet
+                data-swarm-beat={6.85}
+                aria-hidden="true"
+                width={width}
+                height={height}
+                viewBox={`0 0 ${width} ${height}`}
+                fill="none"
+                className="pointer-events-none absolute inset-0 overflow-visible"
+              >
+                <path
+                  d={`M ${rootX} ${startY} L ${rootX} ${topBusY}`}
+                  stroke={treeStroke}
+                  strokeWidth={1.35}
+                  strokeLinecap="round"
+                />
+                <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
+                {wings.map((wing, wIdx) => {
+                  const dxTop = Math.abs(wing.centerX - rootX);
+                  const dirTop = wing.centerX > rootX ? 1 : -1;
+                  const rTop = Math.min(10, dxTop / 2, Math.max(4, wing.badgeTopY - topBusY - 2));
+                  const lastWingBusY = wing.layers[wing.layers.length - 1]?.busY ?? wing.badgeBottomY;
+                  return (
+                    <g key={wIdx} data-tools-tree-layer={wIdx}>
+                      <path
+                        d={`M ${rootX} ${topBusY} L ${wing.centerX - dirTop * rTop} ${topBusY} Q ${wing.centerX} ${topBusY} ${wing.centerX} ${topBusY + rTop} L ${wing.centerX} ${wing.badgeTopY}`}
+                        stroke={treeStroke}
+                        strokeWidth={1.35}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <circle cx={wing.centerX} cy={wing.badgeTopY} r={2} fill={treeDot} />
+                      <path
+                        d={`M ${wing.centerX} ${wing.badgeBottomY} L ${wing.centerX} ${lastWingBusY}`}
+                        stroke={treeStroke}
+                        strokeWidth={1.35}
+                        strokeLinecap="round"
+                      />
+                      {wing.layers.map((layer, lIdx) =>
+                        layer.targets.map((cx, bIdx) => {
+                          const dx = Math.abs(cx - wing.centerX);
+                          const dir = cx > wing.centerX ? 1 : -1;
+                          const r = Math.min(10, dx / 2, Math.max(4, layer.endY - layer.busY - 2));
+                          return (
+                            <g key={`${lIdx}-${bIdx}`}>
+                              <path
+                                d={`M ${wing.centerX} ${layer.busY} L ${cx - dir * r} ${layer.busY} Q ${cx} ${layer.busY} ${cx} ${layer.busY + r} L ${cx} ${layer.endY}`}
+                                stroke={treeStroke}
+                                strokeWidth={1.35}
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                              <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
+                            </g>
+                          );
+                        })
+                      )}
+                    </g>
+                  );
+                })}
+              </svg>
+            );
+          }
 
           if (treeGeometry.mode === 'spine' && treeGeometry.arms.length > 0) {
             const { width, height, rootX, startY, arms } = treeGeometry;
@@ -941,70 +1386,70 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
               <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
 
               {layers.map((layer, layerIdx) => {
-                  if (
-                    toolsArrangement === 'horizontal' &&
-                    horizontalDropStyle === 'straight' &&
-                    layer.targets.length > 0
-                  ) {
-                    const minX = Math.min(rootX, ...layer.targets);
-                    const maxX = Math.max(rootX, ...layer.targets);
-                    return (
-                      <g key={layerIdx} data-tools-tree-layer={layerIdx}>
-                        <path
-                          d={`M ${minX} ${layer.busY} L ${maxX} ${layer.busY}`}
-                          stroke={treeStroke}
-                          strokeWidth={1.35}
-                          strokeLinecap="round"
-                        />
-                        {layer.targets.map((cx, branchIdx) => (
-                          <g key={branchIdx}>
-                            <path
-                              d={`M ${cx} ${layer.busY} L ${cx} ${layer.endY}`}
-                              stroke={treeStroke}
-                              strokeWidth={1.35}
-                              strokeLinecap="round"
-                            />
-                            <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
-                          </g>
-                        ))}
-                      </g>
-                    );
-                  }
-
+                if (
+                  toolsArrangement === 'horizontal' &&
+                  horizontalDropStyle === 'straight' &&
+                  layer.targets.length > 0
+                ) {
+                  const minX = Math.min(rootX, ...layer.targets);
+                  const maxX = Math.max(rootX, ...layer.targets);
                   return (
                     <g key={layerIdx} data-tools-tree-layer={layerIdx}>
-                      {layerIdx > 0 && layerIdx < layers.length - 1 && (
-                        <circle cx={rootX} cy={layer.busY} r={1.8} fill={treeDot} />
-                      )}
-                      {layer.targets.map((cx, branchIdx) => {
-                        const dx = Math.abs(cx - rootX);
-                        const r = Math.min(10, dx / 2, Math.max(4, layer.endY - layer.busY - 2));
-                        const dir = cx > rootX ? 1 : -1;
-                        const d =
-                          dx < 1
-                            ? `M ${rootX} ${layer.busY} L ${cx} ${layer.endY}`
-                            : `M ${rootX} ${layer.busY} L ${cx - dir * r} ${layer.busY} Q ${cx} ${layer.busY} ${cx} ${layer.busY + r} L ${cx} ${layer.endY}`;
-                        return (
-                          <g key={branchIdx}>
-                            <path
-                              d={d}
-                              stroke={treeStroke}
-                              strokeWidth={1.35}
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                            <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
-                          </g>
-                        );
-                      })}
+                      <path
+                        d={`M ${minX} ${layer.busY} L ${maxX} ${layer.busY}`}
+                        stroke={treeStroke}
+                        strokeWidth={1.35}
+                        strokeLinecap="round"
+                      />
+                      {layer.targets.map((cx, branchIdx) => (
+                        <g key={branchIdx}>
+                          <path
+                            d={`M ${cx} ${layer.busY} L ${cx} ${layer.endY}`}
+                            stroke={treeStroke}
+                            strokeWidth={1.35}
+                            strokeLinecap="round"
+                          />
+                          <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
+                        </g>
+                      ))}
                     </g>
                   );
-                })}
+                }
+
+                return (
+                  <g key={layerIdx} data-tools-tree-layer={layerIdx}>
+                    {layerIdx > 0 && layerIdx < layers.length - 1 && (
+                      <circle cx={rootX} cy={layer.busY} r={1.8} fill={treeDot} />
+                    )}
+                    {layer.targets.map((cx, branchIdx) => {
+                      const dx = Math.abs(cx - rootX);
+                      const r = Math.min(10, dx / 2, Math.max(4, layer.endY - layer.busY - 2));
+                      const dir = cx > rootX ? 1 : -1;
+                      const d =
+                        dx < 1
+                          ? `M ${rootX} ${layer.busY} L ${cx} ${layer.endY}`
+                          : `M ${rootX} ${layer.busY} L ${cx - dir * r} ${layer.busY} Q ${cx} ${layer.busY} ${cx} ${layer.busY + r} L ${cx} ${layer.endY}`;
+                      return (
+                        <g key={branchIdx}>
+                          <path
+                            d={d}
+                            stroke={treeStroke}
+                            strokeWidth={1.35}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
+                        </g>
+                      );
+                    })}
+                  </g>
+                );
+              })}
             </svg>
           );
         })()}
 
-        {/* All tools expander tile centered at top */}
+        {/* All tools expander tile */}
         <button
           ref={allToolsBtnRef}
           type="button"
@@ -1043,62 +1488,131 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
           </span>
         </button>
 
-        {/* Tools layers or horizontal row below All tools */}
-        <div
-          ref={toolsRowRef}
-          data-tools-row
-          data-tools-arrangement={toolsArrangement}
-          className={`relative z-10 w-full flex flex-col items-center ${toolsArrangement === 'horizontal'
-            ? 'mt-9 sm:mt-11'
-            : 'mt-14 sm:mt-16 gap-y-7 sm:gap-y-9'
-            }`}
-        >
-          {(toolsArrangement === 'horizontal' ? HORIZONTAL_LAYER_CONFIG : TOOL_LAYER_CONFIGS).map((layerCfg, layerIdx) => (
-            <div
-              key={`${toolsArrangement}-${layerIdx}`}
-              data-tools-layer={layerIdx}
-              className={`${layerCfg.rowClassName} flex items-start`}
-            >
-              {layerCfg.ids.map((toolId, sideIdx) => {
-                const tool = DISCOVER_TOOLS.find((t) => t.id === toolId);
-                if (!tool) return null;
-                const beatIdx = layerIdx * 2 + sideIdx + 1;
-                return (
-                  <button
-                    key={tool.id}
-                    type="button"
-                    data-tool-id={tool.id}
-                    onClick={() => launchTool(tool)}
-                    title={tool.description}
-                    className={`group flex flex-col items-center gap-2 min-w-[74px] focus-visible:outline-none focus-visible:ring-2 rounded-2xl p-1 ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
-                      }`}
+        {toolsArrangement === 'workflow' ? (
+          <div key="workflow" data-tools-row data-tools-arrangement="workflow" className="contents">
+            {DISCOVER_TOOLS.map((tool, idx) => renderToolTile(tool, idx + 1))}
+          </div>
+        ) : toolsArrangement === 'dual-wing' ? (
+          <div
+            key="dual-wing"
+            ref={toolsRowRef}
+            data-tools-row
+            data-tools-arrangement="dual-wing"
+            className="relative z-10 w-full max-w-[820px] mt-12 sm:mt-14 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14"
+          >
+            {DUAL_WING_CONFIGS.map((wing) => (
+              <div
+                key={wing.id}
+                data-tools-wing={wing.id}
+                className="flex flex-col items-center gap-y-7 sm:gap-y-8"
+              >
+                <span
+                  data-wing-badge
+                  className={`inline-flex items-center rounded-full px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.11em] border ${isDarkSurface
+                    ? 'bg-white/[0.06] border-white/15 text-white/75'
+                    : 'bg-[#FAFAFC] border-[#E4E4E7] text-[#52525B]'
+                    }`}
+                >
+                  {wing.label}
+                </span>
+                {wing.layers.map((pair, lIdx) => (
+                  <div
+                    key={pair.join('-')}
+                    data-tools-layer={lIdx}
+                    className="w-full max-w-[270px] flex items-start justify-between gap-4"
                   >
-                    <span
-                      data-swarm-pop
-                      data-swarm-beat={6.8 + beatIdx * 0.1}
-                      className={`w-14 h-14 rounded-2xl ${tool.tileClass} flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95`}
-                    >
-                      {tool.icon}
+                    {pair.map((toolId, sIdx) => {
+                      const tool = DISCOVER_TOOLS.find((t) => t.id === toolId);
+                      return tool ? renderToolTile(tool, lIdx * 2 + sIdx + 1) : null;
+                    })}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : toolsArrangement === 'radial-arc' ? (
+          <div
+            key="radial-arc"
+            ref={toolsRowRef}
+            data-tools-row
+            data-tools-arrangement="radial-arc"
+            className="relative z-10 w-full mt-12 sm:mt-14 pb-8 sm:pb-10 flex flex-wrap justify-center items-start gap-4 sm:gap-6 lg:gap-[clamp(14px,2.4cqw,38px)]"
+          >
+            {DISCOVER_TOOLS.map((tool, idx) =>
+              renderToolTile(tool, idx + 1, RADIAL_ARC_OFFSETS[idx] ?? '')
+            )}
+          </div>
+        ) : toolsArrangement === 'bento' ? (
+          <div
+            key="bento"
+            ref={toolsRowRef}
+            data-tools-row
+            data-tools-arrangement="bento"
+            className="relative z-10 w-full mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5"
+          >
+            {DISCOVER_TOOLS.map((tool, idx) => (
+              <button
+                key={tool.id}
+                type="button"
+                data-bento-card
+                data-tool-id={tool.id}
+                onClick={() => launchTool(tool)}
+                className={`group flex items-start gap-3 rounded-2xl border p-3.5 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 ${isDarkSurface
+                  ? 'bg-white/[0.04] border-white/10 hover:bg-white/[0.07] focus-visible:ring-white'
+                  : 'bg-[#FAFAFC]/80 border-[#E4E4E7]/85 hover:bg-white hover:border-[#D4D4D8] focus-visible:ring-[#18181B]'
+                  }`}
+              >
+                <span
+                  data-swarm-pop
+                  data-swarm-beat={6.8 + idx * 0.08}
+                  className={`w-11 h-11 rounded-xl ${tool.tileClass} flex items-center justify-center shrink-0 [&>svg]:w-5 [&>svg]:h-5 transition-transform duration-150 group-hover:-translate-y-0.5`}
+                >
+                  {tool.icon}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-[#18181B]">
+                    <span className={isDarkSurface ? 'text-[#F4F4F5] truncate' : 'truncate'}>
+                      {tool.label}
                     </span>
-                    <span
-                      data-swarm-quiet
-                      data-swarm-beat={6.9 + beatIdx * 0.1}
-                      className={`inline-flex items-center gap-1 text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
-                        }`}
-                    >
-                      <span>{tool.label}</span>
-                      {tool.badge && (
-                        <span className="px-1.5 py-0.5 rounded bg-[#FCE7F3] text-[#DB2777] text-[9.5px] font-semibold leading-none">
-                          {tool.badge}
-                        </span>
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          ))}
-        </div>
+                    {tool.badge && (
+                      <span className="px-1.5 py-0.5 rounded bg-[#FCE7F3] text-[#DB2777] text-[9.5px] font-semibold leading-none shrink-0">
+                        {tool.badge}
+                      </span>
+                    )}
+                  </span>
+                  <span className={`block text-[11.5px] leading-[1.45] mt-0.5 line-clamp-2 ${isDarkSurface ? 'text-[#A1A1AA]' : 'text-[#63636B]'
+                    }`}>
+                    {tool.description}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div
+            key={toolsArrangement}
+            ref={toolsRowRef}
+            data-tools-row
+            data-tools-arrangement={toolsArrangement}
+            className={`relative z-10 w-full flex flex-col items-center ${toolsArrangement === 'horizontal'
+              ? 'mt-9 sm:mt-11'
+              : 'mt-14 sm:mt-16 gap-y-7 sm:gap-y-9'
+              }`}
+          >
+            {(toolsArrangement === 'horizontal' ? HORIZONTAL_LAYER_CONFIG : TOOL_LAYER_CONFIGS).map((layerCfg, layerIdx) => (
+              <div
+                key={`${toolsArrangement}-${layerIdx}`}
+                data-tools-layer={layerIdx}
+                className={`${layerCfg.rowClassName} flex items-start`}
+              >
+                {layerCfg.ids.map((toolId, sideIdx) => {
+                  const tool = DISCOVER_TOOLS.find((t) => t.id === toolId);
+                  return tool ? renderToolTile(tool, layerIdx * 2 + sideIdx + 1) : null;
+                })}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Expanded tools index when "All tools" is toggled */}
