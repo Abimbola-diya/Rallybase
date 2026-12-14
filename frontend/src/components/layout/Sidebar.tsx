@@ -471,9 +471,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
         })}
       </div>
 
-      {/* 4. Collapsible Pinned Workspaces — header + first items cursor-built, remainder synced */}
+      {/* 4. Collapsible Pinned Workspaces — shown only when expanded */}
       <div className="flex-1 px-3 pt-2.5 pb-2 overflow-y-auto no-scrollbar">
-        {!isCollapsed ? (
+        {!isCollapsed && (
           <div className="flex flex-col gap-1.5">
             <button
               type="button"
@@ -548,26 +548,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
-        ) : (
-          <div className="flex flex-col items-center gap-2 pt-2">
-            {pinnedList.slice(0, 4).map((pin) => {
-              const isPinActive = location.pathname === pin.to;
-              const badgeStyle = CATEGORY_THEMES[pin.type]?.badgeClasses || 'bg-[#EFE6FF] text-[#3B0764]';
-              return (
-                <NavLink
-                  key={pin.id}
-                  to={pin.to}
-                  title={pin.title}
-                  aria-label={pin.title}
-                  aria-current={isPinActive ? 'page' : undefined}
-                  className={`w-7 h-7 rounded-md hover:opacity-90 active:scale-[0.96] font-semibold text-[11px] flex items-center justify-center transition-[transform,opacity,background-color] duration-150 ${isPinActive ? 'bg-[#18181B] text-white' : badgeStyle
-                    }`}
-                >
-                  {pin.initial}
-                </NavLink>
-              );
-            })}
           </div>
         )}
       </div>

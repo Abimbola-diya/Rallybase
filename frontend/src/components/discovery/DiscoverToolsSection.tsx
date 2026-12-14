@@ -7,8 +7,8 @@ import {
   AudioWave01Icon,
   BlockGameIcon,
   Calendar03Icon,
-  CubeIcon,
   DialpadSquare01Icon,
+  MessageMultiple02Icon,
   NotebookPenIcon,
   PresentationLineChart02Icon,
   Route01Icon,
@@ -24,6 +24,8 @@ interface ToolItem {
   id: string;
   label: string;
   description: string;
+  longDescription: string;
+  highlights: readonly string[];
   tileClass: string;
   warmTileClass: string;
   badge?: string;
@@ -39,6 +41,9 @@ const DISCOVER_TOOLS: ToolItem[] = [
     id: 'idea-lab',
     label: 'Idea Lab',
     description: 'Generate winning project angles tailored to hackathon tracks and judging criteria.',
+    longDescription:
+      'Idea Lab breaks down hackathon prompts, sponsor bounties, and judging rubrics to surface concrete product directions you can actually ship over a weekend. Instead of staring at a blank doc, you compare scored angles, validate problem statements, and lock in a buildable scope fast.',
+    highlights: ['Track-fit scoring', 'Scope & MVP framing', 'Rubric alignment'],
     tileClass: 'bg-[#F3EEFE] group-hover:bg-[#EAE1FD]',
     warmTileClass: 'bg-[#F3F2EF] group-hover:bg-[#E9E7E2]',
     workspaceTab: 'ideas',
@@ -50,6 +55,9 @@ const DISCOVER_TOOLS: ToolItem[] = [
     id: 'spaces',
     label: 'Spaces',
     description: 'Organize multi-track hackathon rooms, team workflows, and shared project hubs.',
+    longDescription:
+      'Spaces gives every opportunity its own focused command room with dedicated tabs for notes, links, checkpoints, and team tasks. Move from discovery to execution without losing track of submission deadlines, sponsor docs, or hackathon rules.',
+    highlights: ['Dedicated project rooms', 'Milestone checkpoints', 'Shared context'],
     tileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
     warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
     iconDef: Route01Icon,
@@ -60,6 +68,9 @@ const DISCOVER_TOOLS: ToolItem[] = [
     id: 'slide-deck',
     label: 'Slide Deck',
     description: 'Build structured pitch deck outlines from competition templates.',
+    longDescription:
+      'Slide Deck turns your project brief and demo plan into a crisp, judge-ready narrative covering problem, solution, architecture, and traction. Every slide stays concise so you spend more time shipping code and less time formatting boxes.',
+    highlights: ['Judge-ready narrative', 'Competition templates', 'Structured beats'],
     tileClass: 'bg-[#EBF0FF] group-hover:bg-[#E0E8FF]',
     warmTileClass: 'bg-[#F3F2EF] group-hover:bg-[#E9E7E2]',
     workspaceTab: 'pitch_documents',
@@ -71,6 +82,9 @@ const DISCOVER_TOOLS: ToolItem[] = [
     id: 'demo-studio',
     label: 'Demo Studio',
     description: 'Plan walkthrough scenes, timecaps, and demo video recordings.',
+    longDescription:
+      'Demo Studio maps out your two-minute product walkthrough beat by beat before you hit record. Script camera switches, core user flows, and exact timecaps so judges grasp the aha moment in the first twenty seconds.',
+    highlights: ['Scene storyboard', '2-min pacing caps', 'Walkthrough checklist'],
     tileClass: 'bg-[#E6F7F0] group-hover:bg-[#D5F2E6]',
     warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
     workspaceTab: 'showcase',
@@ -82,6 +96,9 @@ const DISCOVER_TOOLS: ToolItem[] = [
     id: 'pitch-coach',
     label: 'Pitch Coach',
     description: 'Rehearse live delivery with pacing telemetry and speaker cues.',
+    longDescription:
+      'Pitch Coach helps you tighten live delivery for demo day with clear pacing cues, timed script segments, and crisp transition prompts. Rehearse against strict competition clocks so your finish lands right on the dot.',
+    highlights: ['Live pacing targets', 'Speaker transition cues', 'Timebox rehearsal'],
     tileClass: 'bg-[#E6F6F9] group-hover:bg-[#D4EFF4]',
     warmTileClass: 'bg-[#F3F2EF] group-hover:bg-[#E9E7E2]',
     workspaceTab: 'pitch_documents',
@@ -93,6 +110,9 @@ const DISCOVER_TOOLS: ToolItem[] = [
     id: 'proposal-ai',
     label: 'Proposal AI',
     description: 'Draft tailored grant responses and submission answers quickly.',
+    longDescription:
+      'Proposal AI structures long-form grant applications, accelerator essays, and hackathon submission forms directly from your project context. Tailor technical milestones and impact summaries to each reviewer rubric in minutes.',
+    highlights: ['Grant & cohort essays', 'Technical milestones', 'Submission forms'],
     tileClass: 'bg-[#F6EBE9] group-hover:bg-[#EFE0DD]',
     warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
     workspaceTab: 'application',
@@ -104,6 +124,9 @@ const DISCOVER_TOOLS: ToolItem[] = [
     id: 'team-finder',
     label: 'Teams',
     description: 'Find teammates with complementary engineering, design, and pitch skills.',
+    longDescription:
+      'Teams connects solo builders and partial squads around concrete hackathon goals, timezone overlap, and missing skill sets. Match frontend, ML, smart-contract, and design contributors cleanly before the kickoff clock starts.',
+    highlights: ['Skill-gap matching', 'Timezone compatibility', 'Squad invitations'],
     tileClass: 'bg-[#E8F6EE] group-hover:bg-[#D8EFE2]',
     warmTileClass: 'bg-[#F3F2EF] group-hover:bg-[#E9E7E2]',
     badge: 'New',
@@ -113,13 +136,16 @@ const DISCOVER_TOOLS: ToolItem[] = [
     pastelColor: '#047857',
   },
   {
-    id: 'build-log',
-    label: 'Build Log',
-    description: 'Track architecture decisions, milestones, and shipped deliverables.',
+    id: 'community',
+    label: 'Community',
+    description: 'Connect with fellow builders, share demos, and get peer feedback.',
+    longDescription:
+      'Community brings hackers, grant recipients, and past winners together to exchange early prototypes, roast landing pages, and share track insights. Post your work-in-progress early to get practical feedback before judging opens.',
+    highlights: ['Peer demo feedback', 'Track insights', 'Builder showcase'],
     tileClass: 'bg-[#F5EFEA] group-hover:bg-[#EDE3DB]',
     warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
-    workspaceTab: 'build',
-    iconDef: CubeIcon,
+    workspaceTab: 'community',
+    iconDef: MessageMultiple02Icon,
     iconSize: 23,
     pastelColor: '#8C6239',
   },
@@ -166,7 +192,7 @@ const VIVID_TOOL_COLORS: Record<string, string> = {
   'pitch-coach': '#0E7490',
   'proposal-ai': '#C2410C',
   'team-finder': '#0F766E',
-  'build-log': '#92400E',
+  community: '#92400E',
   'calendar-sync': '#B45309',
 };
 
@@ -337,7 +363,7 @@ const DUAL_WING_CONFIGS: ReadonlyArray<{
       label: 'Team & Ship',
       layers: [
         ['pitch-coach', 'proposal-ai'],
-        ['team-finder', 'build-log'],
+        ['team-finder', 'community'],
       ],
     },
   ];
@@ -370,7 +396,7 @@ const TOOL_LAYER_CONFIGS: ReadonlyArray<{
     { ids: ['idea-lab', 'pitch-coach'], rowClassName: 'w-full max-w-[290px] sm:w-[38%] sm:max-w-[350px] justify-between gap-4' },
     { ids: ['spaces', 'proposal-ai'], rowClassName: 'w-full max-w-[290px] sm:w-[58%] sm:max-w-[540px] justify-between gap-4' },
     { ids: ['slide-deck', 'team-finder'], rowClassName: 'w-full max-w-[290px] sm:w-[78%] sm:max-w-[730px] justify-between gap-4' },
-    { ids: ['demo-studio', 'build-log'], rowClassName: 'w-full max-w-[290px] sm:w-[96%] sm:max-w-[910px] justify-between gap-4' },
+    { ids: ['demo-studio', 'community'], rowClassName: 'w-full max-w-[290px] sm:w-[96%] sm:max-w-[910px] justify-between gap-4' },
   ];
 
 const HORIZONTAL_LAYER_CONFIG: ReadonlyArray<{
@@ -452,7 +478,7 @@ const TOOL_LINE_ACCENTS: Record<string, { stroke: string; dot: string }> = {
   'pitch-coach': { stroke: 'rgba(14, 116, 144, 0.48)', dot: '#0E7490' },
   'proposal-ai': { stroke: 'rgba(184, 83, 83, 0.48)', dot: '#B85353' },
   'team-finder': { stroke: 'rgba(4, 120, 87, 0.48)', dot: '#047857' },
-  'build-log': { stroke: 'rgba(140, 98, 57, 0.48)', dot: '#8C6239' },
+  community: { stroke: 'rgba(140, 98, 57, 0.48)', dot: '#8C6239' },
 };
 
 const TREE_LINE_PALETTES: Record<
@@ -1019,6 +1045,198 @@ const EditorialCopyFrame: React.FC<{
   );
 };
 
+const BurstMark: React.FC<{ fill: string; className?: string }> = ({
+  fill,
+  className = 'w-5 h-5',
+}) => (
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+    <path
+      d="M 12.00 1.20 C 13.85 1.20, 13.41 5.06, 14.66 5.58 C 15.91 6.10, 18.33 3.06, 19.64 4.36 C 20.94 5.67, 17.90 8.09, 18.42 9.34 C 18.94 10.59, 22.80 10.15, 22.80 12.00 C 22.80 13.85, 18.94 13.41, 18.42 14.66 C 17.90 15.91, 20.94 18.33, 19.64 19.64 C 18.33 20.94, 15.91 17.90, 14.66 18.42 C 13.41 18.94, 13.85 22.80, 12.00 22.80 C 10.15 22.80, 10.59 18.94, 9.34 18.42 C 8.09 17.90, 5.67 20.94, 4.36 19.64 C 3.06 18.33, 6.10 15.91, 5.58 14.66 C 5.06 13.41, 1.20 13.85, 1.20 12.00 C 1.20 10.15, 5.06 10.59, 5.58 9.34 C 6.10 8.09, 3.06 5.67, 4.36 4.36 C 5.67 3.06, 8.09 6.10, 9.34 5.58 C 10.59 5.06, 10.15 1.20, 12.00 1.20 Z"
+      fill={fill}
+    />
+  </svg>
+);
+
+const TOOL_PREVIEW_TAGS: Record<string, string> = {
+  'idea-lab': 'Tracks · Angles',
+  spaces: 'Rooms · Docs',
+  'slide-deck': 'Outline · Story',
+  'demo-studio': 'Scenes · Takes',
+  'pitch-coach': 'Pacing · Cues',
+  'proposal-ai': 'Drafts · Q&A',
+  'team-finder': 'Roles · Match',
+  community: 'Builders · Feed',
+};
+
+const ToolVisualMiniScene: React.FC<{ toolId: string; accent: string; isDarkSurface: boolean }> = ({
+  toolId,
+  accent,
+  isDarkSurface,
+}) => {
+  const surfaceBg = isDarkSurface ? 'rgba(255,255,255,0.06)' : '#F8F8FA';
+  const cardBg = isDarkSurface ? 'rgba(255,255,255,0.09)' : '#FFFFFF';
+  const borderCol = isDarkSurface ? 'rgba(255,255,255,0.12)' : '#E4E4E7';
+  const mutedBar = isDarkSurface ? 'rgba(255,255,255,0.18)' : '#E4E4E7';
+
+  return (
+    <div
+      style={{ backgroundColor: surfaceBg, borderColor: borderCol }}
+      className="mt-2 h-[58px] rounded-xl border px-2.5 py-2 flex items-center justify-center overflow-hidden"
+    >
+      {toolId === 'idea-lab' && (
+        <div className="w-full grid grid-cols-2 gap-1.5">
+          <div style={{ backgroundColor: cardBg, borderColor: borderCol }} className="rounded-lg border p-1.5 space-y-1">
+            <div className="flex items-center justify-between">
+              <span style={{ backgroundColor: accent }} className="w-4 h-1.5 rounded-full" />
+              <span className="text-[8px] font-bold tabular-nums" style={{ color: accent }}>96%</span>
+            </div>
+            <div style={{ backgroundColor: mutedBar }} className="h-1.5 w-4/5 rounded-full" />
+            <div style={{ backgroundColor: mutedBar }} className="h-1 w-3/5 rounded-full opacity-70" />
+          </div>
+          <div style={{ backgroundColor: cardBg, borderColor: borderCol }} className="rounded-lg border p-1.5 space-y-1 opacity-85">
+            <span style={{ backgroundColor: mutedBar }} className="block w-5 h-1.5 rounded-full" />
+            <div style={{ backgroundColor: mutedBar }} className="h-1.5 w-full rounded-full" />
+            <div style={{ backgroundColor: mutedBar }} className="h-1 w-2/3 rounded-full opacity-70" />
+          </div>
+        </div>
+      )}
+
+      {toolId === 'spaces' && (
+        <div className="w-full flex items-center justify-between gap-1 px-1">
+          {['Brief', 'Build', 'Ship'].map((step, i) => (
+            <React.Fragment key={step}>
+              <div
+                style={{
+                  backgroundColor: cardBg,
+                  borderColor: i === 1 ? accent : borderCol,
+                }}
+                className="rounded-lg border px-2 py-1 flex items-center gap-1 shadow-sm"
+              >
+                <span
+                  style={{ backgroundColor: i === 1 ? accent : mutedBar }}
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                />
+                <span className="text-[9px] font-semibold leading-none">{step}</span>
+              </div>
+              {i < 2 && <span style={{ backgroundColor: accent }} className="h-[1.5px] flex-1 opacity-45 rounded-full" />}
+            </React.Fragment>
+          ))}
+        </div>
+      )}
+
+      {toolId === 'slide-deck' && (
+        <div className="w-full grid grid-cols-3 gap-1.5">
+          {[0, 1, 2].map((slide) => (
+            <div
+              key={slide}
+              style={{
+                backgroundColor: cardBg,
+                borderColor: slide === 0 ? accent : borderCol,
+              }}
+              className="rounded-md border p-1.5 space-y-1"
+            >
+              <span
+                style={{ backgroundColor: slide === 0 ? accent : mutedBar }}
+                className="block h-1.5 w-2/3 rounded-full"
+              />
+              <span style={{ backgroundColor: mutedBar }} className="block h-1 w-full rounded-full opacity-70" />
+              <span style={{ backgroundColor: mutedBar }} className="block h-1 w-4/5 rounded-full opacity-50" />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {toolId === 'demo-studio' && (
+        <div className="w-full space-y-1.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              <span style={{ backgroundColor: accent }} className="w-2 h-2 rounded-full" />
+              <span className="text-[9px] font-semibold">Scene 02 · Live Flow</span>
+            </div>
+            <span className="text-[8.5px] font-mono tabular-nums opacity-65">01:24</span>
+          </div>
+          <div style={{ backgroundColor: mutedBar }} className="h-2 rounded-full overflow-hidden flex items-center p-0.5">
+            <div style={{ backgroundColor: accent }} className="h-full w-3/5 rounded-full" />
+          </div>
+        </div>
+      )}
+
+      {toolId === 'pitch-coach' && (
+        <div className="w-full flex items-center justify-between gap-2 px-1">
+          <div className="flex items-center gap-1 h-7">
+            {[10, 20, 14, 24, 18, 26, 15, 22, 12].map((h, i) => (
+              <span
+                key={i}
+                style={{ height: `${h}px`, backgroundColor: accent, opacity: i % 2 === 0 ? 0.9 : 0.48 }}
+                className="w-1 rounded-full"
+              />
+            ))}
+          </div>
+          <span
+            style={{ backgroundColor: cardBg, borderColor: borderCol, color: accent }}
+            className="rounded-md border px-2 py-0.5 text-[8.5px] font-semibold tabular-nums"
+          >
+            136 wpm
+          </span>
+        </div>
+      )}
+
+      {toolId === 'proposal-ai' && (
+        <div
+          style={{ backgroundColor: cardBg, borderColor: borderCol }}
+          className="w-full rounded-lg border px-2.5 py-1.5 space-y-1"
+        >
+          <div className="flex items-center justify-between">
+            <span style={{ backgroundColor: accent }} className="h-1.5 w-16 rounded-full" />
+            <span style={{ color: accent }} className="text-[8px] font-semibold">Draft ready</span>
+          </div>
+          <span style={{ backgroundColor: mutedBar }} className="block h-1 w-full rounded-full" />
+          <span style={{ backgroundColor: mutedBar }} className="block h-1 w-4/5 rounded-full opacity-75" />
+        </div>
+      )}
+
+      {toolId === 'team-finder' && (
+        <div className="w-full flex items-center justify-between px-1">
+          <div className="flex -space-x-1.5">
+            {['FE', 'ML', 'UI'].map((role, idx) => (
+              <span
+                key={role}
+                style={{
+                  backgroundColor: idx === 0 ? accent : cardBg,
+                  color: idx === 0 ? '#FFFFFF' : accent,
+                  borderColor: borderCol,
+                }}
+                className="w-6 h-6 rounded-full border text-[8.5px] font-bold flex items-center justify-center"
+              >
+                {role}
+              </span>
+            ))}
+          </div>
+          <span
+            style={{ backgroundColor: cardBg, borderColor: borderCol, color: accent }}
+            className="rounded-full border px-2 py-0.5 text-[8.5px] font-semibold"
+          >
+            3 matched
+          </span>
+        </div>
+      )}
+
+      {toolId === 'community' && (
+        <div className="w-full space-y-1">
+          <div style={{ backgroundColor: cardBg, borderColor: borderCol }} className="rounded-md border px-2 py-1 flex items-center justify-between">
+            <span style={{ backgroundColor: mutedBar }} className="h-1.5 w-24 rounded-full" />
+            <span style={{ color: accent }} className="text-[8px] font-semibold tabular-nums">+18</span>
+          </div>
+          <div style={{ backgroundColor: cardBg, borderColor: borderCol }} className="rounded-md border px-2 py-1 flex items-center justify-between opacity-80">
+            <span style={{ backgroundColor: mutedBar }} className="h-1.5 w-20 rounded-full" />
+            <span className="text-[8px] opacity-60">6 replies</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 interface DiscoverToolsSectionProps {
   headerPositionVariant?: 'wide-left' | 'flush';
   sectionBreakVariant?: ToolsBreakVariant;
@@ -1063,6 +1281,10 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   const allOpportunities = useAllOpportunities();
   const savedWorkspaces = useWorkspaceStore((state) => state.savedWorkspaces);
   const [showAllTools, setShowAllTools] = useState(false);
+  const [hoveredToolId, setHoveredToolId] = useState<string | null>(null);
+  const [selectedExplainerToolId, setSelectedExplainerToolId] = useState<string>(DISCOVER_TOOLS[0].id);
+  const selectedExplainerTool =
+    DISCOVER_TOOLS.find((t) => t.id === selectedExplainerToolId) ?? DISCOVER_TOOLS[0];
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
   const treeRootRef = useRef<HTMLDivElement>(null);
   const allToolsBtnRef = useRef<HTMLButtonElement>(null);
@@ -1504,43 +1726,108 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
 
   const renderToolTile = (tool: ToolItem, beatIdx: number, extraClassName = '') => {
     const appearance = resolveToolTileAppearance(tool, toolTileColorStyle, isDarkSurface);
+    const isHovered = hoveredToolId === tool.id;
+    const alignClass =
+      beatIdx <= 2
+        ? 'left-0 sm:left-0'
+        : beatIdx >= 7
+          ? 'right-0 sm:right-0'
+          : 'left-1/2 -translate-x-1/2';
+
     return (
-      <button
+      <div
         key={tool.id}
-        type="button"
-        data-tool-id={tool.id}
-        data-tile-style={toolTileColorStyle}
-        onClick={() => launchTool(tool)}
-        title={tool.description}
-        className={`group flex flex-col items-center gap-2 min-w-[74px] focus-visible:outline-none focus-visible:ring-2 rounded-2xl p-1 ${extraClassName} ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
-          }`}
+        className={`relative flex flex-col items-center ${extraClassName} ${isHovered ? 'z-40' : 'z-10'}`}
+        onMouseEnter={() => setHoveredToolId(tool.id)}
+        onMouseLeave={() => setHoveredToolId((cur) => (cur === tool.id ? null : cur))}
       >
-        <span
-          data-swarm-pop
-          data-swarm-beat={6.8 + beatIdx * 0.1}
-          className={`w-14 h-14 rounded-2xl ${appearance.tileClass} flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95`}
-        >
-          <HugeiconsIcon
-            icon={tool.iconDef}
-            size={tool.iconSize ?? 23}
-            color={appearance.iconColor}
-            strokeWidth={appearance.strokeWidth}
-          />
-        </span>
-        <span
-          data-swarm-quiet
-          data-swarm-beat={6.9 + beatIdx * 0.1}
-          className={`inline-flex items-center gap-1 text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
+        <button
+          type="button"
+          data-tool-id={tool.id}
+          data-tile-style={toolTileColorStyle}
+          onClick={() => launchTool(tool)}
+          onFocus={() => setHoveredToolId(tool.id)}
+          onBlur={() => setHoveredToolId((cur) => (cur === tool.id ? null : cur))}
+          aria-label={`${tool.label} — ${tool.description}`}
+          className={`group flex flex-col items-center gap-2 min-w-[74px] focus-visible:outline-none focus-visible:ring-2 rounded-2xl p-1 ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
             }`}
         >
-          <span>{tool.label}</span>
-          {tool.badge && (
-            <span className="px-1.5 py-0.5 rounded bg-[#FCE7F3] text-[#DB2777] text-[9.5px] font-semibold leading-none">
-              {tool.badge}
-            </span>
-          )}
-        </span>
-      </button >
+          <span
+            data-swarm-pop
+            data-swarm-beat={6.8 + beatIdx * 0.1}
+            className={`w-14 h-14 rounded-2xl ${appearance.tileClass} flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95`}
+          >
+            <HugeiconsIcon
+              icon={tool.iconDef}
+              size={tool.iconSize ?? 23}
+              color={appearance.iconColor}
+              strokeWidth={appearance.strokeWidth}
+            />
+          </span>
+          <span
+            data-swarm-quiet
+            data-swarm-beat={6.9 + beatIdx * 0.1}
+            className={`inline-flex items-center gap-1 text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
+              }`}
+          >
+            <span>{tool.label}</span>
+            {tool.badge && (
+              <span className="px-1.5 py-0.5 rounded bg-[#FCE7F3] text-[#DB2777] text-[9.5px] font-semibold leading-none">
+                {tool.badge}
+              </span>
+            )}
+          </span>
+        </button>
+
+        {isHovered && (
+          <div
+            role="tooltip"
+            data-tool-hover-preview={tool.id}
+            className={`pointer-events-none hidden sm:block absolute bottom-[calc(100%+12px)] ${alignClass} w-[238px] rounded-2xl border p-3 text-start shadow-[0_14px_34px_rgba(9,9,11,0.14)] backdrop-blur-sm z-50 ${
+              isDarkSurface
+                ? 'bg-[#18181B]/95 border-white/15 text-[#F4F4F5]'
+                : 'bg-white border-[#E4E4E7] text-[#18181B]'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className={`w-6 h-6 rounded-lg ${appearance.tileClass} flex items-center justify-center shrink-0`}>
+                  <HugeiconsIcon
+                    icon={tool.iconDef}
+                    size={13}
+                    color={appearance.iconColor}
+                    strokeWidth={1.8}
+                  />
+                </span>
+                <span className="text-[12.5px] font-semibold tracking-tight truncate">
+                  {tool.label}
+                </span>
+              </div>
+              <span
+                className={`text-[9.5px] font-medium shrink-0 ${
+                  isDarkSurface ? 'text-white/50' : 'text-[#71717A]'
+                }`}
+              >
+                {TOOL_PREVIEW_TAGS[tool.id] ?? 'Workspace'}
+              </span>
+            </div>
+
+            <ToolVisualMiniScene
+              toolId={tool.id}
+              accent={appearance.iconColor}
+              isDarkSurface={isDarkSurface}
+            />
+
+            <p
+              className={`mt-2 text-[11.5px] leading-[1.45] ${
+                isDarkSurface ? 'text-[#D4D4D8]' : 'text-[#52525B]'
+              }`}
+            >
+              {tool.description}
+            </p>
+          </div>
+        )}
+      </div>
     );
   };
 
@@ -2247,67 +2534,222 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
       </div>
 
       {/* Expanded tools index when "All tools" is toggled */}
-      {
-        showAllTools && (
-          <div
-            data-all-tools-drawer
-            className={`max-w-5xl mx-auto rounded-2xl border p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 ${isDarkSurface
-              ? 'bg-white/[0.04] border-white/10'
-              : 'bg-[#FAFAFC] border-[#E4E4E7]'
-              }`}
-          >
-            {[
-              ...DISCOVER_TOOLS,
-              {
-                id: 'calendar-sync',
-                label: 'Calendar Sync',
-                description: 'Subscribe to deadline feeds and reminder checkpoints across tools.',
-                tileClass: 'bg-[#FEF3C7] group-hover:bg-[#FDE68A]',
-                warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
-                modalAction: 'calendar' as const,
-                iconDef: Calendar03Icon,
-                iconSize: 20,
-                pastelColor: '#B45309',
-              },
-            ].map((tool) => {
-              const appearance = resolveToolTileAppearance(tool, toolTileColorStyle, isDarkSurface);
-              return (
-                <button
-                  key={tool.id}
-                  type="button"
-                  onClick={() => launchTool(tool)}
-                  className="group flex items-start gap-3 rounded-xl bg-white border border-black/[0.06] p-3 text-start hover:border-black/20 transition-colors"
+      {showAllTools && (
+        <div
+          data-all-tools-drawer
+          className={`max-w-5xl mx-auto rounded-2xl border p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 ${isDarkSurface
+            ? 'bg-white/[0.04] border-white/10'
+            : 'bg-[#FAFAFC] border-[#E4E4E7]'
+            }`}
+        >
+          {[
+            ...DISCOVER_TOOLS,
+            {
+              id: 'calendar-sync',
+              label: 'Calendar Sync',
+              description: 'Subscribe to deadline feeds and reminder checkpoints across tools.',
+              longDescription:
+                'Calendar Sync keeps competition deadlines, demo checkpoints, and grant submission windows synced with Google Calendar or iCal feeds.',
+              highlights: ['Deadline feeds', 'Demo reminders', 'iCal export'],
+              tileClass: 'bg-[#FEF3C7] group-hover:bg-[#FDE68A]',
+              warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
+              modalAction: 'calendar' as const,
+              iconDef: Calendar03Icon,
+              iconSize: 20,
+              pastelColor: '#B45309',
+            },
+          ].map((tool) => {
+            const appearance = resolveToolTileAppearance(tool, toolTileColorStyle, isDarkSurface);
+            return (
+              <button
+                key={tool.id}
+                type="button"
+                onClick={() => launchTool(tool)}
+                className="group flex items-start gap-3 rounded-xl bg-white border border-black/[0.06] p-3 text-start hover:border-black/20 transition-colors"
+              >
+                <span
+                  className={`w-10 h-10 rounded-lg ${appearance.tileClass} flex items-center justify-center flex-shrink-0 [&>svg]:w-5 [&>svg]:h-5`}
                 >
-                  <span
-                    className={`w-10 h-10 rounded-lg ${appearance.tileClass} flex items-center justify-center flex-shrink-0 [&>svg]:w-5 [&>svg]:h-5`}
-                  >
+                  <HugeiconsIcon
+                    icon={tool.iconDef}
+                    size={20}
+                    color={appearance.iconColor}
+                    strokeWidth={appearance.strokeWidth}
+                  />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2 text-[12.5px] font-semibold text-[#18181B]">
+                    <span className="truncate">{tool.label}</span>
                     <HugeiconsIcon
-                      icon={tool.iconDef}
-                      size={20}
-                      color={appearance.iconColor}
-                      strokeWidth={appearance.strokeWidth}
+                      icon={ArrowUpRight01Icon}
+                      size={14}
+                      strokeWidth={1.75}
+                      className="text-[#71717A] group-hover:text-[#18181B] flex-shrink-0 transition-colors"
                     />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center justify-between gap-2 text-[12.5px] font-semibold text-[#18181B]">
-                      <span className="truncate">{tool.label}</span>
-                      <HugeiconsIcon
-                        icon={ArrowUpRight01Icon}
-                        size={14}
-                        strokeWidth={1.75}
-                        className="text-[#71717A] group-hover:text-[#18181B] flex-shrink-0 transition-colors"
-                      />
-                    </span>
-                    <span className="block text-[11px] leading-snug text-[#63636B] mt-0.5 line-clamp-2">
-                      {tool.description}
-                    </span>
+                  <span className="block text-[11px] leading-snug text-[#63636B] mt-0.5 line-clamp-2">
+                    {tool.description}
                   </span>
-                </button>
-              );
-            })}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Interactive Two-Column Tool Explainer ("Tools." / "What it does.") with half-height full-bleed dark backdrop */}
+      <div className="relative mt-6 sm:mt-8 -mb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:-mb-12 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12">
+        <div
+          aria-hidden="true"
+          data-explainer-backdrop
+          style={{
+            left: '50%',
+            width: '100vw',
+            marginLeft: '-50vw',
+          }}
+          className="pointer-events-none absolute top-[45%] bottom-0 bg-[#09090B] z-0"
+        />
+        <div
+          data-tools-explainer
+          className={`relative z-10 rounded-[24px] sm:rounded-[28px] border-[1.5px] p-5 sm:p-8 lg:p-9 ${
+            isDarkSurface
+              ? 'bg-[#141417] border-white/15 text-[#F4F4F5]'
+              : 'bg-white border-[#09090B] text-[#18181B] shadow-[0_10px_30px_rgba(9,9,11,0.06)]'
+          }`}
+        >
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] gap-7 lg:gap-10 items-start">
+          {/* Left column: Selectable Tools list */}
+          <div className="min-w-0">
+            <h3
+              className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.03em] leading-none ${
+                isDarkSurface ? 'text-white' : 'text-[#09090B]'
+              }`}
+            >
+              Tools.
+            </h3>
+
+            <div
+              role="listbox"
+              aria-label="Select a tool to inspect what it does"
+              className="mt-5 max-h-[304px] overflow-y-auto pe-2.5 space-y-2.5"
+            >
+              {DISCOVER_TOOLS.map((tool) => {
+                const isSelected = tool.id === selectedExplainerTool.id;
+                const appearance = resolveToolTileAppearance(tool, toolTileColorStyle, isDarkSurface);
+                return (
+                  <button
+                    key={tool.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    data-explainer-tool={tool.id}
+                    onClick={() => setSelectedExplainerToolId(tool.id)}
+                    className={`w-full flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-start transition-[background-color,color,transform] duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] ${
+                      isSelected
+                        ? isDarkSurface
+                          ? 'bg-white text-[#18181B]'
+                          : 'bg-[#09090B] text-white shadow-[0_6px_18px_rgba(9,9,11,0.14)]'
+                        : isDarkSurface
+                          ? 'bg-white/[0.05] text-[#E4E4E7] hover:bg-white/[0.09] border border-white/10'
+                          : 'bg-[#FAFAFB] text-[#18181B] hover:bg-[#F3F3F6] border border-[#EEEEF2]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3 min-w-0">
+                      <span
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                          isSelected
+                            ? 'bg-white/[0.12]'
+                            : appearance.tileClass
+                        }`}
+                      >
+                        <HugeiconsIcon
+                          icon={tool.iconDef}
+                          size={15}
+                          color={isSelected ? (isDarkSurface ? '#18181B' : '#FFC501') : appearance.iconColor}
+                          strokeWidth={1.85}
+                        />
+                      </span>
+                      <span className="text-[14px] sm:text-[14.5px] font-semibold tracking-[-0.01em] truncate">
+                        {tool.label}
+                      </span>
+                      {tool.badge && (
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[9.5px] font-semibold leading-none shrink-0 ${
+                            isSelected
+                              ? 'bg-white/15 text-white'
+                              : 'bg-[#FCE7F3] text-[#DB2777]'
+                          }`}
+                        >
+                          {tool.badge}
+                        </span>
+                      )}
+                    </span>
+
+                    {isSelected && (
+                      <BurstMark
+                        fill={isDarkSurface ? '#18181B' : '#FFC501'}
+                        className="w-5 h-5 shrink-0"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        )
-      }
+
+          {/* Right column: Selected tool explanation */}
+          <div className="min-w-0">
+            <h3
+              className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.03em] leading-none ${
+                isDarkSurface ? 'text-white' : 'text-[#09090B]'
+              }`}
+            >
+              What it does.
+            </h3>
+
+            <div
+              data-explainer-detail={selectedExplainerTool.id}
+              className="mt-5 rounded-2xl bg-[#FFC501] text-[#18181B] p-6 sm:p-7 min-h-[304px] flex flex-col justify-between gap-5"
+            >
+              <div className="space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <BurstMark fill="#09090B" className="w-6 h-6 shrink-0" />
+                    <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#18181B]/75">
+                      {selectedExplainerTool.label}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    data-explainer-launch
+                    onClick={() => launchTool(selectedExplainerTool)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#09090B] text-white px-3.5 py-1.5 text-[11.5px] font-semibold hover:bg-[#27272A] active:scale-95 transition-[background-color,transform] cursor-pointer"
+                  >
+                    <span>Open {selectedExplainerTool.label}</span>
+                    <HugeiconsIcon icon={ArrowUpRight01Icon} size={13} strokeWidth={2} />
+                  </button>
+                </div>
+
+                <p className="text-[16px] sm:text-[18px] leading-[1.58] font-medium tracking-[-0.015em] text-[#09090B]">
+                  {selectedExplainerTool.longDescription}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-black/10">
+                {selectedExplainerTool.highlights.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full bg-black/[0.08] px-3 py-1 text-[11.5px] font-semibold text-[#18181B]"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
 
       <CalendarSyncModal
         isOpen={calendarModalOpen}
