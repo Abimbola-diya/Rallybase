@@ -489,25 +489,31 @@ const RollingAsterisk: React.FC<{ className?: string; fill?: string }> = ({
 
 export type RightCopyDesignVariant =
   | 'clean'
+  | 'storyboard-note'
+  | 'amber-board'
   | 'hatched-wash'
   | 'ink-highlight'
-  | 'storyboard-note'
   | 'blueprint-spec'
   | 'corner-hatch'
-  | 'overlap-duo';
+  | 'overlap-duo'
+  | 'coral-ledger';
 
 export const RIGHT_COPY_DESIGN_OPTIONS: ReadonlyArray<{
   id: RightCopyDesignVariant;
   label: string;
 }> = [
     { id: 'clean', label: 'Plain' },
+    { id: 'storyboard-note', label: 'Storyboard' },
+    { id: 'amber-board', label: 'Amber Board' },
     { id: 'hatched-wash', label: 'Hatched Wash' },
     { id: 'ink-highlight', label: 'Ink Hatch' },
-    { id: 'storyboard-note', label: 'Storyboard' },
     { id: 'blueprint-spec', label: 'Spec Marks' },
     { id: 'corner-hatch', label: 'Diagonal Ink' },
     { id: 'overlap-duo', label: 'Split Canvas' },
+    { id: 'coral-ledger', label: 'Coral Ledger' },
   ];
+
+const WEDGE_HATCH_INDICES = [0, 1, 2, 3, 4, 5, 6, 7, 8] as const;
 
 /**
  * Editorial ink-and-hatch framing variants inspired by sketchbook storyboards.
@@ -572,40 +578,92 @@ const EditorialCopyFrame: React.FC<{
 
       {variant === 'storyboard-note' && (
         <>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 184 124"
+            fill="none"
+            className="pointer-events-none absolute -bottom-6 -right-6 w-[168px] h-[112px]"
+          >
+            <defs>
+              <clipPath id={`sb-wedge-clip-${uid}`}>
+                <polygon points="62,118 178,12 178,118" />
+              </clipPath>
+            </defs>
+            <polygon points="62,118 178,12 178,118" fill="#F8CB2E" fillOpacity="0.86" />
+            <g clipPath={`url(#sb-wedge-clip-${uid})`}>
+              {[0, 12, 24, 36, 48, 60, 72, 84, 96, 108, 120, 132].map((offset) => (
+                <path
+                  key={`sb-diag-${offset}`}
+                  d={`M ${48 + offset} 122 L ${122 + offset} 6`}
+                  stroke={inkStroke}
+                  strokeWidth="1.4"
+                  strokeOpacity="0.72"
+                  strokeLinecap="round"
+                />
+              ))}
+            </g>
+          </svg>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 56 46"
+            fill="none"
+            className="pointer-events-none hidden sm:block absolute -bottom-11 left-[26%] w-[46px] h-[38px]"
+          >
+            <path
+              d="M42 4 C 28 7, 36 22, 20 22 C 13 22, 13 30, 10 35"
+              stroke={inkStroke}
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+            <path d="M16 32 L 6 42 L 7 28 Z" fill={inkStroke} />
+          </svg>
+        </>
+      )}
+
+      {variant === 'amber-board' && (
+        <>
           <div
             aria-hidden="true"
-            className="pointer-events-none hidden sm:flex items-end gap-1.5 absolute -top-9 right-4 select-none"
+            className="pointer-events-none absolute -inset-x-5 -inset-y-3.5 rounded-[3px] bg-[#FAD75A]/45 border-t-[1.5px] border-b-[1.5px] border-[#18181B]/70"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none hidden sm:flex items-center gap-2 absolute -top-11 left-0 select-none"
           >
             <span
               style={{ fontFamily: "'Segoe Print', 'Bradley Hand', cursive" }}
-              className="text-[11px] leading-[1.15] font-semibold tracking-[0.04em] text-[#18181B]/80 -rotate-2 text-end"
+              className="text-[11px] font-bold tracking-[0.05em] text-[#18181B]/85 -rotate-1"
             >
-              THAT PART
-              <br />
-              THE TOOLKIT
+              BRIDGE // 02
             </span>
-            <svg viewBox="0 0 42 36" fill="none" className="w-[36px] h-[30px] translate-y-2.5">
-              <path
-                d="M4 5 C 19 2, 10 19, 25 17 C 31 16, 30 23, 33 27"
-                stroke={inkStroke}
-                strokeWidth="1.35"
-                strokeLinecap="round"
-              />
-              <path d="M27.5 23 L 36.5 32.5 L 35 21 Z" fill={inkStroke} />
+            <svg viewBox="0 0 44 28" fill="none" className="w-[38px] h-[24px] translate-y-1.5">
+              <path d="M4 8 C 18 5, 16 17, 30 18" stroke={inkStroke} strokeWidth="1.6" strokeLinecap="round" />
+              <path d="M27 13 L 38 21 L 26 23 Z" fill={inkStroke} />
             </svg>
           </div>
           <svg
             aria-hidden="true"
-            viewBox="0 0 120 42"
+            viewBox="0 0 176 74"
             fill="none"
-            className="pointer-events-none absolute -bottom-3 -right-2 w-[108px] h-[36px] opacity-65"
+            className="pointer-events-none absolute -bottom-3.5 -right-5 w-[138px] h-[58px]"
           >
-            <path
-              d="M16 39 L 44 12 M28 40 L 59 10 M41 40 L 74 8 M54 40 L 89 6 M67 40 L 104 4 M80 40 L 116 5 M93 40 L 118 16"
-              stroke={inkStroke}
-              strokeWidth="1.05"
-              strokeLinecap="round"
-            />
+            {WEDGE_HATCH_INDICES.map((idx) => {
+              const xB = 14 + idx * 12;
+              const yB = 68;
+              const len = 14 + idx * 7;
+              const xT = +(xB + 0.74 * len).toFixed(1);
+              const yT = +(yB - 0.68 * len).toFixed(1);
+              return (
+                <path
+                  key={`ab-wedge-${xB}`}
+                  d={`M ${xB} ${yB} L ${xT} ${yT}`}
+                  stroke={inkStroke}
+                  strokeWidth="1.4"
+                  strokeOpacity="0.82"
+                  strokeLinecap="round"
+                />
+              );
+            })}
           </svg>
         </>
       )}
@@ -661,22 +719,22 @@ const EditorialCopyFrame: React.FC<{
           aria-hidden="true"
           viewBox="0 0 240 120"
           fill="none"
-          className="pointer-events-none absolute -bottom-3 -right-3 w-[68%] h-[88%] opacity-85"
+          className="pointer-events-none absolute -bottom-4 -right-4 w-[66%] h-[88%]"
         >
           <defs>
             <clipPath id={`clip-corner-${uid}`}>
-              <polygon points="85,120 240,12 240,120" />
+              <polygon points="78,118 236,10 236,118" />
             </clipPath>
           </defs>
-          <polygon points="85,120 240,12 240,120" fill="#FCBA16" fillOpacity="0.34" />
+          <polygon points="78,118 236,10 236,118" fill="#FCBA16" fillOpacity="0.38" />
           <g clipPath={`url(#clip-corner-${uid})`}>
-            {[0, 14, 28, 42, 56, 70, 84, 98, 112, 126, 140, 154, 168].map((offset, idx) => (
+            {[0, 14, 28, 42, 56, 70, 84, 98, 112, 126, 140, 154, 168].map((offset) => (
               <path
-                key={idx}
-                d={`M ${68 + offset} 124 Q ${128 + offset} 66 ${182 + offset} 6`}
+                key={`ch-line-${offset}`}
+                d={`M ${64 + offset} 122 L ${180 + offset} 6`}
                 stroke={inkStroke}
-                strokeWidth="1.1"
-                strokeOpacity="0.62"
+                strokeWidth="1.35"
+                strokeOpacity="0.78"
                 strokeLinecap="round"
               />
             ))}
@@ -696,6 +754,43 @@ const EditorialCopyFrame: React.FC<{
           >
             Tools Behind Ideas
           </span>
+        </>
+      )}
+
+      {variant === 'coral-ledger' && (
+        <>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 120"
+            preserveAspectRatio="none"
+            fill="none"
+            className="pointer-events-none absolute -top-1 -bottom-1 -left-5 w-[12px] h-[calc(100%+8px)]"
+          >
+            <defs>
+              <pattern
+                id={`hatch-coral-${uid}`}
+                width="6"
+                height="6"
+                patternUnits="userSpaceOnUse"
+                patternTransform="rotate(40)"
+              >
+                <line x1="0" y1="0" x2="0" y2="6" stroke="#18181B" strokeWidth="1" strokeOpacity="0.7" />
+              </pattern>
+            </defs>
+            <rect x="2" y="2" width="7" height="116" fill="#F26939" fillOpacity="0.35" />
+            <rect x="2" y="2" width="7" height="116" fill={`url(#hatch-coral-${uid})`} />
+            <path d="M12 0 L 12 120" stroke={inkStroke} strokeWidth="1.3" strokeOpacity="0.85" />
+          </svg>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-5 left-0 right-0 flex items-center gap-2.5"
+          >
+            <span className="text-[10px] font-mono uppercase tracking-[0.14em] text-[#F26939] font-semibold shrink-0">
+              02 // toolkit
+            </span>
+            <span className="h-[1.5px] flex-1 bg-[#18181B]/70" />
+            <span className="w-2 h-2 rotate-45 bg-[#FCBA16] border border-[#18181B] shrink-0" />
+          </div>
         </>
       )}
 
@@ -1321,9 +1416,9 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
               <span
                 data-swarm-text
                 data-swarm-beat="6.22"
-                className="inline-block"
+                className="inline-block whitespace-nowrap"
               >
-                big ideas
+                the big ideas
               </span>
               <span
                 data-swarm-media
