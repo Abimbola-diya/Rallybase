@@ -1237,6 +1237,16 @@ const ToolVisualMiniScene: React.FC<{ toolId: string; accent: string; isDarkSurf
   );
 };
 
+export type ExplainerBackdropMode = 'black-half' | 'plain';
+
+export const EXPLAINER_BACKDROP_OPTIONS: ReadonlyArray<{
+  id: ExplainerBackdropMode;
+  label: string;
+}> = [
+    { id: 'black-half', label: 'Black Overlay' },
+    { id: 'plain', label: 'Normal Bg' },
+  ];
+
 interface DiscoverToolsSectionProps {
   headerPositionVariant?: 'wide-left' | 'flush';
   sectionBreakVariant?: ToolsBreakVariant;
@@ -1250,6 +1260,7 @@ interface DiscoverToolsSectionProps {
   specMarkStyle?: SpecMarkStyle;
   treeLineColor?: TreeLineColor;
   toolTileColorStyle?: ToolTileColorStyle;
+  explainerBackdropMode?: ExplainerBackdropMode;
 }
 
 /**
@@ -1269,6 +1280,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   specMarkStyle = 'equal',
   treeLineColor = 'subtle',
   toolTileColorStyle = 'spaces-mono',
+  explainerBackdropMode = 'black-half',
 }) => {
   const isDarkSurface = sectionBreakVariant === 'dark-studio';
   const asteriskFill =
@@ -2598,14 +2610,16 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         </div>
       )}
 
-      {/* Interactive Two-Column Tool Explainer ("Tools." / "What it does.") with half-height full-bleed dark backdrop */}
+      {/* Interactive Two-Column Tool Explainer ("Tools." / "What it does.") */}
       </div>
       <div className="relative w-full mt-6 sm:mt-8 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12">
-        <div
-          aria-hidden="true"
-          data-explainer-backdrop
-          className="pointer-events-none absolute inset-x-0 top-[44%] bottom-0 bg-[#09090B] z-0"
-        />
+        {explainerBackdropMode === 'black-half' && (
+          <div
+            aria-hidden="true"
+            data-explainer-backdrop
+            className="pointer-events-none absolute inset-x-0 top-[44%] bottom-0 bg-[#09090B] z-0"
+          />
+        )}
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
           <div
             data-tools-explainer

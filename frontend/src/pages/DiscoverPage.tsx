@@ -14,8 +14,10 @@ import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import {
   DiscoverToolsSection,
+  EXPLAINER_BACKDROP_OPTIONS,
   TOOL_TILE_COLOR_OPTIONS,
   TREE_LINE_COLOR_OPTIONS,
+  type ExplainerBackdropMode,
   type ToolTileColorStyle,
   type TreeLineColor,
 } from '../components/discovery/DiscoverToolsSection';
@@ -60,6 +62,7 @@ export const DiscoverPage: React.FC = () => {
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
   const [treeLineColor, setTreeLineColor] = useState<TreeLineColor>('subtle');
   const [toolTileColorStyle, setToolTileColorStyle] = useState<ToolTileColorStyle>('berry-mono');
+  const [explainerBackdropMode, setExplainerBackdropMode] = useState<ExplainerBackdropMode>('black-half');
   const [isControlsOpen, setIsControlsOpen] = useState(true);
   const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
@@ -353,6 +356,7 @@ export const DiscoverPage: React.FC = () => {
         specMarkStyle="equal"
         treeLineColor={treeLineColor}
         toolTileColorStyle={toolTileColorStyle}
+        explainerBackdropMode={explainerBackdropMode}
       />
 
       {typeof document !== 'undefined' &&
@@ -438,6 +442,31 @@ export const DiscoverPage: React.FC = () => {
                 );
               })}
             </div>
+
+              <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
+                <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[46px]">
+                  Bg
+                </span>
+                {EXPLAINER_BACKDROP_OPTIONS.map((opt) => {
+                  const isActive = explainerBackdropMode === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-explainer-bg-choice={opt.id}
+                      onClick={() => setExplainerBackdropMode(opt.id)}
+                      aria-pressed={isActive}
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-white text-[#18181B]'
+                          : 'text-white/75 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
   ) : (
     <button
