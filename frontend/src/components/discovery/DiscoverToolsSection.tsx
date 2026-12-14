@@ -126,77 +126,177 @@ const DISCOVER_TOOLS: ToolItem[] = [
 ];
 
 export type ToolTileColorStyle =
+  | 'berry-mono'
+  | 'orange-mono'
+  | 'violet-mono'
+  | 'cobalt-mono'
+  | 'forest-mono'
+  | 'berry-orange'
+  | 'rally-trio'
+  | 'stone-spectrum'
+  | 'warm-earth'
+  | 'vivid-white'
   | 'spaces-mono'
-  | 'ink-frame'
-  | 'warm-stone'
-  | 'ink-tints'
-  | 'obsidian'
   | 'pastel';
 
 export const TOOL_TILE_COLOR_OPTIONS: ReadonlyArray<{
   id: ToolTileColorStyle;
   label: string;
+  swatch: string;
 }> = [
-    { id: 'spaces-mono', label: 'Spaces Black' },
-    { id: 'ink-frame', label: 'Ink + Border' },
-    { id: 'warm-stone', label: 'Warm Stone' },
-    { id: 'ink-tints', label: 'Black + Tints' },
-    { id: 'obsidian', label: 'Inverted Ink' },
-    { id: 'pastel', label: 'Current Pastel' },
+    { id: 'berry-mono', label: 'Berry', swatch: '#7D0D42' },
+    { id: 'orange-mono', label: 'Spark Orange', swatch: '#D94E1F' },
+    { id: 'violet-mono', label: 'Rally Violet', swatch: '#6B35EC' },
+    { id: 'cobalt-mono', label: 'Cobalt', swatch: '#1D4ED8' },
+    { id: 'forest-mono', label: 'Forest', swatch: '#065F46' },
+    { id: 'berry-orange', label: 'Berry + Orange', swatch: 'linear-gradient(135deg, #7D0D42 50%, #D94E1F 50%)' },
+    { id: 'rally-trio', label: 'Rally Trio', swatch: 'conic-gradient(#6B35EC, #D94E1F, #7D0D42, #6B35EC)' },
+    { id: 'stone-spectrum', label: 'Stone + Color', swatch: 'linear-gradient(135deg, #EDEDEF 45%, #6B35EC 55%)' },
+    { id: 'warm-earth', label: 'Warm Earth', swatch: 'linear-gradient(135deg, #9A3412 50%, #A16207 50%)' },
+    { id: 'vivid-white', label: 'Vivid + Crisp', swatch: 'conic-gradient(#5B21B6, #1D4ED8, #047857, #C2410C, #5B21B6)' },
+    { id: 'spaces-mono', label: 'Spaces Black', swatch: '#18181B' },
+    { id: 'pastel', label: 'Current Pastel', swatch: 'conic-gradient(#EAE1FD, #E0E8FF, #D5F2E6, #EFE0DD, #EAE1FD)' },
   ];
 
+const VIVID_TOOL_COLORS: Record<string, string> = {
+  'idea-lab': '#5B21B6',
+  spaces: '#7D0D42',
+  'slide-deck': '#1D4ED8',
+  'demo-studio': '#047857',
+  'pitch-coach': '#0E7490',
+  'proposal-ai': '#C2410C',
+  'team-finder': '#0F766E',
+  'build-log': '#92400E',
+  'calendar-sync': '#B45309',
+};
+
+const RALLY_TRIO_SLOTS: ReadonlyArray<{ tileClass: string; iconColor: string }> = [
+  { tileClass: 'bg-[#F4F0FF] group-hover:bg-[#EAE2FF]', iconColor: '#6B35EC' },
+  { tileClass: 'bg-[#FFF3ED] group-hover:bg-[#FFE6D9]', iconColor: '#D94E1F' },
+  { tileClass: 'bg-[#FDF2F7] group-hover:bg-[#FCE7F3]', iconColor: '#7D0D42' },
+];
+
+const WARM_EARTH_SLOTS: ReadonlyArray<{ tileClass: string; iconColor: string }> = [
+  { tileClass: 'bg-[#FFF3ED] group-hover:bg-[#FFE6D9]', iconColor: '#9A3412' },
+  { tileClass: 'bg-[#FEF9E7] group-hover:bg-[#FDF0C4]', iconColor: '#A16207' },
+  { tileClass: 'bg-[#FDF2F7] group-hover:bg-[#FCE7F3]', iconColor: '#7D0D42' },
+  { tileClass: 'bg-[#F7F1EB] group-hover:bg-[#EFE4D8]', iconColor: '#78350F' },
+];
+
+const TOOL_INDEX_BY_ID: Record<string, number> = Object.fromEntries(
+  DISCOVER_TOOLS.map((t, idx) => [t.id, idx])
+);
+
 function resolveToolTileAppearance(
-  tool: Pick<ToolItem, 'tileClass' | 'warmTileClass' | 'pastelColor'>,
+  tool: Pick<ToolItem, 'id' | 'tileClass' | 'warmTileClass' | 'pastelColor'>,
   style: ToolTileColorStyle,
   isDarkSurface: boolean
 ): { tileClass: string; iconColor: string; strokeWidth: number } {
+  const idx = TOOL_INDEX_BY_ID[tool.id] ?? 0;
+
   switch (style) {
-    case 'spaces-mono':
+    case 'berry-mono':
+      return {
+        tileClass: isDarkSurface
+          ?'bg-[#831843]/30 group-hover:bg-[#831843]/45'
+          : 'bg-[#FDF2F7] group-hover:bg-[#FCE7F3]',
+        iconColor: isDarkSurface ? '#F9A8D4' : '#7D0D42',
+        strokeWidth: 1.75,
+      };
+    case 'orange-mono':
+      return {
+        tileClass: isDarkSurface
+          ?'bg-[#9A3412]/30 group-hover:bg-[#9A3412]/45'
+          : 'bg-[#FFF3ED] group-hover:bg-[#FFE6D9]',
+        iconColor: isDarkSurface ? '#FDBA74' : '#D94E1F',
+        strokeWidth: 1.75,
+      };
+    case 'violet-mono':
+      return {
+        tileClass: isDarkSurface
+          ? 'bg-[#5B21B6]/30 group-hover:bg-[#5B21B6]/45'
+          : 'bg-[#F3EEFE] group-hover:bg-[#EAE1FD]',
+        iconColor: isDarkSurface ? '#C4B5FD' : '#6B35EC',
+        strokeWidth: 1.75,
+      };
+    case 'cobalt-mono':
+      return {
+        tileClass: isDarkSurface
+          ? 'bg-[#1E40AF]/30 group-hover:bg-[#1E40AF]/45'
+          : 'bg-[#EFF4FF] group-hover:bg-[#E1EAFF]',
+        iconColor: isDarkSurface ? '#93C5FD' : '#1D4ED8',
+        strokeWidth: 1.75,
+      };
+    case 'forest-mono':
+      return {
+        tileClass: isDarkSurface
+          ? 'bg-[#065F46]/30 group-hover:bg-[#065F46]/45'
+          : 'bg-[#ECFDF5] group-hover:bg-[#D1FAE5]',
+        iconColor: isDarkSurface ? '#6EE7B7' : '#065F46',
+        strokeWidth: 1.75,
+      };
+    case 'berry-orange': {
+      const useOrange = idx % 2 === 1;
+      return useOrange
+        ? {
+          tileClass: 'bg-[#FFF3ED] group-hover:bg-[#FFE6D9]',
+          iconColor: '#D94E1F',
+          strokeWidth: 1.75,
+        }
+        : {
+          tileClass: 'bg-[#FDF2F7] group-hover:bg-[#FCE7F3]',
+          iconColor: '#7D0D42',
+          strokeWidth: 1.75,
+        };
+    }
+    case 'rally-trio': {
+      const slot = RALLY_TRIO_SLOTS[idx % RALLY_TRIO_SLOTS.length];
+      return {
+        tileClass: slot.tileClass,
+        iconColor: slot.iconColor,
+        strokeWidth: 1.75,
+      };
+    }
+    case 'stone-spectrum':
       return {
         tileClass: isDarkSurface
           ? 'bg-white/10 group-hover:bg-white/15'
           : 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
-        iconColor: isDarkSurface ? '#F4F4F5' : '#18181B',
+        iconColor: VIVID_TOOL_COLORS[tool.id] ?? tool.pastelColor,
         strokeWidth: 1.75,
       };
-    case 'ink-frame':
+    case 'warm-earth': {
+      const slot = WARM_EARTH_SLOTS[idx % WARM_EARTH_SLOTS.length];
       return {
-        tileClass: isDarkSurface
-          ? 'bg-white/[0.06] border border-white/15 group-hover:bg-white/12'
-          : 'bg-white border border-[#E4E4E7] shadow-[0_1px_2px_rgba(0,0,0,0.03)] group-hover:bg-[#FAFAFC] group-hover:border-[#D4D4D8]',
-        iconColor: isDarkSurface ? '#F4F4F5' : '#18181B',
+        tileClass: slot.tileClass,
+        iconColor: slot.iconColor,
         strokeWidth: 1.75,
-      };
-    case 'warm-stone':
-      return {
-        tileClass: isDarkSurface
-          ? 'bg-white/10 group-hover:bg-white/15'
-          : tool.warmTileClass,
-        iconColor: isDarkSurface ? '#F4F4F5' : '#18181B',
-        strokeWidth: 1.75,
-      };
-    case 'ink-tints':
-      return {
-        tileClass: tool.tileClass,
-        iconColor: '#18181B',
-        strokeWidth: 1.75,
-      };
-    case 'obsidian':
-      return {
-        tileClass: isDarkSurface
-          ? 'bg-white group-hover:bg-[#E4E4E7]'
-          : 'bg-[#18181B] group-hover:bg-[#27272A] shadow-[0_4px_12px_rgba(24,24,27,0.14)]',
-        iconColor: isDarkSurface ? '#18181B' : '#FAFAFA',
-        strokeWidth: 1.75,
-      };
-    case 'pastel':
-    default:
-      return {
-        tileClass: tool.tileClass,
-        iconColor: tool.pastelColor,
-        strokeWidth: 1.65,
       };
   }
+    case 'vivid-white':
+  return {
+    tileClass: isDarkSurface
+          ?'bg-white/[0.06] border border-white/15 group-hover:bg-white/12'
+      : 'bg-white border border-[#E4E4E7] shadow-[0_1px_2px_rgba(0,0,0,0.03)] group-hover:bg-[#FAFAFC] group-hover:border-[#D4D4D8]',
+    iconColor: VIVID_TOOL_COLORS[tool.id] ?? tool.pastelColor,
+    strokeWidth: 1.75,
+  };
+    case 'spaces-mono':
+  return {
+    tileClass: isDarkSurface
+      ? 'bg-white/10 group-hover:bg-white/15'
+      : 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
+    iconColor: isDarkSurface ? '#F4F4F5' : '#18181B',
+    strokeWidth: 1.75,
+  };
+    case 'pastel':
+    default:
+  return {
+    tileClass: tool.tileClass,
+    iconColor: tool.pastelColor,
+    strokeWidth: 1.65,
+  };
+}
 }
 
 export type ToolsArrangementVariant =
@@ -1402,9 +1502,9 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
     navigate(`/workspaces/${targetWorkspaceId}${tabSuffix}`);
   };
 
-  const renderToolTile= (tool: ToolItem, beatIdx: number, extraClassName = '') => {
+  const renderToolTile = (tool: ToolItem, beatIdx: number, extraClassName = '') => {
     const appearance = resolveToolTileAppearance(tool, toolTileColorStyle, isDarkSurface);
-      return (
+    return (
       <button
         key={tool.id}
         type="button"
@@ -1444,638 +1544,638 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
     );
   };
 
-return (
-  <section
-    data-discover-tools
-    data-break-variant={sectionBreakVariant}
-    data-initial-swarm
-    aria-labelledby="discover-tools-heading"
-    style={
-      sectionBreakVariant === 'dot-grid'
-        ? {
-          backgroundImage: 'radial-gradient(#D4D4D8 1px, transparent 1px)',
-          backgroundSize: '18px 18px',
-        }
-        : undefined
-    }
-    className={SECTION_CONTAINER_CLASSES[sectionBreakVariant]}
-  >
-    {sectionBreakVariant === 'hairline-pill' && (
-      <div
-        className={
-          headerPositionVariant === 'wide-left'
-            ? 'lg:-ms-4 xl:-ms-7'
-            : ''
-        }
-      >
-        <span className="inline-flex items-center gap-2 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#52525B]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#E65E5D]" aria-hidden="true" />
-          Workspace Toolkit
-        </span>
-      </div>
-    )}
-
-    {sectionBreakVariant === 'editorial-wash' && (
-      <div
-        className={
-          headerPositionVariant === 'wide-left'
-            ? 'lg:-ms-4 xl:-ms-7'
-            : ''
-        }
-      >
-        <CoralNodeLine
-          variant="solid"
-          isDarkSurface={false}
-          asteriskColor={asteriskColor}
-          svgClassName="w-[54px] h-auto"
-        />
-      </div>
-    )}
-
-    <div
-      data-tools-header-row
-      data-position-variant={headerPositionVariant}
-      data-connector-variant={connectorVariant}
-      style={{ containerType: 'inline-size' }}
-      className={`w-full flex flex-col min-[680px]:flex-row min-[680px]:items-center justify-between gap-4 ${connectorVariant !== 'none'
-        ? 'min-[680px]:gap-3 lg:gap-4 xl:gap-6 pt-2 pb-2 sm:pt-3 sm:pb-3'
-        : headerPositionVariant === 'flush'
-          ? 'min-[680px]:gap-8 lg:gap-10 xl:gap-16 pt-2 pb-4 sm:pt-3 sm:pb-6'
-          : 'min-[680px]:gap-10 lg:gap-14 xl:gap-24 pt-2 pb-2 sm:pt-3 sm:pb-3'
-        }`}
+  return (
+    <section
+      data-discover-tools
+      data-break-variant={sectionBreakVariant}
+      data-initial-swarm
+      aria-labelledby="discover-tools-heading"
+      style={
+        sectionBreakVariant === 'dot-grid'
+          ? {
+            backgroundImage: 'radial-gradient(#D4D4D8 1px, transparent 1px)',
+            backgroundSize: '18px 18px',
+          }
+          : undefined
+      }
+      className={SECTION_CONTAINER_CLASSES[sectionBreakVariant]}
     >
-      <div
-        data-asterisk-placement={asteriskPlacement}
-        className={`${headerPositionVariant === 'flush'
-          ? 'shrink-0'
-          : 'shrink-0 lg:-ms-4 xl:-ms-7'
-          } ${asteriskPlacement === 'right-title' ? 'flex items-center gap-3.5 sm:gap-4' : ''}`}
-      >
-        <h2
-          id="discover-tools-heading"
-          className={`text-[32px] sm:text-[38px] min-[680px]:text-[clamp(26px,4.7cqw,56px)] font-extrabold tracking-[-0.032em] leading-[1.0] ${isDarkSurface ? 'text-white' : 'text-[#09090B]'
-            }`}
-        >
-          <span className="flex items-center">
-            <span
-              data-swarm-text
-              data-swarm-beat="6.1"
-              className="inline-block"
-            >
-              Tools behind
-            </span>
-            {asteriskPlacement === 'right-1' && (
-              <RollingAsterisk
-                fill={asteriskFill}
-                className="ms-3 sm:ms-3.5 w-[32px] h-[32px] sm:w-[40px] sm:h-[40px] xl:w-[46px] xl:h-[46px] -my-1"
-              />
-            )}
-          </span>
-          <span className="mt-2 sm:mt-2.5 flex items-center">
-            <span
-              data-swarm-text
-              data-swarm-beat="6.22"
-              className="inline-block whitespace-nowrap"
-            >
-              the big ideas
-            </span>
-            <span
-              data-swarm-media
-              data-swarm-beat="6.3"
-              data-puzzle-variant={puzzleVariant}
-              className={`inline-block shrink-0 select-none align-middle ${puzzleVariant === '3d-ink'
-                ? 'ms-3 sm:ms-4 w-[40px] h-[37px] min-[680px]:w-[clamp(34px,5.5cqw,64px)] min-[680px]:h-[clamp(31px,5.1cqw,60px)] -my-2 translate-y-0.5'
-                : 'ms-3 sm:ms-4 w-[38px] h-[38px] min-[680px]:w-[clamp(32px,5.2cqw,60px)] min-[680px]:h-[clamp(32px,5.2cqw,60px)] -my-1.5 min-[680px]:-my-2 translate-y-0.5'
-                }`}
-              aria-hidden="true"
-            >
-              {puzzleVariant === '3d-ink' ? (
-                <svg
-                  viewBox="52 52 312 280"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-full h-full"
-                >
-                  <path
-                    d="M123.704 58.125C131.608 57.9925 139.513 57.9332 147.418 57.9472C150.787 57.9437 158.384 57.747 161.342 58.37C166.328 61.9992 163.47 65.9577 164.115 70.9087C165.59 82.2305 175.559 93.5267 187.203 94.784C191.796 95.28 195.674 94.0142 199.77 92.1505C199.059 88.3027 199.897 85.2475 202.072 82.0082C205.86 76.3657 211.335 62.3315 216.966 58.9672C218.998 57.7535 234.679 57.9827 237.977 57.9775C248.568 57.9262 259.16 57.9907 269.748 58.1707C278.88 58.1602 288.01 58.3015 297.135 58.5942C301.143 58.7005 305.23 58.6885 309.215 59.0045C312.585 59.2717 315.5 62.5137 315.54 65.872C315.578 68.8667 315.2 72.0235 314.955 75.038C314.57 79.4605 314.345 83.8957 314.283 88.3347C313.845 108.137 314.263 127.95 315.533 147.717C333.855 145.948 350.565 156.646 355.778 174.66C359.365 187.063 354.905 196.97 348.585 207.257C345.858 211.698 343.428 217.067 340.688 221.577C335.335 231.007 326.12 239.476 315.48 242.335C315.445 257.62 316.468 273.377 316.828 288.712C316.748 290.29 317.065 293.642 316.48 295.027C313.63 301.782 309.745 308.55 306.81 315.275C305.075 319.25 301.508 324.82 296.875 325.35C290.113 326.122 282.153 325.792 275.325 325.8L236.548 326.032C232.072 326.17 216.185 327.085 213.1 325.935C211.809 325.455 210.539 324.107 210.129 322.805C209.654 321.297 209.875 319.495 209.944 317.94C210.19 312.4 210.279 307.085 207.741 301.972C204.37 295.177 197.345 289.247 190.197 286.86C183.16 284.51 175.386 285.982 168.894 289.247C169.003 292.115 169.432 295.445 168.906 298.262C168.358 301.195 159.152 318.78 157.091 321.84C155.93 323.565 154.454 325.267 152.729 326.45C149.76 328.485 137.362 326.727 133.415 326.47C118.734 325.54 104.028 325.047 89.3182 324.995C81.2979 324.965 72.7959 325.667 64.8222 324.98C61.5002 324.657 59.2884 321.405 59.1547 318.272C58.9339 313.1 58.5637 307.807 58.5664 302.637C58.5769 281.99 57.1022 261.27 57.9804 240.656C58.0654 238.661 64.4044 227.447 65.8237 225.126C68.4284 220.868 71.2322 213.151 76.3704 211.444C78.3997 210.867 84.5212 212.696 86.8149 213.126C90.3854 213.794 100.921 215.606 103.969 213.697C104.387 213.1 104.501 213.068 104.397 212.195C103.627 205.749 101.053 199.083 95.8967 194.935C89.4044 189.793 80.8217 187.607 72.6554 188.107C68.2357 188.377 62.8564 191.279 59.3212 188.258C58.0687 187.188 57.7732 184.163 57.7719 182.65C57.7667 176.8 58.2404 170.95 58.4039 165.102C58.9032 146.881 59.7497 128.672 60.9429 110.483C61.3267 104.755 61.7214 93.6742 63.1837 88.373C64.2374 84.5537 75.8772 64.027 78.5719 61.1897C79.9079 59.7835 81.0024 59.054 82.9084 58.629C87.4754 57.6105 92.9197 58.2502 97.6247 58.2555C106.318 58.288 115.011 58.2445 123.704 58.125Z"
-                    fill={isDarkSurface ? '#F4F4F5' : 'black'}
-                  />
-                  <path
-                    d="M138.004 68.6252C143.899 68.5615 149.795 68.6145 155.688 68.7845C155.644 71.2912 155.527 75.1537 155.841 77.587C156.807 84.4487 159.992 90.8242 164.715 95.8762C186.647 119.334 219.311 96.2825 219.751 69.0212C223.022 68.8407 226.297 68.7332 229.573 68.699C247.511 68.6002 265.45 68.7512 283.385 69.1517L297.558 69.5137C299.365 69.5692 301.195 69.6062 303.025 69.7035C305.705 69.8457 307.255 69.6897 307.065 72.988C306.99 74.2602 306.773 75.5897 306.658 76.8605C306.41 79.7117 306.213 82.567 306.068 85.4252C304.893 107.312 305.59 131.457 307.298 153.512C307.77 159.585 313.28 158.291 317.713 158.301C333.963 158.336 352.14 175.884 347.905 192.697C344.908 204.91 329.823 214.132 317.57 212.322C311.95 211.491 307.103 215.311 306.378 220.761C305.693 225.93 306.535 233.324 306.65 238.723L308.245 294.23C284.383 293.99 259.92 294.728 235.938 294.768L229.833 294.74C231.326 284.158 229.233 273.388 221.658 265.523C215.022 258.633 208.052 254.523 198.151 254.285C188.682 254.058 179.008 258.093 172.024 264.445C163.256 272.905 160.754 284.12 160.479 295.825C135.947 294.285 110.97 292.743 86.3755 293.895C84.1253 294 81.269 294.458 79.503 292.89C78.2278 289.168 78.4388 264.658 78.276 258.678C77.9635 247.21 77.7863 234.357 77.7598 222.819C83.7053 224.537 94.8045 226.127 100.768 224.549C126.905 217.636 133.534 176.228 110.079 162.226C99.9598 156.185 88.7523 156.185 77.771 158.882C77.9768 142.665 78.8583 125.798 79.574 109.596C80.164 96.2407 80.8813 82.2887 82.3325 69.016C100.89 69.0877 119.449 68.9575 138.004 68.6252Z"
-                    fill={isDarkSurface ? '#18181B' : 'white'}
-                  />
-                  <path
-                    d="M191.654 265.098C199.636 263.565 208.384 268.62 213.81 273.98C221.64 281.715 222.102 288.828 221.41 299.25C221.295 300.985 221.587 302.928 222.927 304.09C224.245 305.41 225.108 305.455 227.046 305.593C229.753 305.785 232.812 305.608 235.554 305.56C239.803 305.508 244.053 305.483 248.302 305.483L303.997 305.01C302.332 307.918 300.602 311.895 299.155 314.99C292.87 315.09 286.387 315.015 280.085 315.025L218.333 315.565C218.648 309.05 218.797 301.605 216.321 295.518C213.277 288.033 205.314 280.278 197.866 277.218C188.324 273.298 179.613 274.815 170.493 278.53C172.996 274.253 174.652 271.73 179.121 269.19C183.343 266.793 186.891 265.683 191.654 265.098Z"
-                    fill={isDarkSurface ? '#27272A' : 'white'}
-                  />
-                  <path
-                    d="M69.0388 233.884C69.1543 234.016 69.2701 234.148 69.3858 234.28C69.6926 250.065 69.6198 266.383 70.1531 282.125C70.3258 287.593 69.9816 293.013 70.7796 298.443C71.2143 301.4 73.9481 304.418 77.0028 304.63C80.3518 304.865 84.0231 304.55 87.4021 304.435C92.2146 304.298 97.0291 304.243 101.843 304.263C110.257 304.298 118.668 304.503 127.073 304.875C136.193 305.208 147.983 305.748 157.1 306.778C155.816 309.445 154.359 312.195 153.007 314.843L151.922 316.838C148.753 316.268 138.196 315.725 134.617 315.513C118.892 314.598 103.142 314.175 87.3903 314.25C84.3791 314.273 70.3643 315.075 68.6226 314.118C68.1053 313.833 67.8391 313.44 67.6903 312.89C66.7101 309.278 67.3021 304.43 67.1931 300.665C66.8136 287.545 66.6581 274.463 66.4828 261.34L66.2036 247.118C66.1108 239.945 65.4088 240.225 69.0388 233.884Z"
-                    fill={isDarkSurface ? '#27272A' : 'white'}
-                  />
-                  <path
-                    d="M71.6367 88.7964C71.9447 88.9079 72.0957 89.0174 72.3812 89.1809C72.1842 92.0646 72.0859 95.0804 71.9542 98.0274C70.9472 120.559 69.2067 143.332 69.6667 165.848C69.6962 167.298 71.8849 168.783 73.0249 169.495C75.9104 169.625 78.5644 168.881 81.4224 168.393C88.0179 167.265 94.7997 168.134 100.898 170.888C115.013 177.108 119.594 192.247 113.369 205.917L112.991 206.208C112.416 205.787 112.019 202.036 111.797 200.997C107.284 179.848 84.9864 174.772 66.2324 179.579C66.7862 157.374 67.4832 133.161 69.0302 111.006L69.9619 98.0321C70.1404 95.6589 70.1472 90.4886 71.6367 88.7964Z"
-                    fill={isDarkSurface ? '#27272A' : 'white'}
-                  />
-                  <path
-                    d="M333.695 219.013L333.84 219.243C333.745 219.954 332.195 221.688 331.643 222.357C327.138 227.818 321.68 230.513 315.075 232.513C314.828 231.24 314.815 225.145 314.793 223.504C322.253 223.014 326.908 222.511 333.695 219.013Z"
-                    fill={isDarkSurface ? '#27272A' : 'white'}
-                  />
-                </svg>
-              ) : (
-                <svg
-                  viewBox="0 0 1083 1072"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-full h-full"
-                >
-                  <path
-                    d="M416.206 0.105998C416.815 0.0704025 417.424 0.0355957 418.033 0C466.532 0.551338 511.047 27.6334 531.115 71.7491C551.523 116.619 545.749 161.669 523.252 204.004C514.396 220.676 495.678 233.884 513.881 252.548C517.502 256.21 520.062 256.067 525.063 256.509C538.4 256.985 551.879 256.517 565.247 256.354L632.135 255.795L832.579 253.608C828.086 333.06 825.468 412.606 824.724 492.18C824.344 516.294 823.087 541.738 825.373 565.571C825.009 571.544 837.784 583.361 843.155 579.952C876.915 558.539 903.746 540.354 946.303 539.096C984.438 537.965 1014.66 552.085 1043.3 578.148C1095.14 625.333 1093.84 694.151 1046.97 744.467C1004.85 789.033 934.272 796.92 879.075 771.742C872.003 768.562 865.177 764.86 858.651 760.668C850.63 755.447 838.298 743.771 829.771 753.232C826.812 756.507 826.559 759.418 826.527 763.776C826.29 801.152 828.086 838.488 828.908 875.831L832.769 1027.87C833.204 1042.6 832.927 1057.24 833.599 1071.92C786.771 1071.9 739.943 1071.53 693.123 1070.8C645.369 1070.69 597.623 1069.93 549.893 1068.53C576.029 1017.66 580.901 966.11 556.079 913.436C535.893 869.883 499.194 836.17 454.098 819.717C420.634 809.426 384.543 811.894 352.79 826.638C314.893 844.341 285.576 876.369 271.284 915.683C252.29 966.656 259.268 1016.16 281.279 1064.56C205.196 1063.1 129.097 1062.72 53.0036 1063.44C35.2041 1063.73 17.8556 1063.52 0 1064.2C0.0640723 1052.86 1.38744 1041.32 1.62633 1029.94C2.00048 1012.12 3.28191 994.302 3.83088 976.496C5.60434 915.912 6.68566 855.312 7.07484 794.705C57.8399 823.672 112.433 833.749 166.487 806.222C247.193 765.129 285.155 676.859 242.741 593.352C222.841 554.212 188.111 524.652 146.291 511.276C97.7529 495.683 50.6163 503.525 5.94923 526.266C6.19365 436.022 3.73279 346.016 4.53014 255.404C29.1497 256.95 56.6636 256.867 81.3259 256.924L180.204 257.094L272.93 257.274C288.052 257.236 303.037 257.238 318.212 256.841C329.348 258.512 332.237 239.205 327.526 232.662C304.233 200.651 284.01 161.75 289.843 120.727C298.794 57.771 352.785 4.86791 416.206 0.105998Z"
-                    fill={puzzleVariant === 'flat-black' ? (isDarkSurface ? '#F4F4F5' : '#09090B') : '#E65E5D'}
-                  />
-                </svg>
-              )}
-            </span>
-          </span>
-        </h2>
-        {asteriskPlacement === 'right-title' && (
-          <RollingAsterisk
-            fill={asteriskFill}
-            className="w-[42px] h-[42px] sm:w-[54px] sm:h-[54px] xl:w-[62px] xl:h-[62px]"
-          />
-        )}
-      </div>
-
-      {connectorVariant !== 'none' && (
+      {sectionBreakVariant === 'hairline-pill' && (
         <div
-          data-tools-connector
-          data-swarm-quiet
-          data-swarm-beat="6.36"
-          className="flex w-full min-[680px]:w-auto min-[680px]:flex-1 items-center justify-center min-w-[32px] px-0.5 xl:px-1 py-1 min-[680px]:py-0"
+          className={
+            headerPositionVariant === 'wide-left'
+              ? 'lg:-ms-4 xl:-ms-7'
+              : ''
+          }
+        >
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#F4F4F5] border border-[#E4E4E7] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#52525B]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#E65E5D]" aria-hidden="true" />
+            Workspace Toolkit
+          </span>
+        </div>
+      )}
+
+      {sectionBreakVariant === 'editorial-wash' && (
+        <div
+          className={
+            headerPositionVariant === 'wide-left'
+              ? 'lg:-ms-4 xl:-ms-7'
+              : ''
+          }
         >
           <CoralNodeLine
-            variant={connectorVariant}
-            isDarkSurface={isDarkSurface}
+            variant="solid"
+            isDarkSurface={false}
             asteriskColor={asteriskColor}
-            className={
-              connectorVariant === 'solid' || connectorVariant === 'gold-pin'
-                ? 'w-full justify-center'
-                : 'w-full'
-            }
+            svgClassName="w-[54px] h-auto"
           />
         </div>
       )}
 
-      <div className={asteriskPlacement === 'right-copy' ? 'flex items-center gap-3.5 sm:gap-4 min-[680px]:shrink-0' : 'min-[680px]:shrink-0'}>
-        <EditorialCopyFrame variant={rightCopyDesign} specMarkStyle={specMarkStyle} isDarkSurface={isDarkSurface}>
-          <p
-            data-swarm-text
-            data-swarm-beat="6.45"
-            className={`text-[15px] sm:text-[16px] min-[680px]:text-[clamp(13px,1.65cqw,20px)] leading-[1.5] font-medium tracking-[-0.015em] text-start ${asteriskPlacement === 'right-copy'
-              ? 'min-[680px]:max-w-[min(430px,36cqw)]'
-              : 'min-[680px]:max-w-[min(460px,40cqw)]'
-              } ${isDarkSurface ? 'text-[#D4D4D8]' : 'text-[#18181B]'}`}
-          >
-            There&apos;s quite a bit between having an idea and making it happen. Because having a good idea is{' '}
-            {rightCopyDesign === 'ink-highlight' ? (
-              <span className="relative inline-block">
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 180 26"
-                  preserveAspectRatio="none"
-                  fill="none"
-                  className="pointer-events-none absolute -inset-x-1 bottom-0 w-[calc(100%+8px)] h-[14px]"
-                >
-                  <defs>
-                    <pattern
-                      id="inline-hatch-hl"
-                      width="7"
-                      height="7"
-                      patternUnits="userSpaceOnUse"
-                      patternTransform="rotate(40)"
-                    >
-                      <line x1="0" y1="0" x2="0" y2="7" stroke="#18181B" strokeWidth="1" strokeOpacity="0.45" />
-                    </pattern>
-                  </defs>
-                  <path d="M2 14 L177 9 L179 21 L1 24 Z" fill="#F8C846" fillOpacity="0.62" />
-                  <path d="M2 14 L177 9 L179 21 L1 24 Z" fill="url(#inline-hatch-hl)" />
-                  <path d="M2 23 Q 90 19 178 21" stroke="#18181B" strokeWidth="1.25" strokeOpacity="0.72" strokeLinecap="round" />
-                </svg>
-                <span className="relative z-10">only half the work.</span>
-              </span>
-            ) : (
-              'only half the work.'
-            )}{' '}
-            We&apos;ve put together a few tools to make that part a whole lot easier.
-          </p>
-        </EditorialCopyFrame>
-        {asteriskPlacement === 'right-copy' && (
-          <RollingAsterisk
-            fill={asteriskFill}
-            className="w-[38px] h-[38px] sm:w-[46px] sm:h-[46px] xl:w-[54px] xl:h-[54px]"
-          />
-        )}
-      </div>
-    </div>
-
-    {/* Centered Magnific-inspired tools canvas supporting 6 visual arrangements */}
-    <div
-      ref={treeRootRef}
-      data-tools-tree-root
-      style={{ containerType: 'inline-size' }}
-      className={`w-full relative pt-10 sm:pt-14 lg:pt-16 ${toolsArrangement === 'workflow'
-        ? 'flex flex-wrap lg:flex-nowrap items-start justify-center gap-5 sm:gap-6 lg:gap-[clamp(14px,2.2cqw,34px)]'
-        : 'flex flex-col items-center'
-        }`}
-    >
-      {treeGeometry && (() => {
-        const surfaceMode = isDarkSurface ? 'dark' : 'light';
-        const defaultPalette =
-          treeLineColor === 'tool-match'
-            ? {
-              stroke: isDarkSurface ? 'rgba(255,255,255,0.34)' : '#52525B',
-              dot: isDarkSurface ? 'rgba(255,255,255,0.65)' : '#18181B',
-            }
-            : TREE_LINE_PALETTES[treeLineColor][surfaceMode];
-        const treeStroke = defaultPalette.stroke;
-        const treeDot = defaultPalette.dot;
-
-        if (treeGeometry.mode === 'workflow' && treeGeometry.segments.length > 0) {
-          const { width, height, segments } = treeGeometry;
-          return (
-            <svg
-              data-tools-tree
-              data-tools-tree-mode="workflow"
-              data-swarm-quiet
-              data-swarm-beat={6.85}
-              aria-hidden="true"
-              width={width}
-              height={height}
-              viewBox={`0 0 ${width} ${height}`}
-              fill="none"
-              className="pointer-events-none absolute inset-0 overflow-visible"
-            >
-              {segments.map((seg, idx) => (
-                <g key={idx} data-tools-tree-layer={idx}>
-                  <path
-                    d={`M ${seg.x1} ${seg.y} L ${seg.x2} ${seg.y}`}
-                    stroke={treeStroke}
-                    strokeWidth={1.35}
-                    strokeLinecap="round"
-                  />
-                  <circle cx={(seg.x1 + seg.x2) / 2} cy={seg.y} r={2} fill={treeDot} />
-                </g>
-              ))}
-            </svg>
-          );
-        }
-
-        if (treeGeometry.mode === 'radial' && treeGeometry.targets.length > 0) {
-          const { width, height, rootX, startY, targets } = treeGeometry;
-          return (
-            <svg
-              data-tools-tree
-              data-tools-tree-mode="radial"
-              data-swarm-quiet
-              data-swarm-beat={6.85}
-              aria-hidden="true"
-              width={width}
-              height={height}
-              viewBox={`0 0 ${width} ${height}`}
-              fill="none"
-              className="pointer-events-none absolute inset-0 overflow-visible"
-            >
-              <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
-              {targets.map((pt, idx) => {
-                const spanY = Math.max(24, pt.y - startY);
-                const cp1Y = startY + spanY * 0.56;
-                const cp2Y = pt.y - spanY * 0.34;
-                const accent =
-                  treeLineColor === 'tool-match' && pt.toolId
-                    ? TOOL_LINE_ACCENTS[pt.toolId]
-                    : undefined;
-                const strokeColor = accent?.stroke ?? treeStroke;
-                const dotColor = accent?.dot ?? treeDot;
-                return (
-                  <g key={idx} data-tools-tree-layer={idx}>
-                    <path
-                      d={`M ${rootX} ${startY} C ${rootX} ${cp1Y}, ${pt.x} ${cp2Y}, ${pt.x} ${pt.y}`}
-                      stroke={strokeColor}
-                      strokeWidth={1.35}
-                      strokeLinecap="round"
-                    />
-                    <circle cx={pt.x} cy={pt.y} r={2} fill={dotColor} />
-                  </g>
-                );
-              })}
-            </svg>
-          );
-        }
-
-        if (treeGeometry.mode === 'wings' && treeGeometry.wings.length === 2) {
-          const { width, height, rootX, startY, topBusY, wings } = treeGeometry;
-          return (
-            <svg
-              data-tools-tree
-              data-tools-tree-mode="wings"
-              data-swarm-quiet
-              data-swarm-beat={6.85}
-              aria-hidden="true"
-              width={width}
-              height={height}
-              viewBox={`0 0 ${width} ${height}`}
-              fill="none"
-              className="pointer-events-none absolute inset-0 overflow-visible"
-            >
-              <path
-                d={`M ${rootX} ${startY} L ${rootX} ${topBusY}`}
-                stroke={treeStroke}
-                strokeWidth={1.35}
-                strokeLinecap="round"
-              />
-              <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
-              {wings.map((wing, wIdx) => {
-                const dxTop = Math.abs(wing.centerX - rootX);
-                const dirTop = wing.centerX > rootX ? 1 : -1;
-                const rTop = Math.min(10, dxTop / 2, Math.max(4, wing.badgeTopY - topBusY - 2));
-                const lastWingBusY = wing.layers[wing.layers.length - 1]?.busY ?? wing.badgeBottomY;
-                return (
-                  <g key={wIdx} data-tools-tree-layer={wIdx}>
-                    <path
-                      d={`M ${rootX} ${topBusY} L ${wing.centerX - dirTop * rTop} ${topBusY} Q ${wing.centerX} ${topBusY} ${wing.centerX} ${topBusY + rTop} L ${wing.centerX} ${wing.badgeTopY}`}
-                      stroke={treeStroke}
-                      strokeWidth={1.35}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <circle cx={wing.centerX} cy={wing.badgeTopY} r={2} fill={treeDot} />
-                    <path
-                      d={`M ${wing.centerX} ${wing.badgeBottomY} L ${wing.centerX} ${lastWingBusY}`}
-                      stroke={treeStroke}
-                      strokeWidth={1.35}
-                      strokeLinecap="round"
-                    />
-                    {wing.layers.map((layer, lIdx) =>
-                      layer.targets.map((cx, bIdx) => {
-                        const dx = Math.abs(cx - wing.centerX);
-                        const dir = cx > wing.centerX ? 1 : -1;
-                        const r = Math.min(10, dx / 2, Math.max(4, layer.endY - layer.busY - 2));
-                        return (
-                          <g key={`${lIdx}-${bIdx}`}>
-                            <path
-                              d={`M ${wing.centerX} ${layer.busY} L ${cx - dir * r} ${layer.busY} Q ${cx} ${layer.busY} ${cx} ${layer.busY + r} L ${cx} ${layer.endY}`}
-                              stroke={treeStroke}
-                              strokeWidth={1.35}
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                            <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
-                          </g>
-                        );
-                      })
-                    )}
-                  </g>
-                );
-              })}
-            </svg>
-          );
-        }
-
-        if (treeGeometry.mode === 'spine' && treeGeometry.arms.length > 0) {
-          const { width, height, rootX, startY, arms } = treeGeometry;
-          const lastArmY = arms[arms.length - 1].y;
-          return (
-            <svg
-              data-tools-tree
-              data-tools-tree-mode="spine"
-              data-swarm-quiet
-              data-swarm-beat={6.85}
-              aria-hidden="true"
-              width={width}
-              height={height}
-              viewBox={`0 0 ${width} ${height}`}
-              fill="none"
-              className="pointer-events-none absolute inset-0 overflow-visible"
-            >
-              <path
-                d={`M ${rootX} ${startY} L ${rootX} ${lastArmY}`}
-                stroke={treeStroke}
-                strokeWidth={1.35}
-                strokeLinecap="round"
-              />
-              <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
-              {arms.map((arm, idx) => (
-                <g key={idx} data-tools-tree-layer={idx}>
-                  <path
-                    d={`M ${arm.leftX} ${arm.y} L ${arm.rightX} ${arm.y}`}
-                    stroke={treeStroke}
-                    strokeWidth={1.35}
-                    strokeLinecap="round"
-                  />
-                  <circle cx={arm.leftX} cy={arm.y} r={2} fill={treeDot} />
-                  <circle cx={arm.rightX} cy={arm.y} r={2} fill={treeDot} />
-                </g>
-              ))}
-            </svg>
-          );
-        }
-
-        if (treeGeometry.mode !== 'stepped' || treeGeometry.layers.length === 0) {
-          return null;
-        }
-
-        const { width, height, rootX, startY, layers } = treeGeometry;
-        const lastBusY = layers[layers.length - 1].busY;
-
-        return (
-          <svg
-            data-tools-tree
-            data-tools-tree-mode="stepped"
-            data-swarm-quiet
-            data-swarm-beat={6.85}
-            aria-hidden="true"
-            width={width}
-            height={height}
-            viewBox={`0 0 ${width} ${height}`}
-            fill="none"
-            className="pointer-events-none absolute inset-0 overflow-visible"
-          >
-            {/* Continuous central vertical trunk from All tools through each stepped layer */}
-            <path
-              d={`M ${rootX} ${startY} L ${rootX} ${lastBusY}`}
-              stroke={treeStroke}
-              strokeWidth={1.35}
-              strokeLinecap="round"
-            />
-            <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
-
-            {layers.map((layer, layerIdx) => {
-              if (
-                toolsArrangement === 'horizontal' &&
-                horizontalDropStyle === 'straight' &&
-                layer.targets.length > 0
-              ) {
-                const minX = Math.min(rootX, ...layer.targets);
-                const maxX = Math.max(rootX, ...layer.targets);
-                return (
-                  <g key={layerIdx} data-tools-tree-layer={layerIdx}>
-                    <path
-                      d={`M ${minX} ${layer.busY} L ${maxX} ${layer.busY}`}
-                      stroke={treeStroke}
-                      strokeWidth={1.35}
-                      strokeLinecap="round"
-                    />
-                    {layer.targets.map((cx, branchIdx) => (
-                      <g key={branchIdx}>
-                        <path
-                          d={`M ${cx} ${layer.busY} L ${cx} ${layer.endY}`}
-                          stroke={treeStroke}
-                          strokeWidth={1.35}
-                          strokeLinecap="round"
-                        />
-                        <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
-                      </g>
-                    ))}
-                  </g>
-                );
-              }
-
-              return (
-                <g key={layerIdx} data-tools-tree-layer={layerIdx}>
-                  {layerIdx > 0 && layerIdx < layers.length - 1 && (
-                    <circle cx={rootX} cy={layer.busY} r={1.8} fill={treeDot} />
-                  )}
-                  {layer.targets.map((cx, branchIdx) => {
-                    const dx = Math.abs(cx - rootX);
-                    const r = Math.min(10, dx / 2, Math.max(4, layer.endY - layer.busY - 2));
-                    const dir = cx > rootX ? 1 : -1;
-                    const d =
-                      dx < 1
-                        ? `M ${rootX} ${layer.busY} L ${cx} ${layer.endY}`
-                        : `M ${rootX} ${layer.busY} L ${cx - dir * r} ${layer.busY} Q ${cx} ${layer.busY} ${cx} ${layer.busY + r} L ${cx} ${layer.endY}`;
-                    return (
-                      <g key={branchIdx}>
-                        <path
-                          d={d}
-                          stroke={treeStroke}
-                          strokeWidth={1.35}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
-                      </g>
-                    );
-                  })}
-                </g>
-              );
-            })}
-          </svg>
-        );
-      })()}
-
-      {/* All tools expander tile */}
-      <button
-        ref={allToolsBtnRef}
-        type="button"
-        data-tool-id="all-tools"
-        aria-expanded={showAllTools}
-        onClick={() => setShowAllTools((prev) => !prev)}
-        className={`relative z-10 group flex flex-col items-center gap-2 min-w-[74px] focus-visible:outline-none focus-visible:ring-2 rounded-2xl p-1 ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
+      <div
+        data-tools-header-row
+        data-position-variant={headerPositionVariant}
+        data-connector-variant={connectorVariant}
+        style={{ containerType: 'inline-size' }}
+        className={`w-full flex flex-col min-[680px]:flex-row min-[680px]:items-center justify-between gap-4 ${connectorVariant !== 'none'
+          ? 'min-[680px]:gap-3 lg:gap-4 xl:gap-6 pt-2 pb-2 sm:pt-3 sm:pb-3'
+          : headerPositionVariant === 'flush'
+            ? 'min-[680px]:gap-8 lg:gap-10 xl:gap-16 pt-2 pb-4 sm:pt-3 sm:pb-6'
+            : 'min-[680px]:gap-10 lg:gap-14 xl:gap-24 pt-2 pb-2 sm:pt-3 sm:pb-3'
           }`}
       >
-        <span
-          data-swarm-pop
-          data-swarm-beat={6.8}
-          className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95 ${showAllTools
-            ? isDarkSurface
-              ? 'bg-white/15'
-              : 'bg-[#EDEDEF]'
-            : isDarkSurface
-              ? 'bg-white/[0.06] group-hover:bg-white/15'
-              : 'bg-transparent group-hover:bg-[#F4F4F6]'
-            }`}
-        >
-          <HugeiconsIcon
-            icon={DialpadSquare01Icon}
-            size={23}
-            color={isDarkSurface ? '#F4F4F5' : '#18181B'}
-            strokeWidth={1.65}
-          />
-        </span>
-        <span
-          data-swarm-quiet
-          data-swarm-beat={6.92}
-          className={`text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
-            }`}
-        >
-          All tools
-        </span>
-      </button>
-
-      {toolsArrangement === 'workflow' ? (
-        <div key="workflow" data-tools-row data-tools-arrangement="workflow" className="contents">
-          {DISCOVER_TOOLS.map((tool, idx) => renderToolTile(tool, idx + 1))}
-        </div>
-      ) : toolsArrangement === 'dual-wing' ? (
         <div
-          key="dual-wing"
-          ref={toolsRowRef}
-          data-tools-row
-          data-tools-arrangement="dual-wing"
-          className="relative z-10 w-full max-w-[820px] mt-12 sm:mt-14 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14"
+          data-asterisk-placement={asteriskPlacement}
+          className={`${headerPositionVariant === 'flush'
+            ? 'shrink-0'
+            : 'shrink-0 lg:-ms-4 xl:-ms-7'
+            } ${asteriskPlacement === 'right-title' ? 'flex items-center gap-3.5 sm:gap-4' : ''}`}
         >
-          {DUAL_WING_CONFIGS.map((wing) => (
-            <div
-              key={wing.id}
-              data-tools-wing={wing.id}
-              className="flex flex-col items-center gap-y-7 sm:gap-y-8"
-            >
+          <h2
+            id="discover-tools-heading"
+            className={`text-[32px] sm:text-[38px] min-[680px]:text-[clamp(26px,4.7cqw,56px)] font-extrabold tracking-[-0.032em] leading-[1.0] ${isDarkSurface ? 'text-white' : 'text-[#09090B]'
+              }`}
+          >
+            <span className="flex items-center">
               <span
-                data-wing-badge
-                className={`inline-flex items-center rounded-full px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.11em] border ${isDarkSurface
-                  ? 'bg-white/[0.06] border-white/15 text-white/75'
-                  : 'bg-[#FAFAFC] border-[#E4E4E7] text-[#52525B]'
-                  }`}
+                data-swarm-text
+                data-swarm-beat="6.1"
+                className="inline-block"
               >
-                {wing.label}
+                Tools behind
               </span>
-              {wing.layers.map((pair, lIdx) => (
-                <div
-                  key={pair.join('-')}
-                  data-tools-layer={lIdx}
-                  className="w-full max-w-[270px] flex items-start justify-between gap-4"
-                >
-                  {pair.map((toolId, sIdx) => {
-                    const tool = DISCOVER_TOOLS.find((t) => t.id === toolId);
-                    return tool ? renderToolTile(tool, lIdx * 2 + sIdx + 1) : null;
-                  })}
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      ) : toolsArrangement === 'radial-arc' ? (
-        <div
-          key="radial-arc"
-          ref={toolsRowRef}
-          data-tools-row
-          data-tools-arrangement="radial-arc"
-          className="relative z-10 w-full mt-12 sm:mt-14 pb-8 sm:pb-10 flex flex-wrap justify-center items-start gap-4 sm:gap-6 lg:gap-[clamp(14px,2.4cqw,38px)]"
-        >
-          {DISCOVER_TOOLS.map((tool, idx) =>
-            renderToolTile(tool, idx + 1, RADIAL_ARC_OFFSETS[idx] ?? '')
+              {asteriskPlacement === 'right-1' && (
+                <RollingAsterisk
+                  fill={asteriskFill}
+                  className="ms-3 sm:ms-3.5 w-[32px] h-[32px] sm:w-[40px] sm:h-[40px] xl:w-[46px] xl:h-[46px] -my-1"
+                />
+              )}
+            </span>
+            <span className="mt-2 sm:mt-2.5 flex items-center">
+              <span
+                data-swarm-text
+                data-swarm-beat="6.22"
+                className="inline-block whitespace-nowrap"
+              >
+                the big ideas
+              </span>
+              <span
+                data-swarm-media
+                data-swarm-beat="6.3"
+                data-puzzle-variant={puzzleVariant}
+                className={`inline-block shrink-0 select-none align-middle ${puzzleVariant === '3d-ink'
+                  ? 'ms-3 sm:ms-4 w-[40px] h-[37px] min-[680px]:w-[clamp(34px,5.5cqw,64px)] min-[680px]:h-[clamp(31px,5.1cqw,60px)] -my-2 translate-y-0.5'
+                  : 'ms-3 sm:ms-4 w-[38px] h-[38px] min-[680px]:w-[clamp(32px,5.2cqw,60px)] min-[680px]:h-[clamp(32px,5.2cqw,60px)] -my-1.5 min-[680px]:-my-2 translate-y-0.5'
+                  }`}
+                aria-hidden="true"
+              >
+                {puzzleVariant === '3d-ink' ? (
+                  <svg
+                    viewBox="52 52 312 280"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="w-full h-full"
+                  >
+                    <path
+                      d="M123.704 58.125C131.608 57.9925 139.513 57.9332 147.418 57.9472C150.787 57.9437 158.384 57.747 161.342 58.37C166.328 61.9992 163.47 65.9577 164.115 70.9087C165.59 82.2305 175.559 93.5267 187.203 94.784C191.796 95.28 195.674 94.0142 199.77 92.1505C199.059 88.3027 199.897 85.2475 202.072 82.0082C205.86 76.3657 211.335 62.3315 216.966 58.9672C218.998 57.7535 234.679 57.9827 237.977 57.9775C248.568 57.9262 259.16 57.9907 269.748 58.1707C278.88 58.1602 288.01 58.3015 297.135 58.5942C301.143 58.7005 305.23 58.6885 309.215 59.0045C312.585 59.2717 315.5 62.5137 315.54 65.872C315.578 68.8667 315.2 72.0235 314.955 75.038C314.57 79.4605 314.345 83.8957 314.283 88.3347C313.845 108.137 314.263 127.95 315.533 147.717C333.855 145.948 350.565 156.646 355.778 174.66C359.365 187.063 354.905 196.97 348.585 207.257C345.858 211.698 343.428 217.067 340.688 221.577C335.335 231.007 326.12 239.476 315.48 242.335C315.445 257.62 316.468 273.377 316.828 288.712C316.748 290.29 317.065 293.642 316.48 295.027C313.63 301.782 309.745 308.55 306.81 315.275C305.075 319.25 301.508 324.82 296.875 325.35C290.113 326.122 282.153 325.792 275.325 325.8L236.548 326.032C232.072 326.17 216.185 327.085 213.1 325.935C211.809 325.455 210.539 324.107 210.129 322.805C209.654 321.297 209.875 319.495 209.944 317.94C210.19 312.4 210.279 307.085 207.741 301.972C204.37 295.177 197.345 289.247 190.197 286.86C183.16 284.51 175.386 285.982 168.894 289.247C169.003 292.115 169.432 295.445 168.906 298.262C168.358 301.195 159.152 318.78 157.091 321.84C155.93 323.565 154.454 325.267 152.729 326.45C149.76 328.485 137.362 326.727 133.415 326.47C118.734 325.54 104.028 325.047 89.3182 324.995C81.2979 324.965 72.7959 325.667 64.8222 324.98C61.5002 324.657 59.2884 321.405 59.1547 318.272C58.9339 313.1 58.5637 307.807 58.5664 302.637C58.5769 281.99 57.1022 261.27 57.9804 240.656C58.0654 238.661 64.4044 227.447 65.8237 225.126C68.4284 220.868 71.2322 213.151 76.3704 211.444C78.3997 210.867 84.5212 212.696 86.8149 213.126C90.3854 213.794 100.921 215.606 103.969 213.697C104.387 213.1 104.501 213.068 104.397 212.195C103.627 205.749 101.053 199.083 95.8967 194.935C89.4044 189.793 80.8217 187.607 72.6554 188.107C68.2357 188.377 62.8564 191.279 59.3212 188.258C58.0687 187.188 57.7732 184.163 57.7719 182.65C57.7667 176.8 58.2404 170.95 58.4039 165.102C58.9032 146.881 59.7497 128.672 60.9429 110.483C61.3267 104.755 61.7214 93.6742 63.1837 88.373C64.2374 84.5537 75.8772 64.027 78.5719 61.1897C79.9079 59.7835 81.0024 59.054 82.9084 58.629C87.4754 57.6105 92.9197 58.2502 97.6247 58.2555C106.318 58.288 115.011 58.2445 123.704 58.125Z"
+                      fill={isDarkSurface ? '#F4F4F5' : 'black'}
+                    />
+                    <path
+                      d="M138.004 68.6252C143.899 68.5615 149.795 68.6145 155.688 68.7845C155.644 71.2912 155.527 75.1537 155.841 77.587C156.807 84.4487 159.992 90.8242 164.715 95.8762C186.647 119.334 219.311 96.2825 219.751 69.0212C223.022 68.8407 226.297 68.7332 229.573 68.699C247.511 68.6002 265.45 68.7512 283.385 69.1517L297.558 69.5137C299.365 69.5692 301.195 69.6062 303.025 69.7035C305.705 69.8457 307.255 69.6897 307.065 72.988C306.99 74.2602 306.773 75.5897 306.658 76.8605C306.41 79.7117 306.213 82.567 306.068 85.4252C304.893 107.312 305.59 131.457 307.298 153.512C307.77 159.585 313.28 158.291 317.713 158.301C333.963 158.336 352.14 175.884 347.905 192.697C344.908 204.91 329.823 214.132 317.57 212.322C311.95 211.491 307.103 215.311 306.378 220.761C305.693 225.93 306.535 233.324 306.65 238.723L308.245 294.23C284.383 293.99 259.92 294.728 235.938 294.768L229.833 294.74C231.326 284.158 229.233 273.388 221.658 265.523C215.022 258.633 208.052 254.523 198.151 254.285C188.682 254.058 179.008 258.093 172.024 264.445C163.256 272.905 160.754 284.12 160.479 295.825C135.947 294.285 110.97 292.743 86.3755 293.895C84.1253 294 81.269 294.458 79.503 292.89C78.2278 289.168 78.4388 264.658 78.276 258.678C77.9635 247.21 77.7863 234.357 77.7598 222.819C83.7053 224.537 94.8045 226.127 100.768 224.549C126.905 217.636 133.534 176.228 110.079 162.226C99.9598 156.185 88.7523 156.185 77.771 158.882C77.9768 142.665 78.8583 125.798 79.574 109.596C80.164 96.2407 80.8813 82.2887 82.3325 69.016C100.89 69.0877 119.449 68.9575 138.004 68.6252Z"
+                      fill={isDarkSurface ? '#18181B' : 'white'}
+                    />
+                    <path
+                      d="M191.654 265.098C199.636 263.565 208.384 268.62 213.81 273.98C221.64 281.715 222.102 288.828 221.41 299.25C221.295 300.985 221.587 302.928 222.927 304.09C224.245 305.41 225.108 305.455 227.046 305.593C229.753 305.785 232.812 305.608 235.554 305.56C239.803 305.508 244.053 305.483 248.302 305.483L303.997 305.01C302.332 307.918 300.602 311.895 299.155 314.99C292.87 315.09 286.387 315.015 280.085 315.025L218.333 315.565C218.648 309.05 218.797 301.605 216.321 295.518C213.277 288.033 205.314 280.278 197.866 277.218C188.324 273.298 179.613 274.815 170.493 278.53C172.996 274.253 174.652 271.73 179.121 269.19C183.343 266.793 186.891 265.683 191.654 265.098Z"
+                      fill={isDarkSurface ? '#27272A' : 'white'}
+                    />
+                    <path
+                      d="M69.0388 233.884C69.1543 234.016 69.2701 234.148 69.3858 234.28C69.6926 250.065 69.6198 266.383 70.1531 282.125C70.3258 287.593 69.9816 293.013 70.7796 298.443C71.2143 301.4 73.9481 304.418 77.0028 304.63C80.3518 304.865 84.0231 304.55 87.4021 304.435C92.2146 304.298 97.0291 304.243 101.843 304.263C110.257 304.298 118.668 304.503 127.073 304.875C136.193 305.208 147.983 305.748 157.1 306.778C155.816 309.445 154.359 312.195 153.007 314.843L151.922 316.838C148.753 316.268 138.196 315.725 134.617 315.513C118.892 314.598 103.142 314.175 87.3903 314.25C84.3791 314.273 70.3643 315.075 68.6226 314.118C68.1053 313.833 67.8391 313.44 67.6903 312.89C66.7101 309.278 67.3021 304.43 67.1931 300.665C66.8136 287.545 66.6581 274.463 66.4828 261.34L66.2036 247.118C66.1108 239.945 65.4088 240.225 69.0388 233.884Z"
+                      fill={isDarkSurface ? '#27272A' : 'white'}
+                    />
+                    <path
+                      d="M71.6367 88.7964C71.9447 88.9079 72.0957 89.0174 72.3812 89.1809C72.1842 92.0646 72.0859 95.0804 71.9542 98.0274C70.9472 120.559 69.2067 143.332 69.6667 165.848C69.6962 167.298 71.8849 168.783 73.0249 169.495C75.9104 169.625 78.5644 168.881 81.4224 168.393C88.0179 167.265 94.7997 168.134 100.898 170.888C115.013 177.108 119.594 192.247 113.369 205.917L112.991 206.208C112.416 205.787 112.019 202.036 111.797 200.997C107.284 179.848 84.9864 174.772 66.2324 179.579C66.7862 157.374 67.4832 133.161 69.0302 111.006L69.9619 98.0321C70.1404 95.6589 70.1472 90.4886 71.6367 88.7964Z"
+                      fill={isDarkSurface ? '#27272A' : 'white'}
+                    />
+                    <path
+                      d="M333.695 219.013L333.84 219.243C333.745 219.954 332.195 221.688 331.643 222.357C327.138 227.818 321.68 230.513 315.075 232.513C314.828 231.24 314.815 225.145 314.793 223.504C322.253 223.014 326.908 222.511 333.695 219.013Z"
+                      fill={isDarkSurface ? '#27272A' : 'white'}
+                    />
+                  </svg>
+                ) : (
+                  <svg
+                    viewBox="0 0 1083 1072"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="w-full h-full"
+                  >
+                    <path
+                      d="M416.206 0.105998C416.815 0.0704025 417.424 0.0355957 418.033 0C466.532 0.551338 511.047 27.6334 531.115 71.7491C551.523 116.619 545.749 161.669 523.252 204.004C514.396 220.676 495.678 233.884 513.881 252.548C517.502 256.21 520.062 256.067 525.063 256.509C538.4 256.985 551.879 256.517 565.247 256.354L632.135 255.795L832.579 253.608C828.086 333.06 825.468 412.606 824.724 492.18C824.344 516.294 823.087 541.738 825.373 565.571C825.009 571.544 837.784 583.361 843.155 579.952C876.915 558.539 903.746 540.354 946.303 539.096C984.438 537.965 1014.66 552.085 1043.3 578.148C1095.14 625.333 1093.84 694.151 1046.97 744.467C1004.85 789.033 934.272 796.92 879.075 771.742C872.003 768.562 865.177 764.86 858.651 760.668C850.63 755.447 838.298 743.771 829.771 753.232C826.812 756.507 826.559 759.418 826.527 763.776C826.29 801.152 828.086 838.488 828.908 875.831L832.769 1027.87C833.204 1042.6 832.927 1057.24 833.599 1071.92C786.771 1071.9 739.943 1071.53 693.123 1070.8C645.369 1070.69 597.623 1069.93 549.893 1068.53C576.029 1017.66 580.901 966.11 556.079 913.436C535.893 869.883 499.194 836.17 454.098 819.717C420.634 809.426 384.543 811.894 352.79 826.638C314.893 844.341 285.576 876.369 271.284 915.683C252.29 966.656 259.268 1016.16 281.279 1064.56C205.196 1063.1 129.097 1062.72 53.0036 1063.44C35.2041 1063.73 17.8556 1063.52 0 1064.2C0.0640723 1052.86 1.38744 1041.32 1.62633 1029.94C2.00048 1012.12 3.28191 994.302 3.83088 976.496C5.60434 915.912 6.68566 855.312 7.07484 794.705C57.8399 823.672 112.433 833.749 166.487 806.222C247.193 765.129 285.155 676.859 242.741 593.352C222.841 554.212 188.111 524.652 146.291 511.276C97.7529 495.683 50.6163 503.525 5.94923 526.266C6.19365 436.022 3.73279 346.016 4.53014 255.404C29.1497 256.95 56.6636 256.867 81.3259 256.924L180.204 257.094L272.93 257.274C288.052 257.236 303.037 257.238 318.212 256.841C329.348 258.512 332.237 239.205 327.526 232.662C304.233 200.651 284.01 161.75 289.843 120.727C298.794 57.771 352.785 4.86791 416.206 0.105998Z"
+                      fill={puzzleVariant === 'flat-black' ? (isDarkSurface ? '#F4F4F5' : '#09090B') : '#E65E5D'}
+                    />
+                  </svg>
+                )}
+              </span>
+            </span>
+          </h2>
+          {asteriskPlacement === 'right-title' && (
+            <RollingAsterisk
+              fill={asteriskFill}
+              className="w-[42px] h-[42px] sm:w-[54px] sm:h-[54px] xl:w-[62px] xl:h-[62px]"
+            />
           )}
         </div>
-      ) : toolsArrangement === 'bento' ? (
-        <div
-          key="bento"
-          ref={toolsRowRef}
-          data-tools-row
-          data-tools-arrangement="bento"
-          className="relative z-10 w-full mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5"
-        >
-                {DISCOVER_TOOLS.map((tool, idx) => {
-                  const appearance = resolveToolTileAppearance(tool, toolTileColorStyle, isDarkSurface);
+
+        {connectorVariant !== 'none' && (
+          <div
+            data-tools-connector
+            data-swarm-quiet
+            data-swarm-beat="6.36"
+            className="flex w-full min-[680px]:w-auto min-[680px]:flex-1 items-center justify-center min-w-[32px] px-0.5 xl:px-1 py-1 min-[680px]:py-0"
+          >
+            <CoralNodeLine
+              variant={connectorVariant}
+              isDarkSurface={isDarkSurface}
+              asteriskColor={asteriskColor}
+              className={
+                connectorVariant === 'solid' || connectorVariant === 'gold-pin'
+                  ? 'w-full justify-center'
+                  : 'w-full'
+              }
+            />
+          </div>
+        )}
+
+        <div className={asteriskPlacement === 'right-copy' ? 'flex items-center gap-3.5 sm:gap-4 min-[680px]:shrink-0' : 'min-[680px]:shrink-0'}>
+          <EditorialCopyFrame variant={rightCopyDesign} specMarkStyle={specMarkStyle} isDarkSurface={isDarkSurface}>
+            <p
+              data-swarm-text
+              data-swarm-beat="6.45"
+              className={`text-[15px] sm:text-[16px] min-[680px]:text-[clamp(13px,1.65cqw,20px)] leading-[1.5] font-medium tracking-[-0.015em] text-start ${asteriskPlacement === 'right-copy'
+                ? 'min-[680px]:max-w-[min(430px,36cqw)]'
+                : 'min-[680px]:max-w-[min(460px,40cqw)]'
+                } ${isDarkSurface ? 'text-[#D4D4D8]' : 'text-[#18181B]'}`}
+            >
+              There&apos;s quite a bit between having an idea and making it happen. Because having a good idea is{' '}
+              {rightCopyDesign === 'ink-highlight' ? (
+                <span className="relative inline-block">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 180 26"
+                    preserveAspectRatio="none"
+                    fill="none"
+                    className="pointer-events-none absolute -inset-x-1 bottom-0 w-[calc(100%+8px)] h-[14px]"
+                  >
+                    <defs>
+                      <pattern
+                        id="inline-hatch-hl"
+                        width="7"
+                        height="7"
+                        patternUnits="userSpaceOnUse"
+                        patternTransform="rotate(40)"
+                      >
+                        <line x1="0" y1="0" x2="0" y2="7" stroke="#18181B" strokeWidth="1" strokeOpacity="0.45" />
+                      </pattern>
+                    </defs>
+                    <path d="M2 14 L177 9 L179 21 L1 24 Z" fill="#F8C846" fillOpacity="0.62" />
+                    <path d="M2 14 L177 9 L179 21 L1 24 Z" fill="url(#inline-hatch-hl)" />
+                    <path d="M2 23 Q 90 19 178 21" stroke="#18181B" strokeWidth="1.25" strokeOpacity="0.72" strokeLinecap="round" />
+                  </svg>
+                  <span className="relative z-10">only half the work.</span>
+                </span>
+              ) : (
+                'only half the work.'
+              )}{' '}
+              We&apos;ve put together a few tools to make that part a whole lot easier.
+            </p>
+          </EditorialCopyFrame>
+          {asteriskPlacement === 'right-copy' && (
+            <RollingAsterisk
+              fill={asteriskFill}
+              className="w-[38px] h-[38px] sm:w-[46px] sm:h-[46px] xl:w-[54px] xl:h-[54px]"
+            />
+          )}
+        </div>
+      </div>
+
+      {/* Centered Magnific-inspired tools canvas supporting 6 visual arrangements */}
+      <div
+        ref={treeRootRef}
+        data-tools-tree-root
+        style={{ containerType: 'inline-size' }}
+        className={`w-full relative pt-10 sm:pt-14 lg:pt-16 ${toolsArrangement === 'workflow'
+          ? 'flex flex-wrap lg:flex-nowrap items-start justify-center gap-5 sm:gap-6 lg:gap-[clamp(14px,2.2cqw,34px)]'
+          : 'flex flex-col items-center'
+          }`}
+      >
+        {treeGeometry && (() => {
+          const surfaceMode = isDarkSurface ? 'dark' : 'light';
+          const defaultPalette =
+            treeLineColor === 'tool-match'
+              ? {
+                stroke: isDarkSurface ? 'rgba(255,255,255,0.34)' : '#52525B',
+                dot: isDarkSurface ? 'rgba(255,255,255,0.65)' : '#18181B',
+              }
+              : TREE_LINE_PALETTES[treeLineColor][surfaceMode];
+          const treeStroke = defaultPalette.stroke;
+          const treeDot = defaultPalette.dot;
+
+          if (treeGeometry.mode === 'workflow' && treeGeometry.segments.length > 0) {
+            const { width, height, segments } = treeGeometry;
+            return (
+              <svg
+                data-tools-tree
+                data-tools-tree-mode="workflow"
+                data-swarm-quiet
+                data-swarm-beat={6.85}
+                aria-hidden="true"
+                width={width}
+                height={height}
+                viewBox={`0 0 ${width} ${height}`}
+                fill="none"
+                className="pointer-events-none absolute inset-0 overflow-visible"
+              >
+                {segments.map((seg, idx) => (
+                  <g key={idx} data-tools-tree-layer={idx}>
+                    <path
+                      d={`M ${seg.x1} ${seg.y} L ${seg.x2} ${seg.y}`}
+                      stroke={treeStroke}
+                      strokeWidth={1.35}
+                      strokeLinecap="round"
+                    />
+                    <circle cx={(seg.x1 + seg.x2) / 2} cy={seg.y} r={2} fill={treeDot} />
+                  </g>
+                ))}
+              </svg>
+            );
+          }
+
+          if (treeGeometry.mode === 'radial' && treeGeometry.targets.length > 0) {
+            const { width, height, rootX, startY, targets } = treeGeometry;
+            return (
+              <svg
+                data-tools-tree
+                data-tools-tree-mode="radial"
+                data-swarm-quiet
+                data-swarm-beat={6.85}
+                aria-hidden="true"
+                width={width}
+                height={height}
+                viewBox={`0 0 ${width} ${height}`}
+                fill="none"
+                className="pointer-events-none absolute inset-0 overflow-visible"
+              >
+                <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
+                {targets.map((pt, idx) => {
+                  const spanY = Math.max(24, pt.y - startY);
+                  const cp1Y = startY + spanY * 0.56;
+                  const cp2Y = pt.y - spanY * 0.34;
+                  const accent =
+                    treeLineColor === 'tool-match' && pt.toolId
+                      ? TOOL_LINE_ACCENTS[pt.toolId]
+                      : undefined;
+                  const strokeColor = accent?.stroke ?? treeStroke;
+                  const dotColor = accent?.dot ?? treeDot;
                   return (
+                    <g key={idx} data-tools-tree-layer={idx}>
+                      <path
+                        d={`M ${rootX} ${startY} C ${rootX} ${cp1Y}, ${pt.x} ${cp2Y}, ${pt.x} ${pt.y}`}
+                        stroke={strokeColor}
+                        strokeWidth={1.35}
+                        strokeLinecap="round"
+                      />
+                      <circle cx={pt.x} cy={pt.y} r={2} fill={dotColor} />
+                    </g>
+                  );
+                })}
+              </svg>
+            );
+          }
+
+          if (treeGeometry.mode === 'wings' && treeGeometry.wings.length === 2) {
+            const { width, height, rootX, startY, topBusY, wings } = treeGeometry;
+            return (
+              <svg
+                data-tools-tree
+                data-tools-tree-mode="wings"
+                data-swarm-quiet
+                data-swarm-beat={6.85}
+                aria-hidden="true"
+                width={width}
+                height={height}
+                viewBox={`0 0 ${width} ${height}`}
+                fill="none"
+                className="pointer-events-none absolute inset-0 overflow-visible"
+              >
+                <path
+                  d={`M ${rootX} ${startY} L ${rootX} ${topBusY}`}
+                  stroke={treeStroke}
+                  strokeWidth={1.35}
+                  strokeLinecap="round"
+                />
+                <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
+                {wings.map((wing, wIdx) => {
+                  const dxTop = Math.abs(wing.centerX - rootX);
+                  const dirTop = wing.centerX > rootX ? 1 : -1;
+                  const rTop = Math.min(10, dxTop / 2, Math.max(4, wing.badgeTopY - topBusY - 2));
+                  const lastWingBusY = wing.layers[wing.layers.length - 1]?.busY ?? wing.badgeBottomY;
+                  return (
+                    <g key={wIdx} data-tools-tree-layer={wIdx}>
+                      <path
+                        d={`M ${rootX} ${topBusY} L ${wing.centerX - dirTop * rTop} ${topBusY} Q ${wing.centerX} ${topBusY} ${wing.centerX} ${topBusY + rTop} L ${wing.centerX} ${wing.badgeTopY}`}
+                        stroke={treeStroke}
+                        strokeWidth={1.35}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <circle cx={wing.centerX} cy={wing.badgeTopY} r={2} fill={treeDot} />
+                      <path
+                        d={`M ${wing.centerX} ${wing.badgeBottomY} L ${wing.centerX} ${lastWingBusY}`}
+                        stroke={treeStroke}
+                        strokeWidth={1.35}
+                        strokeLinecap="round"
+                      />
+                      {wing.layers.map((layer, lIdx) =>
+                        layer.targets.map((cx, bIdx) => {
+                          const dx = Math.abs(cx - wing.centerX);
+                          const dir = cx > wing.centerX ? 1 : -1;
+                          const r = Math.min(10, dx / 2, Math.max(4, layer.endY - layer.busY - 2));
+                          return (
+                            <g key={`${lIdx}-${bIdx}`}>
+                              <path
+                                d={`M ${wing.centerX} ${layer.busY} L ${cx - dir * r} ${layer.busY} Q ${cx} ${layer.busY} ${cx} ${layer.busY + r} L ${cx} ${layer.endY}`}
+                                stroke={treeStroke}
+                                strokeWidth={1.35}
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                              <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
+                            </g>
+                          );
+                        })
+                      )}
+                    </g>
+                  );
+                })}
+              </svg>
+            );
+          }
+
+          if (treeGeometry.mode === 'spine' && treeGeometry.arms.length > 0) {
+            const { width, height, rootX, startY, arms } = treeGeometry;
+            const lastArmY = arms[arms.length - 1].y;
+            return (
+              <svg
+                data-tools-tree
+                data-tools-tree-mode="spine"
+                data-swarm-quiet
+                data-swarm-beat={6.85}
+                aria-hidden="true"
+                width={width}
+                height={height}
+                viewBox={`0 0 ${width} ${height}`}
+                fill="none"
+                className="pointer-events-none absolute inset-0 overflow-visible"
+              >
+                <path
+                  d={`M ${rootX} ${startY} L ${rootX} ${lastArmY}`}
+                  stroke={treeStroke}
+                  strokeWidth={1.35}
+                  strokeLinecap="round"
+                />
+                <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
+                {arms.map((arm, idx) => (
+                  <g key={idx} data-tools-tree-layer={idx}>
+                    <path
+                      d={`M ${arm.leftX} ${arm.y} L ${arm.rightX} ${arm.y}`}
+                      stroke={treeStroke}
+                      strokeWidth={1.35}
+                      strokeLinecap="round"
+                    />
+                    <circle cx={arm.leftX} cy={arm.y} r={2} fill={treeDot} />
+                    <circle cx={arm.rightX} cy={arm.y} r={2} fill={treeDot} />
+                  </g>
+                ))}
+              </svg>
+            );
+          }
+
+          if (treeGeometry.mode !== 'stepped' || treeGeometry.layers.length === 0) {
+            return null;
+          }
+
+          const { width, height, rootX, startY, layers } = treeGeometry;
+          const lastBusY = layers[layers.length - 1].busY;
+
+          return (
+            <svg
+              data-tools-tree
+              data-tools-tree-mode="stepped"
+              data-swarm-quiet
+              data-swarm-beat={6.85}
+              aria-hidden="true"
+              width={width}
+              height={height}
+              viewBox={`0 0 ${width} ${height}`}
+              fill="none"
+              className="pointer-events-none absolute inset-0 overflow-visible"
+            >
+              {/* Continuous central vertical trunk from All tools through each stepped layer */}
+              <path
+                d={`M ${rootX} ${startY} L ${rootX} ${lastBusY}`}
+                stroke={treeStroke}
+                strokeWidth={1.35}
+                strokeLinecap="round"
+              />
+              <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
+
+              {layers.map((layer, layerIdx) => {
+                if (
+                  toolsArrangement === 'horizontal' &&
+                  horizontalDropStyle === 'straight' &&
+                  layer.targets.length > 0
+                ) {
+                  const minX = Math.min(rootX, ...layer.targets);
+                  const maxX = Math.max(rootX, ...layer.targets);
+                  return (
+                    <g key={layerIdx} data-tools-tree-layer={layerIdx}>
+                      <path
+                        d={`M ${minX} ${layer.busY} L ${maxX} ${layer.busY}`}
+                        stroke={treeStroke}
+                        strokeWidth={1.35}
+                        strokeLinecap="round"
+                      />
+                      {layer.targets.map((cx, branchIdx) => (
+                        <g key={branchIdx}>
+                          <path
+                            d={`M ${cx} ${layer.busY} L ${cx} ${layer.endY}`}
+                            stroke={treeStroke}
+                            strokeWidth={1.35}
+                            strokeLinecap="round"
+                          />
+                          <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
+                        </g>
+                      ))}
+                    </g>
+                  );
+                }
+
+                return (
+                  <g key={layerIdx} data-tools-tree-layer={layerIdx}>
+                    {layerIdx > 0 && layerIdx < layers.length - 1 && (
+                      <circle cx={rootX} cy={layer.busY} r={1.8} fill={treeDot} />
+                    )}
+                    {layer.targets.map((cx, branchIdx) => {
+                      const dx = Math.abs(cx - rootX);
+                      const r = Math.min(10, dx / 2, Math.max(4, layer.endY - layer.busY - 2));
+                      const dir = cx > rootX ? 1 : -1;
+                      const d =
+                        dx < 1
+                          ? `M ${rootX} ${layer.busY} L ${cx} ${layer.endY}`
+                          : `M ${rootX} ${layer.busY} L ${cx - dir * r} ${layer.busY} Q ${cx} ${layer.busY} ${cx} ${layer.busY + r} L ${cx} ${layer.endY}`;
+                      return (
+                        <g key={branchIdx}>
+                          <path
+                            d={d}
+                            stroke={treeStroke}
+                            strokeWidth={1.35}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
+                        </g>
+                      );
+                    })}
+                  </g>
+                );
+              })}
+            </svg>
+          );
+        })()}
+
+        {/* All tools expander tile */}
+        <button
+          ref={allToolsBtnRef}
+          type="button"
+          data-tool-id="all-tools"
+          aria-expanded={showAllTools}
+          onClick={() => setShowAllTools((prev) => !prev)}
+          className={`relative z-10 group flex flex-col items-center gap-2 min-w-[74px] focus-visible:outline-none focus-visible:ring-2 rounded-2xl p-1 ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
+            }`}
+        >
+          <span
+            data-swarm-pop
+            data-swarm-beat={6.8}
+            className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95 ${showAllTools
+              ? isDarkSurface
+                ? 'bg-white/15'
+                : 'bg-[#EDEDEF]'
+              : isDarkSurface
+                ? 'bg-white/[0.06] group-hover:bg-white/15'
+                : 'bg-transparent group-hover:bg-[#F4F4F6]'
+              }`}
+          >
+            <HugeiconsIcon
+              icon={DialpadSquare01Icon}
+              size={23}
+              color={isDarkSurface ? '#F4F4F5' : '#18181B'}
+              strokeWidth={1.65}
+            />
+          </span>
+          <span
+            data-swarm-quiet
+            data-swarm-beat={6.92}
+            className={`text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
+              }`}
+          >
+            All tools
+          </span>
+        </button>
+
+        {toolsArrangement === 'workflow' ? (
+          <div key="workflow" data-tools-row data-tools-arrangement="workflow" className="contents">
+            {DISCOVER_TOOLS.map((tool, idx) => renderToolTile(tool, idx + 1))}
+          </div>
+        ) : toolsArrangement === 'dual-wing' ? (
+          <div
+            key="dual-wing"
+            ref={toolsRowRef}
+            data-tools-row
+            data-tools-arrangement="dual-wing"
+            className="relative z-10 w-full max-w-[820px] mt-12 sm:mt-14 grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14"
+          >
+            {DUAL_WING_CONFIGS.map((wing) => (
+              <div
+                key={wing.id}
+                data-tools-wing={wing.id}
+                className="flex flex-col items-center gap-y-7 sm:gap-y-8"
+              >
+                <span
+                  data-wing-badge
+                  className={`inline-flex items-center rounded-full px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.11em] border ${isDarkSurface
+                    ? 'bg-white/[0.06] border-white/15 text-white/75'
+                    : 'bg-[#FAFAFC] border-[#E4E4E7] text-[#52525B]'
+                    }`}
+                >
+                  {wing.label}
+                </span>
+                {wing.layers.map((pair, lIdx) => (
+                  <div
+                    key={pair.join('-')}
+                    data-tools-layer={lIdx}
+                    className="w-full max-w-[270px] flex items-start justify-between gap-4"
+                  >
+                    {pair.map((toolId, sIdx) => {
+                      const tool = DISCOVER_TOOLS.find((t) => t.id === toolId);
+                      return tool ? renderToolTile(tool, lIdx * 2 + sIdx + 1) : null;
+                    })}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : toolsArrangement === 'radial-arc' ? (
+          <div
+            key="radial-arc"
+            ref={toolsRowRef}
+            data-tools-row
+            data-tools-arrangement="radial-arc"
+            className="relative z-10 w-full mt-12 sm:mt-14 pb-8 sm:pb-10 flex flex-wrap justify-center items-start gap-4 sm:gap-6 lg:gap-[clamp(14px,2.4cqw,38px)]"
+          >
+            {DISCOVER_TOOLS.map((tool, idx) =>
+              renderToolTile(tool, idx + 1, RADIAL_ARC_OFFSETS[idx] ?? '')
+            )}
+          </div>
+        ) : toolsArrangement === 'bento' ? (
+          <div
+            key="bento"
+            ref={toolsRowRef}
+            data-tools-row
+            data-tools-arrangement="bento"
+            className="relative z-10 w-full mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5"
+          >
+            {DISCOVER_TOOLS.map((tool, idx) => {
+              const appearance = resolveToolTileAppearance(tool, toolTileColorStyle, isDarkSurface);
+              return (
                 <button
                   key={tool.id}
                   type="button"
@@ -2116,10 +2216,10 @@ return (
                     </span>
                   </span>
                 </button>
-                  );
-                })}
+              );
+            })}
           </div>
-          ) : (
+        ) : (
           <div
             key={toolsArrangement}
             ref={toolsRowRef}
@@ -2144,7 +2244,7 @@ return (
             ))}
           </div>
         )}
-        </div>
+      </div>
 
       {/* Expanded tools index when "All tools" is toggled */}
       {
@@ -2171,39 +2271,39 @@ return (
               },
             ].map((tool) => {
               const appearance = resolveToolTileAppearance(tool, toolTileColorStyle, isDarkSurface);
-                return (
+              return (
                 <button
                   key={tool.id}
                   type="button"
                   onClick={() => launchTool(tool)}
                   className="group flex items-start gap-3 rounded-xl bg-white border border-black/[0.06] p-3 text-start hover:border-black/20 transition-colors"
                 >
-                    <span
-                      className={`w-10 h-10 rounded-lg ${appearance.tileClass} flex items-center justify-center flex-shrink-0 [&>svg]:w-5 [&>svg]:h-5`}
-                    >
+                  <span
+                    className={`w-10 h-10 rounded-lg ${appearance.tileClass} flex items-center justify-center flex-shrink-0 [&>svg]:w-5 [&>svg]:h-5`}
+                  >
+                    <HugeiconsIcon
+                      icon={tool.iconDef}
+                      size={20}
+                      color={appearance.iconColor}
+                      strokeWidth={appearance.strokeWidth}
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2 text-[12.5px] font-semibold text-[#18181B]">
+                      <span className="truncate">{tool.label}</span>
                       <HugeiconsIcon
-                        icon={tool.iconDef}
-                        size={20}
-                        color={appearance.iconColor}
-                        strokeWidth={appearance.strokeWidth}
+                        icon={ArrowUpRight01Icon}
+                        size={14}
+                        strokeWidth={1.75}
+                        className="text-[#71717A] group-hover:text-[#18181B] flex-shrink-0 transition-colors"
                       />
                     </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center justify-between gap-2 text-[12.5px] font-semibold text-[#18181B]">
-                          <span className="truncate">{tool.label}</span>
-                          <HugeiconsIcon
-                            icon={ArrowUpRight01Icon}
-                            size={14}
-                            strokeWidth={1.75}
-                            className="text-[#71717A] group-hover:text-[#18181B] flex-shrink-0 transition-colors"
-                          />
-                        </span>
-                        <span className="block text-[11px] leading-snug text-[#63636B] mt-0.5 line-clamp-2">
-                          {tool.description}
-                        </span>
-                      </span>
-              </button>
-            );
+                    <span className="block text-[11px] leading-snug text-[#63636B] mt-0.5 line-clamp-2">
+                      {tool.description}
+                    </span>
+                  </span>
+                </button>
+              );
             })}
           </div>
         )
@@ -2213,6 +2313,6 @@ return (
         isOpen={calendarModalOpen}
         onClose={() => setCalendarModalOpen(false)}
       />
-  </section >
-);
+    </section >
+  );
 };

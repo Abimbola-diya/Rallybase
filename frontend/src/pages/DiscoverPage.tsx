@@ -59,7 +59,7 @@ export const DiscoverPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
   const [treeLineColor, setTreeLineColor] = useState<TreeLineColor>('subtle');
-  const [toolTileColorStyle, setToolTileColorStyle] = useState<ToolTileColorStyle>('spaces-mono');
+  const [toolTileColorStyle, setToolTileColorStyle] = useState<ToolTileColorStyle>('berry-mono');
   const [isControlsOpen, setIsControlsOpen] = useState(true);
   const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
@@ -377,12 +377,19 @@ export const DiscoverPage: React.FC = () => {
                         data-tool-tile-choice={opt.id}
                         onClick={() => setToolTileColorStyle(opt.id)}
                         aria-pressed={isActive}
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                           isActive
                             ? 'bg-white text-[#18181B]'
                             : 'text-white/75 hover:text-white hover:bg-white/10'
                         }`}
                       >
+                        <span
+                          aria-hidden="true"
+                          style={{ background: opt.swatch }}
+                          className={`w-2 h-2 rounded-full shrink-0 border ${
+                            isActive ? 'border-[#18181B]/25' : 'border-white/30'
+                          }`}
+                        />
                         {opt.label}
                       </button>
                     );
