@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { HugeiconsIcon } from '@hugeicons/react';
 import {
+  ArrowUpRight01Icon,
   AudioWave01Icon,
   BlockGameIcon,
   Calendar03Icon,
@@ -14,7 +15,6 @@ import {
   UserGroupIcon,
   Video01Icon,
 } from '@hugeicons/core-free-icons';
-import { ArrowUpRight } from 'lucide-react';
 import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { ReusableVaultModal } from '../vault/ReusableVaultModal';
 import { CalendarSyncModal } from '../calendar/CalendarSyncModal';
@@ -30,26 +30,6 @@ interface ToolItem {
   icon: React.ReactNode;
 }
 
-/**
- * Hugeicons BlockGameIcon with a uniform soft purple fill across all four blocks.
- */
-const IDEA_LAB_BLOCK_GAME_ICON: IconSvgElement = BlockGameIcon.map(([tag, attrs]) => [
-  tag,
-  {
-    ...attrs,
-    fill: '#C4B5FD',
-    fillOpacity: 0.25,
-  },
-]);
-
-const ALL_TOOLS_GRID_ICON: IconSvgElement = DialpadSquare01Icon.map(([tag, attrs]) => [
-  tag,
-  {
-    ...attrs,
-    fill: 'currentColor',
-  },
-]);
-
 const DISCOVER_TOOLS: ToolItem[] = [
   {
     id: 'idea-lab',
@@ -59,8 +39,8 @@ const DISCOVER_TOOLS: ToolItem[] = [
     workspaceTab: 'ideas',
     icon: (
       <HugeiconsIcon
-        icon={IDEA_LAB_BLOCK_GAME_ICON}
-        size={22}
+        icon={BlockGameIcon}
+        size={24}
         color="#7C3AED"
         strokeWidth={1.65}
       />
@@ -75,7 +55,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     icon: (
       <HugeiconsIcon
         icon={PresentationLineChart02Icon}
-        size={21}
+        size={23}
         color="#3B5BDB"
         strokeWidth={1.65}
       />
@@ -90,7 +70,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     icon: (
       <HugeiconsIcon
         icon={Video01Icon}
-        size={21}
+        size={23}
         color="#158059"
         strokeWidth={1.65}
       />
@@ -105,7 +85,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     icon: (
       <HugeiconsIcon
         icon={AudioWave01Icon}
-        size={21}
+        size={23}
         color="#0E7490"
         strokeWidth={1.65}
       />
@@ -120,7 +100,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     icon: (
       <HugeiconsIcon
         icon={NotebookPenIcon}
-        size={21}
+        size={23}
         color="#B85353"
         strokeWidth={1.65}
       />
@@ -136,7 +116,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     icon: (
       <HugeiconsIcon
         icon={UserGroupIcon}
-        size={21}
+        size={23}
         color="#047857"
         strokeWidth={1.65}
       />
@@ -151,7 +131,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     icon: (
       <HugeiconsIcon
         icon={CubeIcon}
-        size={21}
+        size={23}
         color="#8C6239"
         strokeWidth={1.65}
       />
@@ -166,12 +146,22 @@ const DISCOVER_TOOLS: ToolItem[] = [
     icon: (
       <HugeiconsIcon
         icon={ShapesIcon}
-        size={20}
+        size={23}
         color="#18181B"
         strokeWidth={1.7}
       />
     ),
   },
+];
+
+const TOOL_LAYER_CONFIGS: ReadonlyArray<{
+  ids: readonly [string, string];
+  widthClass: string;
+}> = [
+  { ids: ['idea-lab', 'proposal-ai'], widthClass: 'w-full max-w-[260px] sm:w-[38%] sm:max-w-[350px]' },
+  { ids: ['slide-deck', 'team-finder'], widthClass: 'w-full max-w-[320px] sm:w-[58%] sm:max-w-[540px]' },
+  { ids: ['demo-studio', 'build-log'], widthClass: 'w-full max-w-[360px] sm:w-[78%] sm:max-w-[730px]' },
+  { ids: ['pitch-coach', 'reusable-vault'], widthClass: 'w-full max-w-[400px] sm:w-[96%] sm:max-w-[910px]' },
 ];
 
 export type ToolsBreakVariant =
@@ -295,10 +285,10 @@ const CoralNodeLine: React.FC<{
 
   if (variant === 'spin-hub') {
     return (
-      <div className={`flex items-center justify-center ${className}`} aria-hidden="true">
+      <div className={`flex items-center justify-center px-2 ${className}`} aria-hidden="true">
         <RollingAsterisk
           fill={spinFill}
-          className="w-[78px] h-[78px] xl:w-[98px] xl:h-[98px] -my-2"
+          className="w-[46px] h-[46px] lg:w-[clamp(44px,5.6cqw,74px)] lg:h-[clamp(44px,5.6cqw,74px)]"
         />
       </div>
     );
@@ -437,12 +427,12 @@ interface DiscoverToolsSectionProps {
  * Hackathons showcase, giving instant access to Rally workspace tools.
  */
 export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
-  headerPositionVariant = 'wide-left',
-  sectionBreakVariant = 'soft-card',
-  connectorVariant = 'spin-bridge',
+  headerPositionVariant = 'flush',
+  sectionBreakVariant = 'none',
+  connectorVariant = 'spin-hub',
   asteriskPlacement = 'off',
   asteriskColor = 'orange',
-  puzzleVariant = '3d-ink',
+  puzzleVariant = 'flat-black',
 }) => {
   const isDarkSurface = sectionBreakVariant === 'dark-studio';
   const asteriskFill =
@@ -457,6 +447,109 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   const [showAllTools, setShowAllTools] = useState(false);
   const [vaultModalOpen, setVaultModalOpen] = useState(false);
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
+  const treeRootRef = useRef<HTMLDivElement>(null);
+  const allToolsBtnRef = useRef<HTMLButtonElement>(null);
+  const toolsRowRef = useRef<HTMLDivElement>(null);
+  const [treeGeometry, setTreeGeometry] = useState<{
+    width: number;
+    height: number;
+    rootX: number;
+    startY: number;
+    layers: Array<{
+      busY: number;
+      endY: number;
+      targets: number[];
+    }>;
+  } | null>(null);
+
+  useLayoutEffect(() => {
+    const rootEl = treeRootRef.current;
+    const allToolsEl = allToolsBtnRef.current;
+    const layersWrapEl = toolsRowRef.current;
+    if (!rootEl || !allToolsEl || !layersWrapEl) return;
+
+    const measure = () => {
+      const rootRect = rootEl.getBoundingClientRect();
+      const allRect = allToolsEl.getBoundingClientRect();
+      const layerEls = Array.from(
+        layersWrapEl.querySelectorAll<HTMLElement>('[data-tools-layer]')
+      );
+      if (rootRect.width < 520 || layerEls.length === 0) {
+        setTreeGeometry(null);
+        return;
+      }
+
+      const rootX = allRect.left + allRect.width / 2 - rootRect.left;
+      const startY = allRect.bottom - rootRect.top + 10;
+
+      const measuredLayers: Array<{
+        busY: number;
+        endY: number;
+        targets: number[];
+      }> = [];
+      let prevLayerBottom = startY;
+
+      for (let idx = 0; idx < layerEls.length; idx++) {
+        const buttons = Array.from(
+          layerEls[idx].querySelectorAll<HTMLElement>('[data-tool-id]')
+        );
+        const tileBoxes = buttons
+          .map((btn) => btn.querySelector<HTMLElement>('[data-swarm-pop]'))
+          .filter((el): el is HTMLElement => el !== null);
+        if (buttons.length === 0 || tileBoxes.length !== buttons.length) {
+          setTreeGeometry(null);
+          return;
+        }
+
+        const boxRects = tileBoxes.map((el) => el.getBoundingClientRect());
+        const btnRects = buttons.map((el) => el.getBoundingClientRect());
+        const distinctRows = new Set(boxRects.map((r) => Math.round(r.top / 8)));
+        if (distinctRows.size > 1) {
+          setTreeGeometry(null);
+          return;
+        }
+
+        const endY = Math.min(...boxRects.map((r) => r.top - rootRect.top)) - 7;
+        if (endY - prevLayerBottom < 14) {
+          setTreeGeometry(null);
+          return;
+        }
+
+        const busY =
+          idx === 0
+            ? prevLayerBottom + (endY - prevLayerBottom) * 0.54
+            : prevLayerBottom + (endY - prevLayerBottom) * 0.45;
+
+        measuredLayers.push({
+          busY,
+          endY,
+          targets: boxRects.map((r) => r.left + r.width / 2 - rootRect.left),
+        });
+
+        prevLayerBottom = Math.max(...btnRects.map((r) => r.bottom - rootRect.top));
+      }
+
+      setTreeGeometry({
+        width: rootRect.width,
+        height: rootRect.height,
+        rootX,
+        startY,
+        layers: measuredLayers,
+      });
+    };
+
+    const rafId = window.requestAnimationFrame(measure);
+    const observer = new ResizeObserver(() => measure());
+    observer.observe(rootEl);
+    observer.observe(layersWrapEl);
+    window.addEventListener('resize', measure);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
 
   const launchTool = (tool: ToolItem) => {
     if (tool.modalAction === 'vault') {
@@ -529,8 +622,9 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         data-tools-header-row
         data-position-variant={headerPositionVariant}
         data-connector-variant={connectorVariant}
-        className={`flex flex-col lg:flex-row lg:items-center justify-between gap-7 ${connectorVariant !== 'none'
-          ? 'lg:gap-3 xl:gap-4 pt-2 pb-2 sm:pt-3 sm:pb-3'
+        style={{ containerType: 'inline-size' }}
+        className={`w-full flex flex-col lg:flex-row lg:items-center justify-between gap-7 ${connectorVariant !== 'none'
+          ? 'lg:gap-4 xl:gap-6 pt-2 pb-2 sm:pt-3 sm:pb-3'
           : headerPositionVariant === 'flush'
             ? 'lg:gap-10 xl:gap-16 pt-2 pb-4 sm:pt-3 sm:pb-6'
             : 'lg:gap-14 xl:gap-24 pt-2 pb-2 sm:pt-3 sm:pb-3'
@@ -545,7 +639,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         >
           <h2
             id="discover-tools-heading"
-            className={`text-[34px] sm:text-[46px] lg:text-[48px] xl:text-[56px] font-extrabold tracking-[-0.035em] leading-[1.0] ${isDarkSurface ? 'text-white' : 'text-[#09090B]'
+            className={`text-[34px] sm:text-[44px] lg:text-[clamp(38px,4.5cqw,54px)] font-extrabold tracking-[-0.035em] leading-[1.0] ${isDarkSurface ? 'text-white' : 'text-[#09090B]'
               }`}
           >
             <span className="flex items-center">
@@ -576,8 +670,8 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                 data-swarm-beat="6.3"
                 data-puzzle-variant={puzzleVariant}
                 className={`inline-block shrink-0 select-none align-middle ${puzzleVariant === '3d-ink'
-                    ? 'ms-3.5 sm:ms-4 w-[52px] h-[48px] sm:w-[66px] sm:h-[61px] xl:w-[76px] xl:h-[70px] -my-2 translate-y-0.5'
-                    : 'ms-4 sm:ms-5 w-[48px] h-[48px] sm:w-[62px] sm:h-[62px] xl:w-[72px] xl:h-[72px] -my-1.5 sm:-my-2 translate-y-0.5'
+                  ? 'ms-3.5 sm:ms-4 w-[52px] h-[48px] sm:w-[64px] sm:h-[59px] lg:w-[clamp(54px,6.2cqw,74px)] lg:h-[clamp(50px,5.7cqw,68px)] -my-2 translate-y-0.5'
+                  : 'ms-4 sm:ms-5 w-[48px] h-[48px] sm:w-[60px] sm:h-[60px] lg:w-[clamp(50px,5.8cqw,70px)] lg:h-[clamp(50px,5.8cqw,70px)] -my-1.5 sm:-my-2 translate-y-0.5'
                   }`}
                 aria-hidden="true"
               >
@@ -661,9 +755,9 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
           <p
             data-swarm-text
             data-swarm-beat="6.45"
-            className={`text-[16px] sm:text-[18px] lg:text-[19px] xl:text-[21px] leading-[1.5] font-medium tracking-[-0.015em] text-start ${asteriskPlacement === 'right-copy'
-              ? 'lg:max-w-[390px] xl:max-w-[445px]'
-              : 'lg:max-w-[445px] xl:max-w-[520px]'
+            className={`text-[16px] sm:text-[18px] lg:text-[clamp(16px,1.65cqw,20px)] leading-[1.5] font-medium tracking-[-0.015em] text-start ${asteriskPlacement === 'right-copy'
+              ? 'lg:max-w-[min(430px,38cqw)]'
+              : 'lg:max-w-[min(485px,44cqw)]'
               } ${isDarkSurface ? 'text-[#D4D4D8]' : 'text-[#18181B]'}`}
           >
             There&apos;s quite a bit between having an idea and making it happen. Because having a good idea is only half the work. We&apos;ve put together a few tools to make that part a whole lot easier.
@@ -677,54 +771,86 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         </div>
       </div>
 
-      {/* Centered horizontal Magnific-inspired tool row */}
-      <div className="flex flex-wrap items-start justify-center gap-4 sm:gap-7">
-        {DISCOVER_TOOLS.map((tool, idx) => (
-          <button
-            key={tool.id}
-            type="button"
-            data-tool-id={tool.id}
-            onClick={() => launchTool(tool)}
-            title={tool.description}
-            className={`group flex flex-col items-center gap-2 min-w-[68px] focus-visible:outline-none focus-visible:ring-2 rounded-xl p-1 ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
-              }`}
-          >
-            <span
-              data-swarm-pop
-              data-swarm-beat={6.8 + idx * 0.12}
-              className={`w-12 h-12 rounded-xl ${tool.tileClass} flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95`}
-            >
-              {tool.icon}
-            </span>
-            <span
-              data-swarm-quiet
-              data-swarm-beat={6.92 + idx * 0.12}
-              className={`inline-flex items-center gap-1 text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
-                }`}
-            >
-              <span>{tool.label}</span>
-              {tool.badge && (
-                <span className="px-1.5 py-0.5 rounded bg-[#FCE7F3] text-[#DB2777] text-[9.5px] font-semibold leading-none">
-                  {tool.badge}
-                </span>
-              )}
-            </span>
-          </button>
-        ))}
+      {/* Centered Magnific-inspired layered tree: All tools centered above 4 stepped pairs (2, 2, 2, 2) */}
+      <div
+        ref={treeRootRef}
+        data-tools-tree-root
+        style={{ containerType: 'inline-size' }}
+        className="w-full relative pt-4 sm:pt-6 lg:pt-8 flex flex-col items-center"
+      >
+        {treeGeometry && treeGeometry.layers.length > 0 && (() => {
+          const { width, height, rootX, startY, layers } = treeGeometry;
+          const lastBusY = layers[layers.length - 1].busY;
+          const treeStroke = isDarkSurface ? 'rgba(255,255,255,0.22)' : '#D4D4D8';
+          const treeDot = isDarkSurface ? 'rgba(255,255,255,0.34)' : '#C4C4CC';
 
-        {/* All tools expander tile */}
+          return (
+            <svg
+              data-tools-tree
+              data-swarm-quiet
+              data-swarm-beat={6.85}
+              aria-hidden="true"
+              width={width}
+              height={height}
+              viewBox={`0 0 ${width} ${height}`}
+              fill="none"
+              className="pointer-events-none absolute inset-0 overflow-visible"
+            >
+              {/* Continuous central vertical trunk from All tools through each stepped layer */}
+              <path
+                d={`M ${rootX} ${startY} L ${rootX} ${lastBusY}`}
+                stroke={treeStroke}
+                strokeWidth={1.35}
+                strokeLinecap="round"
+              />
+              <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
+
+              {layers.map((layer, layerIdx) => (
+                <g key={layerIdx} data-tools-tree-layer={layerIdx}>
+                  {layerIdx > 0 && layerIdx < layers.length - 1 && (
+                    <circle cx={rootX} cy={layer.busY} r={1.8} fill={treeDot} />
+                  )}
+                  {layer.targets.map((cx, branchIdx) => {
+                    const dx = Math.abs(cx - rootX);
+                    const r = Math.min(10, dx / 2, Math.max(4, layer.endY - layer.busY - 2));
+                    const dir = cx > rootX ? 1 : -1;
+                    const d =
+                      dx < 1
+                        ? `M ${rootX} ${layer.busY} L ${cx} ${layer.endY}`
+                        : `M ${rootX} ${layer.busY} L ${cx - dir * r} ${layer.busY} Q ${cx} ${layer.busY} ${cx} ${layer.busY + r} L ${cx} ${layer.endY}`;
+                    return (
+                      <g key={branchIdx}>
+                        <path
+                          d={d}
+                          stroke={treeStroke}
+                          strokeWidth={1.35}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
+                      </g>
+                    );
+                  })}
+                </g>
+              ))}
+            </svg>
+          );
+        })()}
+
+        {/* All tools expander tile centered at top */}
         <button
+          ref={allToolsBtnRef}
           type="button"
           data-tool-id="all-tools"
           aria-expanded={showAllTools}
           onClick={() => setShowAllTools((prev) => !prev)}
-          className={`group flex flex-col items-center gap-2 min-w-[68px] focus-visible:outline-none focus-visible:ring-2 rounded-xl p-1 ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
+          className={`relative z-10 group flex flex-col items-center gap-2 min-w-[74px] focus-visible:outline-none focus-visible:ring-2 rounded-2xl p-1 ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
             }`}
         >
           <span
             data-swarm-pop
-            data-swarm-beat={6.8 + DISCOVER_TOOLS.length * 0.12}
-            className={`w-12 h-12 rounded-xl flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95 ${showAllTools
+            data-swarm-beat={6.8}
+            className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95 ${showAllTools
               ? isDarkSurface
                 ? 'bg-white/15'
                 : 'bg-[#EDEDEF]'
@@ -734,21 +860,74 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
               }`}
           >
             <HugeiconsIcon
-              icon={ALL_TOOLS_GRID_ICON}
-              size={20}
+              icon={DialpadSquare01Icon}
+              size={23}
               color={isDarkSurface ? '#F4F4F5' : '#18181B'}
-              strokeWidth={1.5}
+              strokeWidth={1.65}
             />
           </span>
           <span
             data-swarm-quiet
-            data-swarm-beat={6.92 + DISCOVER_TOOLS.length * 0.12}
+            data-swarm-beat={6.92}
             className={`text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
               }`}
           >
             All tools
           </span>
         </button>
+
+        {/* 4 layered pairs stepping outward with generous clearance from All tools */}
+        <div
+          ref={toolsRowRef}
+          data-tools-row
+          className="relative z-10 w-full mt-14 sm:mt-16 flex flex-col items-center gap-y-7 sm:gap-y-9"
+        >
+          {TOOL_LAYER_CONFIGS.map((layerCfg, layerIdx) => (
+            <div
+              key={layerCfg.ids.join('-')}
+              data-tools-layer={layerIdx}
+              className={`${layerCfg.widthClass} flex items-start justify-between gap-4`}
+            >
+              {layerCfg.ids.map((toolId, sideIdx) => {
+                const tool = DISCOVER_TOOLS.find((t) => t.id === toolId);
+                if (!tool) return null;
+                const beatIdx = layerIdx * 2 + sideIdx + 1;
+                return (
+                  <button
+                    key={tool.id}
+                    type="button"
+                    data-tool-id={tool.id}
+                    onClick={() => launchTool(tool)}
+                    title={tool.description}
+                    className={`group flex flex-col items-center gap-2 min-w-[74px] focus-visible:outline-none focus-visible:ring-2 rounded-2xl p-1 ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
+                      }`}
+                  >
+                    <span
+                      data-swarm-pop
+                      data-swarm-beat={6.8 + beatIdx * 0.1}
+                      className={`w-14 h-14 rounded-2xl ${tool.tileClass} flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95`}
+                    >
+                      {tool.icon}
+                    </span>
+                    <span
+                      data-swarm-quiet
+                      data-swarm-beat={6.9 + beatIdx * 0.1}
+                      className={`inline-flex items-center gap-1 text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
+                        }`}
+                    >
+                      <span>{tool.label}</span>
+                      {tool.badge && (
+                        <span className="px-1.5 py-0.5 rounded bg-[#FCE7F3] text-[#DB2777] text-[9.5px] font-semibold leading-none">
+                          {tool.badge}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Expanded tools index when "All tools" is toggled */}
@@ -786,16 +965,18 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                 className="group flex items-start gap-3 rounded-xl bg-white border border-black/[0.06] p-3 text-start hover:border-black/20 transition-colors"
               >
                 <span
-                  className={`w-10 h-10 rounded-lg ${tool.tileClass} flex items-center justify-center flex-shrink-0`}
+                  className={`w-10 h-10 rounded-lg ${tool.tileClass} flex items-center justify-center flex-shrink-0 [&>svg]:w-5 [&>svg]:h-5`}
                 >
                   {tool.icon}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center justify-between gap-2 text-[12.5px] font-semibold text-[#18181B]">
                     <span className="truncate">{tool.label}</span>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="w-3.5 h-3.5 text-[#71717A] group-hover:text-[#18181B] flex-shrink-0 transition-colors"
+                    <HugeiconsIcon
+                      icon={ArrowUpRight01Icon}
+                      size={14}
+                      strokeWidth={1.75}
+                      className="text-[#71717A] group-hover:text-[#18181B] flex-shrink-0 transition-colors"
                     />
                   </span>
                   <span className="block text-[11px] leading-snug text-[#63636B] mt-0.5 line-clamp-2">
