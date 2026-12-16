@@ -1,5 +1,285 @@
 import React, { useId } from 'react';
 
+export type ExplainerThemeVariant =
+  | 'navy-cream'
+  | 'panel-match'
+  | 'sky-navy'
+  | 'blush-plum'
+  | 'ochre-navy'
+  | 'mint-cream'
+  | 'warm-paper';
+
+export const EXPLAINER_THEME_OPTIONS: ReadonlyArray<{
+  id: ExplainerThemeVariant;
+  label: string;
+  swatch: string;
+  hint: string;
+}> = [
+  {
+    id: 'navy-cream',
+    label: 'Navy + Cream',
+    swatch: 'linear-gradient(135deg, #19294F 50%, #FAECC4 50%)',
+    hint: 'Panel 3 Midnight Navy paired with Panel 5 Buttercream',
+  },
+  {
+    id: 'panel-match',
+    label: 'Frieze Sync',
+    swatch: 'conic-gradient(#9EC6E7, #9A529C, #19294F, #FBA1B9, #FAECC4, #9EC6E7)',
+    hint: 'Cycles through the 5 vector panel palettes as you pick tools',
+  },
+  {
+    id: 'sky-navy',
+    label: 'Sky + Navy',
+    swatch: 'linear-gradient(135deg, #19294F 50%, #9EC6E7 50%)',
+    hint: 'Panel 1 Sky Blue with Panel 3 Midnight Navy',
+  },
+  {
+    id: 'blush-plum',
+    label: 'Blush + Plum',
+    swatch: 'linear-gradient(135deg, #73396C 50%, #FBA1B9 50%)',
+    hint: 'Panel 4 Blush Pink with deep Plum ink',
+  },
+  {
+    id: 'ochre-navy',
+    label: 'Ochre + Navy',
+    swatch: 'linear-gradient(135deg, #19294F 50%, #ECA741 50%)',
+    hint: 'Owl Warm Ochre with Midnight Navy',
+  },
+  {
+    id: 'mint-cream',
+    label: 'Mint + Navy',
+    swatch: 'linear-gradient(135deg, #19294F 50%, #92D0A9 50%)',
+    hint: 'Panel 5 Mint accent with Midnight Navy',
+  },
+  {
+    id: 'warm-paper',
+    label: 'Soft Paper',
+    swatch: 'linear-gradient(135deg, #19294F 50%, #FAF3DF 50%)',
+    hint: 'Quiet buttercream paper that lets the Comic Frieze lead',
+  },
+];
+
+export interface ExplainerThemeTokens {
+  selectedRowClass: string;
+  selectedRowStyle?: React.CSSProperties;
+  selectedAccentColor: string;
+  selectedBadgeClass: string;
+  unselectedRowClass: string;
+  headingClass: string;
+  detailCardStyle: React.CSSProperties;
+  detailCardClass: string;
+  detailBurstFill: string;
+  detailLabelClass: string;
+  detailBodyClass: string;
+  detailDividerClass: string;
+  detailChipClass: string;
+  ctaButtonClass: string;
+  ctaButtonStyle?: React.CSSProperties;
+}
+
+const FRIEZE_SYNC_SLOTS: ReadonlyArray<{
+  selectedBg: string;
+  accent: string;
+  cardBg: string;
+  cardInk: string;
+  ctaBg: string;
+  ctaText: string;
+}> = [
+  {
+    selectedBg: '#19294F',
+    accent: '#9EC6E7',
+    cardBg: '#9EC6E7',
+    cardInk: '#0F1D3A',
+    ctaBg: '#19294F',
+    ctaText: '#FFFFFF',
+  },
+  {
+    selectedBg: '#73396C',
+    accent: '#FEC827',
+    cardBg: '#EBD3EE',
+    cardInk: '#361433',
+    ctaBg: '#73396C',
+    ctaText: '#FFFFFF',
+  },
+  {
+    selectedBg: '#19294F',
+    accent: '#ECA741',
+    cardBg: '#FAECC4',
+    cardInk: '#19294F',
+    ctaBg: '#19294F',
+    ctaText: '#FAECC4',
+  },
+  {
+    selectedBg: '#51223F',
+    accent: '#FBA1B9',
+    cardBg: '#FBA1B9',
+    cardInk: '#2D1123',
+    ctaBg: '#51223F',
+    ctaText: '#FFFFFF',
+  },
+  {
+    selectedBg: '#19294F',
+    accent: '#92D0A9',
+    cardBg: '#CBEAD6',
+    cardInk: '#132B1E',
+    ctaBg: '#19294F',
+    ctaText: '#FFFFFF',
+  },
+];
+
+export function resolveExplainerTheme(
+  theme: ExplainerThemeVariant,
+  selectedToolIndex: number,
+  isDarkSurface: boolean
+): ExplainerThemeTokens {
+  if (isDarkSurface) {
+    return {
+      selectedRowClass: 'bg-white text-[#18181B]',
+      selectedAccentColor: '#18181B',
+      selectedBadgeClass: 'bg-black/10 text-[#18181B]',
+      unselectedRowClass: 'bg-white/[0.05] text-[#E4E4E7] hover:bg-white/[0.09] border border-white/10',
+      headingClass: 'text-white',
+      detailCardStyle: { backgroundColor: '#FAECC4', color: '#19294F' },
+      detailCardClass: 'border border-black/15',
+      detailBurstFill: '#19294F',
+      detailLabelClass: 'text-[#19294F]/75',
+      detailBodyClass: 'text-[#19294F]',
+      detailDividerClass: 'border-[#19294F]/12',
+      detailChipClass: 'bg-[#19294F]/[0.09] text-[#19294F]',
+      ctaButtonClass: 'bg-[#19294F] text-[#FAECC4] hover:bg-[#233768]',
+    };
+  }
+
+  switch (theme) {
+    case 'panel-match': {
+      const slot = FRIEZE_SYNC_SLOTS[selectedToolIndex % FRIEZE_SYNC_SLOTS.length];
+      return {
+        selectedRowClass: 'text-white shadow-[0_6px_18px_rgba(25,41,79,0.16)]',
+        selectedRowStyle: { backgroundColor: slot.selectedBg },
+        selectedAccentColor: slot.accent,
+        selectedBadgeClass: 'bg-white/15 text-white',
+        unselectedRowClass: 'bg-[#F8F8FA] text-[#19294F] hover:bg-[#F0F1F6] border border-[#E5E7F0]',
+        headingClass: 'text-[#19294F]',
+        detailCardStyle: {
+          backgroundColor: slot.cardBg,
+          color: slot.cardInk,
+        },
+        detailCardClass: 'border border-black/15 transition-colors duration-200',
+        detailBurstFill: slot.cardInk,
+        detailLabelClass: 'opacity-75',
+        detailBodyClass: '',
+        detailDividerClass: 'border-black/10',
+        detailChipClass: 'bg-black/[0.08]',
+        ctaButtonClass: 'hover:opacity-90',
+        ctaButtonStyle: { backgroundColor: slot.ctaBg, color: slot.ctaText },
+      };
+    }
+
+    case 'sky-navy':
+      return {
+        selectedRowClass: 'bg-[#19294F] text-white shadow-[0_6px_18px_rgba(25,41,79,0.18)]',
+        selectedAccentColor: '#9EC6E7',
+        selectedBadgeClass: 'bg-white/15 text-white',
+        unselectedRowClass: 'bg-[#F4F8FC] text-[#19294F] hover:bg-[#E9F1FA] border border-[#DCE8F4]',
+        headingClass: 'text-[#19294F]',
+        detailCardStyle: { backgroundColor: '#9EC6E7', color: '#0F1D3A' },
+        detailCardClass: 'border border-[#19294F]/20',
+        detailBurstFill: '#19294F',
+        detailLabelClass: 'text-[#0F1D3A]/75',
+        detailBodyClass: 'text-[#0F1D3A]',
+        detailDividerClass: 'border-[#19294F]/15',
+        detailChipClass: 'bg-[#19294F]/[0.10] text-[#0F1D3A]',
+        ctaButtonClass: 'bg-[#19294F] text-white hover:bg-[#233768]',
+      };
+
+    case 'blush-plum':
+      return {
+        selectedRowClass: 'bg-[#73396C] text-white shadow-[0_6px_18px_rgba(115,57,108,0.2)]',
+        selectedAccentColor: '#FBA1B9',
+        selectedBadgeClass: 'bg-white/15 text-white',
+        unselectedRowClass: 'bg-[#FDF6F8] text-[#3B1638] hover:bg-[#FAEBF0] border border-[#F3DCE5]',
+        headingClass: 'text-[#3B1638]',
+        detailCardStyle: { backgroundColor: '#FBA1B9', color: '#2D1123' },
+        detailCardClass: 'border border-[#51223F]/20',
+        detailBurstFill: '#51223F',
+        detailLabelClass: 'text-[#2D1123]/75',
+        detailBodyClass: 'text-[#2D1123]',
+        detailDividerClass: 'border-[#51223F]/15',
+        detailChipClass: 'bg-[#51223F]/[0.10] text-[#2D1123]',
+        ctaButtonClass: 'bg-[#51223F] text-white hover:bg-[#692E52]',
+      };
+
+    case 'ochre-navy':
+      return {
+        selectedRowClass: 'bg-[#19294F] text-white shadow-[0_6px_18px_rgba(25,41,79,0.18)]',
+        selectedAccentColor: '#ECA741',
+        selectedBadgeClass: 'bg-white/15 text-white',
+        unselectedRowClass: 'bg-[#FAF8F4] text-[#19294F] hover:bg-[#F3EFE6] border border-[#EAE2D3]',
+        headingClass: 'text-[#19294F]',
+        detailCardStyle: { backgroundColor: '#ECA741', color: '#1A140B' },
+        detailCardClass: 'border border-[#19294F]/15',
+        detailBurstFill: '#19294F',
+        detailLabelClass: 'text-[#1A140B]/75',
+        detailBodyClass: 'text-[#1A140B]',
+        detailDividerClass: 'border-black/12',
+        detailChipClass: 'bg-black/[0.09] text-[#1A140B]',
+        ctaButtonClass: 'bg-[#19294F] text-white hover:bg-[#233768]',
+      };
+
+    case 'mint-cream':
+      return {
+        selectedRowClass: 'bg-[#19294F] text-white shadow-[0_6px_18px_rgba(25,41,79,0.18)]',
+        selectedAccentColor: '#92D0A9',
+        selectedBadgeClass: 'bg-white/15 text-white',
+        unselectedRowClass: 'bg-[#F4FAF6] text-[#13291E] hover:bg-[#E9F5EE] border border-[#D8ECE0]',
+        headingClass: 'text-[#19294F]',
+        detailCardStyle: { backgroundColor: '#CBEAD6', color: '#13291E' },
+        detailCardClass: 'border border-[#19294F]/15',
+        detailBurstFill: '#19294F',
+        detailLabelClass: 'text-[#13291E]/75',
+        detailBodyClass: 'text-[#13291E]',
+        detailDividerClass: 'border-[#13291E]/12',
+        detailChipClass: 'bg-[#13291E]/[0.08] text-[#13291E]',
+        ctaButtonClass: 'bg-[#19294F] text-white hover:bg-[#233768]',
+      };
+
+    case 'warm-paper':
+      return {
+        selectedRowClass: 'bg-[#19294F] text-white shadow-[0_6px_18px_rgba(25,41,79,0.18)]',
+        selectedAccentColor: '#FAECC4',
+        selectedBadgeClass: 'bg-white/15 text-white',
+        unselectedRowClass: 'bg-[#FAF9F5] text-[#19294F] hover:bg-[#F3EFE4] border border-[#EAE4D4]',
+        headingClass: 'text-[#19294F]',
+        detailCardStyle: { backgroundColor: '#FAF3DF', color: '#19294F' },
+        detailCardClass: 'border-[1.5px] border-[#19294F]/20',
+        detailBurstFill: '#19294F',
+        detailLabelClass: 'text-[#19294F]/70',
+        detailBodyClass: 'text-[#19294F]',
+        detailDividerClass: 'border-[#19294F]/12',
+        detailChipClass: 'bg-[#19294F]/[0.07] text-[#19294F]',
+        ctaButtonClass: 'bg-[#19294F] text-[#FAECC4] hover:bg-[#233768]',
+      };
+
+    case 'navy-cream':
+    default:
+      return {
+        selectedRowClass: 'bg-[#19294F] text-white shadow-[0_6px_18px_rgba(25,41,79,0.18)]',
+        selectedAccentColor: '#FAECC4',
+        selectedBadgeClass: 'bg-white/15 text-white',
+        unselectedRowClass: 'bg-[#F7F8FB] text-[#19294F] hover:bg-[#EFF2F8] border border-[#E2E7F2]',
+        headingClass: 'text-[#19294F]',
+        detailCardStyle: { backgroundColor: '#FAECC4', color: '#19294F' },
+        detailCardClass: 'border-[1.5px] border-[#19294F]/20',
+        detailBurstFill: '#19294F',
+        detailLabelClass: 'text-[#19294F]/75',
+        detailBodyClass: 'text-[#19294F]',
+        detailDividerClass: 'border-[#19294F]/12',
+        detailChipClass: 'bg-[#19294F]/[0.08] text-[#19294F]',
+        ctaButtonClass: 'bg-[#19294F] text-[#FAECC4] hover:bg-[#233768]',
+      };
+  }
+}
+
 export type ExplainerTopBorderVariant =
   | 'frieze-flush'
   | 'perched-crew'

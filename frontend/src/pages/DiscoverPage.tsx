@@ -14,15 +14,11 @@ import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import {
   DiscoverToolsSection,
-  EXPLAINER_BACKDROP_OPTIONS,
+  EXPLAINER_THEME_OPTIONS,
   EXPLAINER_TOP_BORDER_OPTIONS,
   ExplainerTopBorderThumb,
-  TOOL_TILE_COLOR_OPTIONS,
-  TREE_LINE_COLOR_OPTIONS,
-  type ExplainerBackdropMode,
+  type ExplainerThemeVariant,
   type ExplainerTopBorderVariant,
-  type ToolTileColorStyle,
-  type TreeLineColor,
 } from '../components/discovery/DiscoverToolsSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
 import { pickDiscoverGreeting } from '../utils/discoverGreetings';
@@ -63,10 +59,8 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [treeLineColor, setTreeLineColor] = useState<TreeLineColor>('subtle');
-  const [toolTileColorStyle, setToolTileColorStyle] = useState<ToolTileColorStyle>('berry-mono');
-  const [explainerBackdropMode, setExplainerBackdropMode] = useState<ExplainerBackdropMode>('black-half');
   const [explainerTopBorder, setExplainerTopBorder] = useState<ExplainerTopBorderVariant>('frieze-flush');
+  const [explainerTheme, setExplainerTheme] = useState<ExplainerThemeVariant>('navy-cream');
   const [isControlsOpen, setIsControlsOpen] = useState(true);
   const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
@@ -358,10 +352,11 @@ export const DiscoverPage: React.FC = () => {
         toolsArrangement="radial-arc"
         rightCopyDesign="blueprint-spec"
         specMarkStyle="equal"
-        treeLineColor={treeLineColor}
-        toolTileColorStyle={toolTileColorStyle}
-        explainerBackdropMode={explainerBackdropMode}
+        treeLineColor="subtle"
+        toolTileColorStyle="vivid-white"
+        explainerBackdropMode="plain"
         explainerTopBorder={explainerTopBorder}
+        explainerTheme={explainerTheme}
       />
 
       {typeof document !== 'undefined' &&
@@ -374,31 +369,26 @@ export const DiscoverPage: React.FC = () => {
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1 flex-1 min-w-0">
-                  <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[46px]">
-                    Tiles
+                  <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[36px]">
+                    Top
                   </span>
-                  {TOOL_TILE_COLOR_OPTIONS.map((opt) => {
-                    const isActive = toolTileColorStyle === opt.id;
+                  {EXPLAINER_TOP_BORDER_OPTIONS.map((opt) => {
+                    const isActive = explainerTopBorder === opt.id;
                     return (
                       <button
                         key={opt.id}
                         type="button"
-                        data-tool-tile-choice={opt.id}
-                        onClick={() => setToolTileColorStyle(opt.id)}
+                        data-explainer-top-choice={opt.id}
+                        onClick={() => setExplainerTopBorder(opt.id)}
                         aria-pressed={isActive}
+                        title={opt.hint}
                         className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                           isActive
                             ? 'bg-white text-[#18181B]'
                             : 'text-white/75 hover:text-white hover:bg-white/10'
                         }`}
                       >
-                        <span
-                          aria-hidden="true"
-                          style={{ background: opt.swatch }}
-                          className={`w-2 h-2 rounded-full shrink-0 border ${
-                            isActive ? 'border-[#18181B]/25' : 'border-white/30'
-                          }`}
-                        />
+                        <ExplainerTopBorderThumb variant={opt.id} isActive={isActive} />
                         {opt.label}
                       </button>
                     );
@@ -408,8 +398,8 @@ export const DiscoverPage: React.FC = () => {
                   type="button"
                   data-controls-close
                   onClick={() => setIsControlsOpen(false)}
-                  aria-label="Close style controls"
-                  title="Close style controls"
+                  aria-label="Close top border controls"
+                  title="Close top border controls"
                   className="ms-0.5 rounded-full p-1 text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -417,18 +407,19 @@ export const DiscoverPage: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
-                <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[46px]">
-                  Lines
+                <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[36px]">
+                  Theme
                 </span>
-                {TREE_LINE_COLOR_OPTIONS.map((opt) => {
-                  const isActive = treeLineColor === opt.id;
+                {EXPLAINER_THEME_OPTIONS.map((opt) => {
+                  const isActive = explainerTheme === opt.id;
                   return (
                     <button
                       key={opt.id}
                       type="button"
-                      data-tree-line-choice={opt.id}
-                      onClick={() => setTreeLineColor(opt.id)}
+                      data-explainer-theme-choice={opt.id}
+                      onClick={() => setExplainerTheme(opt.id)}
                       aria-pressed={isActive}
+                      title={opt.hint}
                       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
                         isActive
                           ? 'bg-white text-[#18181B]'
@@ -438,62 +429,10 @@ export const DiscoverPage: React.FC = () => {
                       <span
                         aria-hidden="true"
                         style={{ background: opt.swatch }}
-                        className={`w-2 h-2 rounded-full shrink-0 border ${
-                          isActive ? 'border-[#18181B]/25' : 'border-white/30'
+                        className={`w-3 h-3 rounded-full shrink-0 border ${
+                          isActive ? 'border-[#18181B]/30' : 'border-white/30'
                         }`}
                       />
-                      {opt.label}
-                    </button>
-                );
-              })}
-            </div>
-
-              <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
-                <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[46px]">
-                  Bg
-                </span>
-                {EXPLAINER_BACKDROP_OPTIONS.map((opt) => {
-                  const isActive = explainerBackdropMode === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      data-explainer-bg-choice={opt.id}
-                      onClick={() => setExplainerBackdropMode(opt.id)}
-                      aria-pressed={isActive}
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-white text-[#18181B]'
-                          : 'text-white/75 hover:text-white hover:bg-white/10'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
-                <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[46px]">
-                  Top
-                </span>
-                {EXPLAINER_TOP_BORDER_OPTIONS.map((opt) => {
-                  const isActive = explainerTopBorder === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      data-explainer-top-choice={opt.id}
-                      onClick={() => setExplainerTopBorder(opt.id)}
-                      aria-pressed={isActive}
-                      title={opt.hint}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-white text-[#18181B]'
-                          : 'text-white/75 hover:text-white hover:bg-white/10'
-                      }`}
-                    >
-                      <ExplainerTopBorderThumb variant={opt.id} isActive={isActive} />
                       {opt.label}
                     </button>
                   );
@@ -505,12 +444,12 @@ export const DiscoverPage: React.FC = () => {
       type="button"
       data-controls-open
       onClick={() => setIsControlsOpen(true)}
-      aria-label="Open style controls"
+      aria-label="Open top border controls"
       style={{ right: 20, bottom: 20 }}
       className="fixed z-[9999] inline-flex items-center gap-1.5 rounded-full bg-[#18181B] text-white px-3 py-1.5 text-[11px] font-semibold shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 hover:bg-[#27272A] transition-colors cursor-pointer"
     >
       <SlidersHorizontal className="w-3.5 h-3.5 text-white/80" aria-hidden="true" />
-      Style
+      Top Border
     </button>
   ),
     document.body

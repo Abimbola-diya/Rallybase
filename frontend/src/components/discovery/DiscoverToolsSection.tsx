@@ -19,14 +19,19 @@ import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspace
 import { CalendarSyncModal } from '../calendar/CalendarSyncModal';
 import {
   ExplainerTopBorderArtwork,
+  EXPLAINER_THEME_OPTIONS,
   EXPLAINER_TOP_BORDER_OPTIONS,
   ExplainerTopBorderThumb,
+  resolveExplainerTheme,
+  type ExplainerThemeVariant,
   type ExplainerTopBorderVariant,
 } from './ExplainerTopCrewVector';
 
 export {
+  EXPLAINER_THEME_OPTIONS,
   EXPLAINER_TOP_BORDER_OPTIONS,
   ExplainerTopBorderThumb,
+  type ExplainerThemeVariant,
   type ExplainerTopBorderVariant,
 };
 
@@ -1274,6 +1279,7 @@ interface DiscoverToolsSectionProps {
   toolTileColorStyle?: ToolTileColorStyle;
   explainerBackdropMode?: ExplainerBackdropMode;
   explainerTopBorder?: ExplainerTopBorderVariant;
+  explainerTheme?: ExplainerThemeVariant;
 }
 
 /**
@@ -1295,6 +1301,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   toolTileColorStyle = 'spaces-mono',
   explainerBackdropMode = 'black-half',
   explainerTopBorder = 'frieze-flush',
+  explainerTheme = 'navy-cream',
 }) => {
   const isDarkSurface = sectionBreakVariant === 'dark-studio';
   const asteriskFill =
@@ -1309,8 +1316,12 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   const [showAllTools, setShowAllTools] = useState(false);
   const [hoveredToolId, setHoveredToolId] = useState<string | null>(null);
   const [selectedExplainerToolId, setSelectedExplainerToolId] = useState<string>(DISCOVER_TOOLS[0].id);
-  const selectedExplainerTool =
-    DISCOVER_TOOLS.find((t) => t.id === selectedExplainerToolId) ?? DISCOVER_TOOLS[0];
+  const selectedExplainerIdx = Math.max(
+    0,
+    DISCOVER_TOOLS.findIndex((t) => t.id === selectedExplainerToolId)
+  );
+  const selectedExplainerTool = DISCOVER_TOOLS[selectedExplainerIdx] ?? DISCOVER_TOOLS[0];
+  const themeTokens = resolveExplainerTheme(explainerTheme, selectedExplainerIdx, isDarkSurface);
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
   const treeRootRef = useRef<HTMLDivElement>(null);
   const allToolsBtnRef = useRef<HTMLButtonElement>(null);
@@ -1810,8 +1821,8 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             role="tooltip"
             data-tool-hover-preview={tool.id}
             className={`pointer-events-none hidden sm:block absolute bottom-[calc(100%+12px)] ${alignClass} w-[238px] rounded-2xl border p-3 text-start shadow-[0_14px_34px_rgba(9,9,11,0.14)] backdrop-blur-sm z-50 ${isDarkSurface
-                ? 'bg-[#18181B]/95 border-white/15 text-[#F4F4F5]'
-                : 'bg-white border-[#E4E4E7] text-[#18181B]'
+              ? 'bg-[#18181B]/95 border-white/15 text-[#F4F4F5]'
+              : 'bg-white border-[#E4E4E7] text-[#18181B]'
               }`}
           >
             <div className="flex items-center justify-between gap-2">
@@ -2624,15 +2635,14 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         {/* Interactive Two-Column Tool Explainer ("Tools." / "What it does.") */}
       </div>
       <div
-        className={`relative w-full pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12 ${
-          explainerTopBorder === 'marquee-ledge'
-            ? 'mt-8 sm:mt-10 pt-14 sm:pt-20'
-            : explainerTopBorder === 'perched-crew' ||
-                explainerTopBorder === 'stamped-tabs' ||
-                explainerTopBorder === 'arch-portals'
-              ? 'mt-8 sm:mt-12'
-              : 'mt-6 sm:mt-8'
-        }`}
+        className={`relative w-full pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12 ${explainerTopBorder === 'marquee-ledge'
+          ? 'mt-8 sm:mt-10 pt-14 sm:pt-20'
+          : explainerTopBorder === 'perched-crew' ||
+            explainerTopBorder === 'stamped-tabs' ||
+            explainerTopBorder === 'arch-portals'
+            ? 'mt-8 sm:mt-12'
+            : 'mt-6 sm:mt-8'
+          }`}
       >
         {explainerBackdropMode === 'black-half' && (
           <div
@@ -2650,9 +2660,10 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
           <div
             data-tools-explainer
             data-explainer-top-border={explainerTopBorder}
+            data-explainer-theme={explainerTheme}
             className={`rounded-[24px] sm:rounded-[28px] border-[1.5px] ${isDarkSurface
-                ? 'bg-[#141417] border-white/15 text-[#F4F4F5]'
-                : 'bg-white border-[#09090B] text-[#18181B] shadow-[0_10px_30px_rgba(9,9,11,0.06)]'
+              ? 'bg-[#141417] border-white/15 text-[#F4F4F5]'
+              : 'bg-white border-[#09090B] text-[#18181B] shadow-[0_10px_30px_rgba(9,9,11,0.06)]'
               }`}
           >
             <ExplainerTopBorderArtwork
@@ -2665,8 +2676,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
               {/* Left column: Selectable Tools list */}
               <div className="min-w-0">
                 <h3
-                  className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.03em] leading-none ${isDarkSurface ? 'text-white' : 'text-[#09090B]'
-                    }`}
+                  className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.03em] leading-none ${themeTokens.headingClass}`}
                 >
                   Tools.
                 </h3>
@@ -2687,26 +2697,21 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                         aria-selected={isSelected}
                         data-explainer-tool={tool.id}
                         onClick={() => setSelectedExplainerToolId(tool.id)}
-                        className={`w-full flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-start transition-[background-color,color,transform] duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] ${isSelected
-                            ? isDarkSurface
-                              ? 'bg-white text-[#18181B]'
-                              : 'bg-[#09090B] text-white shadow-[0_6px_18px_rgba(9,9,11,0.14)]'
-                            : isDarkSurface
-                              ? 'bg-white/[0.05] text-[#E4E4E7] hover:bg-white/[0.09] border border-white/10'
-                              : 'bg-[#FAFAFB] text-[#18181B] hover:bg-[#F3F3F6] border border-[#EEEEF2]'
-                          }`}
-                      >
-                        <span className="flex items-center gap-3 min-w-0">
-                          <span
-                            className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isSelected
-                                ? 'bg-white/[0.12]'
+                        style={isSelected ? themeTokens.selectedRowStyle : undefined}
+                        className={`w-full flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-start transition-[background-color,color,transform] duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19294F] ${isSelected ? themeTokens.selectedRowClass : themeTokens.unselectedRowClass
+                            }`}
+                        >
+                          <span className="flex items-center gap-3 min-w-0">
+                            <span
+                              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isSelected
+                                ? 'bg-white/[0.14]'
                                 : appearance.tileClass
                               }`}
                           >
                             <HugeiconsIcon
                               icon={tool.iconDef}
                               size={15}
-                              color={isSelected ? (isDarkSurface ? '#18181B' : '#FFC501') : appearance.iconColor}
+                              color={isSelected ? themeTokens.selectedAccentColor : appearance.iconColor}
                               strokeWidth={1.85}
                             />
                           </span>
@@ -2716,18 +2721,43 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                           {tool.badge && (
                             <span
                               className={`px-1.5 py-0.5 rounded text-[9.5px] font-semibold leading-none shrink-0 ${isSelected
-                                  ? 'bg-white/15 text-white'
+                                  ? themeTokens.selectedBadgeClass
                                   : 'bg-[#FCE7F3] text-[#DB2777]'
                                 }`}
                             >
-                              {tool.badge}
+                              <HugeiconsIcon
+                                icon={tool.iconDef}
+                                size={15}
+                                color={isSelected ? (isDarkSurface ? '#18181B' : '#FFC501') : appearance.iconColor}
+                                strokeWidth={1.85}
+                              />
                             </span>
+                            <span className="text-[14px] sm:text-[14.5px] font-semibold tracking-[-0.01em] truncate">
+                              {tool.label}
+                            </span>
+                            {tool.badge && (
+                              <span
+                                className={`px-1.5 py-0.5 rounded text-[9.5px] font-semibold leading-none shrink-0 ${isSelected
+                                  ? 'bg-white/15 text-white'
+                                  : 'bg-[#FCE7F3] text-[#DB2777]'
+                                  }`}
+                              >
+                                {tool.badge}
+                              </span>
+                            )}
+                          </span>
+
+                          {isSelected && (
+                            <BurstMark
+                              fill={isDarkSurface ? '#18181B' : '#FFC501'}
+                              className="w-5 h-5 shrink-0"
+                            />
                           )}
                         </span>
 
                         {isSelected && (
                           <BurstMark
-                            fill={isDarkSurface ? '#18181B' : '#FFC501'}
+                            fill={themeTokens.selectedAccentColor}
                             className="w-5 h-5 shrink-0"
                           />
                         )}
@@ -2735,26 +2765,25 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                     );
                   })}
                 </div>
-              </div>
 
               {/* Right column: Selected tool explanation */}
               <div className="min-w-0">
                 <h3
-                  className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.03em] leading-none ${isDarkSurface ? 'text-white' : 'text-[#09090B]'
-                    }`}
+                  className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.03em] leading-none ${themeTokens.headingClass}`}
                 >
                   What it does.
                 </h3>
 
                 <div
                   data-explainer-detail={selectedExplainerTool.id}
-                  className="mt-5 rounded-2xl bg-[#FFC501] text-[#18181B] p-6 sm:p-7 min-h-[304px] flex flex-col justify-between gap-5"
+                  style={themeTokens.detailCardStyle}
+                  className={`mt-5 rounded-2xl p-6 sm:p-7 min-h-[304px] flex flex-col justify-between gap-5 ${themeTokens.detailCardClass}`}
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <BurstMark fill="#09090B" className="w-6 h-6 shrink-0" />
-                        <span className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#18181B]/75">
+                        <BurstMark fill={themeTokens.detailBurstFill} className="w-6 h-6 shrink-0" />
+                        <span className={`text-[12px] font-bold uppercase tracking-[0.08em] ${themeTokens.detailLabelClass}`}>
                           {selectedExplainerTool.label}
                         </span>
                       </div>
@@ -2762,30 +2791,30 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                         type="button"
                         data-explainer-launch
                         onClick={() => launchTool(selectedExplainerTool)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[#09090B] text-white px-3.5 py-1.5 text-[11.5px] font-semibold hover:bg-[#27272A] active:scale-95 transition-[background-color,transform] cursor-pointer"
+                        style={themeTokens.ctaButtonStyle}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold active:scale-95 transition-[background-color,opacity,transform] cursor-pointer ${themeTokens.ctaButtonClass}`}
                       >
                         <span>Open {selectedExplainerTool.label}</span>
                         <HugeiconsIcon icon={ArrowUpRight01Icon} size={13} strokeWidth={2} />
                       </button>
                     </div>
 
-                    <p className="text-[16px] sm:text-[18px] leading-[1.58] font-medium tracking-[-0.015em] text-[#09090B]">
+                    <p className={`text-[16px] sm:text-[18px] leading-[1.58] font-medium tracking-[-0.015em] ${themeTokens.detailBodyClass}`}>
                       {selectedExplainerTool.longDescription}
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-black/10">
+                  <div className={`flex flex-wrap items-center gap-2 pt-2 border-t ${themeTokens.detailDividerClass}`}>
                     {selectedExplainerTool.highlights.map((item) => (
                       <span
                         key={item}
-                        className="rounded-full bg-black/[0.08] px-3 py-1 text-[11.5px] font-semibold text-[#18181B]"
+                        className={`rounded-full px-3 py-1 text-[11.5px] font-semibold ${themeTokens.detailChipClass}`}
                       >
                         {item}
                       </span>
                     ))}
                   </div>
                 </div>
-              </div>
               </div>
             </div>
           </div>
