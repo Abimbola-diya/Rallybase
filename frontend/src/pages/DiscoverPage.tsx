@@ -15,9 +15,12 @@ import { CursorRevealSection } from '../components/discovery/CursorRevealSection
 import {
   DiscoverToolsSection,
   EXPLAINER_BACKDROP_OPTIONS,
+  EXPLAINER_TOP_BORDER_OPTIONS,
+  ExplainerTopBorderThumb,
   TOOL_TILE_COLOR_OPTIONS,
   TREE_LINE_COLOR_OPTIONS,
   type ExplainerBackdropMode,
+  type ExplainerTopBorderVariant,
   type ToolTileColorStyle,
   type TreeLineColor,
 } from '../components/discovery/DiscoverToolsSection';
@@ -63,6 +66,7 @@ export const DiscoverPage: React.FC = () => {
   const [treeLineColor, setTreeLineColor] = useState<TreeLineColor>('subtle');
   const [toolTileColorStyle, setToolTileColorStyle] = useState<ToolTileColorStyle>('berry-mono');
   const [explainerBackdropMode, setExplainerBackdropMode] = useState<ExplainerBackdropMode>('black-half');
+  const [explainerTopBorder, setExplainerTopBorder] = useState<ExplainerTopBorderVariant>('frieze-flush');
   const [isControlsOpen, setIsControlsOpen] = useState(true);
   const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
@@ -357,6 +361,7 @@ export const DiscoverPage: React.FC = () => {
         treeLineColor={treeLineColor}
         toolTileColorStyle={toolTileColorStyle}
         explainerBackdropMode={explainerBackdropMode}
+        explainerTopBorder={explainerTopBorder}
       />
 
       {typeof document !== 'undefined' &&
@@ -462,6 +467,33 @@ export const DiscoverPage: React.FC = () => {
                           : 'text-white/75 hover:text-white hover:bg-white/10'
                       }`}
                     >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
+                <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[46px]">
+                  Top
+                </span>
+                {EXPLAINER_TOP_BORDER_OPTIONS.map((opt) => {
+                  const isActive = explainerTopBorder === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-explainer-top-choice={opt.id}
+                      onClick={() => setExplainerTopBorder(opt.id)}
+                      aria-pressed={isActive}
+                      title={opt.hint}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-white text-[#18181B]'
+                          : 'text-white/75 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      <ExplainerTopBorderThumb variant={opt.id} isActive={isActive} />
                       {opt.label}
                     </button>
                   );

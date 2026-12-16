@@ -61,7 +61,7 @@ interface ChromeSwarmContainerProps {
 }
 
 /**
- * Coordinates one unified 6-cursor pool across the entire initial viewport
+ * Coordinates one unified 8-cursor pool across the entire initial viewport
  * (Sidebar + Hero + Tabs + first above-the-fold Section) so cursors move continuously
  * without crowding or conflicting timelines.
  */
@@ -98,9 +98,9 @@ export const ChromeSwarmContainer: React.FC<ChromeSwarmContainerProps> = ({
       overlayEl,
       cursorEls: cursorRefs.current,
       scopeRoots: scopes,
-      beatStep: 0.34,
+      beatStep: 0.28,
       startDelay: 0.14,
-      maxCursors: 6,
+      maxCursors: 8,
       onComplete: () => {
         if (!cancelled) {
           completedRef.current = true;
@@ -127,7 +127,7 @@ export const ChromeSwarmContainer: React.FC<ChromeSwarmContainerProps> = ({
       >
         {children}
         {effectivePhase !== 'done' && (
-          <SwarmCursorLayer cursorRefs={cursorRefs} overlayRef={overlayRef} count={6} />
+          <SwarmCursorLayer cursorRefs={cursorRefs} overlayRef={overlayRef} count={8} />
         )}
       </div>
     </InitialSwarmPhaseContext.Provider>

@@ -21,7 +21,7 @@ interface CursorRevealSectionProps {
 }
 
 /**
- * Orchestrates a calm <= 6-cursor macro-beat swarm once a meaningful portion of the card grid
+ * Orchestrates a calm <= 8-cursor macro-beat swarm once a meaningful portion of the card grid
  * is visible AND scrolling has settled cleanly (with a brief blank-canvas pause before cursors enter).
  */
 export const CursorRevealSection: React.FC<CursorRevealSectionProps> = ({
@@ -49,8 +49,8 @@ export const CursorRevealSection: React.FC<CursorRevealSectionProps> = ({
   const effectivePhase: CursorRevealPhase = shouldReduceMotion
     ? 'done'
     : isInitialDelegated
-    ? initialPhase
-    : phase;
+      ? initialPhase
+      : phase;
 
   useLayoutEffect(() => {
     if (shouldReduceMotion || isInitialDelegated || completedRef.current) return;
@@ -64,9 +64,9 @@ export const CursorRevealSection: React.FC<CursorRevealSectionProps> = ({
       rootEl: sectionEl,
       overlayEl,
       cursorEls: cursorRefs.current,
-      beatStep: 0.34,
-      startDelay: 0.16,
-      maxCursors: 6,
+      beatStep: 0.28,
+      startDelay: 0.14,
+      maxCursors: 8,
       onComplete: () => {
         if (!cancelled) {
           completedRef.current = true;
@@ -96,7 +96,7 @@ export const CursorRevealSection: React.FC<CursorRevealSectionProps> = ({
         {children}
 
         {!isInitialDelegated && effectivePhase !== 'done' && (
-          <SwarmCursorLayer cursorRefs={cursorRefs} overlayRef={overlayRef} count={6} />
+          <SwarmCursorLayer cursorRefs={cursorRefs} overlayRef={overlayRef} count={8} />
         )}
       </section>
     </CursorSectionContext.Provider>
