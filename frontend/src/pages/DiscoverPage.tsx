@@ -14,11 +14,9 @@ import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import {
   DiscoverToolsSection,
-  EXPLAINER_THEME_OPTIONS,
-  EXPLAINER_TOP_BORDER_OPTIONS,
-  ExplainerTopBorderThumb,
-  type ExplainerThemeVariant,
-  type ExplainerTopBorderVariant,
+  MARQUEE_HOVER_OPTIONS,
+  MarqueeHoverThumb,
+  type MarqueeHoverVariant,
 } from '../components/discovery/DiscoverToolsSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
 import { pickDiscoverGreeting } from '../utils/discoverGreetings';
@@ -59,9 +57,8 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [explainerTopBorder, setExplainerTopBorder] = useState<ExplainerTopBorderVariant>('frieze-flush');
-  const [explainerTheme, setExplainerTheme] = useState<ExplainerThemeVariant>('navy-cream');
-  const [isControlsOpen, setIsControlsOpen] = useState(true);
+  const [marqueeHover, setMarqueeHover] = useState<MarqueeHoverVariant>('head-peek');
+  const [isHoverControlsOpen, setIsHoverControlsOpen] = useState(true);
   const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
@@ -355,31 +352,33 @@ export const DiscoverPage: React.FC = () => {
         treeLineColor="subtle"
         toolTileColorStyle="vivid-white"
         explainerBackdropMode="plain"
-        explainerTopBorder={explainerTopBorder}
-        explainerTheme={explainerTheme}
+        explainerTopBorder="marquee-ledge"
+        marqueeBoxSize="wide"
+        marqueeHover={marqueeHover}
+        explainerTheme="blush-plum"
       />
 
       {typeof document !== 'undefined' &&
         createPortal(
-          isControlsOpen ? (
+          isHoverControlsOpen ? (
             <div
-              data-tools-line-toggle
+              data-marquee-hover-toggle
               style={{ right: 20, bottom: 20 }}
-              className="fixed z-[9999] flex flex-col gap-1.5 rounded-2xl bg-[#18181B] text-white px-3 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none max-w-[min(92vw,760px)]"
+              className="fixed z-[9999] flex flex-col gap-1.5 rounded-2xl bg-[#18181B] text-white px-3 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none max-w-[min(92vw,740px)]"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1 flex-1 min-w-0">
-                  <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[36px]">
-                    Top
+                  <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[44px]">
+                    Hover
                   </span>
-                  {EXPLAINER_TOP_BORDER_OPTIONS.map((opt) => {
-                    const isActive = explainerTopBorder === opt.id;
+                  {MARQUEE_HOVER_OPTIONS.map((opt) => {
+                    const isActive = marqueeHover === opt.id;
                     return (
                       <button
                         key={opt.id}
                         type="button"
-                        data-explainer-top-choice={opt.id}
-                        onClick={() => setExplainerTopBorder(opt.id)}
+                        data-marquee-hover-choice={opt.id}
+                        onClick={() => setMarqueeHover(opt.id)}
                         aria-pressed={isActive}
                         title={opt.hint}
                         className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
@@ -388,7 +387,7 @@ export const DiscoverPage: React.FC = () => {
                             : 'text-white/75 hover:text-white hover:bg-white/10'
                         }`}
                       >
-                        <ExplainerTopBorderThumb variant={opt.id} isActive={isActive} />
+                        <MarqueeHoverThumb variant={opt.id} isActive={isActive} />
                         {opt.label}
                       </button>
                     );
@@ -396,63 +395,30 @@ export const DiscoverPage: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  data-controls-close
-                  onClick={() => setIsControlsOpen(false)}
-                  aria-label="Close top border controls"
-                  title="Close top border controls"
+                  data-hover-controls-close
+                  onClick={() => setIsHoverControlsOpen(false)}
+                  aria-label="Close sector hover controls"
+                  title="Close sector hover controls"
                   className="ms-0.5 rounded-full p-1 text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
-
-              <div className="flex flex-wrap items-center gap-1 pt-1 border-t border-white/10">
-                <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[36px]">
-                  Theme
-                </span>
-                {EXPLAINER_THEME_OPTIONS.map((opt) => {
-                  const isActive = explainerTheme === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      data-explainer-theme-choice={opt.id}
-                      onClick={() => setExplainerTheme(opt.id)}
-                      aria-pressed={isActive}
-                      title={opt.hint}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                        isActive
-                          ? 'bg-white text-[#18181B]'
-                          : 'text-white/75 hover:text-white hover:bg-white/10'
-                      }`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        style={{ background: opt.swatch }}
-                        className={`w-3 h-3 rounded-full shrink-0 border ${
-                          isActive ? 'border-[#18181B]/30' : 'border-white/30'
-                        }`}
-                      />
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
-  ) : (
-    <button
-      type="button"
-      data-controls-open
-      onClick={() => setIsControlsOpen(true)}
-      aria-label="Open top border controls"
-      style={{ right: 20, bottom: 20 }}
-      className="fixed z-[9999] inline-flex items-center gap-1.5 rounded-full bg-[#18181B] text-white px-3 py-1.5 text-[11px] font-semibold shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 hover:bg-[#27272A] transition-colors cursor-pointer"
-    >
-      <SlidersHorizontal className="w-3.5 h-3.5 text-white/80" aria-hidden="true" />
-      Top Border
-    </button>
-  ),
-    document.body
+          ) : (
+            <button
+              type="button"
+              data-hover-controls-open
+              onClick={() => setIsHoverControlsOpen(true)}
+              aria-label="Open sector hover controls"
+              style={{ right: 20, bottom: 20 }}
+              className="fixed z-[9999] inline-flex items-center gap-1.5 rounded-full bg-[#18181B] text-white px-3 py-1.5 text-[11px] font-semibold shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 hover:bg-[#27272A] transition-colors cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-white/80" aria-hidden="true" />
+              Sector Hover
+            </button>
+          ),
+          document.body
         )}
     </div >
   );

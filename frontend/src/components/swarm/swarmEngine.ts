@@ -513,15 +513,17 @@ function copyMirrorTypography(src: HTMLElement, mirror: HTMLElement, width: numb
   const cs = window.getComputedStyle(src);
   const parsedLineHeight = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.35 || 18;
   const isSingleLine = height <= parsedLineHeight * 1.45;
+  const isClippedSingleLine =
+    isSingleLine && (cs.overflowX === 'hidden' || cs.textOverflow === 'ellipsis');
 
   mirror.style.position = 'absolute';
   mirror.style.pointerEvents = 'none';
   mirror.style.boxSizing = 'border-box';
   mirror.style.margin = '0';
   mirror.style.padding = '0';
-  mirror.style.width = `${isSingleLine ? width + 2 : cs.textAlign === 'center' ? width : width + 0.5}px`;
-  mirror.style.height = `${height}px`;
-  mirror.style.overflow = 'hidden';
+  mirror.style.width = `${isSingleLine ? width + (isClippedSingleLine ? 2 : 6) : cs.textAlign === 'center' ? width : width + 0.5}px`;
+  mirror.style.height = `${isSingleLine && !isClippedSingleLine ? height + 6 : height}px`;
+  mirror.style.overflow = isSingleLine && !isClippedSingleLine ? 'visible' : 'hidden';
   mirror.style.fontFamily = cs.fontFamily;
   mirror.style.fontSize = cs.fontSize;
   mirror.style.fontWeight = cs.fontWeight;
@@ -1553,7 +1555,11 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         waveNodes.push(mirror);
         createdNodes.push(mirror);
 
-        const isNowrap = window.getComputedStyle(task.el).whiteSpace === 'nowrap';
+        const csEl = window.getComputedStyle(task.el);
+        const parsedLh = parseFloat(csEl.lineHeight) || parseFloat(csEl.fontSize) * 1.35 || 18;
+        const isClippedSingle =
+          task.h <= parsedLh * 1.45 && (csEl.overflowX === 'hidden' || csEl.textOverflow === 'ellipsis');
+        const isNowrap = csEl.whiteSpace === 'nowrap';
 
         const computeLiveTextSetup = () => {
           const live = getLiveBox(task.el, overlayEl);
@@ -1584,8 +1590,8 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
             visibleSpan,
             restSpan,
             rawFull,
-            live.rect.top + live.h - 2,
-            isNowrap ? live.rect.right : null,
+            live.rect.top + live.h + (live.h <= parsedLh * 1.45 && !isClippedSingle ? 6 : -2),
+            isNowrap && isClippedSingle ? live.rect.right : null,
             typingRange
           );
           return { live, inlineIndent, limit };
@@ -1595,8 +1601,8 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           visibleSpan,
           restSpan,
           rawFull,
-          task.rect.top + task.h - 2,
-          isNowrap ? task.rect.right : null,
+          task.rect.top + task.h + (task.h <= parsedLh * 1.45 && !isClippedSingle ? 6 : -2),
+          isNowrap && isClippedSingle ? task.rect.right : null,
           typingRange
         );
         const streamDur =
@@ -1700,7 +1706,8 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
                   typingRange.setEnd(visibleSpan.firstChild, idx + 1);
                   const gr = typingRange.getBoundingClientRect();
                   const inVisibleBox =
-                    gr.top < live.rect.top + live.h - 2 && (!isNowrap || gr.left < live.rect.right - 2);
+                    gr.top < live.rect.top + live.h + (live.h <= parsedLh * 1.45 && !isClippedSingle ? 6 : -2) &&
+                    (!(isNowrap && isClippedSingle) || gr.left < live.rect.right - 2);
                   if (gr.width > 0.5 && gr.height > 0.5 && inVisibleBox) {
                     const cx = clamp(gr.right - live.oRect.left - 1.5, live.x, live.x + live.w + 4);
                     const cy = clamp(

@@ -1,4 +1,128 @@
-import React, { useId } from 'react';
+import React, { useId, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
+
+export type ToolAccentShape =
+  | 'sparkle-4'
+  | 'half-fan'
+  | 'burst-8'
+  | 'sun-splat'
+  | 'asterisk'
+  | 'semi-dome';
+
+const TOOL_SHAPE_BY_ID: Record<string, ToolAccentShape> = {
+  'idea-lab': 'sparkle-4',
+  spaces: 'half-fan',
+  'slide-deck': 'burst-8',
+  'demo-studio': 'sun-splat',
+  'pitch-coach': 'asterisk',
+  'proposal-ai': 'semi-dome',
+  'team-finder': 'sparkle-4',
+  community: 'half-fan',
+};
+
+export function resolveToolAccentShape(toolId: string): ToolAccentShape {
+  return TOOL_SHAPE_BY_ID[toolId] ?? 'burst-8';
+}
+
+/**
+ * Renders one of the 6 distinct geometric/organic side vector marks for the
+ * selected tool pill and detail card header, colored to match the active theme.
+ */
+export const ToolAccentVector: React.FC<{
+  shape: ToolAccentShape;
+  fill: string;
+  className?: string;
+}> = ({ shape, fill, className = 'w-5 h-5' }) => {
+  switch (shape) {
+    case 'asterisk':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+          <g transform="rotate(-7 12 12)" fill={fill}>
+            <rect x="10.05" y="2.1" width="3.9" height="10.8" rx="0.35" />
+            <rect x="10.05" y="2.1" width="3.9" height="10.8" rx="0.35" transform="rotate(72 12 12)" />
+            <rect x="10.05" y="2.1" width="3.9" height="10.8" rx="0.35" transform="rotate(144 12 12)" />
+            <rect x="10.05" y="2.1" width="3.9" height="10.8" rx="0.35" transform="rotate(216 12 12)" />
+            <rect x="10.05" y="2.1" width="3.9" height="10.8" rx="0.35" transform="rotate(288 12 12)" />
+          </g>
+        </svg>
+      );
+
+    case 'half-fan':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+          <g fill={fill}>
+            <rect x="2.2" y="5.5" width="19.6" height="4.2" rx="0.35" />
+            <rect x="9.9" y="8.2" width="4.2" height="10.6" rx="0.35" />
+            <rect
+              x="9.9"
+              y="8.4"
+              width="4.2"
+              height="9.8"
+              rx="0.35"
+              transform="rotate(44 12 9.4)"
+            />
+            <rect
+              x="9.9"
+              y="8.4"
+              width="4.2"
+              height="9.8"
+              rx="0.35"
+              transform="rotate(-44 12 9.4)"
+            />
+          </g>
+        </svg>
+      );
+
+    case 'sun-splat':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+          <circle cx="12" cy="12" r="4.2" fill={fill} />
+          <g stroke={fill} strokeWidth="2.15" strokeLinecap="round">
+            <line x1="12" y1="12" x2="12.5" y2="3.2" />
+            <line x1="12" y1="12" x2="17.8" y2="4.6" />
+            <line x1="12" y1="12" x2="21.0" y2="9.4" />
+            <line x1="12" y1="12" x2="20.6" y2="13.8" />
+            <line x1="12" y1="12" x2="18.2" y2="17.4" />
+            <line x1="12" y1="12" x2="15.0" y2="19.8" />
+            <line x1="12" y1="12" x2="10.4" y2="20.8" />
+            <line x1="12" y1="12" x2="6.0" y2="19.2" />
+            <line x1="12" y1="12" x2="3.8" y2="15.4" />
+            <line x1="12" y1="12" x2="2.8" y2="10.8" />
+            <line x1="12" y1="12" x2="4.6" y2="6.2" />
+            <line x1="12" y1="12" x2="7.8" y2="3.4" />
+          </g>
+        </svg>
+      );
+
+    case 'sparkle-4':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+          <path
+            d="M12 1.8 C13.2 8.4 15.6 10.8 22.2 12 C15.6 13.2 13.2 15.6 12 22.2 C10.8 15.6 8.4 13.2 1.8 12 C8.4 10.8 10.8 8.4 12 1.8 Z"
+            fill={fill}
+          />
+        </svg>
+      );
+
+    case 'semi-dome':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+          <path d="M2.2 16.8 A9.8 9.8 0 0 1 21.8 16.8 Z" fill={fill} />
+        </svg>
+      );
+
+    case 'burst-8':
+    default:
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
+          <path
+            d="M 12.00 1.20 C 13.85 1.20, 13.41 5.06, 14.66 5.58 C 15.91 6.10, 18.33 3.06, 19.64 4.36 C 20.94 5.67, 17.90 8.09, 18.42 9.34 C 18.94 10.59, 22.80 10.15, 22.80 12.00 C 22.80 13.85, 18.94 13.41, 18.42 14.66 C 17.90 15.91, 20.94 18.33, 19.64 19.64 C 18.33 20.94, 15.91 17.90, 14.66 18.42 C 13.41 18.94, 13.85 22.80, 12.00 22.80 C 10.15 22.80, 10.59 18.94, 9.34 18.42 C 8.09 17.90, 5.67 20.94, 4.36 19.64 C 3.06 18.33, 6.10 15.91, 5.58 14.66 C 5.06 13.41, 1.20 13.85, 1.20 12.00 C 1.20 10.15, 5.06 10.59, 5.58 9.34 C 6.10 8.09, 3.06 5.67, 4.36 4.36 C 5.67 3.06, 8.09 6.10, 9.34 5.58 C 10.59 5.06, 10.15 1.20, 12.00 1.20 Z"
+            fill={fill}
+          />
+        </svg>
+      );
+  }
+};
 
 export type ExplainerThemeVariant =
   | 'navy-cream'
@@ -7,6 +131,7 @@ export type ExplainerThemeVariant =
   | 'blush-plum'
   | 'ochre-navy'
   | 'mint-cream'
+  | 'midnight-navy'
   | 'warm-paper';
 
 export const EXPLAINER_THEME_OPTIONS: ReadonlyArray<{
@@ -17,45 +142,51 @@ export const EXPLAINER_THEME_OPTIONS: ReadonlyArray<{
 }> = [
   {
     id: 'navy-cream',
-    label: 'Navy + Cream',
-    swatch: 'linear-gradient(135deg, #19294F 50%, #FAECC4 50%)',
-    hint: 'Panel 3 Midnight Navy paired with Panel 5 Buttercream',
+    label: 'Cream + Black',
+    swatch: 'linear-gradient(135deg, #09090B 50%, #FAECC4 50%)',
+    hint: 'Crisp black sidebar selection with Panel 5 Buttercream',
   },
   {
     id: 'panel-match',
     label: 'Frieze Sync',
     swatch: 'conic-gradient(#9EC6E7, #9A529C, #19294F, #FBA1B9, #FAECC4, #9EC6E7)',
-    hint: 'Cycles through the 5 vector panel palettes as you pick tools',
+    hint: 'Black selection with accent + detail card cycling the 5 panel palettes',
   },
   {
     id: 'sky-navy',
-    label: 'Sky + Navy',
-    swatch: 'linear-gradient(135deg, #19294F 50%, #9EC6E7 50%)',
-    hint: 'Panel 1 Sky Blue with Panel 3 Midnight Navy',
+    label: 'Sky + Black',
+    swatch: 'linear-gradient(135deg, #09090B 50%, #9EC6E7 50%)',
+    hint: 'Crisp black selection with Panel 1 Sky Blue',
   },
   {
     id: 'blush-plum',
-    label: 'Blush + Plum',
-    swatch: 'linear-gradient(135deg, #73396C 50%, #FBA1B9 50%)',
-    hint: 'Panel 4 Blush Pink with deep Plum ink',
+    label: 'Blush + Black',
+    swatch: 'linear-gradient(135deg, #09090B 50%, #FBA1B9 50%)',
+    hint: 'Crisp black selection with Panel 4 Blush Pink',
   },
   {
     id: 'ochre-navy',
-    label: 'Ochre + Navy',
-    swatch: 'linear-gradient(135deg, #19294F 50%, #ECA741 50%)',
-    hint: 'Owl Warm Ochre with Midnight Navy',
+    label: 'Ochre + Black',
+    swatch: 'linear-gradient(135deg, #09090B 50%, #ECA741 50%)',
+    hint: 'Crisp black selection with Owl Warm Ochre',
   },
   {
     id: 'mint-cream',
-    label: 'Mint + Navy',
-    swatch: 'linear-gradient(135deg, #19294F 50%, #92D0A9 50%)',
-    hint: 'Panel 5 Mint accent with Midnight Navy',
+    label: 'Mint + Black',
+    swatch: 'linear-gradient(135deg, #09090B 50%, #92D0A9 50%)',
+    hint: 'Crisp black selection with Panel 5 Mint',
+  },
+  {
+    id: 'midnight-navy',
+    label: 'Midnight Navy',
+    swatch: 'linear-gradient(135deg, #09090B 50%, #19294F 50%)',
+    hint: 'Crisp black selection with Panel 3 Midnight Navy card',
   },
   {
     id: 'warm-paper',
     label: 'Soft Paper',
-    swatch: 'linear-gradient(135deg, #19294F 50%, #FAF3DF 50%)',
-    hint: 'Quiet buttercream paper that lets the Comic Frieze lead',
+    swatch: 'linear-gradient(135deg, #09090B 50%, #FAF3DF 50%)',
+    hint: 'Crisp black selection with quiet buttercream paper',
   },
 ];
 
@@ -78,54 +209,38 @@ export interface ExplainerThemeTokens {
 }
 
 const FRIEZE_SYNC_SLOTS: ReadonlyArray<{
-  selectedBg: string;
   accent: string;
   cardBg: string;
-  cardInk: string;
-  ctaBg: string;
-  ctaText: string;
 }> = [
-  {
-    selectedBg: '#19294F',
-    accent: '#9EC6E7',
-    cardBg: '#9EC6E7',
-    cardInk: '#0F1D3A',
-    ctaBg: '#19294F',
-    ctaText: '#FFFFFF',
-  },
-  {
-    selectedBg: '#73396C',
-    accent: '#FEC827',
-    cardBg: '#EBD3EE',
-    cardInk: '#361433',
-    ctaBg: '#73396C',
-    ctaText: '#FFFFFF',
-  },
-  {
-    selectedBg: '#19294F',
-    accent: '#ECA741',
-    cardBg: '#FAECC4',
-    cardInk: '#19294F',
-    ctaBg: '#19294F',
-    ctaText: '#FAECC4',
-  },
-  {
-    selectedBg: '#51223F',
-    accent: '#FBA1B9',
-    cardBg: '#FBA1B9',
-    cardInk: '#2D1123',
-    ctaBg: '#51223F',
-    ctaText: '#FFFFFF',
-  },
-  {
-    selectedBg: '#19294F',
-    accent: '#92D0A9',
-    cardBg: '#CBEAD6',
-    cardInk: '#132B1E',
-    ctaBg: '#19294F',
-    ctaText: '#FFFFFF',
-  },
+  { accent: '#9EC6E7', cardBg: '#9EC6E7' },
+  { accent: '#D8B4E2', cardBg: '#EAD2EC' },
+  { accent: '#ECA741', cardBg: '#FAECC4' },
+  { accent: '#FBA1B9', cardBg: '#FBA1B9' },
+  { accent: '#92D0A9', cardBg: '#CBEAD6' },
 ];
+
+const THEME_VECTOR_ACCENTS: Record<
+  Exclude<ExplainerThemeVariant, 'panel-match'>,
+  readonly string[]
+> = {
+  // Cream + Black: warm cream, ochre, mint, sky, apricot, blush
+  'navy-cream': ['#FAECC4', '#ECA741', '#92D0A9', '#9EC6E7', '#F58853', '#FBA1B9', '#92D0A9', '#ECA741'],
+  // Sky + Black: sky, cornflower, mint, cream, butter-yellow, ice-blue
+  'sky-navy': ['#9EC6E7', '#7CB2EB', '#92D0A9', '#FAECC4', '#FEC827', '#B8D8F8', '#7CB2EB', '#92D0A9'],
+  // Blush + Black: blush, tangerine-coral, orchid, buttercream, rose, plum-blossom
+  'blush-plum': ['#FBA1B9', '#F58853', '#E3A6D4', '#FAECC4', '#FF8FA8', '#D896E0', '#F58853', '#FBA1B9'],
+  // Ochre + Black: ochre, terracotta, gold, sage-mint, cream, burnt-apricot
+  'ochre-navy': ['#ECA741', '#F58853', '#FEC827', '#92D0A9', '#FAECC4', '#F29D63', '#FEC827', '#92D0A9'],
+  // Mint + Black: mint, sky, cream, bowtie-pink, seafoam, pistachio
+  'mint-cream': ['#92D0A9', '#9EC6E7', '#FAECC4', '#FC9BB5', '#6FD4B8', '#B7E4C7', '#9EC6E7', '#FC9BB5'],
+  // Midnight Navy: sky, buttercream, ochre, blush, mint, orchid
+  'midnight-navy': ['#9EC6E7', '#FAECC4', '#ECA741', '#FBA1B9', '#92D0A9', '#D8B4E2', '#ECA741', '#9EC6E7'],
+  // Soft Paper: muted 5-panel vector tints
+  'warm-paper': ['#FAECC4', '#9EC6E7', '#FBA1B9', '#92D0A9', '#ECA741', '#D8B4E2', '#9EC6E7', '#FBA1B9'],
+};
+
+const BLACK_SELECTED_ROW = 'bg-[#09090B] text-white shadow-[0_6px_18px_rgba(9,9,11,0.14)]';
+const NEUTRAL_UNSELECTED_ROW = 'bg-[#FAFAFB] text-[#18181B] hover:bg-[#F3F3F6] border border-[#EEEEF2]';
 
 export function resolveExplainerTheme(
   theme: ExplainerThemeVariant,
@@ -139,143 +254,161 @@ export function resolveExplainerTheme(
       selectedBadgeClass: 'bg-black/10 text-[#18181B]',
       unselectedRowClass: 'bg-white/[0.05] text-[#E4E4E7] hover:bg-white/[0.09] border border-white/10',
       headingClass: 'text-white',
-      detailCardStyle: { backgroundColor: '#FAECC4', color: '#19294F' },
+      detailCardStyle: { backgroundColor: '#FAECC4', color: '#09090B' },
       detailCardClass: 'border border-black/15',
-      detailBurstFill: '#19294F',
-      detailLabelClass: 'text-[#19294F]/75',
-      detailBodyClass: 'text-[#19294F]',
-      detailDividerClass: 'border-[#19294F]/12',
-      detailChipClass: 'bg-[#19294F]/[0.09] text-[#19294F]',
-      ctaButtonClass: 'bg-[#19294F] text-[#FAECC4] hover:bg-[#233768]',
+      detailBurstFill: '#09090B',
+      detailLabelClass: 'text-[#09090B]/75',
+      detailBodyClass: 'text-[#09090B]',
+      detailDividerClass: 'border-black/10',
+      detailChipClass: 'bg-black/[0.08] text-[#09090B]',
+      ctaButtonClass: 'bg-[#09090B] text-white hover:bg-[#27272A]',
     };
   }
 
-  switch (theme) {
-    case 'panel-match': {
-      const slot = FRIEZE_SYNC_SLOTS[selectedToolIndex % FRIEZE_SYNC_SLOTS.length];
-      return {
-        selectedRowClass: 'text-white shadow-[0_6px_18px_rgba(25,41,79,0.16)]',
-        selectedRowStyle: { backgroundColor: slot.selectedBg },
-        selectedAccentColor: slot.accent,
-        selectedBadgeClass: 'bg-white/15 text-white',
-        unselectedRowClass: 'bg-[#F8F8FA] text-[#19294F] hover:bg-[#F0F1F6] border border-[#E5E7F0]',
-        headingClass: 'text-[#19294F]',
-        detailCardStyle: {
-          backgroundColor: slot.cardBg,
-          color: slot.cardInk,
-        },
-        detailCardClass: 'border border-black/15 transition-colors duration-200',
-        detailBurstFill: slot.cardInk,
-        detailLabelClass: 'opacity-75',
-        detailBodyClass: '',
-        detailDividerClass: 'border-black/10',
-        detailChipClass: 'bg-black/[0.08]',
-        ctaButtonClass: 'hover:opacity-90',
-        ctaButtonStyle: { backgroundColor: slot.ctaBg, color: slot.ctaText },
-      };
-    }
+  if (theme === 'panel-match') {
+    const slot = FRIEZE_SYNC_SLOTS[selectedToolIndex % FRIEZE_SYNC_SLOTS.length];
+    return {
+      selectedRowClass: BLACK_SELECTED_ROW,
+      selectedAccentColor: slot.accent,
+      selectedBadgeClass: 'bg-white/15 text-white',
+      unselectedRowClass: NEUTRAL_UNSELECTED_ROW,
+      headingClass: 'text-[#09090B]',
+      detailCardStyle: {
+        backgroundColor: slot.cardBg,
+        color: '#09090B',
+      },
+      detailCardClass: 'border border-black/10 transition-colors duration-200',
+      detailBurstFill: '#09090B',
+      detailLabelClass: 'text-[#09090B]/75',
+      detailBodyClass: 'text-[#09090B]',
+      detailDividerClass: 'border-black/10',
+      detailChipClass: 'bg-black/[0.08] text-[#09090B]',
+      ctaButtonClass: 'bg-[#09090B] text-white hover:bg-[#27272A]',
+    };
+  }
 
+  const accents = THEME_VECTOR_ACCENTS[theme];
+  const toolAccent = accents[selectedToolIndex % accents.length];
+
+  switch (theme) {
     case 'sky-navy':
       return {
-        selectedRowClass: 'bg-[#19294F] text-white shadow-[0_6px_18px_rgba(25,41,79,0.18)]',
-        selectedAccentColor: '#9EC6E7',
+        selectedRowClass: BLACK_SELECTED_ROW,
+        selectedAccentColor: toolAccent,
         selectedBadgeClass: 'bg-white/15 text-white',
-        unselectedRowClass: 'bg-[#F4F8FC] text-[#19294F] hover:bg-[#E9F1FA] border border-[#DCE8F4]',
-        headingClass: 'text-[#19294F]',
-        detailCardStyle: { backgroundColor: '#9EC6E7', color: '#0F1D3A' },
-        detailCardClass: 'border border-[#19294F]/20',
-        detailBurstFill: '#19294F',
-        detailLabelClass: 'text-[#0F1D3A]/75',
-        detailBodyClass: 'text-[#0F1D3A]',
-        detailDividerClass: 'border-[#19294F]/15',
-        detailChipClass: 'bg-[#19294F]/[0.10] text-[#0F1D3A]',
-        ctaButtonClass: 'bg-[#19294F] text-white hover:bg-[#233768]',
+        unselectedRowClass: NEUTRAL_UNSELECTED_ROW,
+        headingClass: 'text-[#09090B]',
+        detailCardStyle: { backgroundColor: '#9EC6E7', color: '#09090B' },
+        detailCardClass: 'border border-black/10',
+        detailBurstFill: '#09090B',
+        detailLabelClass: 'text-[#09090B]/75',
+        detailBodyClass: 'text-[#09090B]',
+        detailDividerClass: 'border-black/10',
+        detailChipClass: 'bg-black/[0.08] text-[#09090B]',
+        ctaButtonClass: 'bg-[#09090B] text-white hover:bg-[#27272A]',
       };
 
     case 'blush-plum':
       return {
-        selectedRowClass: 'bg-[#73396C] text-white shadow-[0_6px_18px_rgba(115,57,108,0.2)]',
-        selectedAccentColor: '#FBA1B9',
+        selectedRowClass: BLACK_SELECTED_ROW,
+        selectedAccentColor: toolAccent,
         selectedBadgeClass: 'bg-white/15 text-white',
-        unselectedRowClass: 'bg-[#FDF6F8] text-[#3B1638] hover:bg-[#FAEBF0] border border-[#F3DCE5]',
-        headingClass: 'text-[#3B1638]',
-        detailCardStyle: { backgroundColor: '#FBA1B9', color: '#2D1123' },
-        detailCardClass: 'border border-[#51223F]/20',
-        detailBurstFill: '#51223F',
-        detailLabelClass: 'text-[#2D1123]/75',
-        detailBodyClass: 'text-[#2D1123]',
-        detailDividerClass: 'border-[#51223F]/15',
-        detailChipClass: 'bg-[#51223F]/[0.10] text-[#2D1123]',
-        ctaButtonClass: 'bg-[#51223F] text-white hover:bg-[#692E52]',
+        unselectedRowClass: NEUTRAL_UNSELECTED_ROW,
+        headingClass: 'text-[#09090B]',
+        detailCardStyle: { backgroundColor: '#FBA1B9', color: '#09090B' },
+        detailCardClass: 'border border-black/10',
+        detailBurstFill: '#09090B',
+        detailLabelClass: 'text-[#09090B]/75',
+        detailBodyClass: 'text-[#09090B]',
+        detailDividerClass: 'border-black/10',
+        detailChipClass: 'bg-black/[0.08] text-[#09090B]',
+        ctaButtonClass: 'bg-[#09090B] text-white hover:bg-[#27272A]',
       };
 
     case 'ochre-navy':
       return {
-        selectedRowClass: 'bg-[#19294F] text-white shadow-[0_6px_18px_rgba(25,41,79,0.18)]',
-        selectedAccentColor: '#ECA741',
+        selectedRowClass: BLACK_SELECTED_ROW,
+        selectedAccentColor: toolAccent,
         selectedBadgeClass: 'bg-white/15 text-white',
-        unselectedRowClass: 'bg-[#FAF8F4] text-[#19294F] hover:bg-[#F3EFE6] border border-[#EAE2D3]',
-        headingClass: 'text-[#19294F]',
-        detailCardStyle: { backgroundColor: '#ECA741', color: '#1A140B' },
-        detailCardClass: 'border border-[#19294F]/15',
-        detailBurstFill: '#19294F',
-        detailLabelClass: 'text-[#1A140B]/75',
-        detailBodyClass: 'text-[#1A140B]',
-        detailDividerClass: 'border-black/12',
-        detailChipClass: 'bg-black/[0.09] text-[#1A140B]',
-        ctaButtonClass: 'bg-[#19294F] text-white hover:bg-[#233768]',
+        unselectedRowClass: NEUTRAL_UNSELECTED_ROW,
+        headingClass: 'text-[#09090B]',
+        detailCardStyle: { backgroundColor: '#ECA741', color: '#09090B' },
+        detailCardClass: 'border border-black/10',
+        detailBurstFill: '#09090B',
+        detailLabelClass: 'text-[#09090B]/75',
+        detailBodyClass: 'text-[#09090B]',
+        detailDividerClass: 'border-black/10',
+        detailChipClass: 'bg-black/[0.08] text-[#09090B]',
+        ctaButtonClass: 'bg-[#09090B] text-white hover:bg-[#27272A]',
       };
 
     case 'mint-cream':
       return {
-        selectedRowClass: 'bg-[#19294F] text-white shadow-[0_6px_18px_rgba(25,41,79,0.18)]',
-        selectedAccentColor: '#92D0A9',
+        selectedRowClass: BLACK_SELECTED_ROW,
+        selectedAccentColor: toolAccent,
         selectedBadgeClass: 'bg-white/15 text-white',
-        unselectedRowClass: 'bg-[#F4FAF6] text-[#13291E] hover:bg-[#E9F5EE] border border-[#D8ECE0]',
-        headingClass: 'text-[#19294F]',
-        detailCardStyle: { backgroundColor: '#CBEAD6', color: '#13291E' },
-        detailCardClass: 'border border-[#19294F]/15',
-        detailBurstFill: '#19294F',
-        detailLabelClass: 'text-[#13291E]/75',
-        detailBodyClass: 'text-[#13291E]',
-        detailDividerClass: 'border-[#13291E]/12',
-        detailChipClass: 'bg-[#13291E]/[0.08] text-[#13291E]',
-        ctaButtonClass: 'bg-[#19294F] text-white hover:bg-[#233768]',
+        unselectedRowClass: NEUTRAL_UNSELECTED_ROW,
+        headingClass: 'text-[#09090B]',
+        detailCardStyle: { backgroundColor: '#CBEAD6', color: '#09090B' },
+        detailCardClass: 'border border-black/10',
+        detailBurstFill: '#09090B',
+        detailLabelClass: 'text-[#09090B]/75',
+        detailBodyClass: 'text-[#09090B]',
+        detailDividerClass: 'border-black/10',
+        detailChipClass: 'bg-black/[0.08] text-[#09090B]',
+        ctaButtonClass: 'bg-[#09090B] text-white hover:bg-[#27272A]',
+      };
+
+    case 'midnight-navy':
+      return {
+        selectedRowClass: BLACK_SELECTED_ROW,
+        selectedAccentColor: toolAccent,
+        selectedBadgeClass: 'bg-white/15 text-white',
+        unselectedRowClass: NEUTRAL_UNSELECTED_ROW,
+        headingClass: 'text-[#09090B]',
+        detailCardStyle: { backgroundColor: '#19294F', color: '#FFFFFF' },
+        detailCardClass: 'border border-[#19294F]',
+        detailBurstFill: '#FAECC4',
+        detailLabelClass: 'text-white/75',
+        detailBodyClass: 'text-white',
+        detailDividerClass: 'border-white/15',
+        detailChipClass: 'bg-white/12 text-white',
+        ctaButtonClass: 'bg-[#FAECC4] text-[#19294F] hover:bg-[#F5E2AC]',
       };
 
     case 'warm-paper':
       return {
-        selectedRowClass: 'bg-[#19294F] text-white shadow-[0_6px_18px_rgba(25,41,79,0.18)]',
-        selectedAccentColor: '#FAECC4',
+        selectedRowClass: BLACK_SELECTED_ROW,
+        selectedAccentColor: toolAccent,
         selectedBadgeClass: 'bg-white/15 text-white',
-        unselectedRowClass: 'bg-[#FAF9F5] text-[#19294F] hover:bg-[#F3EFE4] border border-[#EAE4D4]',
-        headingClass: 'text-[#19294F]',
-        detailCardStyle: { backgroundColor: '#FAF3DF', color: '#19294F' },
-        detailCardClass: 'border-[1.5px] border-[#19294F]/20',
-        detailBurstFill: '#19294F',
-        detailLabelClass: 'text-[#19294F]/70',
-        detailBodyClass: 'text-[#19294F]',
-        detailDividerClass: 'border-[#19294F]/12',
-        detailChipClass: 'bg-[#19294F]/[0.07] text-[#19294F]',
-        ctaButtonClass: 'bg-[#19294F] text-[#FAECC4] hover:bg-[#233768]',
+        unselectedRowClass: NEUTRAL_UNSELECTED_ROW,
+        headingClass: 'text-[#09090B]',
+        detailCardStyle: { backgroundColor: '#FAF3DF', color: '#09090B' },
+        detailCardClass: 'border border-black/12',
+        detailBurstFill: '#09090B',
+        detailLabelClass: 'text-[#09090B]/70',
+        detailBodyClass: 'text-[#09090B]',
+        detailDividerClass: 'border-black/10',
+        detailChipClass: 'bg-black/[0.07] text-[#09090B]',
+        ctaButtonClass: 'bg-[#09090B] text-white hover:bg-[#27272A]',
       };
 
     case 'navy-cream':
     default:
       return {
-        selectedRowClass: 'bg-[#19294F] text-white shadow-[0_6px_18px_rgba(25,41,79,0.18)]',
-        selectedAccentColor: '#FAECC4',
+        selectedRowClass: BLACK_SELECTED_ROW,
+        selectedAccentColor: toolAccent,
         selectedBadgeClass: 'bg-white/15 text-white',
-        unselectedRowClass: 'bg-[#F7F8FB] text-[#19294F] hover:bg-[#EFF2F8] border border-[#E2E7F2]',
-        headingClass: 'text-[#19294F]',
-        detailCardStyle: { backgroundColor: '#FAECC4', color: '#19294F' },
-        detailCardClass: 'border-[1.5px] border-[#19294F]/20',
-        detailBurstFill: '#19294F',
-        detailLabelClass: 'text-[#19294F]/75',
-        detailBodyClass: 'text-[#19294F]',
-        detailDividerClass: 'border-[#19294F]/12',
-        detailChipClass: 'bg-[#19294F]/[0.08] text-[#19294F]',
-        ctaButtonClass: 'bg-[#19294F] text-[#FAECC4] hover:bg-[#233768]',
+        unselectedRowClass: NEUTRAL_UNSELECTED_ROW,
+        headingClass: 'text-[#09090B]',
+        detailCardStyle: { backgroundColor: '#FAECC4', color: '#09090B' },
+        detailCardClass: 'border border-black/12',
+        detailBurstFill: '#09090B',
+        detailLabelClass: 'text-[#09090B]/75',
+        detailBodyClass: 'text-[#09090B]',
+        detailDividerClass: 'border-black/10',
+        detailChipClass: 'bg-black/[0.08] text-[#09090B]',
+        ctaButtonClass: 'bg-[#09090B] text-white hover:bg-[#27272A]',
       };
   }
 }
@@ -305,6 +438,115 @@ export const EXPLAINER_TOP_BORDER_OPTIONS: ReadonlyArray<{
   { id: 'off', label: 'None', hint: 'Plain border without vector' },
 ];
 
+export type MarqueeBoxSizeVariant = 'micro' | 'compact' | 'balanced' | 'wide' | 'full';
+
+export interface MarqueeSizeSpec {
+  id: MarqueeBoxSizeVariant;
+  label: string;
+  hint: string;
+  maxWidthClass: string;
+  marginTopClass: string;
+  topPaddingClass: string;
+  viewBox: string;
+  aspectClass: string;
+  characterScale: number;
+  thumbWidth: number;
+  thumbHeight: number;
+}
+
+export const MARQUEE_SIZE_OPTIONS: ReadonlyArray<MarqueeSizeSpec> = [
+  {
+    id: 'micro',
+    label: 'XS',
+    hint: 'Extra compact marquee box (380px)',
+    maxWidthClass: 'max-w-[320px] sm:max-w-[380px]',
+    marginTopClass: '-mt-[27px] sm:-mt-[34px]',
+    topPaddingClass: 'mt-7 sm:mt-8 pt-7 sm:pt-9',
+    viewBox: '2 82 1366 172.5',
+    aspectClass: 'w-full aspect-[1366/172.5] block',
+    characterScale: 0.7,
+    thumbWidth: 9,
+    thumbHeight: 4.8,
+  },
+  {
+    id: 'compact',
+    label: 'S',
+    hint: 'Compact marquee box (480px)',
+    maxWidthClass: 'max-w-[420px] sm:max-w-[480px]',
+    marginTopClass: '-mt-[33px] sm:-mt-[42px]',
+    topPaddingClass: 'mt-7 sm:mt-9 pt-8 sm:pt-11',
+    viewBox: '2 80 1366 174.5',
+    aspectClass: 'w-full aspect-[1366/174.5] block',
+    characterScale: 0.73,
+    thumbWidth: 12,
+    thumbHeight: 5.5,
+  },
+  {
+    id: 'balanced',
+    label: 'M',
+    hint: 'Balanced marquee box (580px)',
+    maxWidthClass: 'max-w-[520px] sm:max-w-[580px]',
+    marginTopClass: '-mt-[38px] sm:-mt-[50px]',
+    topPaddingClass: 'mt-8 sm:mt-10 pt-10 sm:pt-14',
+    viewBox: '2 78 1366 176.5',
+    aspectClass: 'w-full aspect-[1366/176.5] block',
+    characterScale: 0.76,
+    thumbWidth: 15,
+    thumbHeight: 6.2,
+  },
+  {
+    id: 'wide',
+    label: 'L',
+    hint: 'Wide marquee box (740px)',
+    maxWidthClass: 'max-w-[660px] sm:max-w-[740px]',
+    marginTopClass: '-mt-[42px] sm:-mt-[62px]',
+    topPaddingClass: 'mt-8 sm:mt-10 pt-12 sm:pt-16',
+    viewBox: '2 72 1366 182.5',
+    aspectClass: 'w-full aspect-[1366/182.5] block',
+    characterScale: 0.82,
+    thumbWidth: 18,
+    thumbHeight: 7,
+  },
+  {
+    id: 'full',
+    label: 'XL',
+    hint: 'Original full-width marquee box (920px)',
+    maxWidthClass: 'max-w-[920px]',
+    marginTopClass: '-mt-[46px] sm:-mt-[74px]',
+    topPaddingClass: 'mt-8 sm:mt-10 pt-14 sm:pt-20',
+    viewBox: '2 64 1366 190.5',
+    aspectClass: 'w-full aspect-[1366/190.5] block',
+    characterScale: 0.9,
+    thumbWidth: 22,
+    thumbHeight: 7.8,
+  },
+];
+
+export function resolveMarqueeSizeSpec(size: MarqueeBoxSizeVariant): MarqueeSizeSpec {
+  return MARQUEE_SIZE_OPTIONS.find((opt) => opt.id === size) ?? MARQUEE_SIZE_OPTIONS[2];
+}
+
+export type MarqueeHoverVariant =
+  | 'head-peek'
+  | 'card-pop'
+  | 'combo-pop'
+  | 'accordion'
+  | 'tilt-card'
+  | 'spotlight-lift';
+
+export const MARQUEE_HOVER_OPTIONS: ReadonlyArray<{
+  id: MarqueeHoverVariant;
+  label: string;
+  hint: string;
+}> = [
+  { id: 'head-peek', label: 'Mascot Pop', hint: 'Character protrudes out past the top frame' },
+  { id: 'card-pop', label: 'Card Pop-Out', hint: 'Hovered sector pops forward as a lifted comic card' },
+  { id: 'combo-pop', label: 'Panel + Head', hint: 'Sector card lifts and mascot head breaks above' },
+  { id: 'accordion', label: 'Accordion', hint: 'Hovered sector widens smoothly inside the strip' },
+  { id: 'tilt-card', label: 'Comic Tilt', hint: 'Hovered sector lifts with a playful tilt and offset shadow' },
+  { id: 'spotlight-lift', label: 'Spotlight', hint: 'Mascot enlarges inside a crisp highlight ring without fading neighbors' },
+];
+
 const PANEL_COLORS = ['#9EC6E7', '#9A529C', '#19294F', '#FBA1B9', '#FAECC4'] as const;
 
 interface CrewPanelMeta {
@@ -324,6 +566,14 @@ const CREW_PANELS: ReadonlyArray<CrewPanelMeta> = [
   { index: 4, bg: '#FAECC4', tightViewBox: '1128 82 204 174.4', baselineOffsetY: 0.03 },
 ];
 
+const CREW_CHARACTER_ANCHORS: ReadonlyArray<{ cx: number; cy: number }> = [
+  { cx: 152, cy: 255 },
+  { cx: 411, cy: 255 },
+  { cx: 684, cy: 255 },
+  { cx: 967, cy: 255 },
+  { cx: 1230, cy: 255 },
+];
+
 /**
  * Renders the 5 vector characters (and optionally their 5 colored comic panels).
  */
@@ -332,12 +582,18 @@ const CrewVectorArtwork: React.FC<{
   preserveAspectRatio?: string;
   showBackdrop?: boolean;
   alignBaselines?: boolean;
+  characterScale?: number;
+  panelIndex?: 0 | 1 | 2 | 3 | 4;
+  style?: React.CSSProperties;
   className?: string;
 }> = ({
   viewBox,
   preserveAspectRatio = 'xMidYMid meet',
   showBackdrop = true,
   alignBaselines = false,
+  characterScale = 1,
+  panelIndex,
+  style,
   className = 'w-full h-auto block',
 }) => {
   const uid = useId().replace(/:/g, '');
@@ -345,9 +601,16 @@ const CrewVectorArtwork: React.FC<{
   const clip1Id = `crew-clip1-${uid}`;
   const clip2Id = `crew-clip2-${uid}`;
   const baselineClipId = `crew-base-${uid}`;
+  const showPanel = (idx: 0 | 1 | 2 | 3 | 4) => panelIndex === undefined || panelIndex === idx;
 
   const shift = (idx: 0 | 1 | 2 | 3 | 4) =>
     alignBaselines ? `translate(0 ${CREW_PANELS[idx].baselineOffsetY})` : undefined;
+
+  const scaleChar = (idx: 0 | 1 | 2 | 3 | 4) => {
+    if (characterScale === 1) return undefined;
+    const { cx, cy } = CREW_CHARACTER_ANCHORS[idx];
+    return `translate(${cx} ${cy}) scale(${characterScale}) translate(${-cx} ${-cy})`;
+  };
 
   return (
     <svg
@@ -356,6 +619,7 @@ const CrewVectorArtwork: React.FC<{
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
+      style={style}
       className={className}
     >
       <defs>
@@ -386,11 +650,13 @@ const CrewVectorArtwork: React.FC<{
 
       <g clipPath={alignBaselines ? `url(#${baselineClipId})` : undefined}>
         {/* Panel 3 (index 2): Owl character */}
+        {showPanel(2) && (
         <g transform={shift(2)}>
           <g clipPath={`url(#${clip0Id})`}>
             {showBackdrop && (
               <rect x="543.815" y="2.08557" width="277.836" height="253.138" fill="#19294F" stroke="black" />
             )}
+            <g transform={scaleChar(2)}>
             <path d="M627.407 160.256C626.908 156.037 627.091 153.472 627.201 149.387C627.477 139.197 629.365 130.325 635.483 122.131C640.458 115.468 649.748 109.38 657.833 108.325C661.678 107.824 666.332 107.892 670.245 107.891L684.979 107.893L699.251 107.889C703.109 107.89 708.337 107.6 712.02 108.571C730.508 113.448 741.292 130.051 740.163 149.782C739.987 152.866 740.301 156.961 740.238 160.193C742.595 161.317 747.447 162.849 748.948 163.841C749.048 163.905 749.144 163.974 749.239 164.046C749.516 166.211 750.523 178.072 750.231 179.737C749.797 180.07 749.587 180.027 749.047 180.056L748.682 179.88C748.075 177.928 747.631 168.384 747.254 165.598C744.983 164.815 742.546 163.811 740.249 163.304L740.244 180.699C740.244 183.794 740.181 187.088 740.164 190.058C740.057 208.743 729.131 223.429 711.671 227.827C709.824 228.292 706.914 228.529 705.222 229.085C706.698 229.492 712.474 230.661 712.642 231.554C713.252 234.782 712.955 244.914 712.906 248.177C716.847 250.259 722.282 253.343 725.831 256.045C724.957 256.017 723.19 255.912 722.385 255.96L722.431 256.101C706.091 256.491 688.804 256.22 672.418 256.218L655.03 256.19C652.474 256.178 648.4 256.314 646.046 256.009L645.622 255.999L643.685 255.854C643.781 253.944 652.357 249.414 654.269 248.347C654.27 243.422 654.092 236.826 654.369 232.064C657.203 230.188 658.938 229.785 662.247 229.067C659.843 228.655 656.369 228.115 654.082 227.349C645.949 224.624 639.541 220.302 634.467 213.078C627.109 202.603 626.987 189.388 626.908 176.935C626.88 172.58 626.845 167.676 627.057 163.357C624.721 164.028 622.746 164.723 620.456 165.549C620.317 167.238 619.778 179.495 619.437 180.005C618.934 180.276 617.949 180.05 617.545 179.654C617.273 178.141 617.814 172.319 617.946 170.341C618.081 168.233 618.142 166.12 618.131 164.007C620.97 162.448 624.383 161.737 627.407 160.256ZM676.642 162.818C676.96 165.379 676.96 166.442 676.634 169.006L677.113 169.149C677.502 169.987 677.438 172.211 677.732 173.376C677.702 170.755 678.152 168.514 678.047 165.949C678.002 164.871 677.611 163.433 677.428 162.296C677.06 162.822 677.268 162.68 676.642 162.818Z" fill="black" />
             <path d="M656.861 235.448C671.741 237.745 686.894 237.702 701.848 236.517C704.714 236.29 708.002 235.918 710.817 235.323C710.816 239.839 710.702 245.036 710.847 249.496C712.705 250.727 714.229 251.683 716.169 252.771C717.518 253.527 720.56 254.977 721.599 255.894L722.385 255.96L722.431 256.101C706.091 256.491 688.804 256.22 672.418 256.218L655.03 256.19C652.474 256.178 648.4 256.314 646.046 256.009C648.436 254.518 655.159 250.866 656.853 249.534C656.81 244.931 656.764 240.053 656.861 235.448Z" fill="#2F6939" />
             <path d="M733.157 160.344C734.218 160.924 736.547 161.73 737.763 162.188C737.796 164.124 737.811 166.06 737.806 167.997L737.829 184.212C737.835 193.741 738.288 200.164 733.573 208.699C726.942 220.704 715.446 226.542 702.4 226C699.822 225.893 696.921 225.992 694.297 225.994L668.316 226.008C656.785 226.007 648.645 225.253 639.787 216.336C628.765 205.24 629.674 192.356 629.69 177.639L629.678 162.195C631.542 161.982 632.643 161.314 634.324 160.48C634.43 165.909 634.387 171.308 634.44 176.777C634.478 180.697 638.08 183.13 640.493 185.772C640.988 186.315 642.958 187.804 643.583 187.853C647.003 188.12 651.415 188.084 654.833 188.008C659.953 187.895 665.727 188.243 670.705 187.89C671.058 187.654 671.401 187.403 671.734 187.137C672.788 186.298 679.698 179.748 680.001 178.697C681.093 174.907 680.064 168.529 680.552 164.335C680.909 161.258 684.903 162.036 687.018 162.541C687.695 167.16 687.204 171.978 687.367 176.621C687.464 179.393 690.168 181.605 691.988 183.323C693.62 184.864 695.275 186.454 696.965 187.917C700.323 188.158 704.781 188.023 708.244 188.02C713.615 188.015 719.195 188.088 724.549 187.936C726.078 186.84 727.519 185.507 728.86 184.167C730.282 182.746 731.873 181.127 732.621 179.187C733.735 176.298 733.067 164.392 733.157 160.344Z" fill="#ECA741" />
@@ -410,11 +676,15 @@ const CrewVectorArtwork: React.FC<{
             <path d="M664.901 148.824C669.031 148.592 673.528 148.77 677.725 148.682C677.749 151.869 677.911 158.14 677.402 161.039L677.428 162.296C677.06 162.822 677.268 162.68 676.642 162.818L676.512 161.764C675.254 155.446 670.701 150.735 664.901 148.824Z" fill="#ECA741" />
             <path d="M676.513 161.764C676.696 161.434 676.807 161.284 677.032 160.983L677.404 161.039L677.43 162.296C677.062 162.822 677.27 162.68 676.643 162.818L676.513 161.764Z" fill="#DA9845" />
             <path d="M677.427 162.296C677.61 163.433 678.002 164.871 678.046 165.949C678.152 168.514 677.702 170.755 677.731 173.376C677.437 172.211 677.501 169.987 677.113 169.149L676.634 169.006C676.959 166.442 676.959 165.379 676.642 162.818C677.268 162.68 677.06 162.822 677.427 162.296Z" fill="#96744C" fillOpacity="0.984314" />
+            </g>
           </g>
         </g>
+        )}
 
         {/* Panel 5 (index 4): Mint & Pink Bowtie character */}
+        {showPanel(4) && (
         <g transform={shift(4)}>
+          <g transform={scaleChar(4)}>
           <path d="M1191.66 142.437C1191.47 140.063 1191.45 137.781 1191.42 135.405C1191.36 130.954 1191.34 126.504 1191.36 122.053C1191.37 118.365 1191.09 113.72 1192.32 110.245C1193.11 108.042 1194.92 106.008 1196.74 104.362C1201 100.526 1206.39 100.367 1212.27 100.4C1220.34 100.445 1228.46 100.38 1236.55 100.446C1242.79 100.497 1250.37 100.072 1256.42 101.058C1258.31 101.367 1261.1 102.854 1262.44 104.059C1264.47 105.883 1266.16 108.093 1266.92 110.566C1267.84 113.6 1267.7 117.009 1267.81 120.144C1268.03 126.864 1267.69 133.592 1267.75 140.311C1268.4 140.14 1269.05 139.993 1269.71 139.87C1270.91 139.66 1272.15 139.872 1273.17 140.459C1274.6 141.293 1276.86 144.025 1275.65 145.472L1275.17 145.525C1273.4 144.907 1272.65 142.794 1270.6 141.363C1269.67 141.767 1268.79 142.241 1267.9 142.702C1267.52 144.769 1267.37 149.806 1268.14 151.754C1268.59 152.792 1269.44 154.114 1270.22 155.006C1274.83 160.282 1275.01 168.078 1271.26 173.742C1270.02 175.616 1267.87 177.711 1267.78 180C1267.61 184.42 1267.76 188.895 1267.82 193.336C1267.89 200.106 1267.87 206.876 1267.76 213.645C1267.64 221.137 1268.64 230.321 1259.25 234.228C1254.85 236.058 1250.37 235.813 1245.61 235.977C1245.58 238.144 1245.68 240.224 1245.78 242.388C1247.16 242.524 1248.31 242.739 1249.66 242.985C1250 243.968 1250.12 244.277 1250.18 245.309C1250.64 249.078 1250.06 252.49 1250.86 256.474L1221.77 256.461C1218.84 256.465 1210.76 256.675 1208.38 256.38C1208.95 252.583 1208.25 247.689 1209.11 243.986C1209.27 243.303 1212.5 242.225 1213.51 241.828C1213.64 239.903 1213.58 237.782 1213.57 235.84C1207.35 235.891 1201.44 236.077 1196.58 232.162C1194.28 230.298 1192.67 227.891 1191.97 225.244C1191.19 222.367 1191.34 216.075 1191.3 212.763C1191.24 206.827 1191.24 200.891 1191.31 194.955C1191.38 189.972 1191.59 184.352 1191.38 179.416C1189.98 177.745 1187.97 175.436 1186.95 173.639C1184.49 169.283 1184.36 162.962 1187.2 158.689C1188.17 157.228 1190.96 154.422 1191.33 153.041C1191.77 151.386 1191.48 147.579 1191.4 145.712C1190.36 144.718 1189.58 144.089 1188.27 143.377C1187.05 144.39 1184.83 147.887 1183.27 147.785C1182.99 147.214 1183.75 145.276 1184.05 144.668C1185.75 141.258 1188.13 141.108 1191.66 142.437Z" fill="#010101" />
           <path d="M1250.18 245.309C1250.64 249.078 1250.06 252.49 1250.86 256.474L1221.77 256.461C1218.84 256.465 1210.76 256.675 1208.38 256.38C1209.36 256.289 1209.56 256.443 1210.64 256.159C1210.96 255.351 1211.09 248.295 1211.24 246.818C1224.29 249.515 1235.63 249.122 1248.42 246.797C1248.66 246.754 1249.62 247.267 1249.88 247.408L1250.28 247.086C1250.04 246.413 1250.12 246.008 1250.18 245.309Z" fill="#51223F" />
           <path d="M1207.23 102.386C1208.89 102.208 1212.58 102.256 1214.34 102.257L1226.05 102.277C1234.56 102.295 1242.93 102.266 1251.56 102.321C1257.18 102.356 1262.86 105.832 1264.44 110.65C1264.9 112.688 1265.02 114.988 1264.94 117.048C1264.62 125.241 1265.28 133.75 1264.78 141.905C1264.01 140.942 1263.37 139.835 1262.59 138.856C1259.47 134.931 1255.96 137.526 1252.58 139.53C1249.99 136.211 1248.32 131.831 1242.53 135.607C1241.39 136.347 1240.11 137.301 1241.26 138.459C1241.42 138.487 1241.61 138.521 1241.82 138.56C1243.71 137.724 1245 136.798 1247.01 136.051C1248.27 137.559 1249.73 140.796 1251.86 141.246C1253.87 141.671 1257.16 139.643 1258.9 138.71C1261.24 141.123 1261.82 142.75 1265.01 144.343C1265.01 145.948 1264.89 148.714 1265.2 150.197C1260.04 146.27 1249.12 146.03 1243.06 148.417C1238.81 150.089 1233.6 155.139 1232.14 158.996C1230.46 163.44 1230.66 169.162 1233.12 173.416C1235.63 177.693 1240 180.947 1245.28 182.472C1252.85 184.62 1257.85 183.506 1264.95 180.421L1264.88 209.119C1264.89 213.855 1265.09 218.607 1264.93 223.336C1264.76 228.255 1261.17 231.673 1256.05 233.366C1254.73 233.813 1251.59 233.956 1250.17 233.958C1241.1 233.972 1232.1 233.915 1223.02 233.879C1217.15 233.777 1211.12 234.409 1205.29 233.747C1199.82 233.125 1195.58 229.306 1194.42 224.761C1193.91 222.785 1194.15 219.876 1194.12 217.84C1194.09 215.349 1194.13 212.818 1194.14 210.324L1194.08 180.854C1201.51 183.858 1206.65 184.817 1214.5 181.426C1224.67 177.034 1227.17 166.174 1222.43 157.836C1219.1 151.963 1208.73 148.052 1201.36 149.594C1198.41 150.211 1196.94 150.656 1194.18 151.977C1194.12 150.256 1194.07 148.534 1194.04 146.813C1196.67 145.141 1197.76 142.89 1199.97 141.16C1200.83 140.496 1203.2 142.427 1204.21 142.948C1204.96 143.345 1205.88 143.457 1206.74 143.258C1209.26 142.684 1210.8 140.014 1212.01 138.211C1213.58 138.932 1215.28 139.853 1216.83 140.649L1218.76 139.533C1217.39 138.389 1214.29 135.957 1212.38 136.013C1209.9 136.087 1208.38 139.652 1206.42 141.353L1206.35 141.413C1205.06 140.755 1202.86 139.584 1201.52 139.158C1196.88 137.687 1196.13 143.051 1194.51 143.676C1193.9 142.982 1194.14 131.953 1194.14 129.94L1194.11 119.944C1194.08 115.182 1193.44 110.583 1197.38 106.768C1200.29 103.947 1202.82 102.716 1207.23 102.386Z" fill="#92D0A9" />
@@ -426,11 +696,15 @@ const CrewVectorArtwork: React.FC<{
           <path d="M1202.99 151.409C1212.69 150.473 1221.42 156.487 1222.47 164.824C1223.52 173.161 1216.49 180.645 1206.79 181.518C1197.15 182.386 1188.5 176.382 1187.45 168.091C1186.41 159.799 1193.36 152.341 1202.99 151.409Z" fill="#FAECC4" />
           <path d="M1197.03 162.7C1199.62 162.686 1201.74 164.47 1201.78 166.697C1201.82 168.924 1199.76 170.762 1197.17 170.815C1194.55 170.869 1192.38 169.074 1192.34 166.819C1192.3 164.564 1194.41 162.714 1197.03 162.7Z" fill="#010101" />
           <path d="M1242.8 236.244L1242.85 236.278C1243.22 236.738 1243.17 244.56 1243.18 245.822C1234.37 246.976 1226.44 246.795 1217.65 246.019C1217.08 245.919 1216.79 245.91 1216.35 245.558C1215.65 244.379 1216.26 243.124 1216.62 241.784C1225.4 239.943 1234.1 238.366 1242.8 236.244Z" fill="#92D0A9" />
+          </g>
         </g>
+        )}
 
         {/* Panel 4 (index 3): Plum & Orange character */}
+        {showPanel(3) && (
         <g transform={shift(3)}>
           <g clipPath={`url(#${clip1Id})`}>
+            <g transform={scaleChar(3)}>
             <path d="M937.363 223.594C928.787 223.667 923.608 223.777 916.598 216.953C911.825 212.307 909.405 205.656 909.217 198.656C909.069 193.144 909.144 187.251 909.15 181.668L909.155 152.413L909.112 135.043C909.082 125.5 908.603 116.138 914.898 108.591C919.071 103.589 924.595 100.299 930.804 100.189C936.475 100.088 942.144 100.133 947.815 100.131L979.862 100.134L996.281 100.129C998.893 100.13 1003.5 99.9864 1005.92 100.438C1009.91 101.185 1014.11 103.693 1017.08 106.736C1022.46 112.243 1024 117.719 1024.18 125.773C1024.31 131.846 1024.31 137.948 1024.3 144.047L1024.3 172.567L1024.31 190.639C1024.29 194.18 1024.3 200.997 1023.69 204.4C1022.96 208.366 1021.25 212.023 1018.76 214.961C1011.64 223.491 1005.39 223.481 995.967 223.848C995.933 229.153 995.965 234.457 996.062 239.76C1001.93 242.223 1008.86 247.383 1014.11 251.401C1015.2 252.229 1017.45 253.853 1018.36 254.766C1016.88 254.85 1015.95 254.863 1014.47 254.766C1008.21 255.329 998.875 254.997 992.294 254.995L951.648 254.989L929.658 255.008C927.542 255.01 920.555 255.164 918.843 254.775C917.371 254.965 916.438 255.017 914.954 255.027C920.892 249.714 930.568 243.023 937.476 239.962C937.552 234.583 937.433 228.988 937.363 223.594Z" fill="#020102" />
             <path d="M918.843 254.775C924.996 250.689 931.34 244.757 938.233 242.331C939.814 241.775 946.7 243.32 948.942 243.683C951.455 244.068 953.975 244.397 956.5 244.669C961.557 245.129 966.632 245.28 971.703 245.122C975.328 244.997 979.265 244.425 982.648 244.077C985.155 243.82 994.621 241.663 995.949 242.257C1001.36 244.679 1009.6 250.995 1014.48 254.766C1008.21 255.329 998.875 254.997 992.294 254.995L951.648 254.989L929.658 255.008C927.542 255.01 920.555 255.164 918.843 254.775Z" fill="#E76025" />
             <path d="M929.987 103.485C935.209 103.328 941.121 103.479 946.401 103.482L978.82 103.498L995.373 103.484C1001.67 103.459 1008.78 102.461 1013.86 107.054C1017.64 110.469 1021.55 116.685 1021.95 122.23C1022.32 127.518 1022.08 133.234 1022.04 138.535L1022.03 164.575L1022.04 187.848C1022.1 197.469 1023.34 204.742 1017.37 212.675C1013.47 217.846 1010.02 219.761 1004.06 220.529C1002.9 220.621 1001.75 220.687 1000.59 220.729C995.459 220.92 989.486 220.767 984.278 220.763L954.427 220.762L938.501 220.775C930.739 220.781 924.049 221.593 918.035 214.956C913.783 210.263 911.578 205.504 911.54 198.721C911.508 193.022 911.512 187.296 911.513 181.593L911.524 148.923L911.514 132.343C911.513 128.888 911.237 123.74 911.942 120.488C914.113 110.478 920.879 103.741 929.987 103.485Z" fill="#73396C" />
@@ -443,11 +717,15 @@ const CrewVectorArtwork: React.FC<{
             <path d="M924.238 188.858L924.533 188.96C924.789 189.413 924.72 189.947 924.728 190.466C924.907 203.462 932.191 197.612 934.395 200.286C934.578 200.509 934.514 200.72 934.507 201.005C934.226 201.663 933.723 201.915 933.162 202.3C931.041 202.547 929.691 202.52 927.498 201.592C923.726 199.998 921.404 194.103 922.781 189.899C923.007 189.209 923.652 189.088 924.238 188.858Z" fill="#020102" />
             <path d="M1009.06 188.592C1009.68 188.723 1009.81 188.736 1010.35 189.152C1011.29 190.541 1011.14 193.015 1010.83 194.647C1009.72 200.565 1006.04 202.547 1001.12 202.389C1000.87 202.276 1000.62 202.156 1000.38 202.029C999.776 201.705 999.369 201.381 999.145 200.658C999.787 198.448 1004.38 200.66 1006.65 198.171C1009 195.589 1008.9 192.012 1009.06 188.592Z" fill="#020102" />
             <path d="M991.523 224.291C992.092 224.212 992.678 224.059 993.192 224.317C993.342 225.394 993.298 228.728 993.305 229.976C993.321 233.237 993.366 236.498 993.442 239.758C990.78 240.094 988.052 240.792 985.306 241.054C972.023 242.319 957.004 242.359 943.827 240.446C942.706 240.248 941.376 240.103 940.234 239.945C939.98 237.563 940.029 235.237 940.029 232.841L980.451 226.123C984.18 225.54 987.76 224.781 991.523 224.291Z" fill="#E76025" />
+            </g>
           </g>
         </g>
+        )}
 
         {/* Panel 2 (index 1): Blue & Yellow Glasses character */}
+        {showPanel(1) && (
         <g transform={shift(1)}>
+          <g transform={scaleChar(1)}>
           <path d="M378.385 224.265C373.771 224.208 366.997 224.773 362.693 223.608C348.185 219.678 350.254 205.533 350.271 194.208L350.279 169.772L350.269 129.431L350.251 117.398C350.248 113.728 349.979 109.136 350.9 105.626C351.971 101.654 354.832 97.486 358.654 95.6055C364.009 92.9712 372.285 93.7033 378.213 93.7037L400.836 93.7127L426.64 93.7056C430.848 93.7012 436.914 93.5246 441.016 93.7903C443.741 93.9713 446.437 94.4444 449.057 95.2011C458.067 97.7844 464.685 104.13 469.109 112.021C478.069 128.004 471.59 149.545 455.347 158.129C456.355 158.85 457.354 159.718 458.335 160.429C482.615 178.012 475.738 214.091 447.243 222.653C444.414 223.504 442.015 223.84 439.044 224.151C437.501 224.044 436.929 224.347 435.697 224.366C435.681 228.056 435.689 231.748 435.721 235.436C435.73 236.462 436.013 241.102 435.457 241.73C436.464 241.757 437.696 241.62 439.015 241.667C444.052 244.472 448.203 248.222 452.84 251.598C454.803 253.027 456.558 254.763 458.516 256.209L455.395 256.258L454.396 256.169C451.753 256.515 445.816 256.411 443.009 256.42L421.689 256.426L383.73 256.432C380.908 256.434 364.309 256.622 362.922 256.112L361.933 256.298L358.854 256.316C360.302 255.237 361.64 253.845 363.092 252.772C368.255 248.952 372.904 244.988 378.429 241.669C378.252 235.868 378.238 230.066 378.385 224.265Z" fill="#000001" />
           <path d="M381.241 231.952C383.782 231.621 386.634 231.034 389.237 230.656L422.409 225.799C424.377 225.527 434.293 224.166 435.696 224.366C435.68 228.056 435.688 231.748 435.72 235.436C435.729 236.462 436.012 241.102 435.456 241.73C434.423 241.873 432.007 242.546 430.899 242.815C428.305 243.464 425.683 244 423.041 244.427C412.511 246.109 402.464 246.039 392.01 244.046C387.912 243.264 385.153 242.982 381.229 241.165C381.347 238.268 381.231 234.911 381.241 231.952Z" fill="#FEC827" />
           <path d="M380.218 243.487C383.366 245.336 388.725 246.389 392.35 247.04C406.9 249.649 423.639 248.912 437.496 243.624C441.721 246.2 445.899 249.858 449.96 252.749C451.082 253.548 453.424 255.59 454.395 256.169C451.752 256.515 445.815 256.411 443.008 256.42L421.689 256.426L383.729 256.432C380.907 256.434 364.309 256.622 362.922 256.112C366.142 253.613 369.563 251.171 372.836 248.726C375.161 246.988 377.745 244.954 380.218 243.487Z" fill="#FEC827" />
@@ -463,11 +741,15 @@ const CrewVectorArtwork: React.FC<{
           <path d="M419.387 110.337C419.576 110.448 421.002 111.716 421.25 111.948C430.418 120.553 437.301 121.367 449.529 120.743C449.528 121.669 449.913 122.769 449.631 123.462C448.955 123.945 448.864 123.8 447.895 123.885C446.863 124.058 444.868 124.107 443.772 124.159C433.073 124.671 425.017 119.688 417.507 112.591C418.501 111.723 418.691 111.41 419.387 110.337Z" fill="#000001" />
           <path d="M394.072 110.637C394.286 110.666 394.426 110.743 394.628 110.824C395.501 113.205 393.881 114.297 392.067 115.728C383.655 122.365 376.347 125.053 365.517 123.904C364.935 123.848 364.392 123.88 363.983 123.522C363.776 122.936 364.022 121.052 364.623 121.006C366.859 120.835 369.155 120.94 371.408 120.879C373.113 120.821 374.811 120.638 376.489 120.331C380.967 119.496 385.397 117.25 388.894 114.413C390.631 113.004 392.055 111.63 394.072 110.637Z" fill="#000001" />
           <path d="M435.697 224.366C436.928 224.347 437.501 224.044 439.044 224.151C439.104 230.046 438.988 235.811 439.015 241.667C437.696 241.619 436.464 241.757 435.457 241.73C436.013 241.102 435.73 236.462 435.721 235.436C435.689 231.748 435.681 228.056 435.697 224.366Z" fill="#181213" />
+          </g>
         </g>
+        )}
 
         {/* Panel 1 (index 0): Orange & Pink character */}
+        {showPanel(0) && (
         <g transform={shift(0)}>
           <g clipPath={`url(#${clip2Id})`}>
+            <g transform={scaleChar(0)}>
             <path d="M126.852 203.586C126.459 202.538 126.121 201.195 124.969 200.673C124.075 200.268 122.926 200.427 121.973 200.518C119.498 200.757 117.133 201.311 114.723 201.875C111.349 202.664 101.316 205.963 99.5613 201.459C98.892 199.742 99.7323 197.745 100.507 196.185C101.226 194.738 102.03 193.291 102.915 191.932C104.608 189.333 110.19 182.342 109.161 179.45C108.689 178.124 106.616 177.224 105.373 176.664C101.075 174.732 89.5936 171.463 88.0417 167.441C87.7229 166.615 87.7948 165.713 88.1905 164.922C91.0014 159.298 106.653 157.742 108.947 153.392C109.413 152.51 109.184 151.432 108.872 150.541C107.269 145.966 97.5446 135.274 99.6648 131.041C100.099 130.176 100.872 129.58 101.814 129.27C107.551 127.385 123.949 135.092 126.206 130.948C128.804 126.175 126.21 110.152 131.922 108.288C133 107.937 134.138 108.176 135.119 108.667C141.648 111.935 144.753 121.229 151.767 123.778C158.038 121.381 162.008 112.282 167.905 108.884C170.836 107.196 173.1 108.54 174.299 111.347C176.554 116.755 174.424 127.275 177.848 131.902C180.3 132.367 182.989 132.042 185.418 131.576C189.404 130.811 200.861 126.757 203.538 130.64C204.19 131.584 204.125 132.817 203.871 133.873C203.381 135.911 202.15 137.978 201.058 139.772C199.687 142.026 192.835 151.192 194.188 153.26C197.455 158.254 217.005 160.146 215.383 167.157C215.003 168.801 213.381 169.981 211.957 170.824C208.438 172.908 194.923 176.686 194.079 179.844C193.559 181.79 196.603 186.056 197.712 187.76C199.508 190.52 204.699 197.6 203.928 200.809C203.701 201.752 203.108 202.598 202.244 203.112C199.695 204.627 193.972 203.163 191.171 202.5C188.282 201.816 180.479 199.437 178.089 200.857C176.973 201.52 176.571 203.079 176.319 204.236C176.014 205.637 175.917 207.035 175.912 208.463C178.896 210.842 182.766 216.601 184.878 219.747C190.847 228.688 195.846 238.187 199.797 248.098C200.833 250.634 202.069 253.51 202.838 256.102H200.651H176.238H174.423H124.159H121.912H102.144H100.048C104.305 239.995 109.632 224.246 120.225 210.781C122.308 208.133 124.718 206.051 126.852 203.586Z" fill="#010000" />
             <path d="M102.146 256.103C106.278 238.787 113.877 219.081 127.209 206.268C128.54 217.385 127.983 235.312 142.724 216.805C142.799 216.709 142.872 216.612 142.942 216.512C146.655 220.319 155.951 220.446 160.022 216.732C160.103 216.659 160.181 216.583 160.257 216.505C162.068 218.588 167.197 224.449 170.059 224.571C175.801 224.816 175.129 214.628 175.64 211.059C184.501 220.986 190.773 232.816 196.189 244.708C197.887 248.435 199.392 252.221 200.652 256.103H176.24H174.424H124.16H121.913H102.146Z" fill="#F58853" />
             <path d="M121.912 256.103C121.723 248.36 121.826 240.614 122.221 232.878C122.331 230.833 122.372 228.777 122.531 226.74C122.598 225.891 123.12 224.962 124.16 225.141C124.41 225.444 124.509 225.65 124.49 226.056C124.041 236.067 124.125 246.081 124.159 256.103H121.912Z" fill="#010000" />
@@ -484,10 +766,194 @@ const CrewVectorArtwork: React.FC<{
             <path d="M167.796 176.701C168.728 176.643 169.541 176.694 170.387 177.128C171.218 177.551 171.831 178.281 172.081 179.148C172.362 180.092 172.366 181.429 171.827 182.332C171.614 182.689 170.851 182.711 170.36 182.794C169.511 181.959 170.547 180.382 169.875 179.085C168.804 178.18 166.935 179.758 166.181 178.517C166.139 177.06 166.511 177.091 167.796 176.701Z" fill="#010000" />
             <path d="M151.157 209.054C151.368 209.041 151.58 209.045 151.791 209.066C154.24 209.295 157.655 213.338 159.184 215.094C157.101 216.549 154.722 217.463 152.139 217.586C148.694 217.53 146.955 216.752 144.099 215.04C146.608 212.894 147.608 210.684 151.157 209.054Z" fill="#F8B2CB" />
             <path d="M133.05 143.249C134.199 143.079 138.665 143.481 137.428 145.366C136.239 145.883 133.683 145.251 132.191 145.48C130.162 145.793 129.237 146.777 128.074 148.239C127.63 148.956 126.764 150.841 125.751 150.481C124.91 149.416 126.028 147.434 126.78 146.548C128.519 144.5 130.343 143.574 133.05 143.249Z" fill="#010000" />
+            </g>
           </g>
         </g>
+        )}
       </g>
     </svg>
+  );
+};
+
+/**
+ * Interactive 5-sector comic strip used by `marquee-ledge` so hovering any sector
+ * triggers its protrusion/spotlight animation without clipping head breakouts.
+ */
+const InteractiveMarqueeSectors: React.FC<{
+  sizeSpec: MarqueeSizeSpec;
+  hoverVariant: MarqueeHoverVariant;
+  borderCol: string;
+  isDarkSurface: boolean;
+}> = ({ sizeSpec, hoverVariant, borderCol, isDarkSurface }) => {
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const shouldReduceMotion = useReducedMotion();
+  const [vbX, vbY, vbW, vbH] = sizeSpec.viewBox.split(' ').map(Number);
+  const sectorW = vbW / CREW_PANELS.length;
+  const aspectUtility = sizeSpec.aspectClass.replace(/\bblock\b/g, '').trim();
+  const clipsToStrip = hoverVariant === 'accordion' || hoverVariant === 'spotlight-lift';
+
+  return (
+    <div
+      data-swarm-media
+      data-swarm-beat={9.88}
+      data-marquee-hover={hoverVariant}
+      onMouseLeave={() => setHoveredIdx(null)}
+      className={`relative flex ${aspectUtility} rounded-xl border ${borderCol} ${
+        clipsToStrip ? 'overflow-hidden' : 'overflow-visible'
+      } select-none`}
+    >
+      {CREW_PANELS.map((panel, idx) => {
+        const isHovered = hoveredIdx === panel.index;
+        const hasOtherHovered = hoveredIdx !== null && !isHovered;
+        const isFirst = idx === 0;
+        const isLast = idx === CREW_PANELS.length - 1;
+        const sectorViewBox = `${(vbX + idx * sectorW).toFixed(2)} ${vbY} ${sectorW.toFixed(2)} ${vbH}`;
+
+        const cornerRadiusClass = isFirst
+          ? 'rounded-l-[11px]'
+          : isLast
+            ? 'rounded-r-[11px]'
+            : '';
+
+        const isCardPopStyle =
+          hoverVariant === 'card-pop' ||
+          hoverVariant === 'tilt-card' ||
+          hoverVariant === 'combo-pop';
+
+        let outerFlexStyle: React.CSSProperties | undefined;
+        let cardFrameStyle: React.CSSProperties | undefined;
+        let cardFrameClass = cornerRadiusClass;
+        let cardBackdropClass = cornerRadiusClass;
+        let charClass = '';
+        let charStyle: React.CSSProperties = { transformOrigin: '50% 100%' };
+        const tiltDeg = idx % 2 === 0 ? -2.4 : 2.4;
+
+        if (!shouldReduceMotion) {
+          if (hoverVariant === 'accordion') {
+            outerFlexStyle = {
+              flexGrow: isHovered ? 1.85 : hasOtherHovered ? 0.79 : 1,
+              flexShrink: 1,
+              flexBasis: '0%',
+            };
+            cardBackdropClass = isHovered
+              ? `ring-[1.5px] ring-inset ring-[#09090B] ${cornerRadiusClass}`
+              : cornerRadiusClass;
+            if (isHovered) {
+              charStyle = {
+                transformOrigin: '50% 100%',
+                transform: 'scale(1.32)',
+              };
+            }
+          } else if (hoverVariant === 'head-peek') {
+            cardBackdropClass = isHovered
+              ? `brightness-[1.04] ${cornerRadiusClass}`
+              : cornerRadiusClass;
+            if (isHovered) {
+              charStyle = {
+                transformOrigin: '50% 100%',
+                transform: `scale(1.68) rotate(${tiltDeg}deg)`,
+              };
+            }
+          } else if (hoverVariant === 'card-pop') {
+            cardFrameClass = isHovered
+              ? `overflow-hidden -translate-y-3 scale-[1.09] rounded-xl border-[1.5px] ${borderCol} ${
+                  isDarkSurface
+                    ? 'shadow-[0_6px_0_rgba(255,255,255,0.24)]'
+                    : 'shadow-[0_6px_0_#09090B]'
+                }`
+              : cornerRadiusClass;
+            cardBackdropClass = isHovered ? 'rounded-[10px]' : cornerRadiusClass;
+            charClass = isHovered ? 'scale-[1.1]' : '';
+          } else if (hoverVariant === 'tilt-card') {
+            if (isHovered) {
+              cardFrameStyle = {
+                transform: `translateY(-10px) scale(1.09) rotate(${tiltDeg}deg)`,
+              };
+              cardFrameClass = `overflow-hidden rounded-xl border-[1.5px] ${borderCol} ${
+                isDarkSurface
+                  ? 'shadow-[5px_5px_0_rgba(255,255,255,0.24)]'
+                  : 'shadow-[5px_5px_0_#09090B]'
+              }`;
+              cardBackdropClass = 'rounded-[10px]';
+              charClass = 'scale-[1.08]';
+            } else {
+              cardBackdropClass = cornerRadiusClass;
+            }
+          } else if (hoverVariant === 'combo-pop') {
+            if (isHovered) {
+              cardFrameStyle = {
+                transformOrigin: '50% 100%',
+                transform: 'translateY(-8px) scale(1.06)',
+              };
+              cardFrameClass = 'overflow-visible';
+              cardBackdropClass = `rounded-xl border-[1.5px] ${borderCol} ${
+                isDarkSurface
+                  ? 'shadow-[0_5px_0_rgba(255,255,255,0.24)]'
+                  : 'shadow-[0_5px_0_#09090B]'
+              }`;
+              charStyle = {
+                transformOrigin: '50% 100%',
+                transform: 'scale(1.54)',
+              };
+            } else {
+              cardBackdropClass = cornerRadiusClass;
+            }
+          } else if (hoverVariant === 'spotlight-lift') {
+            cardBackdropClass = isHovered
+              ? `brightness-[1.05] ring-[1.5px] ring-inset ${
+                  isDarkSurface ? 'ring-white/80' : 'ring-[#09090B]'
+                } ${cornerRadiusClass}`
+              : cornerRadiusClass;
+            if (isHovered) {
+              charStyle = {
+                transformOrigin: '50% 100%',
+                transform: 'scale(1.36)',
+              };
+            }
+          }
+        }
+
+        const showRightDivider = !isLast && !(isHovered && isCardPopStyle);
+
+        return (
+          <div
+            key={panel.index}
+            data-marquee-sector={panel.index}
+            onMouseEnter={() => setHoveredIdx(panel.index)}
+            style={outerFlexStyle}
+            className={`relative flex-1 min-w-0 h-full cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isHovered ? 'z-30' : 'z-10'
+            }`}
+          >
+            <div
+              style={cardFrameStyle}
+              className={`relative w-full h-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${cardFrameClass}`}
+            >
+              {/* Colored panel backdrop */}
+              <div
+                style={{ backgroundColor: panel.bg }}
+                className={`absolute inset-0 z-0 pointer-events-none transition-[opacity,filter,border-radius,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  showRightDivider ? `border-r ${borderCol}` : ''
+                } ${cardBackdropClass}`}
+              />
+
+              {/* Vector character layer — isolated above backdrop so pop-out characters never go behind card */}
+              <div className="relative z-20 isolate w-full h-full flex items-end justify-center pointer-events-none">
+                <CrewVectorArtwork
+                  viewBox={sectorViewBox}
+                  preserveAspectRatio="xMidYMax meet"
+                  showBackdrop={false}
+                  panelIndex={panel.index}
+                  characterScale={sizeSpec.characterScale}
+                  style={charStyle}
+                  className={`w-full h-full block overflow-visible transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${charClass}`}
+                />
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 };
 
@@ -500,8 +966,16 @@ const CrewVectorArtwork: React.FC<{
 export const ExplainerTopBorderArtwork: React.FC<{
   variant: ExplainerTopBorderVariant;
   placement: 'outside-top' | 'inside-top';
+  marqueeSize?: MarqueeBoxSizeVariant;
+  marqueeHover?: MarqueeHoverVariant;
   isDarkSurface?: boolean;
-}> = ({ variant, placement, isDarkSurface = false }) => {
+}> = ({
+  variant,
+  placement,
+  marqueeSize = 'balanced',
+  marqueeHover = 'head-peek',
+  isDarkSurface = false,
+}) => {
   const borderCol = isDarkSurface ? 'border-white/25' : 'border-[#09090B]';
 
   if (variant === 'off') return null;
@@ -593,26 +1067,29 @@ export const ExplainerTopBorderArtwork: React.FC<{
   }
 
   if (variant === 'marquee-ledge') {
+    const sizeSpec = resolveMarqueeSizeSpec(marqueeSize);
     return (
       <div
         data-explainer-top-vector="marquee-ledge"
-        aria-hidden="true"
-        className="relative z-20 px-3 sm:px-8 -mt-[46px] sm:-mt-[74px] mb-1 sm:mb-2 select-none"
+        data-marquee-size={sizeSpec.id}
+        className={`relative z-20 px-4 sm:px-8 ${sizeSpec.marginTopClass} mb-1 sm:mb-2 select-none transition-[margin] duration-200`}
       >
         <div
-          className={`mx-auto max-w-[920px] rounded-2xl border-[1.5px] ${borderCol} ${
+          data-swarm-box="tray"
+          data-swarm-shade="#E8EAEF"
+          data-swarm-beat={9.55}
+          className={`mx-auto ${sizeSpec.maxWidthClass} rounded-2xl border-[1.5px] ${borderCol} transition-[max-width] duration-200 ${
             isDarkSurface
               ? 'bg-[#1C1C21] shadow-[0_4px_0_rgba(255,255,255,0.2)]'
               : 'bg-white shadow-[0_4px_0_#09090B]'
           } p-1.5 sm:p-2`}
         >
-          <div className={`overflow-hidden rounded-xl border ${borderCol}`}>
-            <CrewVectorArtwork
-              viewBox="2 64 1366 190.5"
-              preserveAspectRatio="xMidYMax slice"
-              className="w-full aspect-[1366/190.5] block"
-            />
-          </div>
+          <InteractiveMarqueeSectors
+            sizeSpec={sizeSpec}
+            hoverVariant={marqueeHover}
+            borderCol={borderCol}
+            isDarkSurface={isDarkSurface}
+          />
         </div>
       </div>
     );
@@ -757,6 +1234,124 @@ export const ExplainerTopBorderThumb: React.FC<{
 
       {variant === 'off' && (
         <rect x="1" y="3" width="26" height="12.5" rx="3" stroke={stroke} strokeWidth="1.2" fill={cardFill} />
+      )}
+    </svg>
+  );
+};
+
+/**
+ * Miniature proportional marquee diagram icon rendered inside each Box Size
+ * visual button so the relative width/height of the framed plaque is obvious.
+ */
+export const MarqueeSizeThumb: React.FC<{
+  size: MarqueeBoxSizeVariant;
+  isActive: boolean;
+}> = ({ size, isActive }) => {
+  const spec = resolveMarqueeSizeSpec(size);
+  const stroke = isActive ? '#18181B' : 'rgba(255,255,255,0.78)';
+  const cardFill = isActive ? 'rgba(24,24,27,0.08)' : 'rgba(255,255,255,0.08)';
+  const w = spec.thumbWidth;
+  const h = spec.thumbHeight;
+  const x = (28 - w) / 2;
+  const y = 7.5 - h / 2;
+  const panelW = (w - 2) / PANEL_COLORS.length;
+
+  return (
+    <svg
+      viewBox="0 0 28 16"
+      fill="none"
+      aria-hidden="true"
+      className="w-[24px] h-[14px] shrink-0"
+    >
+      <rect x="1" y="7" width="26" height="8" rx="2.2" stroke={stroke} strokeWidth="1.1" fill={cardFill} />
+      <rect x={x} y={y} width={w} height={h} rx="1.4" fill="white" stroke={stroke} strokeWidth="1" />
+      {PANEL_COLORS.map((c, i) => (
+        <rect
+          key={c}
+          x={x + 1 + i * panelW}
+          y={y + 0.9}
+          width={panelW}
+          height={Math.max(1.5, h - 1.8)}
+          fill={c}
+        />
+      ))}
+    </svg>
+  );
+};
+
+/**
+ * Miniature hover-animation diagram rendered inside each Sector Hover direction
+ * visual button so each animation style is recognizable at a glance.
+ */
+export const MarqueeHoverThumb: React.FC<{
+  variant: MarqueeHoverVariant;
+  isActive: boolean;
+}> = ({ variant, isActive }) => {
+  const stroke = isActive ? '#18181B' : 'rgba(255,255,255,0.78)';
+  const cardFill = isActive ? 'rgba(24,24,27,0.08)' : 'rgba(255,255,255,0.12)';
+
+  return (
+    <svg
+      viewBox="0 0 28 16"
+      fill="none"
+      aria-hidden="true"
+      className="w-[24px] h-[14px] shrink-0"
+    >
+      <rect x="2" y="5" width="24" height="9" rx="2" fill={cardFill} stroke={stroke} strokeWidth="1" />
+      {variant === 'head-peek' && (
+        <>
+          {PANEL_COLORS.map((c, i) => (
+            <rect key={c} x={3.2 + i * 4.3} y="6.2" width="4.3" height="6.6" fill={c} opacity={i === 2 ? 1 : 0.65} />
+          ))}
+          <circle cx="14" cy="4.2" r="3" fill="#ECA741" stroke={stroke} strokeWidth="1" />
+        </>
+      )}
+      {variant === 'card-pop' && (
+        <>
+          {PANEL_COLORS.map((c, i) =>
+            i === 2 ? null : <rect key={c} x={3.2 + i * 4.3} y="6.4" width="4.3" height="6.2" fill={c} opacity="0.65" />
+          )}
+          <rect x="11" y="2.2" width="6.2" height="10.8" rx="1.2" fill="#19294F" stroke={stroke} strokeWidth="1.1" />
+          <circle cx="14.1" cy="7.5" r="1.7" fill="#ECA741" />
+        </>
+      )}
+      {variant === 'combo-pop' && (
+        <>
+          {PANEL_COLORS.map((c, i) =>
+            i === 2 ? null : <rect key={c} x={3.2 + i * 4.3} y="6.4" width="4.3" height="6.2" fill={c} opacity="0.65" />
+          )}
+          <rect x="11.2" y="3.8" width="5.8" height="9" rx="1.1" fill="#19294F" stroke={stroke} strokeWidth="1" />
+          <circle cx="14.1" cy="3.6" r="2.5" fill="#ECA741" stroke={stroke} strokeWidth="0.95" />
+        </>
+      )}
+      {variant === 'accordion' && (
+        <>
+          <rect x="3.2" y="6.2" width="3" height="6.6" fill="#9EC6E7" opacity="0.7" />
+          <rect x="6.2" y="6.2" width="3" height="6.6" fill="#9A529C" opacity="0.7" />
+          <rect x="9.2" y="5.6" width="9.6" height="7.8" fill="#19294F" stroke={stroke} strokeWidth="1" />
+          <circle cx="14" cy="9.5" r="2.1" fill="#ECA741" />
+          <rect x="18.8" y="6.2" width="3" height="6.6" fill="#FBA1B9" opacity="0.7" />
+          <rect x="21.8" y="6.2" width="3" height="6.6" fill="#FAECC4" opacity="0.7" />
+        </>
+      )}
+      {variant === 'tilt-card' && (
+        <>
+          {PANEL_COLORS.map((c, i) =>
+            i === 2 ? null : <rect key={c} x={3.2 + i * 4.3} y="6.4" width="4.3" height="6.2" fill={c} opacity="0.65" />
+          )}
+          <g transform="rotate(-7 14 8)">
+            <rect x="11" y="2.8" width="6" height="10" rx="1.1" fill="#19294F" stroke={stroke} strokeWidth="1.05" />
+            <circle cx="14" cy="7.5" r="1.6" fill="#ECA741" />
+          </g>
+        </>
+      )}
+      {variant === 'spotlight-lift' && (
+        <>
+          {PANEL_COLORS.map((c, i) => (
+            <rect key={c} x={3.2 + i * 4.3} y="6.2" width="4.3" height="6.6" fill={c} opacity={i === 2 ? 1 : 0.35} />
+          ))}
+          <circle cx="14" cy="9.5" r="2.3" fill="#ECA741" stroke={stroke} strokeWidth="0.9" />
+        </>
       )}
     </svg>
   );

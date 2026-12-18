@@ -6,7 +6,6 @@ import {
   ArrowUpRight01Icon,
   AudioWave01Icon,
   BlockGameIcon,
-  Calendar03Icon,
   DialpadSquare01Icon,
   MessageMultiple02Icon,
   NotebookPenIcon,
@@ -22,17 +21,32 @@ import {
   EXPLAINER_THEME_OPTIONS,
   EXPLAINER_TOP_BORDER_OPTIONS,
   ExplainerTopBorderThumb,
+  MARQUEE_HOVER_OPTIONS,
+  MarqueeHoverThumb,
+  MARQUEE_SIZE_OPTIONS,
+  MarqueeSizeThumb,
   resolveExplainerTheme,
+  resolveMarqueeSizeSpec,
+  resolveToolAccentShape,
+  ToolAccentVector,
   type ExplainerThemeVariant,
   type ExplainerTopBorderVariant,
+  type MarqueeBoxSizeVariant,
+  type MarqueeHoverVariant,
 } from './ExplainerTopCrewVector';
 
 export {
   EXPLAINER_THEME_OPTIONS,
   EXPLAINER_TOP_BORDER_OPTIONS,
   ExplainerTopBorderThumb,
+  MARQUEE_HOVER_OPTIONS,
+  MarqueeHoverThumb,
+  MARQUEE_SIZE_OPTIONS,
+  MarqueeSizeThumb,
   type ExplainerThemeVariant,
   type ExplainerTopBorderVariant,
+  type MarqueeBoxSizeVariant,
+  type MarqueeHoverVariant,
 };
 
 type HugeIconData = React.ComponentProps<typeof HugeiconsIcon>['icon'];
@@ -612,10 +626,17 @@ const CoralNodeLine: React.FC<{
   if (variant === 'spin-hub') {
     return (
       <div className={`flex items-center justify-center px-1 min-[680px]:px-2 ${className}`} aria-hidden="true">
-        <RollingAsterisk
-          fill={spinFill}
-          className="w-[34px] h-[34px] min-[680px]:w-[clamp(30px,4.5cqw,56px)] min-[680px]:h-[clamp(30px,4.5cqw,56px)]"
-        />
+        <span
+          data-swarm-media
+          data-swarm-beat={8.25}
+          className="inline-flex items-center justify-center rounded-full p-1"
+        >
+          <RollingAsterisk
+            fill={spinFill}
+            swarmControlled
+            className="w-[34px] h-[34px] min-[680px]:w-[clamp(30px,4.5cqw,56px)] min-[680px]:h-[clamp(30px,4.5cqw,56px)]"
+          />
+        </span>
       </div>
     );
   }
@@ -704,9 +725,10 @@ export const TOOLS_ASTERISK_COLOR_OPTIONS: ReadonlyArray<{
 /**
  * Animated 5-arm asterisk that rolls smoothly into place and spins continuously.
  */
-const RollingAsterisk: React.FC<{ className?: string; fill?: string }> = ({
+const RollingAsterisk: React.FC<{ className?: string; fill?: string; swarmControlled?: boolean }> = ({
   className = '',
   fill = '#F26939',
+  swarmControlled = false,
 }) => {
   const shouldReduceMotion = useReducedMotion();
 
@@ -715,8 +737,8 @@ const RollingAsterisk: React.FC<{ className?: string; fill?: string }> = ({
       data-tools-asterisk
       aria-hidden="true"
       className={`inline-flex items-center justify-center shrink-0 select-none ${className}`}
-      initial={shouldReduceMotion ? false : { x: 24, rotate: 140, opacity: 0 }}
-      whileInView={{ x: 0, rotate: 0, opacity: 1 }}
+      initial={shouldReduceMotion || swarmControlled ? false : { x: 24, rotate: 140, opacity: 0 }}
+      whileInView={swarmControlled ? undefined : { x: 0, rotate: 0, opacity: 1 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
     >
@@ -932,34 +954,40 @@ const EditorialCopyFrame: React.FC<{
       )}
 
       {variant === 'blueprint-spec' && (
-        <svg
+        <span
           aria-hidden="true"
-          viewBox="0 0 28 28"
-          fill="none"
-          className="pointer-events-none absolute -bottom-2.5 -right-2.5 w-[26px] h-[26px]"
+          data-swarm-pop
+          data-swarm-beat={9.05}
+          className="pointer-events-none absolute -bottom-2.5 -right-2.5 w-[26px] h-[26px] inline-block"
         >
-          <path
-            d={specMarkStyle === 'equal' ? 'M 10 26 L 26 26 L 26 10' : 'M 2 26 L 26 26 L 26 2'}
-            stroke={inkStroke}
-            strokeWidth="1.5"
-            strokeOpacity="0.82"
-            strokeLinecap="square"
-          />
-          <path
-            d="M 6 22 L 22 22 L 22 6"
-            stroke={inkStroke}
-            strokeWidth="1.4"
-            strokeOpacity="0.62"
-            strokeLinecap="square"
-          />
-          <path
-            d={specMarkStyle === 'equal' ? 'M 2 18 L 18 18 L 18 2' : 'M 10 18 L 18 18 L 18 10'}
-            stroke={inkStroke}
-            strokeWidth="1.3"
-            strokeOpacity="0.45"
-            strokeLinecap="square"
-          />
-        </svg>
+          <svg
+            viewBox="0 0 28 28"
+            fill="none"
+            className="w-full h-full"
+          >
+            <path
+              d={specMarkStyle === 'equal' ? 'M 10 26 L 26 26 L 26 10' : 'M 2 26 L 26 26 L 26 2'}
+              stroke={inkStroke}
+              strokeWidth="1.5"
+              strokeOpacity="0.82"
+              strokeLinecap="square"
+            />
+            <path
+              d="M 6 22 L 22 22 L 22 6"
+              stroke={inkStroke}
+              strokeWidth="1.4"
+              strokeOpacity="0.62"
+              strokeLinecap="square"
+            />
+            <path
+              d={specMarkStyle === 'equal' ? 'M 2 18 L 18 18 L 18 2' : 'M 10 18 L 18 18 L 18 10'}
+              stroke={inkStroke}
+              strokeWidth="1.3"
+              strokeOpacity="0.45"
+              strokeLinecap="square"
+            />
+          </svg>
+        </span>
       )}
 
       {variant === 'corner-hatch' && (
@@ -1061,18 +1089,6 @@ const EditorialCopyFrame: React.FC<{
     </div>
   );
 };
-
-const BurstMark: React.FC<{ fill: string; className?: string }> = ({
-  fill,
-  className = 'w-5 h-5',
-}) => (
-  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
-    <path
-      d="M 12.00 1.20 C 13.85 1.20, 13.41 5.06, 14.66 5.58 C 15.91 6.10, 18.33 3.06, 19.64 4.36 C 20.94 5.67, 17.90 8.09, 18.42 9.34 C 18.94 10.59, 22.80 10.15, 22.80 12.00 C 22.80 13.85, 18.94 13.41, 18.42 14.66 C 17.90 15.91, 20.94 18.33, 19.64 19.64 C 18.33 20.94, 15.91 17.90, 14.66 18.42 C 13.41 18.94, 13.85 22.80, 12.00 22.80 C 10.15 22.80, 10.59 18.94, 9.34 18.42 C 8.09 17.90, 5.67 20.94, 4.36 19.64 C 3.06 18.33, 6.10 15.91, 5.58 14.66 C 5.06 13.41, 1.20 13.85, 1.20 12.00 C 1.20 10.15, 5.06 10.59, 5.58 9.34 C 6.10 8.09, 3.06 5.67, 4.36 4.36 C 5.67 3.06, 8.09 6.10, 9.34 5.58 C 10.59 5.06, 10.15 1.20, 12.00 1.20 Z"
-      fill={fill}
-    />
-  </svg>
-);
 
 const TOOL_PREVIEW_TAGS: Record<string, string> = {
   'idea-lab': 'Tracks · Angles',
@@ -1279,6 +1295,8 @@ interface DiscoverToolsSectionProps {
   toolTileColorStyle?: ToolTileColorStyle;
   explainerBackdropMode?: ExplainerBackdropMode;
   explainerTopBorder?: ExplainerTopBorderVariant;
+  marqueeBoxSize?: MarqueeBoxSizeVariant;
+  marqueeHover?: MarqueeHoverVariant;
   explainerTheme?: ExplainerThemeVariant;
 }
 
@@ -1300,10 +1318,13 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   treeLineColor = 'subtle',
   toolTileColorStyle = 'spaces-mono',
   explainerBackdropMode = 'black-half',
-  explainerTopBorder = 'frieze-flush',
-  explainerTheme = 'navy-cream',
+  explainerTopBorder = 'marquee-ledge',
+  marqueeBoxSize = 'wide',
+  marqueeHover = 'head-peek',
+  explainerTheme = 'blush-plum',
 }) => {
   const isDarkSurface = sectionBreakVariant === 'dark-studio';
+  const marqueeSizeSpec = resolveMarqueeSizeSpec(marqueeBoxSize);
   const asteriskFill =
     asteriskColor === 'black'
       ? isDarkSurface
@@ -1313,8 +1334,8 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   const navigate = useNavigate();
   const allOpportunities = useAllOpportunities();
   const savedWorkspaces = useWorkspaceStore((state) => state.savedWorkspaces);
-  const [showAllTools, setShowAllTools] = useState(false);
   const [hoveredToolId, setHoveredToolId] = useState<string | null>(null);
+  const explainerRef = useRef<HTMLDivElement>(null);
   const [selectedExplainerToolId, setSelectedExplainerToolId] = useState<string>(DISCOVER_TOOLS[0].id);
   const selectedExplainerIdx = Math.max(
     0,
@@ -1791,7 +1812,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         >
           <span
             data-swarm-pop
-            data-swarm-beat={6.8 + beatIdx * 0.1}
+            data-swarm-beat={8.85 + beatIdx * 0.07}
             className={`w-14 h-14 rounded-2xl ${appearance.tileClass} flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95`}
           >
             <HugeiconsIcon
@@ -1803,7 +1824,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
           </span>
           <span
             data-swarm-quiet
-            data-swarm-beat={6.9 + beatIdx * 0.1}
+            data-swarm-beat={8.98 + beatIdx * 0.07}
             className={`inline-flex items-center gap-1 text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
               }`}
           >
@@ -1956,16 +1977,16 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
               <span className="mt-2 sm:mt-2.5 flex items-center">
                 <span
                   data-swarm-text
-                  data-swarm-beat="6.22"
+                  data-swarm-beat="6.5"
                   className="inline-block whitespace-nowrap"
                 >
                   the big ideas
                 </span>
                 <span
                   data-swarm-media
-                  data-swarm-beat="6.3"
+                  data-swarm-beat="7.9"
                   data-puzzle-variant={puzzleVariant}
-                  className={`inline-block shrink-0 select-none align-middle ${puzzleVariant === '3d-ink'
+                  className={`inline-block shrink-0 select-none align-middle rounded-xl ${puzzleVariant === '3d-ink'
                     ? 'ms-3 sm:ms-4 w-[40px] h-[37px] min-[680px]:w-[clamp(34px,5.5cqw,64px)] min-[680px]:h-[clamp(31px,5.1cqw,60px)] -my-2 translate-y-0.5'
                     : 'ms-3 sm:ms-4 w-[38px] h-[38px] min-[680px]:w-[clamp(32px,5.2cqw,60px)] min-[680px]:h-[clamp(32px,5.2cqw,60px)] -my-1.5 min-[680px]:-my-2 translate-y-0.5'
                     }`}
@@ -2030,8 +2051,9 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
           {connectorVariant !== 'none' && (
             <div
               data-tools-connector
-              data-swarm-quiet
-              data-swarm-beat="6.36"
+              {...(connectorVariant === 'spin-hub'
+                ? {}
+                : { 'data-swarm-quiet': true, 'data-swarm-beat': '7.85' })}
               className="flex w-full min-[680px]:w-auto min-[680px]:flex-1 items-center justify-center min-w-[32px] px-0.5 xl:px-1 py-1 min-[680px]:py-0"
             >
               <CoralNodeLine
@@ -2051,7 +2073,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             <EditorialCopyFrame variant={rightCopyDesign} specMarkStyle={specMarkStyle} isDarkSurface={isDarkSurface}>
               <p
                 data-swarm-text
-                data-swarm-beat="6.45"
+                data-swarm-beat="8.2"
                 className={`text-[15px] sm:text-[16px] min-[680px]:text-[clamp(13px,1.65cqw,20px)] leading-[1.5] font-medium tracking-[-0.015em] text-start ${asteriskPlacement === 'right-copy'
                   ? 'min-[680px]:max-w-[min(430px,36cqw)]'
                   : 'min-[680px]:max-w-[min(460px,40cqw)]'
@@ -2109,96 +2131,216 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             : 'flex flex-col items-center'
             }`}
         >
-          {treeGeometry && (() => {
-            const surfaceMode = isDarkSurface ? 'dark' : 'light';
-            const defaultPalette =
-              treeLineColor === 'tool-match'
-                ? {
-                  stroke: isDarkSurface ? 'rgba(255,255,255,0.34)' : '#52525B',
-                  dot: isDarkSurface ? 'rgba(255,255,255,0.65)' : '#18181B',
-                }
-                : TREE_LINE_PALETTES[treeLineColor][surfaceMode];
-            const treeStroke = defaultPalette.stroke;
-            const treeDot = defaultPalette.dot;
+          <div
+            data-tools-tree-wrap
+            data-swarm-quiet
+            data-swarm-beat={8.75}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+          >
+            {treeGeometry && (() => {
+              const surfaceMode = isDarkSurface ? 'dark' : 'light';
+              const defaultPalette =
+                treeLineColor === 'tool-match'
+                  ? {
+                    stroke: isDarkSurface ? 'rgba(255,255,255,0.34)' : '#52525B',
+                    dot: isDarkSurface ? 'rgba(255,255,255,0.65)' : '#18181B',
+                  }
+                  : TREE_LINE_PALETTES[treeLineColor][surfaceMode];
+              const treeStroke = defaultPalette.stroke;
+              const treeDot = defaultPalette.dot;
 
-            if (treeGeometry.mode === 'workflow' && treeGeometry.segments.length > 0) {
-              const { width, height, segments } = treeGeometry;
-              return (
-                <svg
-                  data-tools-tree
-                  data-tools-tree-mode="workflow"
-                  data-swarm-quiet
-                  data-swarm-beat={6.85}
-                  aria-hidden="true"
-                  width={width}
-                  height={height}
-                  viewBox={`0 0 ${width} ${height}`}
-                  fill="none"
-                  className="pointer-events-none absolute inset-0 overflow-visible"
-                >
-                  {segments.map((seg, idx) => (
-                    <g key={idx} data-tools-tree-layer={idx}>
-                      <path
-                        d={`M ${seg.x1} ${seg.y} L ${seg.x2} ${seg.y}`}
-                        stroke={treeStroke}
-                        strokeWidth={1.35}
-                        strokeLinecap="round"
-                      />
-                      <circle cx={(seg.x1 + seg.x2) / 2} cy={seg.y} r={2} fill={treeDot} />
-                    </g>
-                  ))}
-                </svg>
-              );
-            }
-
-            if (treeGeometry.mode === 'radial' && treeGeometry.targets.length > 0) {
-              const { width, height, rootX, startY, targets } = treeGeometry;
-              return (
-                <svg
-                  data-tools-tree
-                  data-tools-tree-mode="radial"
-                  data-swarm-quiet
-                  data-swarm-beat={6.85}
-                  aria-hidden="true"
-                  width={width}
-                  height={height}
-                  viewBox={`0 0 ${width} ${height}`}
-                  fill="none"
-                  className="pointer-events-none absolute inset-0 overflow-visible"
-                >
-                  <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
-                  {targets.map((pt, idx) => {
-                    const spanY = Math.max(24, pt.y - startY);
-                    const cp1Y = startY + spanY * 0.56;
-                    const cp2Y = pt.y - spanY * 0.34;
-                    const accent =
-                      treeLineColor === 'tool-match' && pt.toolId
-                        ? TOOL_LINE_ACCENTS[pt.toolId]
-                        : undefined;
-                    const strokeColor = accent?.stroke ?? treeStroke;
-                    const dotColor = accent?.dot ?? treeDot;
-                    return (
+              if (treeGeometry.mode === 'workflow' && treeGeometry.segments.length > 0) {
+                const { width, height, segments } = treeGeometry;
+                return (
+                  <svg
+                    data-tools-tree
+                    data-tools-tree-mode="workflow"
+                    data-swarm-quiet
+                    data-swarm-beat={6.85}
+                    aria-hidden="true"
+                    width={width}
+                    height={height}
+                    viewBox={`0 0 ${width} ${height}`}
+                    fill="none"
+                    className="pointer-events-none absolute inset-0 overflow-visible"
+                  >
+                    {segments.map((seg, idx) => (
                       <g key={idx} data-tools-tree-layer={idx}>
                         <path
-                          d={`M ${rootX} ${startY} C ${rootX} ${cp1Y}, ${pt.x} ${cp2Y}, ${pt.x} ${pt.y}`}
-                          stroke={strokeColor}
+                          d={`M ${seg.x1} ${seg.y} L ${seg.x2} ${seg.y}`}
+                          stroke={treeStroke}
                           strokeWidth={1.35}
                           strokeLinecap="round"
                         />
-                        <circle cx={pt.x} cy={pt.y} r={2} fill={dotColor} />
+                        <circle cx={(seg.x1 + seg.x2) / 2} cy={seg.y} r={2} fill={treeDot} />
                       </g>
-                    );
-                  })}
-                </svg>
-              );
-            }
+                    ))}
+                  </svg>
+                );
+              }
 
-            if (treeGeometry.mode === 'wings' && treeGeometry.wings.length === 2) {
-              const { width, height, rootX, startY, topBusY, wings } = treeGeometry;
+              if (treeGeometry.mode === 'radial' && treeGeometry.targets.length > 0) {
+                const { width, height, rootX, startY, targets } = treeGeometry;
+                return (
+                  <svg
+                    data-tools-tree
+                    data-tools-tree-mode="radial"
+                    data-swarm-quiet
+                    data-swarm-beat={6.85}
+                    aria-hidden="true"
+                    width={width}
+                    height={height}
+                    viewBox={`0 0 ${width} ${height}`}
+                    fill="none"
+                    className="pointer-events-none absolute inset-0 overflow-visible"
+                  >
+                    <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
+                    {targets.map((pt, idx) => {
+                      const spanY = Math.max(24, pt.y - startY);
+                      const cp1Y = startY + spanY * 0.56;
+                      const cp2Y = pt.y - spanY * 0.34;
+                      const accent =
+                        treeLineColor === 'tool-match' && pt.toolId
+                          ? TOOL_LINE_ACCENTS[pt.toolId]
+                          : undefined;
+                      const strokeColor = accent?.stroke ?? treeStroke;
+                      const dotColor = accent?.dot ?? treeDot;
+                      return (
+                        <g key={idx} data-tools-tree-layer={idx}>
+                          <path
+                            d={`M ${rootX} ${startY} C ${rootX} ${cp1Y}, ${pt.x} ${cp2Y}, ${pt.x} ${pt.y}`}
+                            stroke={strokeColor}
+                            strokeWidth={1.35}
+                            strokeLinecap="round"
+                          />
+                          <circle cx={pt.x} cy={pt.y} r={2} fill={dotColor} />
+                        </g>
+                      );
+                    })}
+                  </svg>
+                );
+              }
+
+              if (treeGeometry.mode === 'wings' && treeGeometry.wings.length === 2) {
+                const { width, height, rootX, startY, topBusY, wings } = treeGeometry;
+                return (
+                  <svg
+                    data-tools-tree
+                    data-tools-tree-mode="wings"
+                    data-swarm-quiet
+                    data-swarm-beat={6.85}
+                    aria-hidden="true"
+                    width={width}
+                    height={height}
+                    viewBox={`0 0 ${width} ${height}`}
+                    fill="none"
+                    className="pointer-events-none absolute inset-0 overflow-visible"
+                  >
+                    <path
+                      d={`M ${rootX} ${startY} L ${rootX} ${topBusY}`}
+                      stroke={treeStroke}
+                      strokeWidth={1.35}
+                      strokeLinecap="round"
+                    />
+                    <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
+                    {wings.map((wing, wIdx) => {
+                      const dxTop = Math.abs(wing.centerX - rootX);
+                      const dirTop = wing.centerX > rootX ? 1 : -1;
+                      const rTop = Math.min(10, dxTop / 2, Math.max(4, wing.badgeTopY - topBusY - 2));
+                      const lastWingBusY = wing.layers[wing.layers.length - 1]?.busY ?? wing.badgeBottomY;
+                      return (
+                        <g key={wIdx} data-tools-tree-layer={wIdx}>
+                          <path
+                            d={`M ${rootX} ${topBusY} L ${wing.centerX - dirTop * rTop} ${topBusY} Q ${wing.centerX} ${topBusY} ${wing.centerX} ${topBusY + rTop} L ${wing.centerX} ${wing.badgeTopY}`}
+                            stroke={treeStroke}
+                            strokeWidth={1.35}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <circle cx={wing.centerX} cy={wing.badgeTopY} r={2} fill={treeDot} />
+                          <path
+                            d={`M ${wing.centerX} ${wing.badgeBottomY} L ${wing.centerX} ${lastWingBusY}`}
+                            stroke={treeStroke}
+                            strokeWidth={1.35}
+                            strokeLinecap="round"
+                          />
+                          {wing.layers.map((layer, lIdx) =>
+                            layer.targets.map((cx, bIdx) => {
+                              const dx = Math.abs(cx - wing.centerX);
+                              const dir = cx > wing.centerX ? 1 : -1;
+                              const r = Math.min(10, dx / 2, Math.max(4, layer.endY - layer.busY - 2));
+                              return (
+                                <g key={`${lIdx}-${bIdx}`}>
+                                  <path
+                                    d={`M ${wing.centerX} ${layer.busY} L ${cx - dir * r} ${layer.busY} Q ${cx} ${layer.busY} ${cx} ${layer.busY + r} L ${cx} ${layer.endY}`}
+                                    stroke={treeStroke}
+                                    strokeWidth={1.35}
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                  <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
+                                </g>
+                              );
+                            })
+                          )}
+                        </g>
+                      );
+                    })}
+                  </svg>
+                );
+              }
+
+              if (treeGeometry.mode === 'spine' && treeGeometry.arms.length > 0) {
+                const { width, height, rootX, startY, arms } = treeGeometry;
+                const lastArmY = arms[arms.length - 1].y;
+                return (
+                  <svg
+                    data-tools-tree
+                    data-tools-tree-mode="spine"
+                    data-swarm-quiet
+                    data-swarm-beat={6.85}
+                    aria-hidden="true"
+                    width={width}
+                    height={height}
+                    viewBox={`0 0 ${width} ${height}`}
+                    fill="none"
+                    className="pointer-events-none absolute inset-0 overflow-visible"
+                  >
+                    <path
+                      d={`M ${rootX} ${startY} L ${rootX} ${lastArmY}`}
+                      stroke={treeStroke}
+                      strokeWidth={1.35}
+                      strokeLinecap="round"
+                    />
+                    <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
+                    {arms.map((arm, idx) => (
+                      <g key={idx} data-tools-tree-layer={idx}>
+                        <path
+                          d={`M ${arm.leftX} ${arm.y} L ${arm.rightX} ${arm.y}`}
+                          stroke={treeStroke}
+                          strokeWidth={1.35}
+                          strokeLinecap="round"
+                        />
+                        <circle cx={arm.leftX} cy={arm.y} r={2} fill={treeDot} />
+                        <circle cx={arm.rightX} cy={arm.y} r={2} fill={treeDot} />
+                      </g>
+                    ))}
+                  </svg>
+                );
+              }
+
+              if (treeGeometry.mode !== 'stepped' || treeGeometry.layers.length === 0) {
+                return null;
+              }
+
+              const { width, height, rootX, startY, layers } = treeGeometry;
+              const lastBusY = layers[layers.length - 1].busY;
+
               return (
                 <svg
                   data-tools-tree
-                  data-tools-tree-mode="wings"
+                  data-tools-tree-mode="stepped"
                   data-swarm-quiet
                   data-swarm-beat={6.85}
                   aria-hidden="true"
@@ -2208,212 +2350,95 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                   fill="none"
                   className="pointer-events-none absolute inset-0 overflow-visible"
                 >
+                  {/* Continuous central vertical trunk from All tools through each stepped layer */}
                   <path
-                    d={`M ${rootX} ${startY} L ${rootX} ${topBusY}`}
+                    d={`M ${rootX} ${startY} L ${rootX} ${lastBusY}`}
                     stroke={treeStroke}
                     strokeWidth={1.35}
                     strokeLinecap="round"
                   />
                   <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
-                  {wings.map((wing, wIdx) => {
-                    const dxTop = Math.abs(wing.centerX - rootX);
-                    const dirTop = wing.centerX > rootX ? 1 : -1;
-                    const rTop = Math.min(10, dxTop / 2, Math.max(4, wing.badgeTopY - topBusY - 2));
-                    const lastWingBusY = wing.layers[wing.layers.length - 1]?.busY ?? wing.badgeBottomY;
-                    return (
-                      <g key={wIdx} data-tools-tree-layer={wIdx}>
-                        <path
-                          d={`M ${rootX} ${topBusY} L ${wing.centerX - dirTop * rTop} ${topBusY} Q ${wing.centerX} ${topBusY} ${wing.centerX} ${topBusY + rTop} L ${wing.centerX} ${wing.badgeTopY}`}
-                          stroke={treeStroke}
-                          strokeWidth={1.35}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <circle cx={wing.centerX} cy={wing.badgeTopY} r={2} fill={treeDot} />
-                        <path
-                          d={`M ${wing.centerX} ${wing.badgeBottomY} L ${wing.centerX} ${lastWingBusY}`}
-                          stroke={treeStroke}
-                          strokeWidth={1.35}
-                          strokeLinecap="round"
-                        />
-                        {wing.layers.map((layer, lIdx) =>
-                          layer.targets.map((cx, bIdx) => {
-                            const dx = Math.abs(cx - wing.centerX);
-                            const dir = cx > wing.centerX ? 1 : -1;
-                            const r = Math.min(10, dx / 2, Math.max(4, layer.endY - layer.busY - 2));
-                            return (
-                              <g key={`${lIdx}-${bIdx}`}>
-                                <path
-                                  d={`M ${wing.centerX} ${layer.busY} L ${cx - dir * r} ${layer.busY} Q ${cx} ${layer.busY} ${cx} ${layer.busY + r} L ${cx} ${layer.endY}`}
-                                  stroke={treeStroke}
-                                  strokeWidth={1.35}
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                                <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
-                              </g>
-                            );
-                          })
-                        )}
-                      </g>
-                    );
-                  })}
-                </svg>
-              );
-            }
 
-            if (treeGeometry.mode === 'spine' && treeGeometry.arms.length > 0) {
-              const { width, height, rootX, startY, arms } = treeGeometry;
-              const lastArmY = arms[arms.length - 1].y;
-              return (
-                <svg
-                  data-tools-tree
-                  data-tools-tree-mode="spine"
-                  data-swarm-quiet
-                  data-swarm-beat={6.85}
-                  aria-hidden="true"
-                  width={width}
-                  height={height}
-                  viewBox={`0 0 ${width} ${height}`}
-                  fill="none"
-                  className="pointer-events-none absolute inset-0 overflow-visible"
-                >
-                  <path
-                    d={`M ${rootX} ${startY} L ${rootX} ${lastArmY}`}
-                    stroke={treeStroke}
-                    strokeWidth={1.35}
-                    strokeLinecap="round"
-                  />
-                  <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
-                  {arms.map((arm, idx) => (
-                    <g key={idx} data-tools-tree-layer={idx}>
-                      <path
-                        d={`M ${arm.leftX} ${arm.y} L ${arm.rightX} ${arm.y}`}
-                        stroke={treeStroke}
-                        strokeWidth={1.35}
-                        strokeLinecap="round"
-                      />
-                      <circle cx={arm.leftX} cy={arm.y} r={2} fill={treeDot} />
-                      <circle cx={arm.rightX} cy={arm.y} r={2} fill={treeDot} />
-                    </g>
-                  ))}
-                </svg>
-              );
-            }
+                  {layers.map((layer, layerIdx) => {
+                    if (
+                      toolsArrangement === 'horizontal' &&
+                      horizontalDropStyle === 'straight' &&
+                      layer.targets.length > 0
+                    ) {
+                      const minX = Math.min(rootX, ...layer.targets);
+                      const maxX = Math.max(rootX, ...layer.targets);
+                      return (
+                        <g key={layerIdx} data-tools-tree-layer={layerIdx}>
+                          <path
+                            d={`M ${minX} ${layer.busY} L ${maxX} ${layer.busY}`}
+                            stroke={treeStroke}
+                            strokeWidth={1.35}
+                            strokeLinecap="round"
+                          />
+                          {layer.targets.map((cx, branchIdx) => (
+                            <g key={branchIdx}>
+                              <path
+                                d={`M ${cx} ${layer.busY} L ${cx} ${layer.endY}`}
+                                stroke={treeStroke}
+                                strokeWidth={1.35}
+                                strokeLinecap="round"
+                              />
+                              <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
+                            </g>
+                          ))}
+                        </g>
+                      );
+                    }
 
-            if (treeGeometry.mode !== 'stepped' || treeGeometry.layers.length === 0) {
-              return null;
-            }
-
-            const { width, height, rootX, startY, layers } = treeGeometry;
-            const lastBusY = layers[layers.length - 1].busY;
-
-            return (
-              <svg
-                data-tools-tree
-                data-tools-tree-mode="stepped"
-                data-swarm-quiet
-                data-swarm-beat={6.85}
-                aria-hidden="true"
-                width={width}
-                height={height}
-                viewBox={`0 0 ${width} ${height}`}
-                fill="none"
-                className="pointer-events-none absolute inset-0 overflow-visible"
-              >
-                {/* Continuous central vertical trunk from All tools through each stepped layer */}
-                <path
-                  d={`M ${rootX} ${startY} L ${rootX} ${lastBusY}`}
-                  stroke={treeStroke}
-                  strokeWidth={1.35}
-                  strokeLinecap="round"
-                />
-                <circle cx={rootX} cy={startY} r={2.2} fill={treeDot} />
-
-                {layers.map((layer, layerIdx) => {
-                  if (
-                    toolsArrangement === 'horizontal' &&
-                    horizontalDropStyle === 'straight' &&
-                    layer.targets.length > 0
-                  ) {
-                    const minX = Math.min(rootX, ...layer.targets);
-                    const maxX = Math.max(rootX, ...layer.targets);
                     return (
                       <g key={layerIdx} data-tools-tree-layer={layerIdx}>
-                        <path
-                          d={`M ${minX} ${layer.busY} L ${maxX} ${layer.busY}`}
-                          stroke={treeStroke}
-                          strokeWidth={1.35}
-                          strokeLinecap="round"
-                        />
-                        {layer.targets.map((cx, branchIdx) => (
-                          <g key={branchIdx}>
-                            <path
-                              d={`M ${cx} ${layer.busY} L ${cx} ${layer.endY}`}
-                              stroke={treeStroke}
-                              strokeWidth={1.35}
-                              strokeLinecap="round"
-                            />
-                            <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
-                          </g>
-                        ))}
+                        {layerIdx > 0 && layerIdx < layers.length - 1 && (
+                          <circle cx={rootX} cy={layer.busY} r={1.8} fill={treeDot} />
+                        )}
+                        {layer.targets.map((cx, branchIdx) => {
+                          const dx = Math.abs(cx - rootX);
+                          const r = Math.min(10, dx / 2, Math.max(4, layer.endY - layer.busY - 2));
+                          const dir = cx > rootX ? 1 : -1;
+                          const d =
+                            dx < 1
+                              ? `M ${rootX} ${layer.busY} L ${cx} ${layer.endY}`
+                              : `M ${rootX} ${layer.busY} L ${cx - dir * r} ${layer.busY} Q ${cx} ${layer.busY} ${cx} ${layer.busY + r} L ${cx} ${layer.endY}`;
+                          return (
+                            <g key={branchIdx}>
+                              <path
+                                d={d}
+                                stroke={treeStroke}
+                                strokeWidth={1.35}
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                              <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
+                            </g>
+                          );
+                        })}
                       </g>
                     );
-                  }
+                  })}
+                </svg>
+              );
+            })()}
+          </div>
 
-                  return (
-                    <g key={layerIdx} data-tools-tree-layer={layerIdx}>
-                      {layerIdx > 0 && layerIdx < layers.length - 1 && (
-                        <circle cx={rootX} cy={layer.busY} r={1.8} fill={treeDot} />
-                      )}
-                      {layer.targets.map((cx, branchIdx) => {
-                        const dx = Math.abs(cx - rootX);
-                        const r = Math.min(10, dx / 2, Math.max(4, layer.endY - layer.busY - 2));
-                        const dir = cx > rootX ? 1 : -1;
-                        const d =
-                          dx < 1
-                            ? `M ${rootX} ${layer.busY} L ${cx} ${layer.endY}`
-                            : `M ${rootX} ${layer.busY} L ${cx - dir * r} ${layer.busY} Q ${cx} ${layer.busY} ${cx} ${layer.busY + r} L ${cx} ${layer.endY}`;
-                        return (
-                          <g key={branchIdx}>
-                            <path
-                              d={d}
-                              stroke={treeStroke}
-                              strokeWidth={1.35}
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                            <circle cx={cx} cy={layer.endY} r={2} fill={treeDot} />
-                          </g>
-                        );
-                      })}
-                    </g>
-                  );
-                })}
-              </svg>
-            );
-          })()}
-
-          {/* All tools expander tile */}
+          {/* All tools root hub tile — scrolls to the interactive explainer below */}
           <button
             ref={allToolsBtnRef}
             type="button"
             data-tool-id="all-tools"
-            aria-expanded={showAllTools}
-            onClick={() => setShowAllTools((prev) => !prev)}
+            onClick={() => explainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
             className={`relative z-10 group flex flex-col items-center gap-2 min-w-[74px] focus-visible:outline-none focus-visible:ring-2 rounded-2xl p-1 ${isDarkSurface ? 'focus-visible:ring-white' : 'focus-visible:ring-[#18181B]'
               }`}
           >
             <span
               data-swarm-pop
-              data-swarm-beat={6.8}
-              className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95 ${showAllTools
-                ? isDarkSurface
-                  ? 'bg-white/15'
-                  : 'bg-[#EDEDEF]'
-                : isDarkSurface
-                  ? 'bg-white/[0.06] group-hover:bg-white/15'
-                  : 'bg-transparent group-hover:bg-[#F4F4F6]'
+              data-swarm-beat={8.45}
+              className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-[background-color,transform] duration-150 group-hover:-translate-y-0.5 group-active:scale-95 ${isDarkSurface
+                ? 'bg-white/[0.06] group-hover:bg-white/15'
+                : 'bg-transparent group-hover:bg-[#F4F4F6]'
                 }`}
             >
               <HugeiconsIcon
@@ -2425,7 +2450,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             </span>
             <span
               data-swarm-quiet
-              data-swarm-beat={6.92}
+              data-swarm-beat={8.65}
               className={`text-[12px] leading-4 font-medium ${isDarkSurface ? 'text-[#F4F4F5]' : 'text-[#18181B]'
                 }`}
             >
@@ -2568,75 +2593,12 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
           )}
         </div>
 
-        {/* Expanded tools index when "All tools" is toggled */}
-        {showAllTools && (
-          <div
-            data-all-tools-drawer
-            className={`max-w-5xl mx-auto rounded-2xl border p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 ${isDarkSurface
-              ? 'bg-white/[0.04] border-white/10'
-              : 'bg-[#FAFAFC] border-[#E4E4E7]'
-              }`}
-          >
-            {[
-              ...DISCOVER_TOOLS,
-              {
-                id: 'calendar-sync',
-                label: 'Calendar Sync',
-                description: 'Subscribe to deadline feeds and reminder checkpoints across tools.',
-                longDescription:
-                  'Calendar Sync keeps competition deadlines, demo checkpoints, and grant submission windows synced with Google Calendar or iCal feeds.',
-                highlights: ['Deadline feeds', 'Demo reminders', 'iCal export'],
-                tileClass: 'bg-[#FEF3C7] group-hover:bg-[#FDE68A]',
-                warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
-                modalAction: 'calendar' as const,
-                iconDef: Calendar03Icon,
-                iconSize: 20,
-                pastelColor: '#B45309',
-              },
-            ].map((tool) => {
-              const appearance = resolveToolTileAppearance(tool, toolTileColorStyle, isDarkSurface);
-              return (
-                <button
-                  key={tool.id}
-                  type="button"
-                  onClick={() => launchTool(tool)}
-                  className="group flex items-start gap-3 rounded-xl bg-white border border-black/[0.06] p-3 text-start hover:border-black/20 transition-colors"
-                >
-                  <span
-                    className={`w-10 h-10 rounded-lg ${appearance.tileClass} flex items-center justify-center flex-shrink-0 [&>svg]:w-5 [&>svg]:h-5`}
-                  >
-                    <HugeiconsIcon
-                      icon={tool.iconDef}
-                      size={20}
-                      color={appearance.iconColor}
-                      strokeWidth={appearance.strokeWidth}
-                    />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center justify-between gap-2 text-[12.5px] font-semibold text-[#18181B]">
-                      <span className="truncate">{tool.label}</span>
-                      <HugeiconsIcon
-                        icon={ArrowUpRight01Icon}
-                        size={14}
-                        strokeWidth={1.75}
-                        className="text-[#71717A] group-hover:text-[#18181B] flex-shrink-0 transition-colors"
-                      />
-                    </span>
-                    <span className="block text-[11px] leading-snug text-[#63636B] mt-0.5 line-clamp-2">
-                      {tool.description}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-
         {/* Interactive Two-Column Tool Explainer ("Tools." / "What it does.") */}
       </div>
       <div
+        ref={explainerRef}
         className={`relative w-full pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12 ${explainerTopBorder === 'marquee-ledge'
-          ? 'mt-8 sm:mt-10 pt-14 sm:pt-20'
+          ? marqueeSizeSpec.topPaddingClass
           : explainerTopBorder === 'perched-crew' ||
             explainerTopBorder === 'stamped-tabs' ||
             explainerTopBorder === 'arch-portals'
@@ -2655,12 +2617,20 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
           <ExplainerTopBorderArtwork
             variant={explainerTopBorder}
             placement="outside-top"
+            marqueeSize={marqueeBoxSize}
+            marqueeHover={marqueeHover}
             isDarkSurface={isDarkSurface}
           />
           <div
             data-tools-explainer
             data-explainer-top-border={explainerTopBorder}
+            data-explainer-marquee-size={marqueeBoxSize}
+            data-explainer-marquee-hover={marqueeHover}
             data-explainer-theme={explainerTheme}
+            data-swarm-box="card"
+            data-swarm-shade={isDarkSurface ? '#1E1E24' : '#F1F2F6'}
+            data-swarm-hold="0.45"
+            data-swarm-beat={9.35}
             className={`rounded-[24px] sm:rounded-[28px] border-[1.5px] ${isDarkSurface
               ? 'bg-[#141417] border-white/15 text-[#F4F4F5]'
               : 'bg-white border-[#09090B] text-[#18181B] shadow-[0_10px_30px_rgba(9,9,11,0.06)]'
@@ -2669,76 +2639,84 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             <ExplainerTopBorderArtwork
               variant={explainerTopBorder}
               placement="inside-top"
+              marqueeSize={marqueeBoxSize}
+              marqueeHover={marqueeHover}
               isDarkSurface={isDarkSurface}
             />
             <div className="p-5 sm:p-8 lg:p-9">
               <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] gap-7 lg:gap-10 items-start">
-              {/* Left column: Selectable Tools list */}
-              <div className="min-w-0">
-                <h3
-                  className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.03em] leading-none ${themeTokens.headingClass}`}
-                >
-                  Tools.
-                </h3>
+                {/* Left column: Selectable Tools list */}
+                <div className="min-w-0">
+                  <h3
+                    className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.03em] leading-none ${themeTokens.headingClass}`}
+                  >
+                    <span data-swarm-text data-swarm-beat={9.68} className="inline-block">
+                      Tools.
+                    </span>
+                  </h3>
 
-                <div
-                  role="listbox"
-                  aria-label="Select a tool to inspect what it does"
-                  className="mt-5 max-h-[304px] overflow-y-auto pe-2.5 space-y-2.5"
-                >
-                  {DISCOVER_TOOLS.map((tool) => {
-                    const isSelected = tool.id === selectedExplainerTool.id;
-                    const appearance = resolveToolTileAppearance(tool, toolTileColorStyle, isDarkSurface);
-                    return (
-                      <button
-                        key={tool.id}
-                        type="button"
-                        role="option"
-                        aria-selected={isSelected}
-                        data-explainer-tool={tool.id}
-                        onClick={() => setSelectedExplainerToolId(tool.id)}
-                        style={isSelected ? themeTokens.selectedRowStyle : undefined}
-                        className={`w-full flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-start transition-[background-color,color,transform] duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19294F] ${isSelected ? themeTokens.selectedRowClass : themeTokens.unselectedRowClass
+                  <div
+                    role="listbox"
+                    aria-label="Select a tool to inspect what it does"
+                    className="mt-5 max-h-[304px] overflow-y-auto pe-2.5 space-y-2.5"
+                  >
+                    {DISCOVER_TOOLS.map((tool, rowIdx) => {
+                      const isSelected = tool.id === selectedExplainerTool.id;
+                      const isInitialVisibleRow = rowIdx < 5;
+                      const rowBeat = 9.8 + rowIdx * 0.09;
+                      const appearance = resolveToolTileAppearance(tool, toolTileColorStyle, isDarkSurface);
+                      return (
+                        <button
+                          key={tool.id}
+                          type="button"
+                          role="option"
+                          aria-selected={isSelected}
+                          data-explainer-tool={tool.id}
+                          onClick={() => setSelectedExplainerToolId(tool.id)}
+                          style={isSelected ? themeTokens.selectedRowStyle : undefined}
+                          {...(isInitialVisibleRow
+                            ? {
+                              'data-swarm-box': 'btn',
+                              'data-swarm-shade': isSelected ? '#27272A' : '#ECECEF',
+                              'data-swarm-beat': rowBeat,
+                            }
+                            : {})}
+                          className={`w-full flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-start transition-[background-color,color,transform] duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19294F] ${isSelected ? themeTokens.selectedRowClass : themeTokens.unselectedRowClass
                             }`}
                         >
-                          <span className="flex items-center gap-3 min-w-0">
+                          <span
+                            {...(isInitialVisibleRow ? { 'data-swarm-row': true } : {})}
+                            className="flex items-center gap-3 min-w-0"
+                          >
                             <span
+                              {...(isInitialVisibleRow ? { 'data-swarm-row-icon': true } : {})}
                               className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isSelected
                                 ? 'bg-white/[0.14]'
                                 : appearance.tileClass
-                              }`}
-                          >
-                            <HugeiconsIcon
-                              icon={tool.iconDef}
-                              size={15}
-                              color={isSelected ? themeTokens.selectedAccentColor : appearance.iconColor}
-                              strokeWidth={1.85}
-                            />
-                          </span>
-                          <span className="text-[14px] sm:text-[14.5px] font-semibold tracking-[-0.01em] truncate">
-                            {tool.label}
-                          </span>
-                          {tool.badge && (
-                            <span
-                              className={`px-1.5 py-0.5 rounded text-[9.5px] font-semibold leading-none shrink-0 ${isSelected
-                                  ? themeTokens.selectedBadgeClass
-                                  : 'bg-[#FCE7F3] text-[#DB2777]'
                                 }`}
                             >
                               <HugeiconsIcon
                                 icon={tool.iconDef}
                                 size={15}
-                                color={isSelected ? (isDarkSurface ? '#18181B' : '#FFC501') : appearance.iconColor}
+                                color={isSelected ? themeTokens.selectedAccentColor : appearance.iconColor}
                                 strokeWidth={1.85}
                               />
                             </span>
-                            <span className="text-[14px] sm:text-[14.5px] font-semibold tracking-[-0.01em] truncate">
+                            <span
+                              {...(isInitialVisibleRow
+                                ? { 'data-swarm-text': true, 'data-swarm-beat': rowBeat + 0.16 }
+                                : {})}
+                              className="text-[14px] sm:text-[14.5px] font-semibold tracking-[-0.01em] truncate"
+                            >
                               {tool.label}
                             </span>
                             {tool.badge && (
                               <span
+                                {...(isInitialVisibleRow
+                                  ? { 'data-swarm-quiet': true, 'data-swarm-beat': rowBeat + 0.24 }
+                                  : {})}
                                 className={`px-1.5 py-0.5 rounded text-[9.5px] font-semibold leading-none shrink-0 ${isSelected
-                                  ? 'bg-white/15 text-white'
+                                  ? themeTokens.selectedBadgeClass
                                   : 'bg-[#FCE7F3] text-[#DB2777]'
                                   }`}
                               >
@@ -2748,71 +2726,113 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                           </span>
 
                           {isSelected && (
-                            <BurstMark
-                              fill={isDarkSurface ? '#18181B' : '#FFC501'}
-                              className="w-5 h-5 shrink-0"
-                            />
+                            <span
+                              {...(isInitialVisibleRow
+                                ? { 'data-swarm-pop': true, 'data-swarm-beat': rowBeat + 0.3 }
+                                : {})}
+                              className="inline-flex shrink-0"
+                            >
+                              <ToolAccentVector
+                                shape={resolveToolAccentShape(tool.id)}
+                                fill={themeTokens.selectedAccentColor}
+                                className="w-5 h-5 shrink-0"
+                              />
+                            </span>
                           )}
-                        </span>
-
-                        {isSelected && (
-                          <BurstMark
-                            fill={themeTokens.selectedAccentColor}
-                            className="w-5 h-5 shrink-0"
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-              {/* Right column: Selected tool explanation */}
-              <div className="min-w-0">
-                <h3
-                  className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.03em] leading-none ${themeTokens.headingClass}`}
-                >
-                  What it does.
-                </h3>
+                {/* Right column: Selected tool explanation */}
+                <div className="min-w-0">
+                  <h3
+                    className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.03em] leading-none ${themeTokens.headingClass}`}
+                  >
+                    <span data-swarm-text data-swarm-beat={9.74} className="inline-block">
+                      What it does.
+                    </span>
+                  </h3>
 
-                <div
-                  data-explainer-detail={selectedExplainerTool.id}
-                  style={themeTokens.detailCardStyle}
-                  className={`mt-5 rounded-2xl p-6 sm:p-7 min-h-[304px] flex flex-col justify-between gap-5 ${themeTokens.detailCardClass}`}
-                >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <BurstMark fill={themeTokens.detailBurstFill} className="w-6 h-6 shrink-0" />
-                        <span className={`text-[12px] font-bold uppercase tracking-[0.08em] ${themeTokens.detailLabelClass}`}>
-                          {selectedExplainerTool.label}
-                        </span>
+                  <div
+                    data-explainer-detail={selectedExplainerTool.id}
+                    style={themeTokens.detailCardStyle}
+                    data-swarm-box="card"
+                    data-swarm-shade={isDarkSurface ? '#22222A' : '#E6E7EC'}
+                    data-swarm-hold="0.45"
+                    data-swarm-beat={9.95}
+                    className={`mt-5 rounded-2xl p-6 sm:p-7 min-h-[304px] flex flex-col justify-between gap-5 ${themeTokens.detailCardClass}`}
+                  >
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            data-swarm-pop
+                            data-swarm-beat={10.22}
+                            className="inline-flex shrink-0"
+                          >
+                            <ToolAccentVector
+                              shape={resolveToolAccentShape(selectedExplainerTool.id)}
+                              fill={themeTokens.detailBurstFill}
+                              className="w-6 h-6 shrink-0"
+                            />
+                          </span>
+                          <span
+                            data-swarm-text
+                            data-swarm-beat={10.28}
+                            className={`text-[12px] font-bold uppercase tracking-[0.08em] inline-block ${themeTokens.detailLabelClass}`}
+                          >
+                            {selectedExplainerTool.label}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          data-explainer-launch
+                          onClick={() => launchTool(selectedExplainerTool)}
+                          style={themeTokens.ctaButtonStyle}
+                          data-swarm-box="btn"
+                          data-swarm-shade="#27272A"
+                          data-swarm-beat={10.36}
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold active:scale-95 transition-[background-color,opacity,transform] cursor-pointer ${themeTokens.ctaButtonClass}`}
+                        >
+                          <span data-swarm-text data-swarm-beat={10.48} className="inline-block">
+                            Open {selectedExplainerTool.label}
+                          </span>
+                          <span data-swarm-quiet data-swarm-beat={10.6} className="inline-flex">
+                            <HugeiconsIcon icon={ArrowUpRight01Icon} size={13} strokeWidth={2} />
+                          </span>
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        data-explainer-launch
-                        onClick={() => launchTool(selectedExplainerTool)}
-                        style={themeTokens.ctaButtonStyle}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold active:scale-95 transition-[background-color,opacity,transform] cursor-pointer ${themeTokens.ctaButtonClass}`}
+
+                      <p
+                        data-swarm-text
+                        data-swarm-beat={10.45}
+                        className={`text-[16px] sm:text-[18px] leading-[1.58] font-medium tracking-[-0.015em] ${themeTokens.detailBodyClass}`}
                       >
-                        <span>Open {selectedExplainerTool.label}</span>
-                        <HugeiconsIcon icon={ArrowUpRight01Icon} size={13} strokeWidth={2} />
-                      </button>
+                        {selectedExplainerTool.longDescription}
+                      </p>
                     </div>
 
-                    <p className={`text-[16px] sm:text-[18px] leading-[1.58] font-medium tracking-[-0.015em] ${themeTokens.detailBodyClass}`}>
-                      {selectedExplainerTool.longDescription}
-                    </p>
-                  </div>
-
-                  <div className={`flex flex-wrap items-center gap-2 pt-2 border-t ${themeTokens.detailDividerClass}`}>
-                    {selectedExplainerTool.highlights.map((item) => (
-                      <span
-                        key={item}
-                        className={`rounded-full px-3 py-1 text-[11.5px] font-semibold ${themeTokens.detailChipClass}`}
-                      >
-                        {item}
-                      </span>
-                    ))}
+                    <div className={`flex flex-wrap items-center gap-2 pt-2 border-t ${themeTokens.detailDividerClass}`}>
+                      {selectedExplainerTool.highlights.map((item, chipIdx) => (
+                        <span
+                          key={item}
+                          data-swarm-box="chip"
+                          data-swarm-shade="#E6A0B5"
+                          data-swarm-beat={11.08 + chipIdx * 0.12}
+                          className={`rounded-full px-3 py-1 text-[11.5px] font-semibold ${themeTokens.detailChipClass}`}
+                        >
+                          <span
+                            data-swarm-text
+                            data-swarm-beat={11.16 + chipIdx * 0.12}
+                            className="inline-block"
+                          >
+                            {item}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
