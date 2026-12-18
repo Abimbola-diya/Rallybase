@@ -14,8 +14,11 @@ import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import {
   DiscoverToolsSection,
+  EXPLAINER_HIGHLIGHTS_OPTIONS,
+  ExplainerHighlightsThumb,
   MARQUEE_HOVER_OPTIONS,
   MarqueeHoverThumb,
+  type ExplainerHighlightsStyle,
   type MarqueeHoverVariant,
 } from '../components/discovery/DiscoverToolsSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
@@ -58,6 +61,7 @@ export const DiscoverPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
   const [marqueeHover, setMarqueeHover] = useState<MarqueeHoverVariant>('head-peek');
+  const [highlightsStyle, setHighlightsStyle] = useState<ExplainerHighlightsStyle>('zigzag-white');
   const [isHoverControlsOpen, setIsHoverControlsOpen] = useState(true);
   const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
@@ -355,6 +359,7 @@ export const DiscoverPage: React.FC = () => {
         explainerTopBorder="marquee-ledge"
         marqueeBoxSize="wide"
         marqueeHover={marqueeHover}
+        explainerHighlightsStyle={highlightsStyle}
         explainerTheme="blush-plum"
       />
 
@@ -403,6 +408,32 @@ export const DiscoverPage: React.FC = () => {
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[44px]">
+                  Tags
+                </span>
+                {EXPLAINER_HIGHLIGHTS_OPTIONS.map((opt) => {
+                  const isActive = highlightsStyle === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-explainer-highlights-choice={opt.id}
+                      onClick={() => setHighlightsStyle(opt.id)}
+                      aria-pressed={isActive}
+                      title={opt.hint}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-white text-[#18181B]'
+                          : 'text-white/75 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      <ExplainerHighlightsThumb variant={opt.id} isActive={isActive} />
+                      {opt.label}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           ) : (

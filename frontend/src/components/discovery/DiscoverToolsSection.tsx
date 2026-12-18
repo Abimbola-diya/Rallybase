@@ -73,8 +73,14 @@ const DISCOVER_TOOLS: ToolItem[] = [
     label: 'Idea Lab',
     description: 'Generate winning project angles tailored to hackathon tracks and judging criteria.',
     longDescription:
-      'Idea Lab breaks down hackathon prompts, sponsor bounties, and judging rubrics to surface concrete product directions you can actually ship over a weekend. Instead of staring at a blank doc, you compare scored angles, validate problem statements, and lock in a buildable scope fast.',
-    highlights: ['Track-fit scoring', 'Scope & MVP framing', 'Rubric alignment'],
+      "Got an idea, or looking for one? Every good idea deserves a little investigation. Start with a competition theme, a problem you've spotted, or a rough idea. Idea Lab helps you explore the market, see who's already solving it, spot the gaps, and figure out what could make yours different and worth building. Less guesswork, more reason to build.",
+    highlights: [
+      'Idea generation',
+      'Competitor research',
+      'Market sizing',
+      'Feature breakdown',
+      'Differentiation',
+    ],
     tileClass: 'bg-[#F3EEFE] group-hover:bg-[#EAE1FD]',
     warmTileClass: 'bg-[#F3F2EF] group-hover:bg-[#E9E7E2]',
     workspaceTab: 'ideas',
@@ -1280,6 +1286,74 @@ export const EXPLAINER_BACKDROP_OPTIONS: ReadonlyArray<{
     { id: 'plain', label: 'Normal Bg' },
   ];
 
+export type ExplainerHighlightsStyle = 'pills' | 'zigzag-white';
+
+export const EXPLAINER_HIGHLIGHTS_OPTIONS: ReadonlyArray<{
+  id: ExplainerHighlightsStyle;
+  label: string;
+  hint: string;
+}> = [
+  { id: 'pills', label: 'Current Pills', hint: 'Rounded badge pills under the explanation' },
+  {
+    id: 'zigzag-white',
+    label: 'White Zigzag',
+    hint: 'No pills — plain labels with hand-drawn white zigzag underline',
+  },
+];
+
+const ZigzagUnderlineVector: React.FC<{ color?: string; className?: string }> = ({
+  color = '#FFFFFF',
+  className = 'w-full h-[7px] mt-0.5 block',
+}) => (
+  <svg
+    viewBox="0 0 202 48"
+    preserveAspectRatio="none"
+    fill="none"
+    aria-hidden="true"
+    className={className}
+  >
+    <path
+      d="M 10 21 L 10 38 L 32 18 L 60 39 L 91 12 L 118 36 L 140 19 L 167 39 L 193 14"
+      stroke={color}
+      strokeWidth="2.35"
+      vectorEffect="non-scaling-stroke"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const ExplainerHighlightsThumb: React.FC<{
+  variant: ExplainerHighlightsStyle;
+  isActive: boolean;
+}> = ({ variant, isActive }) => {
+  const ink = isActive ? '#18181B' : '#F4F4F5';
+  const fillBg = isActive ? 'rgba(24,24,27,0.14)' : 'rgba(255,255,255,0.22)';
+  return (
+    <svg viewBox="0 0 24 14" fill="none" aria-hidden="true" className="w-4 h-3 shrink-0">
+      {variant === 'pills' ? (
+        <>
+          <rect x="1.5" y="3" width="10" height="8" rx="4" fill={fillBg} />
+          <rect x="13" y="3" width="9.5" height="8" rx="4" fill={fillBg} />
+          <line x1="4" y1="7" x2="9" y2="7" stroke={ink} strokeWidth="1.4" strokeLinecap="round" />
+          <line x1="15.5" y1="7" x2="20" y2="7" stroke={ink} strokeWidth="1.4" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          <line x1="3" y1="4.2" x2="21" y2="4.2" stroke={ink} strokeWidth="1.6" strokeLinecap="round" />
+          <path
+            d="M3.2 8.2 L3.2 10.6 L6.8 8 L10.2 10.8 L13.8 7.5 L17 10.6 L20.8 8"
+            stroke={ink}
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
+      )}
+    </svg>
+  );
+};
+
 interface DiscoverToolsSectionProps {
   headerPositionVariant?: 'wide-left' | 'flush';
   sectionBreakVariant?: ToolsBreakVariant;
@@ -1297,6 +1371,7 @@ interface DiscoverToolsSectionProps {
   explainerTopBorder?: ExplainerTopBorderVariant;
   marqueeBoxSize?: MarqueeBoxSizeVariant;
   marqueeHover?: MarqueeHoverVariant;
+  explainerHighlightsStyle?: ExplainerHighlightsStyle;
   explainerTheme?: ExplainerThemeVariant;
 }
 
@@ -1321,6 +1396,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   explainerTopBorder = 'marquee-ledge',
   marqueeBoxSize = 'wide',
   marqueeHover = 'head-peek',
+  explainerHighlightsStyle = 'pills',
   explainerTheme = 'blush-plum',
 }) => {
   const isDarkSurface = sectionBreakVariant === 'dark-studio';
@@ -1343,6 +1419,11 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   );
   const selectedExplainerTool = DISCOVER_TOOLS[selectedExplainerIdx] ?? DISCOVER_TOOLS[0];
   const themeTokens = resolveExplainerTheme(explainerTheme, selectedExplainerIdx, isDarkSurface);
+  const { backgroundColor: detailCardBg, ...detailCardRestStyle } = themeTokens.detailCardStyle;
+  const detailCardDynamicStyle = {
+    ...detailCardRestStyle,
+    '--explainer-detail-bg': detailCardBg,
+  } as React.CSSProperties;
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
   const treeRootRef = useRef<HTMLDivElement>(null);
   const allToolsBtnRef = useRef<HTMLButtonElement>(null);
@@ -2757,12 +2838,12 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
 
                   <div
                     data-explainer-detail={selectedExplainerTool.id}
-                    style={themeTokens.detailCardStyle}
+                    style={detailCardDynamicStyle}
                     data-swarm-box="card"
                     data-swarm-shade={isDarkSurface ? '#22222A' : '#E6E7EC'}
                     data-swarm-hold="0.45"
                     data-swarm-beat={9.95}
-                    className={`mt-5 rounded-2xl p-6 sm:p-7 min-h-[304px] flex flex-col justify-between gap-5 ${themeTokens.detailCardClass}`}
+                    className={`mt-5 rounded-2xl p-6 sm:p-7 min-h-[304px] flex flex-col justify-between gap-5 bg-[var(--explainer-detail-bg)] ${themeTokens.detailCardClass}`}
                   >
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-3">
@@ -2814,25 +2895,54 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                       </p>
                     </div>
 
-                    <div className={`flex flex-wrap items-center gap-2 pt-2 border-t ${themeTokens.detailDividerClass}`}>
-                      {selectedExplainerTool.highlights.map((item, chipIdx) => (
-                        <span
-                          key={item}
-                          data-swarm-box="chip"
-                          data-swarm-shade="#E6A0B5"
-                          data-swarm-beat={11.08 + chipIdx * 0.12}
-                          className={`rounded-full px-3 py-1 text-[11.5px] font-semibold ${themeTokens.detailChipClass}`}
-                        >
+                    {explainerHighlightsStyle === 'zigzag-white' ? (
+                      <div
+                        data-explainer-highlights="zigzag-white"
+                        className={`flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-3 border-t ${themeTokens.detailDividerClass}`}
+                      >
+                        {selectedExplainerTool.highlights.map((item, chipIdx) => (
                           <span
-                            data-swarm-text
-                            data-swarm-beat={11.16 + chipIdx * 0.12}
-                            className="inline-block"
+                            key={item}
+                            data-swarm-box="chip"
+                            data-swarm-shade="transparent"
+                            data-swarm-beat={11.08 + chipIdx * 0.12}
+                            className="inline-flex flex-col items-start"
                           >
-                            {item}
+                            <span
+                              data-swarm-text
+                              data-swarm-beat={11.16 + chipIdx * 0.12}
+                              className={`text-[12.5px] font-bold tracking-[-0.01em] leading-tight inline-block ${themeTokens.detailBodyClass}`}
+                            >
+                              {item}
+                            </span>
+                            <ZigzagUnderlineVector color="#FFFFFF" />
                           </span>
-                        </span>
-                      ))}
-                    </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div
+                        data-explainer-highlights="pills"
+                        className={`flex flex-wrap items-center gap-2 pt-2 border-t ${themeTokens.detailDividerClass}`}
+                      >
+                        {selectedExplainerTool.highlights.map((item, chipIdx) => (
+                          <span
+                            key={item}
+                            data-swarm-box="chip"
+                            data-swarm-shade="#E6A0B5"
+                            data-swarm-beat={11.08 + chipIdx * 0.12}
+                            className={`rounded-full px-3 py-1 text-[11.5px] font-semibold ${themeTokens.detailChipClass}`}
+                          >
+                            <span
+                              data-swarm-text
+                              data-swarm-beat={11.16 + chipIdx * 0.12}
+                              className="inline-block"
+                            >
+                              {item}
+                            </span>
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
