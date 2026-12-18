@@ -94,7 +94,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     description: 'Organize multi-track hackathon rooms, team workflows, and shared project hubs.',
     longDescription:
       "Found something worth going after? Give it a Space. Its application requirements, important dates, research, ideas and team all have a place to live. Keep track of what you've done, what's left to do and what comes next. No more scattered links, forgotten deadlines or wondering where you saved that document.",
-    highlights: ['Dedicated project rooms', 'Milestone checkpoints', 'Shared context'],
+    highlights: ['Dates & docs', 'Track progress', 'Team hub'],
     tileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
     warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
     iconDef: Route01Icon,
@@ -107,7 +107,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     description: 'Build structured pitch deck outlines from competition templates.',
     longDescription:
       "Got a project to pitch? Don't start with a blank slide. Connect your GitHub repo and let Slide Deck look through what you've built, pick out what matters and turn it into a presentation with a story worth telling. The slides are generated for you, but the final say on how they look is still yours.",
-    highlights: ['Judge-ready narrative', 'Competition templates', 'Structured beats'],
+    highlights: ['From your repo', 'Story-first slides', 'Your final say'],
     tileClass: 'bg-[#EBF0FF] group-hover:bg-[#E0E8FF]',
     warmTileClass: 'bg-[#F3F2EF] group-hover:bg-[#E9E7E2]',
     workspaceTab: 'pitch_documents',
@@ -121,7 +121,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     description: 'Plan walkthrough scenes, timecaps, and demo video recordings.',
     longDescription:
       "A good product demo is more than a screen recording. Give Demo Studio your project details and, where supported, your GitHub repo. It'll figure out what features are worth showing, put together a walkthrough, write the script and plan the scenes. Review it, make a few tweaks and turn it into a demo video. No more recording random clicks and hoping people get it.",
-    highlights: ['Scene storyboard', '2-min pacing caps', 'Walkthrough checklist'],
+    highlights: ['Feature picks', 'Script & scenes', 'Demo video'],
     tileClass: 'bg-[#E6F7F0] group-hover:bg-[#D5F2E6]',
     warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
     workspaceTab: 'showcase',
@@ -135,7 +135,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     description: 'Rehearse live delivery with pacing telemetry and speaker cues.',
     longDescription:
       "Got your slides? Now let's work on what you'll say. Pitch Coach turns your presentation into a speaking script, tells you what to cover on each slide and helps you practise within your time limit. As you rehearse, it follows along, keeps your place and shows you where you rushed, skipped something or ran out of time. No more getting to your best slide just as the buzzer goes off.",
-    highlights: ['Live pacing targets', 'Speaker transition cues', 'Timebox rehearsal'],
+    highlights: ['Know what to say', 'Practise out loud', 'Beat the clock'],
     tileClass: 'bg-[#E6F6F9] group-hover:bg-[#D4EFF4]',
     warmTileClass: 'bg-[#F3F2EF] group-hover:bg-[#E9E7E2]',
     workspaceTab: 'pitch_documents',
@@ -149,7 +149,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     description: 'Draft tailored grant responses and submission answers quickly.',
     longDescription:
       "Got a proposal to write? Whether it's for a grant, an accelerator or a hackathon, Proposal AI helps put it together. It uses what you've already shared about your project to write the proposal, follow the required structure and cover what the organisers are asking for. No staring at a blank page or starting from scratch. Just review, make it yours and get it ready to send.",
-    highlights: ['Grant & cohort essays', 'Technical milestones', 'Submission forms'],
+    highlights: ['Grant proposals', 'Ready-to-edit drafts', 'Structured document'],
     tileClass: 'bg-[#F6EBE9] group-hover:bg-[#EFE0DD]',
     warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
     workspaceTab: 'application',
@@ -177,8 +177,8 @@ const DISCOVER_TOOLS: ToolItem[] = [
     label: 'Community',
     description: 'Connect with fellow builders, share demos, and get peer feedback.',
     longDescription:
-      'Community brings hackers, grant recipients, and past winners together to exchange early prototypes, roast landing pages, and share track insights. Post your work-in-progress early to get practical feedback before judging opens.',
-    highlights: ['Peer demo feedback', 'Track insights', 'Builder showcase'],
+      "Built something worth showing? Don't keep it buried in your group chat. Put your project in front of other builders, get it discovered by people interested in what you're making, and give it a chance to reach a bigger audience. Got a hackathon entry that needs votes? Rally helps you get it seen, then sends supporters to the official voting page.",
+    highlights: ['Beyond group chats', 'Share your work', 'Get seen'],
     tileClass: 'bg-[#F5EFEA] group-hover:bg-[#EDE3DB]',
     warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
     workspaceTab: 'community',
