@@ -163,7 +163,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     description: 'Find teammates with complementary engineering, design, and pitch skills.',
     longDescription:
       "Need a teammate, or looking for a team? Tell Teams what you're building, what skills you're missing or what you can bring to the table. Find people working towards the same opportunity, invite them in and get building together. Because having five backend developers and no designer is still a team problem.",
-    highlights: ['Skill-gap matching', 'Timezone compatibility', 'Squad invitations'],
+    highlights: ['Find your teammates', 'Fill skill gaps', 'Team invitations'],
     tileClass: 'bg-[#E8F6EE] group-hover:bg-[#D8EFE2]',
     warmTileClass: 'bg-[#F3F2EF] group-hover:bg-[#E9E7E2]',
     badge: 'New',
