@@ -93,7 +93,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     label: 'Spaces',
     description: 'Organize multi-track hackathon rooms, team workflows, and shared project hubs.',
     longDescription:
-      'Spaces gives every opportunity its own focused command room with dedicated tabs for notes, links, checkpoints, and team tasks. Move from discovery to execution without losing track of submission deadlines, sponsor docs, or hackathon rules.',
+      "Found something worth going after? Give it a Space. Its application requirements, important dates, research, ideas and team all have a place to live. Keep track of what you've done, what's left to do and what comes next. No more scattered links, forgotten deadlines or wondering where you saved that document.",
     highlights: ['Dedicated project rooms', 'Milestone checkpoints', 'Shared context'],
     tileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
     warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
@@ -106,7 +106,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     label: 'Slide Deck',
     description: 'Build structured pitch deck outlines from competition templates.',
     longDescription:
-      'Slide Deck turns your project brief and demo plan into a crisp, judge-ready narrative covering problem, solution, architecture, and traction. Every slide stays concise so you spend more time shipping code and less time formatting boxes.',
+      "Got a project to pitch? Don't start with a blank slide. Connect your GitHub repo and let Slide Deck look through what you've built, pick out what matters and turn it into a presentation with a story worth telling. The slides are generated for you, but the final say on how they look is still yours.",
     highlights: ['Judge-ready narrative', 'Competition templates', 'Structured beats'],
     tileClass: 'bg-[#EBF0FF] group-hover:bg-[#E0E8FF]',
     warmTileClass: 'bg-[#F3F2EF] group-hover:bg-[#E9E7E2]',
@@ -120,7 +120,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     label: 'Demo Studio',
     description: 'Plan walkthrough scenes, timecaps, and demo video recordings.',
     longDescription:
-      'Demo Studio maps out your two-minute product walkthrough beat by beat before you hit record. Script camera switches, core user flows, and exact timecaps so judges grasp the aha moment in the first twenty seconds.',
+      "A good product demo is more than a screen recording. Give Demo Studio your project details and, where supported, your GitHub repo. It'll figure out what features are worth showing, put together a walkthrough, write the script and plan the scenes. Review it, make a few tweaks and turn it into a demo video. No more recording random clicks and hoping people get it.",
     highlights: ['Scene storyboard', '2-min pacing caps', 'Walkthrough checklist'],
     tileClass: 'bg-[#E6F7F0] group-hover:bg-[#D5F2E6]',
     warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
@@ -134,7 +134,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     label: 'Pitch Coach',
     description: 'Rehearse live delivery with pacing telemetry and speaker cues.',
     longDescription:
-      'Pitch Coach helps you tighten live delivery for demo day with clear pacing cues, timed script segments, and crisp transition prompts. Rehearse against strict competition clocks so your finish lands right on the dot.',
+      "Got your slides? Now let's work on what you'll say. Pitch Coach turns your presentation into a speaking script, tells you what to cover on each slide and helps you practise within your time limit. As you rehearse, it follows along, keeps your place and shows you where you rushed, skipped something or ran out of time. No more getting to your best slide just as the buzzer goes off.",
     highlights: ['Live pacing targets', 'Speaker transition cues', 'Timebox rehearsal'],
     tileClass: 'bg-[#E6F6F9] group-hover:bg-[#D4EFF4]',
     warmTileClass: 'bg-[#F3F2EF] group-hover:bg-[#E9E7E2]',
@@ -148,7 +148,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     label: 'Proposal AI',
     description: 'Draft tailored grant responses and submission answers quickly.',
     longDescription:
-      'Proposal AI structures long-form grant applications, accelerator essays, and hackathon submission forms directly from your project context. Tailor technical milestones and impact summaries to each reviewer rubric in minutes.',
+      "Got a proposal to write? Whether it's for a grant, an accelerator or a hackathon, Proposal AI helps put it together. It uses what you've already shared about your project to write the proposal, follow the required structure and cover what the organisers are asking for. No staring at a blank page or starting from scratch. Just review, make it yours and get it ready to send.",
     highlights: ['Grant & cohort essays', 'Technical milestones', 'Submission forms'],
     tileClass: 'bg-[#F6EBE9] group-hover:bg-[#EFE0DD]',
     warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
@@ -162,7 +162,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     label: 'Teams',
     description: 'Find teammates with complementary engineering, design, and pitch skills.',
     longDescription:
-      'Teams connects solo builders and partial squads around concrete hackathon goals, timezone overlap, and missing skill sets. Match frontend, ML, smart-contract, and design contributors cleanly before the kickoff clock starts.',
+      "Need a teammate, or looking for a team? Tell Teams what you're building, what skills you're missing or what you can bring to the table. Find people working towards the same opportunity, invite them in and get building together. Because having five backend developers and no designer is still a team problem.",
     highlights: ['Skill-gap matching', 'Timezone compatibility', 'Squad invitations'],
     tileClass: 'bg-[#E8F6EE] group-hover:bg-[#D8EFE2]',
     warmTileClass: 'bg-[#F3F2EF] group-hover:bg-[#E9E7E2]',
@@ -1286,20 +1286,53 @@ export const EXPLAINER_BACKDROP_OPTIONS: ReadonlyArray<{
     { id: 'plain', label: 'Normal Bg' },
   ];
 
-export type ExplainerHighlightsStyle = 'pills' | 'zigzag-white';
+export type ExplainerHighlightsStyle =
+  | 'pills-white'
+  | 'pills-white-outlined'
+  | 'pills-frosted'
+  | 'pills-ink'
+  | 'pills'
+  | 'zigzag-white';
 
 export const EXPLAINER_HIGHLIGHTS_OPTIONS: ReadonlyArray<{
   id: ExplainerHighlightsStyle;
   label: string;
   hint: string;
 }> = [
-  { id: 'pills', label: 'Current Pills', hint: 'Rounded badge pills under the explanation' },
+  { id: 'pills-white', label: 'White Pills', hint: 'Crisp solid white pills with dark ink text' },
+  {
+    id: 'pills-white-outlined',
+    label: 'Comic White',
+    hint: 'Solid white pills with 1px black outline and hard offset shadow',
+  },
+  { id: 'pills-frosted', label: 'Glass White', hint: 'Translucent frosted white pills' },
+  { id: 'pills-ink', label: 'Black Pills', hint: 'Solid black pills matching the CTA button' },
+  { id: 'pills', label: 'Current Pills', hint: 'Original translucent dark-tinted pills' },
   {
     id: 'zigzag-white',
     label: 'White Zigzag',
     hint: 'No pills — plain labels with hand-drawn white zigzag underline',
   },
 ];
+
+function resolveHighlightPillClass(
+  style: ExplainerHighlightsStyle,
+  themeChipClass: string
+): string {
+  switch (style) {
+    case 'pills-white':
+      return 'bg-white text-[#09090B] shadow-[0_1px_2px_rgba(9,9,11,0.06)]';
+    case 'pills-white-outlined':
+      return 'bg-white text-[#09090B] border border-[#09090B] shadow-[0_1.5px_0_#09090B]';
+    case 'pills-frosted':
+      return 'bg-white/65 text-[#09090B] border border-white/80';
+    case 'pills-ink':
+      return 'bg-[#09090B] text-white';
+    case 'pills':
+    default:
+      return themeChipClass;
+  }
+}
 
 const ZigzagUnderlineVector: React.FC<{ color?: string; className?: string }> = ({
   color = '#FFFFFF',
@@ -1328,15 +1361,58 @@ export const ExplainerHighlightsThumb: React.FC<{
   isActive: boolean;
 }> = ({ variant, isActive }) => {
   const ink = isActive ? '#18181B' : '#F4F4F5';
-  const fillBg = isActive ? 'rgba(24,24,27,0.14)' : 'rgba(255,255,255,0.22)';
+  const fillBg =
+    variant === 'pills-white' || variant === 'pills-white-outlined'
+      ? isActive
+        ? '#E4E4E7'
+        : '#FFFFFF'
+      : variant === 'pills-frosted'
+        ? isActive
+          ? 'rgba(24,24,27,0.22)'
+          : 'rgba(255,255,255,0.55)'
+        : variant === 'pills-ink'
+          ? '#09090B'
+          : isActive
+            ? 'rgba(24,24,27,0.14)'
+            : 'rgba(255,255,255,0.22)';
+  const pillTextLine =
+    variant === 'pills-ink'
+      ? '#FFFFFF'
+      : variant === 'pills-white' || variant === 'pills-white-outlined'
+        ? '#09090B'
+        : ink;
+  const outlineStroke =
+    variant === 'pills-white-outlined'
+      ? '#09090B'
+      : variant === 'pills-ink'
+        ? 'rgba(255,255,255,0.45)'
+        : 'none';
   return (
     <svg viewBox="0 0 24 14" fill="none" aria-hidden="true" className="w-4 h-3 shrink-0">
-      {variant === 'pills' ? (
+      {variant !== 'zigzag-white' ? (
         <>
-          <rect x="1.5" y="3" width="10" height="8" rx="4" fill={fillBg} />
-          <rect x="13" y="3" width="9.5" height="8" rx="4" fill={fillBg} />
-          <line x1="4" y1="7" x2="9" y2="7" stroke={ink} strokeWidth="1.4" strokeLinecap="round" />
-          <line x1="15.5" y1="7" x2="20" y2="7" stroke={ink} strokeWidth="1.4" strokeLinecap="round" />
+          <rect
+            x="1.5"
+            y="3"
+            width="10"
+            height="8"
+            rx="4"
+            fill={fillBg}
+            stroke={outlineStroke}
+            strokeWidth="1"
+          />
+          <rect
+            x="13"
+            y="3"
+            width="9.5"
+            height="8"
+            rx="4"
+            fill={fillBg}
+            stroke={outlineStroke}
+            strokeWidth="1"
+          />
+          <line x1="4" y1="7" x2="9" y2="7" stroke={pillTextLine} strokeWidth="1.4" strokeLinecap="round" />
+          <line x1="15.5" y1="7" x2="20" y2="7" stroke={pillTextLine} strokeWidth="1.4" strokeLinecap="round" />
         </>
       ) : (
         <>
@@ -2921,16 +2997,25 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                       </div>
                     ) : (
                       <div
-                        data-explainer-highlights="pills"
+                        data-explainer-highlights={explainerHighlightsStyle}
                         className={`flex flex-wrap items-center gap-2 pt-2 border-t ${themeTokens.detailDividerClass}`}
                       >
                         {selectedExplainerTool.highlights.map((item, chipIdx) => (
                           <span
                             key={item}
                             data-swarm-box="chip"
-                            data-swarm-shade="#E6A0B5"
+                            data-swarm-shade={
+                              explainerHighlightsStyle === 'pills-ink'
+                                ? '#27272A'
+                                : explainerHighlightsStyle === 'pills'
+                                  ? '#E6A0B5'
+                                  : '#FFFFFF'
+                            }
                             data-swarm-beat={11.08 + chipIdx * 0.12}
-                            className={`rounded-full px-3 py-1 text-[11.5px] font-semibold ${themeTokens.detailChipClass}`}
+                            className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors duration-150 ${resolveHighlightPillClass(
+                              explainerHighlightsStyle,
+                              themeTokens.detailChipClass
+                            )}`}
                           >
                             <span
                               data-swarm-text

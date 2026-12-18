@@ -61,7 +61,7 @@ export const DiscoverPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
   const [marqueeHover, setMarqueeHover] = useState<MarqueeHoverVariant>('head-peek');
-  const [highlightsStyle, setHighlightsStyle] = useState<ExplainerHighlightsStyle>('zigzag-white');
+  const [highlightsStyle, setHighlightsStyle] = useState<ExplainerHighlightsStyle>('pills-white');
   const [isHoverControlsOpen, setIsHoverControlsOpen] = useState(true);
   const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
