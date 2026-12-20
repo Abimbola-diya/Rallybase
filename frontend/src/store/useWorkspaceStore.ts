@@ -42,8 +42,27 @@ const mergeOpportunitiesList = (
   });
 };
 
+export interface UserProfile {
+  name: string;
+  handle: string;
+  roleTitle: string;
+  bio: string;
+  avatarUrl: string;
+}
+
+export const DEFAULT_USER_PROFILE: UserProfile = {
+  name: 'Mayowa',
+  handle: '@mayowadev',
+  roleTitle: 'Full-Stack Developer',
+  bio: 'Building developer tools and resilient payment APIs.',
+  avatarUrl: '/avatars/profile-avatar.png',
+};
+
 interface WorkspaceStore {
   activeRole: PlatformRole;
+  userProfile: UserProfile;
+  invitedEmails: string[];
+  notificationsReadAt: string | null;
   savedWorkspaces: Record<string, WorkspaceRecord>;
   selectedInterests: string[];
   vaultItems: VaultItem[];
@@ -120,6 +139,11 @@ interface WorkspaceStore {
   // Interest Filter Actions
   toggleInterest: (tag: string) => void;
   clearInterests: () => void;
+
+  // Profile, Invites & Notifications Actions
+  updateUserProfile: (updates: Partial<UserProfile>) => void;
+  sendTeamInvite: (email: string) => void;
+  markNotificationsRead: () => void;
 }
 
 const DEFAULT_VAULT_ITEMS: VaultItem[] = [
@@ -511,6 +535,9 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
         },
       },
       activeRole: 'developer',
+      userProfile: DEFAULT_USER_PROFILE,
+      invitedEmails: [],
+      notificationsReadAt: null,
       selectedInterests: [],
       vaultItems: DEFAULT_VAULT_ITEMS,
       customOpportunities: [],
@@ -1185,6 +1212,31 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
 
       clearInterests: () => {
         set({ selectedInterests: [] });
+      },
+
+      updateUserProfile: (updates: Partial<UserProfile>) => {
+        set((state) => ({
+          userProfile: {
+            ...(state.userProfile ?? DEFAULT_USER_PROFILE),
+            ...updates,
+          },
+        }));
+      },
+
+      sendTeamInvite: (email: string) => {
+        const normalized = email.trim().toLowerCase();
+        if (!normalized) return;
+        set((state) => {
+          const existing = state.invitedEmails ?? [];
+          if (existing.includes(normalized)) return state;
+          return {
+            invitedEmails: [normalized, ...existing],
+          };
+        });
+      },
+
+      markNotificationsRead: () => {
+        set({ notificationsReadAt: new Date().toISOString() });
       },
     }),
     {

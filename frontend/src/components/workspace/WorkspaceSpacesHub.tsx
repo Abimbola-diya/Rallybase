@@ -1,0 +1,1193 @@
+import React, { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Code2,
+  FileText,
+  Lightbulb,
+  Lock,
+  Plus,
+  Presentation,
+  Rocket,
+  SlidersHorizontal,
+  Sparkles,
+  Users,
+  X,
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { Opportunity, OpportunityType, WorkspaceRecord, WorkspaceSectionId } from '../../types';
+import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
+import { getRelativeDeadline } from '../../utils/dateUtils';
+import { CATEGORY_THEMES } from '../../utils/categoryTheme';
+
+export type SpacesHubDirection =
+  | 'clean-launcher'
+  | 'pipeline-map'
+  | 'editorial-comic'
+  | 'command-deck';
+
+export const SPACES_HUB_DIRECTIONS: ReadonlyArray<{
+  id: SpacesHubDirection;
+  label: string;
+  hint: string;
+}> = [
+  {
+    id: 'clean-launcher',
+    label: 'Clean Launcher',
+    hint: 'Serene Solo/Team project switcher + connected-node Create a Space card & My Work shelf',
+  },
+  {
+    id: 'pipeline-map',
+    label: 'Pipeline Map',
+    hint: 'Select any live Space on the left to inspect & jump across its Brief -> Idea -> Deliverables pipeline',
+  },
+  {
+    id: 'editorial-comic',
+    label: 'Rally Editorial',
+    hint: 'Sharp black outlines, hard offset card shadows, and Blush/Sky/Cream workflow nodes',
+  },
+  {
+    id: 'command-deck',
+    label: 'Command Deck',
+    hint: 'Closest urgent cutoff pinned on the left + 1-click Hackathon, Grant & Custom Build presets',
+  },
+];
+
+type SpaceScopeFilter = 'all' | 'solo' | 'team';
+
+interface WorkAssetItem {
+  id: string;
+  spaceId: string;
+  spaceTitle: string;
+  title: string;
+  toolLabel: string;
+  section: WorkspaceSectionId;
+  statusLabel: string;
+  accentColor: string;
+  updatedLabel: string;
+}
+
+const TOOL_COLORS: Record<string, string> = {
+  'Idea Lab': '#FBA1B9',
+  'GitHub Repo': '#9EC6E7',
+  'Slide Deck': '#ECA741',
+  'Tasks & Dates': '#92D0A9',
+  'Team Room': '#D896E0',
+  'Proposal AI': '#F58853',
+};
+
+const inferSpaceScope = (ws: WorkspaceRecord, opp: Opportunity): 'solo' | 'team' => {
+  if (ws.config?.sections?.team || opp.type === 'hackathon') return 'team';
+  return 'solo';
+};
+
+export const SpacesDirectionThumb: React.FC<{
+  variant: SpacesHubDirection;
+  isActive: boolean;
+}> = ({ variant, isActive }) => {
+  const stroke = isActive ? '#18181B' : '#F4F4F5';
+  const muted = isActive ? 'rgba(24,24,27,0.18)' : 'rgba(255,255,255,0.22)';
+
+  return (
+    <svg viewBox="0 0 28 16" fill="none" aria-hidden="true" className="w-5 h-3.5 shrink-0">
+      {variant === 'clean-launcher' && (
+        <>
+          <rect x="1" y="2" width="7" height="12" rx="1.8" stroke={stroke} strokeWidth="1.2" />
+          <line x1="2.8" y1="5.5" x2="6.2" y2="5.5" stroke={stroke} strokeWidth="1.2" strokeLinecap="round" />
+          <line x1="2.8" y1="8.5" x2="6.2" y2="8.5" stroke={muted} strokeWidth="1.2" strokeLinecap="round" />
+          <rect x="10" y="2" width="17" height="12" rx="1.8" stroke={stroke} strokeWidth="1.2" />
+          <circle cx="15.5" cy="7.5" r="1.4" stroke={stroke} strokeWidth="1.1" />
+          <circle cx="21.5" cy="7.5" r="1.4" stroke={stroke} strokeWidth="1.1" />
+          <line x1="17" y1="7.5" x2="20" y2="7.5" stroke={stroke} strokeWidth="1.1" />
+        </>
+      )}
+      {variant === 'pipeline-map' && (
+        <>
+          <rect x="1" y="2" width="7.5" height="12" rx="1.8" stroke={stroke} strokeWidth="1.2" />
+          <rect x="2.5" y="4.2" width="4.5" height="2" rx="0.8" fill={stroke} />
+          <rect x="2.5" y="7.5" width="4.5" height="2" rx="0.8" fill={muted} />
+          <rect x="10.5" y="2" width="16.5" height="12" rx="1.8" stroke={stroke} strokeWidth="1.2" />
+          <rect x="12" y="5.5" width="3.5" height="5" rx="0.8" stroke={stroke} strokeWidth="1.1" />
+          <rect x="17" y="5.5" width="3.5" height="5" rx="0.8" stroke={stroke} strokeWidth="1.1" />
+          <rect x="22" y="5.5" width="3.5" height="5" rx="0.8" stroke={stroke} strokeWidth="1.1" />
+          <line x1="15.5" y1="8" x2="17" y2="8" stroke={stroke} strokeWidth="1" />
+          <line x1="20.5" y1="8" x2="22" y2="8" stroke={stroke} strokeWidth="1" />
+        </>
+      )}
+      {variant === 'editorial-comic' && (
+        <>
+          <rect x="1.2" y="1.8" width="7.2" height="11.5" rx="1.8" fill="#FBA1B9" stroke={stroke} strokeWidth="1.3" />
+          <rect x="10.2" y="1.8" width="16.5" height="11.5" rx="1.8" fill="#FAECC4" stroke={stroke} strokeWidth="1.3" />
+          <line x1="11.2" y1="14.4" x2="25.8" y2="14.4" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" />
+          <rect x="13" y="5" width="4.5" height="4.5" rx="1" fill="#9EC6E7" stroke={stroke} strokeWidth="1" />
+          <rect x="20" y="5" width="4.5" height="4.5" rx="1" fill="#92D0A9" stroke={stroke} strokeWidth="1" />
+        </>
+      )}
+      {variant === 'command-deck' && (
+        <>
+          <rect x="1" y="2" width="7.5" height="12" rx="1.8" stroke={stroke} strokeWidth="1.2" />
+          <rect x="10" y="2" width="17" height="5" rx="1.4" stroke={stroke} strokeWidth="1.2" />
+          <rect x="10" y="8.5" width="5" height="5.5" rx="1.2" fill={muted} stroke={stroke} strokeWidth="1" />
+          <rect x="16" y="8.5" width="5" height="5.5" rx="1.2" fill={muted} stroke={stroke} strokeWidth="1" />
+          <rect x="22" y="8.5" width="5" height="5.5" rx="1.2" fill={muted} stroke={stroke} strokeWidth="1" />
+        </>
+      )}
+    </svg>
+  );
+};
+
+/**
+ * Clean minimal connected-node illustration modeled after the workspace empty-state flow,
+ * tailored for Rally's Opportunity -> Idea Lab & Repo -> Deliverables pipeline.
+ */
+const RallyWorkflowDiagram: React.FC<{
+  editorial?: boolean;
+  onQuickAction?: () => void;
+}> = ({ editorial = false, onQuickAction }) => {
+  const boxBorder = editorial ? 'border-[#09090B] border-[1.4px]' : 'border-[#E4E4E7] border';
+  const lineColor = editorial ? '#09090B' : '#93B4F5';
+  const dotFill = editorial ? '#FFFFFF' : '#FFFFFF';
+  const dotStroke = editorial ? '#09090B' : '#93B4F5';
+
+  return (
+    <div
+      onClick={onQuickAction}
+      className="relative mx-auto w-[250px] sm:w-[292px] h-[116px] select-none"
+      aria-hidden="true"
+    >
+      {/* Curved Bezier node connectors */}
+      <svg
+        viewBox="0 0 292 116"
+        fill="none"
+        className="absolute inset-0 w-full h-full pointer-events-none"
+      >
+        <path
+          d="M 118 32 C 138 32, 138 66, 158 66"
+          stroke={lineColor}
+          strokeWidth={editorial ? 1.5 : 1.35}
+          strokeLinecap="round"
+        />
+        <path
+          d="M 104 82 C 132 82, 136 66, 158 66"
+          stroke={lineColor}
+          strokeWidth={editorial ? 1.5 : 1.35}
+          strokeLinecap="round"
+        />
+        <circle cx="118" cy="32" r="2.6" fill={dotFill} stroke={dotStroke} strokeWidth="1.3" />
+        <circle cx="104" cy="82" r="2.6" fill={dotFill} stroke={dotStroke} strokeWidth="1.3" />
+        <circle cx="158" cy="66" r="2.6" fill={dotFill} stroke={dotStroke} strokeWidth="1.3" />
+      </svg>
+
+      {/* Node 1 (Top-left): Opportunity & Dates */}
+      <div
+        className={`absolute left-[48px] top-[10px] w-[70px] h-[44px] rounded-lg px-2 py-1.5 flex flex-col justify-between shadow-[0_2px_8px_rgba(9,9,11,0.03)] transition-transform duration-200 hover:-translate-y-0.5 ${
+          editorial ? 'bg-[#9EC6E7]' : 'bg-white'
+        } ${boxBorder}`}
+      >
+        <div className="flex items-center justify-between">
+          <span
+            className={`w-3.5 h-1.5 rounded-full ${
+              editorial ? 'bg-[#09090B]' : 'bg-[#FBA1B9]'
+            }`}
+          />
+          <span className={`w-1.5 h-1.5 rounded-full ${editorial ? 'bg-[#09090B]/50' : 'bg-[#D4D4D8]'}`} />
+        </div>
+        <div className="space-y-1">
+          <div className={`h-1 w-9 rounded-full ${editorial ? 'bg-[#09090B]/70' : 'bg-[#E4E4E7]'}`} />
+          <div className={`h-1 w-6 rounded-full ${editorial ? 'bg-[#09090B]/40' : 'bg-[#F4F4F6]'}`} />
+        </div>
+      </div>
+
+      {/* Node 2 (Bottom-left): Idea Lab & Repo */}
+      <div
+        className={`absolute left-[14px] top-[56px] w-[90px] h-[50px] rounded-lg px-2.5 py-2 flex flex-col justify-between shadow-[0_2px_8px_rgba(9,9,11,0.03)] transition-transform duration-200 hover:-translate-y-0.5 ${
+          editorial ? 'bg-[#FAECC4]' : 'bg-white'
+        } ${boxBorder}`}
+      >
+        <div className="flex items-center gap-1.5">
+          <span className={`w-2 h-2 rounded-full ${editorial ? 'bg-[#09090B]' : 'bg-[#92D0A9]'}`} />
+          <div className={`h-1.5 w-10 rounded-full ${editorial ? 'bg-[#09090B]/75' : 'bg-[#D4D4D8]'}`} />
+        </div>
+        <div className="space-y-1">
+          <div className={`h-1 w-14 rounded-full ${editorial ? 'bg-[#09090B]/55' : 'bg-[#E4E4E7]'}`} />
+          <div className={`h-1 w-11 rounded-full ${editorial ? 'bg-[#09090B]/35' : 'bg-[#F4F4F6]'}`} />
+        </div>
+      </div>
+
+      {/* Node 3 (Right output): Deliverables Space Card */}
+      <div
+        className={`absolute right-[10px] top-[24px] w-[124px] h-[82px] rounded-xl p-2.5 flex flex-col justify-between shadow-[0_3px_10px_rgba(9,9,11,0.04)] transition-transform duration-200 hover:-translate-y-0.5 ${
+          editorial ? 'bg-[#92D0A9]' : 'bg-white'
+        } ${boxBorder}`}
+      >
+        <div className="flex items-center justify-between">
+          <span
+            className={`px-1.5 py-0.5 rounded text-[8.5px] font-bold uppercase tracking-wider ${
+              editorial ? 'bg-[#09090B] text-white' : 'bg-[#F4F4F6] text-[#52525B]'
+            }`}
+          >
+            Space
+          </span>
+          <span className={`text-[9px] font-semibold ${editorial ? 'text-[#09090B]' : 'text-[#71717A]'}`}>
+            Ready
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-1">
+          <div className={`h-6 rounded ${editorial ? 'bg-white border border-[#09090B]/80' : 'bg-[#FBA1B9]/25'}`} />
+          <div className={`h-6 rounded ${editorial ? 'bg-white border border-[#09090B]/80' : 'bg-[#9EC6E7]/35'}`} />
+          <div className={`h-6 rounded ${editorial ? 'bg-white border border-[#09090B]/80' : 'bg-[#FAECC4]/70'}`} />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export interface WorkspaceSpacesHubProps {
+  dockPlacement?: 'inline' | 'floating' | 'none';
+  direction?: SpacesHubDirection;
+  onDirectionChange?: (dir: SpacesHubDirection) => void;
+}
+
+export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
+  dockPlacement = 'floating',
+  direction: controlledDirection,
+  onDirectionChange,
+}) => {
+  const navigate = useNavigate();
+  const allOpportunities = useAllOpportunities();
+  const savedWorkspaces = useWorkspaceStore((state) => state.savedWorkspaces);
+  const publishOpportunity = useWorkspaceStore((state) => state.publishOpportunity);
+  const saveOpportunity = useWorkspaceStore((state) => state.saveOpportunity);
+
+  const [internalDirection, setInternalDirection] =
+    useState<SpacesHubDirection>('clean-launcher');
+  const direction = controlledDirection ?? internalDirection;
+  const setDirection = (next: SpacesHubDirection) => {
+    setInternalDirection(next);
+    onDirectionChange?.(next);
+  };
+  const [scopeFilter, setScopeFilter] = useState<SpaceScopeFilter>('all');
+  const [isMyWorkOpen, setIsMyWorkOpen] = useState(true);
+  const [isDirectionDockOpen, setIsDirectionDockOpen] = useState(true);
+
+  const spaceEntries = useMemo(() => {
+    return Object.values(savedWorkspaces)
+      .map((ws) => {
+        const opp = allOpportunities.find((o) => o.id === ws.opportunityId);
+        if (!opp) return null;
+        const scope = inferSpaceScope(ws, opp);
+        return { workspace: ws, opportunity: opp, scope };
+      })
+      .filter(
+        (item): item is { workspace: WorkspaceRecord; opportunity: Opportunity; scope: 'solo' | 'team' } =>
+          item !== null
+      )
+      .sort(
+        (a, b) =>
+          new Date(a.opportunity.applicationDeadline).getTime() -
+          new Date(b.opportunity.applicationDeadline).getTime()
+      );
+  }, [savedWorkspaces, allOpportunities]);
+
+  const [selectedSpaceId, setSelectedSpaceId] = useState<string | null>(
+    () => spaceEntries[0]?.workspace.id ?? null
+  );
+
+  const selectedEntry = useMemo(
+    () =>
+      spaceEntries.find((e) => e.workspace.id === selectedSpaceId) ??
+      spaceEntries[0] ??
+      null,
+    [spaceEntries, selectedSpaceId]
+  );
+
+  const unsavedOpportunities = useMemo(
+    () => allOpportunities.filter((opp) => !savedWorkspaces[opp.id]),
+    [allOpportunities, savedWorkspaces]
+  );
+
+  // Create-a-Space modal state
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createSource, setCreateSource] = useState<'opportunity' | 'custom'>('opportunity');
+  const [chosenOppId, setChosenOppId] = useState<string>(
+    () => unsavedOpportunities[0]?.id ?? allOpportunities[0]?.id ?? ''
+  );
+  const [customTitle, setCustomTitle] = useState('');
+  const [customType, setCustomType] = useState<OpportunityType>('hackathon');
+  const [createScope, setCreateScope] = useState<'solo' | 'team'>('team');
+  const [customDeadlineDays, setCustomDeadlineDays] = useState(14);
+
+  const openCreateModal = (preset?: { scope?: 'solo' | 'team'; type?: OpportunityType }) => {
+    if (preset?.scope) setCreateScope(preset.scope);
+    if (preset?.type) {
+      setCustomType(preset.type);
+      setCreateSource('custom');
+    } else if (unsavedOpportunities.length > 0) {
+      setCreateSource('opportunity');
+      setChosenOppId(unsavedOpportunities[0].id);
+    } else {
+      setCreateSource('custom');
+    }
+    setCreateOpen(true);
+  };
+
+  const handleCreateSpace = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (createSource === 'opportunity' && chosenOppId) {
+      saveOpportunity(chosenOppId);
+      const target = allOpportunities.find((o) => o.id === chosenOppId);
+      toast.success('Space created', {
+        description: target ? `Opened command room for "${target.title}".` : 'Ready to build.',
+      });
+      setCreateOpen(false);
+      navigate(`/workspaces/${chosenOppId}`);
+      return;
+    }
+
+    const trimmedTitle = customTitle.trim();
+    if (!trimmedTitle) {
+      toast.error('Give your Space a short name first.');
+      return;
+    }
+
+    const deadlineIso = new Date(
+      Date.now() + Math.max(1, customDeadlineDays) * 24 * 60 * 60 * 1000
+    ).toISOString();
+
+    const created = publishOpportunity({
+      title: trimmedTitle,
+      summary: `${createScope === 'team' ? 'Team' : 'Solo'} project workspace created in Rally.`,
+      descriptionMarkdown: `Working build hub for **${trimmedTitle}**. Track deliverables, ideas, repos, and pitch assets in one place.`,
+      type: customType,
+      format: 'Online',
+      prizePool: customType === 'grant' ? 'Grant Track' : 'Custom Build',
+      tags: createScope === 'team' ? ['Team Space', 'Product Build'] : ['Solo Space', 'Draft'],
+      organizerName: 'My Space',
+      applicationDeadline: deadlineIso,
+      registrationOpens: new Date().toISOString(),
+      externalPortalUrl: 'https://rally.build',
+      requirements: [
+        {
+          id: `req-${Date.now()}-1`,
+          step: 'Step 1: Project Scope',
+          title: 'Define problem & core build pitch',
+          type: 'text_prompt',
+          mandatory: true,
+        },
+        {
+          id: `req-${Date.now()}-2`,
+          step: 'Step 2: Repo & Demo',
+          title: 'Attach GitHub repo link',
+          type: 'repo_link',
+          mandatory: true,
+        },
+      ],
+      themeContext: {
+        theme: `${trimmedTitle} execution`,
+        problemStatements: ['Clarify the problem, target user, and edge before building.'],
+        judgingCriteria: [
+          {
+            name: 'Execution & Clarity',
+            weight: '50%',
+            description: 'Working demo, focused scope, and clear narrative.',
+          },
+        ],
+      },
+    });
+
+    saveOpportunity(created.id);
+    setCustomTitle('');
+    setCreateOpen(false);
+    toast.success('Space created', {
+      description: `Created "${created.title}" (${createScope === 'team' ? 'Team' : 'Solo'} Space).`,
+    });
+    navigate(`/workspaces/${created.id}`);
+  };
+
+  // Cross-Space recent work items for "My work >"
+  const myWorkAssets = useMemo<WorkAssetItem[]>(() => {
+    const assets: WorkAssetItem[] = [];
+    for (const { workspace, opportunity, scope } of spaceEntries) {
+      if (scopeFilter !== 'all' && scope !== scopeFilter) continue;
+
+      if (workspace.selectedIdeaId || workspace.notes) {
+        assets.push({
+          id: `${workspace.id}-idea`,
+          spaceId: opportunity.id,
+          spaceTitle: opportunity.title,
+          title: workspace.selectedIdeaId ? 'Selected Idea Angle & Notes' : 'Research Notes',
+          toolLabel: 'Idea Lab',
+          section: 'ideas',
+          statusLabel: workspace.selectedIdeaId ? 'Angle locked' : 'In notes',
+          accentColor: TOOL_COLORS['Idea Lab'],
+          updatedLabel: 'Active',
+        });
+      }
+
+      if (workspace.githubRepoUrl) {
+        const repoTail = workspace.githubRepoUrl.split('/').slice(-1)[0] || 'repo';
+        assets.push({
+          id: `${workspace.id}-repo`,
+          spaceId: opportunity.id,
+          spaceTitle: opportunity.title,
+          title: `${repoTail} · Repo & Deck context`,
+          toolLabel: 'GitHub Repo',
+          section: 'pitch_documents',
+          statusLabel: 'Connected',
+          accentColor: TOOL_COLORS['GitHub Repo'],
+          updatedLabel: 'Synced',
+        });
+      }
+
+      const openTasks = (workspace.tasks ?? []).filter((t) => !t.completed).length;
+      const doneReqs = opportunity.requirements.filter(
+        (r) => workspace.items[r.id]?.completed
+      ).length;
+      assets.push({
+        id: `${workspace.id}-checklist`,
+        spaceId: opportunity.id,
+        spaceTitle: opportunity.title,
+        title:
+          opportunity.type === 'grant'
+            ? 'Proposal & submission requirements'
+            : 'Submission checklist & pitch prep',
+        toolLabel: opportunity.type === 'grant' ? 'Proposal AI' : 'Slide Deck',
+        section: opportunity.type === 'grant' ? 'application' : 'tasks_deadlines',
+        statusLabel:
+          openTasks > 0
+            ? `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} left`
+            : `${doneReqs}/${opportunity.requirements.length} reqs`,
+        accentColor:
+          opportunity.type === 'grant'
+            ? TOOL_COLORS['Proposal AI']
+            : TOOL_COLORS['Slide Deck'],
+        updatedLabel: getRelativeDeadline(opportunity.applicationDeadline).label,
+      });
+    }
+    return assets.slice(0, 6);
+  }, [spaceEntries, scopeFilter]);
+
+  const activeDirectionMeta =
+    SPACES_HUB_DIRECTIONS.find((d) => d.id === direction) ?? SPACES_HUB_DIRECTIONS[0];
+
+  const isEditorial = direction === 'editorial-comic';
+  const soloCount = spaceEntries.filter((s) => s.scope === 'solo').length;
+  const teamCount = spaceEntries.filter((s) => s.scope === 'team').length;
+
+  const switcherPanel = (
+    <div
+      data-spaces-direction-dock
+      className={
+        dockPlacement === 'inline'
+          ? 'flex flex-col gap-1.5 rounded-2xl bg-[#18181B] text-white px-3.5 py-2.5 shadow-[0_10px_24px_rgba(0,0,0,0.12)] border border-black/10 select-none'
+          : 'fixed z-[9999] flex flex-col gap-1.5 rounded-2xl bg-[#18181B] text-white px-3 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none max-w-[min(92vw,720px)]'
+      }
+      style={dockPlacement === 'floating' ? { right: 20, bottom: 20 } : undefined}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1 flex-1 min-w-0">
+          <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60">
+            Spaces UI
+          </span>
+          {SPACES_HUB_DIRECTIONS.map((opt) => {
+            const isActive = direction === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                data-spaces-direction-choice={opt.id}
+                onClick={() => setDirection(opt.id)}
+                aria-pressed={isActive}
+                title={opt.hint}
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-white text-[#18181B]'
+                    : 'text-white/75 hover:text-white hover:bg-white/10'
+                }`}
+              >
+                <SpacesDirectionThumb variant={opt.id} isActive={isActive} />
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+        {dockPlacement === 'floating' && (
+          <button
+            type="button"
+            data-spaces-dock-close
+            onClick={() => setIsDirectionDockOpen(false)}
+            aria-label="Close Spaces UI controls"
+            className="ms-0.5 rounded-full p-1 text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      <p className="px-1.5 text-[10.5px] text-white/65 leading-snug">
+        {activeDirectionMeta.hint}
+      </p>
+    </div>
+  );
+
+  return (
+    <section
+      data-workspace-spaces-hub
+      data-spaces-direction={direction}
+      className="space-y-5"
+    >
+      {dockPlacement === 'inline' && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {switcherPanel}
+        </div>
+      )}
+      {/* Top Two-Column Hub */}
+      <div className="grid grid-cols-1 lg:grid-cols-[276px_minmax(0,1fr)] gap-4 sm:gap-5 items-stretch">
+        {/* LEFT PANEL */}
+        <div
+          className={`rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 ${
+            isEditorial
+              ? 'bg-white border-[1.5px] border-[#09090B] shadow-[0_4px_0_#09090B]'
+              : 'surface-card'
+          }`}
+        >
+          <div className="space-y-3.5">
+            {/* Panel header matching "Projects >   +" */}
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setScopeFilter('all')}
+                className="inline-flex items-center gap-1 text-[13.5px] font-bold text-[#18181B] hover:text-[#52525B] transition-colors cursor-pointer"
+              >
+                <span>
+                  {direction === 'pipeline-map'
+                    ? 'Active Spaces'
+                    : direction === 'command-deck'
+                      ? 'Space Mode'
+                      : 'Spaces'}
+                </span>
+                <ChevronRight className="w-3.5 h-3.5 text-[#71717A]" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => openCreateModal()}
+                aria-label="Create new space"
+                title="Create new space"
+                className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                  isEditorial
+                    ? 'bg-[#09090B] text-white hover:bg-[#27272A]'
+                    : 'bg-[#F4F4F6] text-[#18181B] hover:bg-[#E4E4E7]'
+                }`}
+              >
+                <Plus className="w-3.5 h-3.5 stroke-[2.25]" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Direction-specific left list */}
+            {direction === 'pipeline-map' ? (
+              <div className="space-y-1.5">
+                {spaceEntries.map(({ workspace, opportunity, scope }) => {
+                  const isActive = selectedEntry?.workspace.id === workspace.id;
+                  const deadline = getRelativeDeadline(opportunity.applicationDeadline);
+                  const dotColor =
+                    deadline.urgency === 'critical'
+                      ? 'bg-[#F58853]'
+                      : deadline.urgency === 'warning'
+                        ? 'bg-[#FEC827]'
+                        : 'bg-[#92D0A9]';
+                  return (
+                    <button
+                      key={workspace.id}
+                      type="button"
+                      data-pipeline-space-item={workspace.id}
+                      onClick={() => setSelectedSpaceId(workspace.id)}
+                      className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-start transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[#18181B] text-white'
+                          : 'hover:bg-[#F4F4F6] text-[#18181B]'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          aria-hidden="true"
+                          className={`w-2.5 h-2.5 rounded-sm shrink-0 ${dotColor}`}
+                        />
+                        <span className="text-[12.5px] font-semibold truncate">
+                          {opportunity.title}
+                        </span>
+                      </span>
+                      {scope === 'team' ? (
+                        <Users
+                          className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white/75' : 'text-[#71717A]'}`}
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Lock
+                          className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-white/75' : 'text-[#71717A]'}`}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                {/* Solo Space row (mirrors "Personal project [lock]") */}
+                <button
+                  type="button"
+                  data-scope-row="solo"
+                  onClick={() => setScopeFilter(scopeFilter === 'solo' ? 'all' : 'solo')}
+                  className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-start transition-colors cursor-pointer ${
+                    scopeFilter === 'solo'
+                      ? isEditorial
+                        ? 'bg-[#09090B] text-white'
+                        : 'bg-[#F4F4F6] text-[#18181B]'
+                      : 'hover:bg-[#F4F4F6]/80 text-[#18181B]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 rounded-[4px] bg-[#FACC15] shrink-0 border border-black/10"
+                    />
+                    <span className="text-[13px] font-medium truncate">Solo space</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 shrink-0">
+                    <span className="text-[10.5px] font-mono opacity-60">{soloCount}</span>
+                    <Lock className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+                  </span>
+                </button>
+
+                {/* Team Space row (mirrors "Team project [TEAMS] [users]") */}
+                <button
+                  type="button"
+                  data-scope-row="team"
+                  onClick={() => setScopeFilter(scopeFilter === 'team' ? 'all' : 'team')}
+                  className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-start transition-colors cursor-pointer ${
+                    scopeFilter === 'team'
+                      ? isEditorial
+                        ? 'bg-[#09090B] text-white'
+                        : 'bg-[#F4F4F6] text-[#18181B]'
+                      : 'hover:bg-[#F4F4F6]/80 text-[#18181B]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 rounded-[4px] bg-[#E9D5FF] shrink-0 border border-black/10"
+                    />
+                    <span className="text-[13px] font-medium truncate">Team space</span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide shrink-0 ${
+                        isEditorial
+                          ? 'bg-[#FBA1B9] text-[#09090B]'
+                          : 'bg-[#FCE7F3] text-[#DB2777]'
+                      }`}
+                    >
+                      TEAMS
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 shrink-0">
+                    <span className="text-[10.5px] font-mono opacity-60">{teamCount}</span>
+                    <Users className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+                  </span>
+                </button>
+              </div>
+            )}
+
+            {/* Extra pinned urgent card in Command Deck */}
+            {direction === 'command-deck' && selectedEntry && (
+              <div className="pt-2 border-t border-[#E4E4E7] space-y-2">
+                <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-wider text-[#71717A]">
+                  <span>Closest cutoff</span>
+                  <span className="font-mono text-[#18181B]">
+                    {getRelativeDeadline(selectedEntry.opportunity.applicationDeadline).label}
+                  </span>
+                </div>
+                <Link
+                  to={`/workspaces/${selectedEntry.opportunity.id}`}
+                  className="block rounded-xl bg-[#FAFAFB] hover:bg-[#F4F4F6] border border-[#E4E4E7] p-2.5 transition-colors"
+                >
+                  <p className="text-[12px] font-semibold text-[#18181B] truncate">
+                    {selectedEntry.opportunity.title}
+                  </p>
+                  <p className="text-[11px] text-[#52525B] mt-0.5 inline-flex items-center gap-1">
+                    <span>Open Space</span>
+                    <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                  </p>
+                </Link>
+              </div>
+            )}
+          </div>
+
+          <div className="pt-2 border-t border-[#F4F4F6] flex items-center justify-between text-[11px] text-[#71717A]">
+            <span>{spaceEntries.length} active spaces</span>
+            {scopeFilter !== 'all' ? (
+              <button
+                type="button"
+                onClick={() => setScopeFilter('all')}
+                className="font-semibold text-[#18181B] hover:underline cursor-pointer"
+              >
+                Show all
+              </button>
+            ) : (
+              <span className="font-mono text-[10.5px]">Rally Hub</span>
+            )}
+          </div>
+        </div>
+
+        {/* RIGHT PANEL */}
+        <div
+          className={`rounded-2xl p-6 sm:p-8 flex flex-col justify-center ${
+            isEditorial
+              ? 'bg-[#FFFDF9] border-[1.5px] border-[#09090B] shadow-[0_4px_0_#09090B]'
+              : 'surface-card'
+          }`}
+        >
+          {direction === 'pipeline-map' && selectedEntry ? (
+            /* Live Interactive Pipeline for Selected Space */
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold ${
+                        (CATEGORY_THEMES[selectedEntry.opportunity.type] ?? CATEGORY_THEMES.hackathon)
+                          .badgeClasses
+                      }`}
+                    >
+                      {(CATEGORY_THEMES[selectedEntry.opportunity.type] ?? CATEGORY_THEMES.hackathon).label}
+                    </span>
+                    <span className="text-[11px] font-mono text-[#52525B]">
+                      {getRelativeDeadline(selectedEntry.opportunity.applicationDeadline).label}
+                    </span>
+                  </div>
+                  <h2 className="text-lg font-bold text-[#18181B] tracking-tight truncate">
+                    {selectedEntry.opportunity.title}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/workspaces/${selectedEntry.opportunity.id}`)}
+                  className="btn-tactile-primary px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+                >
+                  <span>Open Space</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* 3 connected interactive stage cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 relative">
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(`/workspaces/${selectedEntry.opportunity.id}?tab=tasks_deadlines`)
+                  }
+                  className="text-start rounded-xl border border-[#E4E4E7] hover:border-[#09090B] bg-[#FAFAFB] hover:bg-white p-3.5 space-y-2 transition-all cursor-pointer group"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#18181B]">
+                      <Calendar className="w-3.5 h-3.5 text-[#52525B]" aria-hidden="true" />
+                      1. Brief & Dates
+                    </span>
+                    <ArrowRight className="w-3 h-3 text-[#71717A] group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                  <p className="text-[12px] text-[#52525B]">
+                    {selectedEntry.opportunity.requirements.filter(
+                      (r) => selectedEntry.workspace.items[r.id]?.completed
+                    ).length}
+                    /{selectedEntry.opportunity.requirements.length} requirements checked
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(`/workspaces/${selectedEntry.opportunity.id}?tab=ideas`)
+                  }
+                  className="text-start rounded-xl border border-[#E4E4E7] hover:border-[#09090B] bg-[#FAFAFB] hover:bg-white p-3.5 space-y-2 transition-all cursor-pointer group"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#18181B]">
+                      <Lightbulb className="w-3.5 h-3.5 text-[#D97706]" aria-hidden="true" />
+                      2. Idea Lab & Repo
+                    </span>
+                    <ArrowRight className="w-3 h-3 text-[#71717A] group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                  <p className="text-[12px] text-[#52525B] truncate">
+                    {selectedEntry.workspace.githubRepoUrl
+                      ? `Repo: ${selectedEntry.workspace.githubRepoUrl.split('/').slice(-1)[0]}`
+                      : selectedEntry.workspace.selectedIdeaId
+                        ? 'Idea angle selected'
+                        : 'Pick project angle'}
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate(`/workspaces/${selectedEntry.opportunity.id}?tab=pitch_documents`)
+                  }
+                  className="text-start rounded-xl border border-[#E4E4E7] hover:border-[#09090B] bg-[#FAFAFB] hover:bg-white p-3.5 space-y-2 transition-all cursor-pointer group"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#18181B]">
+                      <Presentation className="w-3.5 h-3.5 text-[#2563EB]" aria-hidden="true" />
+                      3. Pitch & Submit
+                    </span>
+                    <ArrowRight className="w-3 h-3 text-[#71717A] group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                  <p className="text-[12px] text-[#52525B]">
+                    {(selectedEntry.workspace.tasks ?? []).filter((t) => !t.completed).length} tasks
+                    remaining
+                  </p>
+                </button>
+              </div>
+            </div>
+          ) : direction === 'command-deck' ? (
+            /* Command Deck: Connected workflow strip + 1-click Track Presets */
+            <div className="space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-[#18181B] tracking-tight">
+                    Create a Space by track
+                  </h2>
+                  <p className="text-[12.5px] text-[#52525B]">
+                    Spin up a room preloaded with the tools your track actually needs.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openCreateModal()}
+                  className="btn-tactile-primary px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 self-start cursor-pointer"
+                >
+                  <span>New space</span>
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button
+                  type="button"
+                  onClick={() => openCreateModal({ type: 'hackathon', scope: 'team' })}
+                  className="text-start rounded-xl border border-[#E4E4E7] hover:border-[#09090B] bg-[#FAFAFB] hover:bg-white p-3.5 space-y-1.5 transition-all cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#18181B]">
+                    <Rocket className="w-3.5 h-3.5 text-[#7C3AED]" aria-hidden="true" />
+                    Hackathon Pack
+                  </span>
+                  <p className="text-[11px] text-[#52525B] leading-snug">
+                    Idea Lab · Teams · Slide Deck · Demo Studio
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openCreateModal({ type: 'grant', scope: 'solo' })}
+                  className="text-start rounded-xl border border-[#E4E4E7] hover:border-[#09090B] bg-[#FAFAFB] hover:bg-white p-3.5 space-y-1.5 transition-all cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#18181B]">
+                    <FileText className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
+                    Grant & Cohort
+                  </span>
+                  <p className="text-[11px] text-[#52525B] leading-snug">
+                    Requirements · Idea Lab · Proposal AI
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openCreateModal({ type: 'event', scope: 'solo' })}
+                  className="text-start rounded-xl border border-[#E4E4E7] hover:border-[#09090B] bg-[#FAFAFB] hover:bg-white p-3.5 space-y-1.5 transition-all cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#18181B]">
+                    <Code2 className="w-3.5 h-3.5 text-[#059669]" aria-hidden="true" />
+                    Custom Build
+                  </span>
+                  <p className="text-[11px] text-[#52525B] leading-snug">
+                    GitHub Repo · Pitch Coach · Showcase
+                  </p>
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* Clean Launcher & Rally Editorial center stage */
+            <div className="flex flex-col items-center text-center py-2 sm:py-4 space-y-3.5">
+              <RallyWorkflowDiagram
+                editorial={isEditorial}
+                onQuickAction={() => openCreateModal()}
+              />
+
+              <div className="space-y-1 max-w-md">
+                <h2 className="text-[16px] sm:text-[18px] font-bold text-[#18181B] tracking-tight">
+                  Create a space
+                </h2>
+                <p className="text-[12.5px] sm:text-[13px] text-[#52525B] leading-relaxed">
+                  Keep requirements, dates, ideas, repo context, and deliverables in one place.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                data-new-space-cta
+                onClick={() => openCreateModal()}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-semibold transition-all cursor-pointer active:scale-[0.98] ${
+                  isEditorial
+                    ? 'bg-[#09090B] text-white hover:bg-[#27272A] shadow-[0_2px_0_#FBA1B9]'
+                    : 'bg-[#F4F4F6] text-[#18181B] hover:bg-[#E4E4E7]'
+                }`}
+              >
+                <span>New space</span>
+                <Plus className="w-3.5 h-3.5 stroke-[2.25]" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Bottom: "My work >" Deliverables Shelf */}
+      <div className="space-y-3 pt-1">
+        <div className="flex items-center justify-center">
+          <button
+            type="button"
+            onClick={() => setIsMyWorkOpen(!isMyWorkOpen)}
+            aria-expanded={isMyWorkOpen}
+            className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#18181B] hover:text-[#52525B] transition-colors cursor-pointer"
+          >
+            <span>My work</span>
+            {isMyWorkOpen ? (
+              <ChevronDown className="w-3.5 h-3.5 text-[#71717A]" aria-hidden="true" />
+            ) : (
+              <ChevronRight className="w-3.5 h-3.5 text-[#71717A]" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+
+        {isMyWorkOpen && myWorkAssets.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {myWorkAssets.map((asset) => (
+              <Link
+                key={asset.id}
+                to={`/workspaces/${asset.spaceId}?tab=${asset.section}`}
+                className={`rounded-xl p-3.5 flex items-start justify-between gap-3 transition-all group ${
+                  isEditorial
+                    ? 'bg-white border-[1.25px] border-[#09090B] hover:-translate-y-0.5 shadow-[0_2px_0_#09090B]'
+                    : 'surface-card surface-card-interactive'
+                }`}
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      aria-hidden="true"
+                      style={{ backgroundColor: asset.accentColor }}
+                      className="w-2 h-2 rounded-full shrink-0"
+                    />
+                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#52525B]">
+                      {asset.toolLabel}
+                    </span>
+                  </div>
+                  <p className="text-[13px] font-semibold text-[#18181B] truncate">
+                    {asset.title}
+                  </p>
+                  <p className="text-[11px] text-[#71717A] truncate">{asset.spaceTitle}</p>
+                </div>
+
+                <span className="shrink-0 px-2 py-0.5 rounded-full bg-[#F4F4F6] text-[10.5px] font-semibold text-[#18181B]">
+                  {asset.statusLabel}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Create a Space Modal */}
+      {createOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Create a new Space"
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4"
+        >
+          <div className="bg-white rounded-2xl border border-[#09090B] shadow-[0_14px_40px_rgba(9,9,11,0.18)] w-full max-w-md p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="w-7 h-7 rounded-lg bg-[#09090B] text-white flex items-center justify-center">
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+                <h3 className="text-base font-bold text-[#18181B]">Create a Space</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                aria-label="Close modal"
+                className="rounded-lg p-1.5 text-[#71717A] hover:text-[#18181B] hover:bg-[#F4F4F6] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateSpace} className="space-y-4">
+              {/* Source switch */}
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F4F4F6]">
+                <button
+                  type="button"
+                  onClick={() => setCreateSource('opportunity')}
+                  className={`py-1.5 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    createSource === 'opportunity'
+                      ? 'bg-white text-[#18181B] shadow-xs'
+                      : 'text-[#52525B]'
+                  }`}
+                >
+                  From Opportunity
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCreateSource('custom')}
+                  className={`py-1.5 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    createSource === 'custom'
+                      ? 'bg-white text-[#18181B] shadow-xs'
+                      : 'text-[#52525B]'
+                  }`}
+                >
+                  Custom Build
+                </button>
+              </div>
+
+              {createSource === 'opportunity' ? (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#18181B]">
+                    Pick an opportunity to spin up a Space
+                  </label>
+                  <select
+                    value={chosenOppId}
+                    onChange={(e) => setChosenOppId(e.target.value)}
+                    className="w-full rounded-xl border border-[#E4E4E7] px-3 py-2 text-xs text-[#18181B] bg-white focus:outline-none focus:border-[#09090B]"
+                  >
+                    {allOpportunities.map((opp) => (
+                      <option key={opp.id} value={opp.id}>
+                        {opp.title} ({CATEGORY_THEMES[opp.type]?.label ?? opp.type})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#18181B]">Space name</label>
+                    <input
+                      type="text"
+                      value={customTitle}
+                      onChange={(e) => setCustomTitle(e.target.value)}
+                      placeholder="e.g. ETHGlobal Bangkok Agent Build"
+                      className="w-full rounded-xl border border-[#E4E4E7] px-3 py-2 text-xs text-[#18181B] focus:outline-none focus:border-[#09090B]"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-[#18181B]">Track</label>
+                      <select
+                        value={customType}
+                        onChange={(e) => setCustomType(e.target.value as OpportunityType)}
+                        className="w-full rounded-xl border border-[#E4E4E7] px-2.5 py-2 text-xs text-[#18181B] bg-white"
+                      >
+                        <option value="hackathon">Hackathon</option>
+                        <option value="grant">Grant / Cohort</option>
+                        <option value="event">Event / Demo</option>
+                        <option value="venture_hub">Accelerator</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-[#18181B]">
+                        Target days left
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={365}
+                        value={customDeadlineDays}
+                        onChange={(e) => setCustomDeadlineDays(Number(e.target.value) || 14)}
+                        className="w-full rounded-xl border border-[#E4E4E7] px-2.5 py-2 text-xs text-[#18181B]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Solo vs Team */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCreateScope('solo')}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-semibold cursor-pointer ${
+                    createScope === 'solo'
+                      ? 'border-[#09090B] bg-[#FAFAFB] text-[#18181B]'
+                      : 'border-[#E4E4E7] text-[#71717A]'
+                  }`}
+                >
+                  <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                  Solo Space
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCreateScope('team')}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-xs font-semibold cursor-pointer ${
+                    createScope === 'team'
+                      ? 'border-[#09090B] bg-[#FAFAFB] text-[#18181B]'
+                      : 'border-[#E4E4E7] text-[#71717A]'
+                  }`}
+                >
+                  <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                  Team Space
+                </button>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setCreateOpen(false)}
+                  className="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#52525B] hover:bg-[#F4F4F6] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn-tactile-primary px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Create & Open</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Floating visual direction switcher dock */}
+      {dockPlacement === 'floating' &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          isDirectionDockOpen ? (
+            switcherPanel
+          ) : (
+            <button
+              type="button"
+              data-spaces-dock-open
+              onClick={() => setIsDirectionDockOpen(true)}
+              style={{ right: 20, bottom: 20 }}
+              className="fixed z-[9999] inline-flex items-center gap-1.5 rounded-full bg-[#18181B] text-white px-3 py-1.5 text-[11px] font-semibold shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 hover:bg-[#27272A] transition-colors cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5 text-white/80" aria-hidden="true" />
+              Spaces UI
+            </button>
+          ),
+          document.body
+        )}
+    </section>
+  );
+};

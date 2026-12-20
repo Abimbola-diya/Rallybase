@@ -1,8 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import { LayoutGroup } from 'framer-motion';
-import { ArrowRight, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowRight, GripHorizontal, SlidersHorizontal, X } from 'lucide-react';
 import { Opportunity, OpportunityType } from '../types';
 import { CATEGORY_THEMES } from '../utils/categoryTheme';
 import { OpportunityGroupTabs } from '../components/discovery/OpportunityGroupTabs';
@@ -22,6 +22,12 @@ import {
   type MarqueeHoverVariant,
 } from '../components/discovery/DiscoverToolsSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
+import {
+  SPACES_HUB_DIRECTIONS,
+  SpacesDirectionThumb,
+  WorkspaceSpacesHub,
+  type SpacesHubDirection,
+} from '../components/workspace/WorkspaceSpacesHub';
 import { pickDiscoverGreeting } from '../utils/discoverGreetings';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
 
@@ -62,8 +68,47 @@ export const DiscoverPage: React.FC = () => {
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
   const [marqueeHover, setMarqueeHover] = useState<MarqueeHoverVariant>('head-peek');
   const [highlightsStyle, setHighlightsStyle] = useState<ExplainerHighlightsStyle>('pills-white');
+  const [spacesDirection, setSpacesDirection] = useState<SpacesHubDirection>('clean-launcher');
   const [isHoverControlsOpen, setIsHoverControlsOpen] = useState(true);
+  const [dockOffset, setDockOffset] = useState<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
+  const dockRef = useRef<HTMLDivElement | null>(null);
+  const pillRef = useRef<HTMLButtonElement | null>(null);
+  const didDragDockRef = useRef(false);
   const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
+
+  const startDockDrag = (e: React.PointerEvent<HTMLElement>, el: HTMLElement | null) => {
+    if (e.button !== 0 || !el) return;
+    e.preventDefault();
+    const rect = el.getBoundingClientRect();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const origDx = dockOffset.dx;
+    const origDy = dockOffset.dy;
+    const minDx = 12 - rect.left + origDx;
+    const maxDx = window.innerWidth - 12 - rect.right + origDx;
+    const minDy = 12 - rect.top + origDy;
+    const maxDy = window.innerHeight - 12 - rect.bottom + origDy;
+    didDragDockRef.current = false;
+
+    const handleMove = (moveEvent: PointerEvent) => {
+      const deltaX = moveEvent.clientX - startX;
+      const deltaY = moveEvent.clientY - startY;
+      if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) {
+        didDragDockRef.current = true;
+      }
+      const nextDx = Math.min(maxDx, Math.max(minDx, origDx + deltaX));
+      const nextDy = Math.min(maxDy, Math.max(minDy, origDy + deltaY));
+      setDockOffset({ dx: nextDx, dy: nextDy });
+    };
+
+    const handleUp = () => {
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleUp);
+    };
+
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleUp);
+  };
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
   const allOpportunities = useAllOpportunities();
@@ -160,7 +205,7 @@ export const DiscoverPage: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col w-full min-w-0">
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-10 space-y-8 sm:space-y-10 min-w-0">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-3 sm:pt-5 space-y-8 sm:space-y-10 min-w-0">
         {/* Page Header & Controls (Shares 6-cursor initial viewport pool with Sidebar + Section 0) */}
         <div data-initial-swarm className="relative space-y-4">
           <div className="pt-1 pb-0.5 text-center">
@@ -363,54 +408,89 @@ export const DiscoverPage: React.FC = () => {
         explainerTheme="blush-plum"
       />
 
+      {/* Spaces Hub after Tools section on Home */}
+      <div
+        id="home-spaces-hub"
+        className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-24 min-w-0"
+      >
+        <WorkspaceSpacesHub
+          dockPlacement="none"
+          direction={spacesDirection}
+          onDirectionChange={setSpacesDirection}
+        />
+      </div>
+
       {typeof document !== 'undefined' &&
         createPortal(
           isHoverControlsOpen ? (
             <div
+              ref={dockRef}
               data-marquee-hover-toggle
-              style={{ right: 20, bottom: 20 }}
-              className="fixed z-[9999] flex flex-col gap-1.5 rounded-2xl bg-[#18181B] text-white px-3 py-2 shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 select-none max-w-[min(92vw,740px)]"
+              data-spaces-direction-dock
+              style={{
+                left: '50%',
+                bottom: 20,
+                transform: `translate(calc(-50% + ${dockOffset.dx}px), ${dockOffset.dy}px)`,
+              }}
+              className="fixed z-[9999] flex flex-col gap-1.5 rounded-2xl bg-[#18181B] text-white px-3 py-2 shadow-[0_14px_34px_rgba(0,0,0,0.26)] border border-white/10 select-none w-max max-w-[min(94vw,760px)]"
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1 flex-1 min-w-0">
-                  <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[44px]">
-                    Hover
+              {/* Drag handle bar */}
+              <div
+                data-visual-dock-drag
+                onPointerDown={(e) => startDockDrag(e, dockRef.current)}
+                onDoubleClick={() => setDockOffset({ dx: 0, dy: 0 })}
+                title="Drag to move · Double-click to center"
+                className="flex items-center justify-between gap-2 pb-1 border-b border-white/10 cursor-grab active:cursor-grabbing touch-none"
+              >
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60">
+                  <GripHorizontal className="w-3.5 h-3.5 text-white/50" aria-hidden="true" />
+                  <span>Visual Controls</span>
+                  <span className="hidden sm:inline text-white/35 normal-case font-normal">
+                    · drag to move
                   </span>
-                  {MARQUEE_HOVER_OPTIONS.map((opt) => {
-                    const isActive = marqueeHover === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        data-marquee-hover-choice={opt.id}
-                        onClick={() => setMarqueeHover(opt.id)}
-                        aria-pressed={isActive}
-                        title={opt.hint}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                          isActive
-                            ? 'bg-white text-[#18181B]'
-                            : 'text-white/75 hover:text-white hover:bg-white/10'
-                        }`}
-                      >
-                        <MarqueeHoverThumb variant={opt.id} isActive={isActive} />
-                        {opt.label}
-                      </button>
-                    );
-                  })}
                 </div>
                 <button
                   type="button"
                   data-hover-controls-close
+                  onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => setIsHoverControlsOpen(false)}
-                  aria-label="Close sector hover controls"
-                  title="Close sector hover controls"
-                  className="ms-0.5 rounded-full p-1 text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                  aria-label="Collapse visual controls"
+                  title="Collapse visual controls"
+                  className="rounded-full p-1 text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               </div>
+
               <div className="flex flex-wrap items-center gap-1">
-                <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[44px]">
+                <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[52px]">
+                  Hover
+                </span>
+                {MARQUEE_HOVER_OPTIONS.map((opt) => {
+                  const isActive = marqueeHover === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-marquee-hover-choice={opt.id}
+                      onClick={() => setMarqueeHover(opt.id)}
+                      aria-pressed={isActive}
+                      title={opt.hint}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-white text-[#18181B]'
+                          : 'text-white/75 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      <MarqueeHoverThumb variant={opt.id} isActive={isActive} />
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[52px]">
                   Tags
                 </span>
                 {EXPLAINER_HIGHLIGHTS_OPTIONS.map((opt) => {
@@ -435,18 +515,59 @@ export const DiscoverPage: React.FC = () => {
                   );
                 })}
               </div>
+
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="px-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60 min-w-[52px]">
+                  Spaces
+                </span>
+                {SPACES_HUB_DIRECTIONS.map((opt) => {
+                  const isActive = spacesDirection === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-spaces-direction-choice={opt.id}
+                      onClick={() => setSpacesDirection(opt.id)}
+                      aria-pressed={isActive}
+                      title={opt.hint}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-white text-[#18181B]'
+                          : 'text-white/75 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      <SpacesDirectionThumb variant={opt.id} isActive={isActive} />
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           ) : (
             <button
+              ref={pillRef}
               type="button"
               data-hover-controls-open
-              onClick={() => setIsHoverControlsOpen(true)}
-              aria-label="Open sector hover controls"
-              style={{ right: 20, bottom: 20 }}
-              className="fixed z-[9999] inline-flex items-center gap-1.5 rounded-full bg-[#18181B] text-white px-3 py-1.5 text-[11px] font-semibold shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 hover:bg-[#27272A] transition-colors cursor-pointer"
+              onPointerDown={(e) => startDockDrag(e, pillRef.current)}
+              onClick={() => {
+                if (didDragDockRef.current) {
+                  didDragDockRef.current = false;
+                  return;
+                }
+                setIsHoverControlsOpen(true);
+              }}
+              aria-label="Open visual controls (drag to move)"
+              title="Click to open · Drag to move"
+              style={{
+                left: '50%',
+                bottom: 20,
+                transform: `translate(calc(-50% + ${dockOffset.dx}px), ${dockOffset.dy}px)`,
+              }}
+              className="fixed z-[9999] inline-flex items-center gap-1.5 rounded-full bg-[#18181B] text-white px-3.5 py-1.5 text-[11px] font-semibold shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 hover:bg-[#27272A] transition-colors cursor-grab active:cursor-grabbing touch-none select-none"
             >
+              <GripHorizontal className="w-3.5 h-3.5 text-white/55" aria-hidden="true" />
               <SlidersHorizontal className="w-3.5 h-3.5 text-white/80" aria-hidden="true" />
-              Sector Hover
+              <span>Visual Controls</span>
             </button>
           ),
           document.body

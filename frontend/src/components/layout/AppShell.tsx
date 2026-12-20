@@ -21,6 +21,7 @@ import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspace
 import { PlatformRole } from '../../types';
 import { BrandBadgeMark } from '../intro/BrandBallLogo';
 import { ChromeSwarmContainer } from '../swarm/SwarmReveal';
+import { TopUtilityBar } from './TopUtilityBar';
 
 export const AppShell: React.FC = () => {
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
@@ -265,6 +266,12 @@ export const AppShell: React.FC = () => {
             </div>
           </header>
 
+          {/* Top Right Utility Bar (Profile, Invite, Settings, Notifications, Avatar) */}
+          <TopUtilityBar
+            onOpenVault={() => setVaultModalOpen(true)}
+            onOpenCalendar={() => setCalendarModalOpen(true)}
+          />
+
           {/* Primary Page Canvas */}
           <main
             id="main"
@@ -272,7 +279,7 @@ export const AppShell: React.FC = () => {
             className={
               location.pathname === '/discover'
                 ? 'flex-1 flex flex-col w-full min-w-0 focus-visible:outline-none'
-                : 'flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-10 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12 focus-visible:outline-none'
+                : 'flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-3 sm:pt-5 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12 focus-visible:outline-none'
             }
           >
             <Outlet />
