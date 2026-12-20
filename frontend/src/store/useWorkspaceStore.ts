@@ -181,6 +181,208 @@ const DEFAULT_VAULT_ITEMS: VaultItem[] = [
   },
 ];
 
+const makeSeededOpportunity = (opts: {
+  id: string;
+  title: string;
+  type: Opportunity['type'];
+  daysLeft: number;
+  prizePool: string;
+  organizerName: string;
+  tags: string[];
+  summary: string;
+}): Opportunity => ({
+  id: opts.id,
+  slug: opts.id,
+  title: opts.title,
+  summary: opts.summary,
+  descriptionMarkdown: `### Overview\n${opts.summary}`,
+  type: opts.type,
+  format: 'Online',
+  location: 'Remote',
+  prizePool: opts.prizePool,
+  tags: opts.tags,
+  bannerTheme: 'amber_horizon',
+  organizerName: opts.organizerName,
+  applicantCount: 42,
+  submissionCount: 8,
+  viewCount: 310,
+  applicationDeadline: new Date(Date.now() + opts.daysLeft * 24 * 60 * 60 * 1000).toISOString(),
+  registrationOpens: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+  externalPortalUrl: 'https://rally.build',
+  requirements: [
+    {
+      id: `${opts.id}-req-1`,
+      step: 'Step 1: Project Pitch',
+      title: 'Core problem statement & build scope',
+      type: 'text_prompt',
+      mandatory: true,
+    },
+    {
+      id: `${opts.id}-req-2`,
+      step: 'Step 2: Repository',
+      title: 'GitHub repository URL',
+      type: 'repo_link',
+      mandatory: true,
+    },
+  ],
+  judges: [],
+  sponsors: [],
+  pastWinners: [],
+  themeContext: {
+    theme: opts.title,
+    problemStatements: [opts.summary],
+    judgingCriteria: [
+      { name: 'Execution', weight: '50%', description: 'Working build and clarity.' },
+    ],
+  },
+});
+
+const SEED_CUSTOM_OPPORTUNITIES: Opportunity[] = [
+  makeSeededOpportunity({
+    id: 'solo-starknet-micro-rail',
+    title: 'Starknet Micro-Settlement Kit',
+    type: 'hackathon',
+    daysLeft: 5,
+    prizePool: '$15,000 Indie Track',
+    organizerName: 'Starknet Foundation',
+    tags: ['Solo Space', 'Cairo', 'Payments'],
+    summary: 'Solo indie build for gasless stablecoin checkout links.',
+  }),
+  makeSeededOpportunity({
+    id: 'solo-paystack-cli-kit',
+    title: 'Paystack Webhook Inspector CLI',
+    type: 'grant',
+    daysLeft: 9,
+    prizePool: '$10,000 DevTools Grant',
+    organizerName: 'Paystack OSS',
+    tags: ['Solo Space', 'CLI', 'Developer Tools'],
+    summary: 'Local webhook replay and signature verifier for Node & Go.',
+  }),
+  makeSeededOpportunity({
+    id: 'solo-ai-eval-bench',
+    title: 'Pidgin & Yoruba Prompt Eval Suite',
+    type: 'grant',
+    daysLeft: 13,
+    prizePool: '$12,000 Open Eval Grant',
+    organizerName: 'Masakhane OSS',
+    tags: ['Solo Space', 'AI / ML', 'Evals'],
+    summary: 'Lightweight benchmark dataset for West African languages.',
+  }),
+];
+
+const makeExtraSeedWorkspace = (
+  opportunityId: string,
+  oppType: Opportunity['type'],
+  opts: {
+    stage?: WorkspaceStage;
+    teamSection: boolean;
+    notes: string;
+    githubRepoUrl?: string;
+    selectedIdeaId?: string;
+    tasksCount?: number;
+  }
+): WorkspaceRecord => {
+  const opp =
+    [...SEED_CUSTOM_OPPORTUNITIES, ...MOCK_OPPORTUNITIES].find((o) => o.id === opportunityId) ??
+    makeSeededOpportunity({
+      id: opportunityId,
+      title: opportunityId,
+      type: oppType,
+      daysLeft: 7,
+      prizePool: 'Grant Track',
+      organizerName: 'Rally',
+      tags: [],
+      summary: opts.notes,
+    });
+  const baseConfig = generateAdaptiveWorkspaceConfig(opp);
+  const sections = { ...baseConfig.sections, team: opts.teamSection };
+  return {
+    id: opportunityId,
+    opportunityId,
+    savedAt: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
+    stage: opts.stage ?? 'preparing',
+    items: {},
+    selectedIdeaId: opts.selectedIdeaId,
+    githubRepoUrl: opts.githubRepoUrl,
+    remindersEnabled: true,
+    googleCalendarSynced: false,
+    appleCalendarSynced: false,
+    notes: opts.notes,
+    config: {
+      ...baseConfig,
+      sections,
+    },
+    tasks: Array.from({ length: opts.tasksCount ?? 2 }, (_, idx) => ({
+      id: `task-${opportunityId}-${idx + 1}`,
+      title:
+        idx === 0
+          ? 'Complete project brief & technical writeup'
+          : 'Attach repo walkthrough & verify requirements',
+      dueDate: new Date(Date.now() + (idx + 2) * 24 * 60 * 60 * 1000).toISOString(),
+      priority: idx === 0 ? 'high' : 'medium',
+      completed: false,
+      category: 'application',
+      createdAt: new Date().toISOString(),
+    })),
+  };
+};
+
+const EXTRA_SEED_WORKSPACES: Record<string, WorkspaceRecord> = {
+  'devworld-lagos-showcase': makeExtraSeedWorkspace('devworld-lagos-showcase', 'event', {
+    teamSection: false,
+    notes: 'Preparing live terminal demo and lightning talk slides.',
+    githubRepoUrl: 'https://github.com/developer/kudi-cli',
+    tasksCount: 2,
+  }),
+  'openai-superalignment-grant': makeExtraSeedWorkspace('openai-superalignment-grant', 'grant', {
+    teamSection: false,
+    notes: 'Evaluating adversarial prompt-injection harnesses across small models.',
+    selectedIdeaId: 'idea-eval-1',
+    tasksCount: 3,
+  }),
+  'founders-factory-africa-studio': makeExtraSeedWorkspace(
+    'founders-factory-africa-studio',
+    'venture_hub',
+    {
+      teamSection: false,
+      notes: 'Unit economics spreadsheet + cold-chain sensor pilot notes.',
+      tasksCount: 1,
+    }
+  ),
+  'solo-starknet-micro-rail': makeExtraSeedWorkspace('solo-starknet-micro-rail', 'hackathon', {
+    teamSection: false,
+    notes: 'Solo Cairo payment-link contract and demo storefront.',
+    githubRepoUrl: 'https://github.com/developer/starklink-pay',
+    tasksCount: 2,
+  }),
+  'solo-paystack-cli-kit': makeExtraSeedWorkspace('solo-paystack-cli-kit', 'grant', {
+    teamSection: false,
+    notes: 'Local webhook replay daemon with ANSI diff viewer.',
+    githubRepoUrl: 'https://github.com/developer/paystack-cli',
+    tasksCount: 1,
+  }),
+  'solo-ai-eval-bench': makeExtraSeedWorkspace('solo-ai-eval-bench', 'grant', {
+    teamSection: false,
+    notes: 'Curating 500 verified multilingual safety prompts.',
+    tasksCount: 2,
+  }),
+  'global-ai-agents-hackathon': makeExtraSeedWorkspace(
+    'global-ai-agents-hackathon',
+    'hackathon',
+    {
+      teamSection: true,
+      notes: 'Multi-agent edge router built with 2 teammates.',
+      githubRepoUrl: 'https://github.com/developer/edge-swarm',
+      tasksCount: 3,
+    }
+  ),
+  'solana-radar-africa': makeExtraSeedWorkspace('solana-radar-africa', 'hackathon', {
+    teamSection: true,
+    notes: 'Mobile USSD-to-Solana remittance relay for merchant kiosks.',
+    tasksCount: 2,
+  }),
+};
+
 export const useWorkspaceStore = create<WorkspaceStore>()(
   persist(
     (set, get) => ({
@@ -533,6 +735,7 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
             ],
           },
         },
+        ...EXTRA_SEED_WORKSPACES,
       },
       activeRole: 'developer',
       userProfile: DEFAULT_USER_PROFILE,
@@ -540,7 +743,7 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
       notificationsReadAt: null,
       selectedInterests: [],
       vaultItems: DEFAULT_VAULT_ITEMS,
-      customOpportunities: [],
+      customOpportunities: SEED_CUSTOM_OPPORTUNITIES,
       opportunityBannerOverrides: {},
       opportunityViewDeltas: {},
       organizerSubmissions: MOCK_ORGANIZER_SUBMISSIONS,
@@ -1241,6 +1444,27 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
     }),
     {
       name: 'hackathon-workspace-storage',
+      version: 2,
+      migrate: (persistedState: unknown, version: number) => {
+        const state = (persistedState ?? {}) as Partial<WorkspaceStore>;
+        if (version < 2) {
+          const existingCustom = state.customOpportunities ?? [];
+          const existingIds = new Set(existingCustom.map((o) => o.id));
+          const mergedCustom = [
+            ...existingCustom,
+            ...SEED_CUSTOM_OPPORTUNITIES.filter((o) => !existingIds.has(o.id)),
+          ];
+          return {
+            ...state,
+            customOpportunities: mergedCustom,
+            savedWorkspaces: {
+              ...EXTRA_SEED_WORKSPACES,
+              ...(state.savedWorkspaces ?? {}),
+            },
+          };
+        }
+        return state;
+      },
     }
   )
 );
