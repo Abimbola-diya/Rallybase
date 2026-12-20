@@ -6,6 +6,7 @@ import {
   Calendar,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Code2,
   FileText,
@@ -374,11 +375,7 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
     setInternalDirection(next);
     onDirectionChange?.(next);
   };
-  const [scopeFilter, setScopeFilter] = useState<SpaceScopeFilter>('solo');
-  const [expandedScopes, setExpandedScopes] = useState<{ solo: boolean; team: boolean }>({
-    solo: true,
-    team: false,
-  });
+  const [scopeFilter, setScopeFilter] = useState<SpaceScopeFilter>('all');
   const [isMyWorkOpen, setIsMyWorkOpen] = useState(true);
   const [isDirectionDockOpen, setIsDirectionDockOpen] = useState(true);
 
@@ -595,8 +592,36 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
   const teamEntries = spaceEntries.filter((s) => s.scope === 'team');
   const soloCount = soloEntries.length;
   const teamCount = teamEntries.length;
-  const activeCoralSelection =
-    'bg-[#F58853] text-[#09090B] ring-1 ring-inset ring-[#09090B]/20';
+
+  const isDrillIntoScope = direction !== 'pipeline-map' && scopeFilter !== 'all';
+  const activeDrillEntries = scopeFilter === 'team' ? teamEntries : soloEntries;
+  const activeDrillDotColor = scopeFilter === 'team' ? 'bg-[#FBA1B9]' : 'bg-[#F58853]';
+
+  const renderProjectLinkRow = (opportunity: Opportunity, dotColor: string) => {
+    const rel = getRelativeDeadline(opportunity.applicationDeadline);
+    return (
+      <Link
+        key={opportunity.id}
+        to={`/workspaces/${opportunity.id}`}
+        data-subproject-link={opportunity.id}
+        className="group/sub flex items-center justify-between gap-2 rounded-lg text-start px-2.5 py-2 hover:bg-[#F4F4F6] transition-colors"
+      >
+        <span className="flex items-center gap-2 min-w-0">
+          <span
+            aria-hidden="true"
+            className={`w-2 h-2 rounded-full ${dotColor} shrink-0`}
+          />
+          <span className="text-[12.5px] font-medium text-[#18181B] truncate">
+            {opportunity.title}
+          </span>
+        </span>
+        <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-mono text-[#71717A] group-hover/sub:text-[#18181B]">
+          <span>{rel.label}</span>
+          <ChevronRight className="w-3 h-3 opacity-60" aria-hidden="true" />
+        </span>
+      </Link>
+    );
+  };
 
   const switcherPanel = (
     <div
@@ -675,28 +700,55 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
           }`}
         >
           <div className="space-y-3.5">
-            {/* Panel header matching "Projects >   +" */}
+            {/* Panel header matching "Projects >   +" or "< Solo space   +" in Drill-Down */}
             <div className="flex items-center justify-between gap-2">
+              {isDrillIntoScope ? (
+                <button
+                  type="button"
+                  data-drill-back
+                  onClick={() => setScopeFilter('all')}
+                  className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#18181B] hover:text-[#52525B] transition-colors cursor-pointer min-w-0"
+                >
+                  <ChevronLeft className="w-4 h-4 text-[#18181B] shrink-0" aria-hidden="true" />
+                  <span
+                    aria-hidden="true"
+                    className={`w-3 h-3 rounded-[3px] shrink-0 border border-black/10 ${
+                      scopeFilter === 'team' ? 'bg-[#E9D5FF]' : 'bg-[#FACC15]'
+                    }`}
+                  />
+                  <span className="truncate">
+                    {scopeFilter === 'team' ? 'Team space' : 'Solo space'}
+                  </span>
+                  {scopeFilter === 'team' && (
+                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide bg-[#FBA1B9] text-[#09090B] shrink-0">
+                      TEAMS
+                    </span>
+                  )}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setScopeFilter('all')}
+                  className="inline-flex items-center gap-1 text-[13.5px] font-bold text-[#18181B] hover:text-[#52525B] transition-colors cursor-pointer"
+                >
+                  <span>
+                    {direction === 'pipeline-map'
+                      ? 'Active Spaces'
+                      : direction === 'command-deck'
+                        ? 'Space Mode'
+                        : 'Projects'}
+                  </span>
+                  <ChevronRight className="w-3.5 h-3.5 text-[#71717A]" aria-hidden="true" />
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setScopeFilter('all')}
-                className="inline-flex items-center gap-1 text-[13.5px] font-bold text-[#18181B] hover:text-[#52525B] transition-colors cursor-pointer"
-              >
-                <span>
-                  {direction === 'pipeline-map'
-                    ? 'Active Spaces'
-                    : direction === 'command-deck'
-                      ? 'Space Mode'
-                      : 'Projects'}
-                </span>
-                <ChevronRight className="w-3.5 h-3.5 text-[#71717A]" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => openCreateModal()}
+                onClick={() =>
+                  openCreateModal(isDrillIntoScope ? { scope: scopeFilter } : undefined)
+                }
                 aria-label="Create new space"
                 title="Create new space"
-                className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
                   isEditorial
                     ? 'bg-[#09090B] text-white hover:bg-[#27272A]'
                     : 'bg-[#F4F4F6] text-[#18181B] hover:bg-[#E4E4E7]'
@@ -754,170 +806,65 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
                   );
                 })}
               </div>
+            ) : isDrillIntoScope ? (
+              <div
+                data-drill-project-list={scopeFilter}
+                className="space-y-1 max-h-[192px] overflow-y-auto pe-1"
+              >
+                {activeDrillEntries.map(({ opportunity }) =>
+                  renderProjectLinkRow(opportunity, activeDrillDotColor)
+                )}
+              </div>
             ) : (
               <div className="space-y-1.5">
-                {/* Solo Space row with expandable arrow listing project applications */}
-                <div className="space-y-1">
-                  <button
-                    type="button"
-                    data-scope-row="solo"
-                    aria-expanded={expandedScopes.solo}
-                    onClick={() => {
-                      setScopeFilter('solo');
-                      setExpandedScopes((prev) => ({ ...prev, solo: !prev.solo }));
-                    }}
-                    className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-start transition-colors cursor-pointer ${
-                      scopeFilter === 'solo'
-                        ? isEditorial
-                          ? activeCoralSelection
-                          : 'bg-[#F4F4F6] text-[#18181B]'
-                        : 'hover:bg-[#F4F4F6]/80 text-[#18181B]'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <span
-                        aria-hidden="true"
-                        className="w-3.5 h-3.5 rounded-[4px] bg-[#FACC15] shrink-0 border border-black/10"
-                      />
-                      <span className="text-[13px] font-medium truncate">Solo space</span>
-                      {expandedScopes.solo ? (
-                        <ChevronDown
-                          className="w-3.5 h-3.5 opacity-65 shrink-0"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <ChevronRight
-                          className="w-3.5 h-3.5 opacity-65 shrink-0"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 shrink-0">
-                      <span className="text-[10.5px] font-mono opacity-65">{soloCount}</span>
-                      <Lock className="w-3.5 h-3.5 opacity-65" aria-hidden="true" />
-                    </span>
-                  </button>
+                <button
+                  type="button"
+                  data-scope-row="solo"
+                  onClick={() => setScopeFilter('solo')}
+                  className="w-full flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-start transition-colors cursor-pointer hover:bg-[#F4F4F6]/80 text-[#18181B]"
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 rounded-[4px] bg-[#FACC15] shrink-0 border border-black/10"
+                    />
+                    <span className="text-[13px] font-medium truncate">Solo space</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 shrink-0">
+                    <span className="text-[10.5px] font-mono opacity-65">{soloCount}</span>
+                    <Lock className="w-3.5 h-3.5 opacity-65" aria-hidden="true" />
+                    <ChevronRight className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+                  </span>
+                </button>
 
-                  {expandedScopes.solo && soloEntries.length > 0 && (
-                    <div
-                      data-scope-subprojects="solo"
-                      className="ms-3 ps-2.5 border-l border-[#E4E4E7] space-y-1 py-0.5 max-h-[168px] overflow-y-auto pe-1"
+                <button
+                  type="button"
+                  data-scope-row="team"
+                  onClick={() => setScopeFilter('team')}
+                  className="w-full flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-start transition-colors cursor-pointer hover:bg-[#F4F4F6]/80 text-[#18181B]"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <span
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 rounded-[4px] bg-[#E9D5FF] shrink-0 border border-black/10"
+                    />
+                    <span className="text-[13px] font-medium truncate">Team space</span>
+                    <span
+                      className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide shrink-0 ${
+                        isEditorial
+                          ? 'bg-[#FBA1B9] text-[#09090B]'
+                          : 'bg-[#FCE7F3] text-[#DB2777]'
+                      }`}
                     >
-                      {soloEntries.map(({ opportunity }) => {
-                        const rel = getRelativeDeadline(opportunity.applicationDeadline);
-                        return (
-                          <Link
-                            key={opportunity.id}
-                            to={`/workspaces/${opportunity.id}`}
-                            data-subproject-link={opportunity.id}
-                            className="group/sub flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-start hover:bg-[#F4F4F6] transition-colors"
-                          >
-                            <span className="flex items-center gap-2 min-w-0">
-                              <span
-                                aria-hidden="true"
-                                className="w-1.5 h-1.5 rounded-full bg-[#F58853] shrink-0"
-                              />
-                              <span className="text-[12px] font-medium text-[#18181B] truncate">
-                                {opportunity.title}
-                              </span>
-                            </span>
-                            <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-mono text-[#71717A] group-hover/sub:text-[#18181B]">
-                              <span>{rel.label}</span>
-                              <ChevronRight className="w-3 h-3 opacity-60" aria-hidden="true" />
-                            </span>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-
-                {/* Team Space row with expandable arrow listing team applications */}
-                <div className="space-y-1">
-                  <button
-                    type="button"
-                    data-scope-row="team"
-                    aria-expanded={expandedScopes.team}
-                    onClick={() => {
-                      setScopeFilter('team');
-                      setExpandedScopes((prev) => ({ ...prev, team: !prev.team }));
-                    }}
-                    className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-start transition-colors cursor-pointer ${
-                      scopeFilter === 'team'
-                        ? isEditorial
-                          ? activeCoralSelection
-                          : 'bg-[#F4F4F6] text-[#18181B]'
-                        : 'hover:bg-[#F4F4F6]/80 text-[#18181B]'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2 min-w-0">
-                      <span
-                        aria-hidden="true"
-                        className="w-3.5 h-3.5 rounded-[4px] bg-[#E9D5FF] shrink-0 border border-black/10"
-                      />
-                      <span className="text-[13px] font-medium truncate">Team space</span>
-                      <span
-                        className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide shrink-0 ${
-                          scopeFilter === 'team' && isEditorial
-                            ? 'bg-[#09090B] text-white'
-                            : isEditorial
-                              ? 'bg-[#FBA1B9] text-[#09090B]'
-                              : 'bg-[#FCE7F3] text-[#DB2777]'
-                        }`}
-                      >
-                        TEAMS
-                      </span>
-                      {expandedScopes.team ? (
-                        <ChevronDown
-                          className="w-3.5 h-3.5 opacity-65 shrink-0"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <ChevronRight
-                          className="w-3.5 h-3.5 opacity-65 shrink-0"
-                          aria-hidden="true"
-                        />
-                      )}
+                      TEAMS
                     </span>
-                    <span className="inline-flex items-center gap-1.5 shrink-0">
-                      <span className="text-[10.5px] font-mono opacity-65">{teamCount}</span>
-                      <Users className="w-3.5 h-3.5 opacity-65" aria-hidden="true" />
-                    </span>
-                  </button>
-
-                  {expandedScopes.team && teamEntries.length > 0 && (
-                    <div
-                      data-scope-subprojects="team"
-                      className="ms-3 ps-2.5 border-l border-[#E4E4E7] space-y-1 py-0.5 max-h-[168px] overflow-y-auto pe-1"
-                    >
-                      {teamEntries.map(({ opportunity }) => {
-                        const rel = getRelativeDeadline(opportunity.applicationDeadline);
-                        return (
-                          <Link
-                            key={opportunity.id}
-                            to={`/workspaces/${opportunity.id}`}
-                            data-subproject-link={opportunity.id}
-                            className="group/sub flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-start hover:bg-[#F4F4F6] transition-colors"
-                          >
-                            <span className="flex items-center gap-2 min-w-0">
-                              <span
-                                aria-hidden="true"
-                                className="w-1.5 h-1.5 rounded-full bg-[#FBA1B9] shrink-0"
-                              />
-                              <span className="text-[12px] font-medium text-[#18181B] truncate">
-                                {opportunity.title}
-                              </span>
-                            </span>
-                            <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-mono text-[#71717A] group-hover/sub:text-[#18181B]">
-                              <span>{rel.label}</span>
-                              <ChevronRight className="w-3 h-3 opacity-60" aria-hidden="true" />
-                            </span>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 shrink-0">
+                    <span className="text-[10.5px] font-mono opacity-65">{teamCount}</span>
+                    <Users className="w-3.5 h-3.5 opacity-65" aria-hidden="true" />
+                    <ChevronRight className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+                  </span>
+                </button>
               </div>
             )}
 
@@ -947,14 +894,18 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
           </div>
 
           <div className="pt-2 border-t border-[#F4F4F6] flex items-center justify-between text-[11px] text-[#71717A]">
-            <span>{spaceEntries.length} active spaces</span>
+            <span>
+              {isDrillIntoScope
+                ? `${activeDrillEntries.length} ${scopeFilter} projects`
+                : `${spaceEntries.length} active spaces`}
+            </span>
             {scopeFilter !== 'all' ? (
               <button
                 type="button"
                 onClick={() => setScopeFilter('all')}
                 className="font-semibold text-[#18181B] hover:underline cursor-pointer"
               >
-                Show all
+                {isDrillIntoScope ? 'All folders' : 'Show all'}
               </button>
             ) : (
               <span className="font-mono text-[10.5px]">Rally Hub</span>
