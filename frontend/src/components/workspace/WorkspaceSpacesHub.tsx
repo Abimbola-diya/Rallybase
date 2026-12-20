@@ -31,6 +31,30 @@ export type SpacesHubDirection =
   | 'editorial-comic'
   | 'command-deck';
 
+export type SpacesBorderWeight = 'thick' | 'thin' | 'soft';
+
+export const SPACES_BORDER_OPTIONS: ReadonlyArray<{
+  id: SpacesBorderWeight;
+  label: string;
+  hint: string;
+}> = [
+  {
+    id: 'thick',
+    label: 'Thick Dark',
+    hint: 'Bold 2px dark outlines on outer panels, workflow nodes, and My Work cards',
+  },
+  {
+    id: 'thin',
+    label: 'Less Thick',
+    hint: 'Finer 1px dark outlines across outer panels and inner workflow cards',
+  },
+  {
+    id: 'soft',
+    label: 'Hairline',
+    hint: 'Light subtle gray borders for an airy canvas look',
+  },
+];
+
 export const SPACES_HUB_DIRECTIONS: ReadonlyArray<{
   id: SpacesHubDirection;
   label: string;
@@ -49,7 +73,7 @@ export const SPACES_HUB_DIRECTIONS: ReadonlyArray<{
   {
     id: 'editorial-comic',
     label: 'Rally Editorial',
-    hint: 'Sharp black outlines, hard offset card shadows, and Blush/Sky/Cream workflow nodes',
+    hint: 'Editorial ink outlines and Blush/Sky/Cream workflow nodes (tune weight via Borders)',
   },
   {
     id: 'command-deck',
@@ -121,11 +145,28 @@ export const SpacesDirectionThumb: React.FC<{
       )}
       {variant === 'editorial-comic' && (
         <>
-          <rect x="1.2" y="1.8" width="7.2" height="11.5" rx="1.8" fill="#FBA1B9" stroke={stroke} strokeWidth="1.3" />
-          <rect x="10.2" y="1.8" width="16.5" height="11.5" rx="1.8" fill="#FAECC4" stroke={stroke} strokeWidth="1.3" />
-          <line x1="11.2" y1="14.4" x2="25.8" y2="14.4" stroke={stroke} strokeWidth="1.5" strokeLinecap="round" />
-          <rect x="13" y="5" width="4.5" height="4.5" rx="1" fill="#9EC6E7" stroke={stroke} strokeWidth="1" />
-          <rect x="20" y="5" width="4.5" height="4.5" rx="1" fill="#92D0A9" stroke={stroke} strokeWidth="1" />
+          <rect
+            x="1.2"
+            y="2"
+            width="7.2"
+            height="12"
+            rx="1.8"
+            fill="#FBA1B9"
+            stroke={stroke}
+            strokeWidth="1.35"
+          />
+          <rect
+            x="10.2"
+            y="2"
+            width="16.5"
+            height="12"
+            rx="1.8"
+            fill="#FAECC4"
+            stroke={stroke}
+            strokeWidth="1.35"
+          />
+          <rect x="13" y="5.5" width="4.5" height="4.5" rx="1" fill="#9EC6E7" stroke={stroke} strokeWidth="0.95" />
+          <rect x="20" y="5.5" width="4.5" height="4.5" rx="1" fill="#92D0A9" stroke={stroke} strokeWidth="0.95" />
         </>
       )}
       {variant === 'command-deck' && (
@@ -141,18 +182,77 @@ export const SpacesDirectionThumb: React.FC<{
   );
 };
 
+export const SpacesBorderThumb: React.FC<{
+  variant: SpacesBorderWeight;
+  isActive: boolean;
+}> = ({ variant, isActive }) => {
+  const stroke = isActive ? '#18181B' : '#F4F4F5';
+  const subtle = isActive ? 'rgba(24,24,27,0.42)' : 'rgba(244,244,245,0.45)';
+  return (
+    <svg viewBox="0 0 22 14" fill="none" aria-hidden="true" className="w-4 h-3 shrink-0">
+      <rect
+        x="1.5"
+        y="1.5"
+        width="19"
+        height="11"
+        rx="2.4"
+        stroke={variant === 'soft' ? subtle : stroke}
+        strokeWidth={variant === 'thick' ? 2.1 : variant === 'thin' ? 1.15 : 0.85}
+      />
+      <rect
+        x="11"
+        y="4"
+        width="6.5"
+        height="6"
+        rx="1.2"
+        stroke={variant === 'soft' ? subtle : stroke}
+        strokeWidth={variant === 'thick' ? 1.45 : variant === 'thin' ? 0.85 : 0.65}
+      />
+    </svg>
+  );
+};
+
 /**
  * Clean minimal connected-node illustration modeled after the workspace empty-state flow,
  * tailored for Rally's Opportunity -> Idea Lab & Repo -> Deliverables pipeline.
  */
 const RallyWorkflowDiagram: React.FC<{
   editorial?: boolean;
+  borderWeight?: SpacesBorderWeight;
   onQuickAction?: () => void;
-}> = ({ editorial = false, onQuickAction }) => {
-  const boxBorder = editorial ? 'border-[#09090B] border-[1.4px]' : 'border-[#E4E4E7] border';
-  const lineColor = editorial ? '#09090B' : '#93B4F5';
-  const dotFill = editorial ? '#FFFFFF' : '#FFFFFF';
-  const dotStroke = editorial ? '#09090B' : '#93B4F5';
+}> = ({ editorial = false, borderWeight = 'soft', onQuickAction }) => {
+  const isThick = borderWeight === 'thick';
+  const isThin = borderWeight === 'thin';
+
+  const boxBorder = editorial
+    ? isThick
+      ? 'border-[#09090B] border-[1.75px]'
+      : isThin
+        ? 'border-[#18181B]/45 border'
+        : 'border-[#D4D4D8] border'
+    : isThick
+      ? 'border-[#09090B] border-[1.6px]'
+      : isThin
+        ? 'border-[#18181B]/45 border'
+        : 'border-[#E4E4E7] border';
+
+  const lineColor =
+    isThick
+      ? '#09090B'
+      : isThin
+        ? '#52525B'
+        : editorial
+          ? '#71717A'
+          : '#93B4F5';
+  const dotFill = '#FFFFFF';
+  const dotStroke = lineColor;
+  const lineWidth = isThick ? 1.65 : isThin ? 1.05 : 1.25;
+  const dotWidth = isThick ? 1.35 : isThin ? 0.95 : 1.15;
+  const innerTileBorder = isThick
+    ? 'border-[#09090B]/90 border-[1.2px]'
+    : isThin
+      ? 'border-[#18181B]/35 border-[0.85px]'
+      : 'border-[#18181B]/20 border-[0.75px]';
 
   return (
     <div
@@ -169,18 +269,18 @@ const RallyWorkflowDiagram: React.FC<{
         <path
           d="M 118 32 C 138 32, 138 66, 158 66"
           stroke={lineColor}
-          strokeWidth={editorial ? 1.5 : 1.35}
+          strokeWidth={lineWidth}
           strokeLinecap="round"
         />
         <path
           d="M 104 82 C 132 82, 136 66, 158 66"
           stroke={lineColor}
-          strokeWidth={editorial ? 1.5 : 1.35}
+          strokeWidth={lineWidth}
           strokeLinecap="round"
         />
-        <circle cx="118" cy="32" r="2.6" fill={dotFill} stroke={dotStroke} strokeWidth="1.3" />
-        <circle cx="104" cy="82" r="2.6" fill={dotFill} stroke={dotStroke} strokeWidth="1.3" />
-        <circle cx="158" cy="66" r="2.6" fill={dotFill} stroke={dotStroke} strokeWidth="1.3" />
+        <circle cx="118" cy="32" r="2.6" fill={dotFill} stroke={dotStroke} strokeWidth={dotWidth} />
+        <circle cx="104" cy="82" r="2.6" fill={dotFill} stroke={dotStroke} strokeWidth={dotWidth} />
+        <circle cx="158" cy="66" r="2.6" fill={dotFill} stroke={dotStroke} strokeWidth={dotWidth} />
       </svg>
 
       {/* Node 1 (Top-left): Opportunity & Dates */}
@@ -238,9 +338,9 @@ const RallyWorkflowDiagram: React.FC<{
           </span>
         </div>
         <div className="grid grid-cols-3 gap-1">
-          <div className={`h-6 rounded ${editorial ? 'bg-white border border-[#09090B]/80' : 'bg-[#FBA1B9]/25'}`} />
-          <div className={`h-6 rounded ${editorial ? 'bg-white border border-[#09090B]/80' : 'bg-[#9EC6E7]/35'}`} />
-          <div className={`h-6 rounded ${editorial ? 'bg-white border border-[#09090B]/80' : 'bg-[#FAECC4]/70'}`} />
+          <div className={`h-6 rounded ${editorial ? `bg-[#FDE2EC] ${innerTileBorder}` : `bg-[#FBA1B9]/25 ${isThick || isThin ? innerTileBorder : ''}`}`} />
+          <div className={`h-6 rounded ${editorial ? `bg-[#DCEEFB] ${innerTileBorder}` : `bg-[#9EC6E7]/35 ${isThick || isThin ? innerTileBorder : ''}`}`} />
+          <div className={`h-6 rounded ${editorial ? `bg-[#FAECC4] ${innerTileBorder}` : `bg-[#FAECC4]/70 ${isThick || isThin ? innerTileBorder : ''}`}`} />
         </div>
       </div>
     </div>
@@ -251,12 +351,14 @@ export interface WorkspaceSpacesHubProps {
   dockPlacement?: 'inline' | 'floating' | 'none';
   direction?: SpacesHubDirection;
   onDirectionChange?: (dir: SpacesHubDirection) => void;
+  borderWeight?: SpacesBorderWeight;
 }
 
 export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
-  dockPlacement = 'floating',
+  dockPlacement = 'none',
   direction: controlledDirection,
   onDirectionChange,
+  borderWeight = 'thin',
 }) => {
   const navigate = useNavigate();
   const allOpportunities = useAllOpportunities();
@@ -265,7 +367,7 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
   const saveOpportunity = useWorkspaceStore((state) => state.saveOpportunity);
 
   const [internalDirection, setInternalDirection] =
-    useState<SpacesHubDirection>('clean-launcher');
+    useState<SpacesHubDirection>('editorial-comic');
   const direction = controlledDirection ?? internalDirection;
   const setDirection = (next: SpacesHubDirection) => {
     setInternalDirection(next);
@@ -476,6 +578,14 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
     SPACES_HUB_DIRECTIONS.find((d) => d.id === direction) ?? SPACES_HUB_DIRECTIONS[0];
 
   const isEditorial = direction === 'editorial-comic';
+  const resolvedBorderClass =
+    borderWeight === 'thick'
+      ? 'border-2 border-[#09090B]'
+      : borderWeight === 'thin'
+        ? 'border border-[#18181B]/45'
+        : isEditorial
+          ? 'border border-[#D4D4D8]'
+          : '';
   const soloCount = spaceEntries.filter((s) => s.scope === 'solo').length;
   const teamCount = spaceEntries.filter((s) => s.scope === 'team').length;
 
@@ -550,8 +660,8 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
         {/* LEFT PANEL */}
         <div
           className={`rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 ${
-            isEditorial
-              ? 'bg-white border-[1.5px] border-[#09090B] shadow-[0_4px_0_#09090B]'
+            resolvedBorderClass
+              ? `bg-white ${resolvedBorderClass}`
               : 'surface-card'
           }`}
         >
@@ -744,8 +854,8 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
         {/* RIGHT PANEL */}
         <div
           className={`rounded-2xl p-6 sm:p-8 flex flex-col justify-center ${
-            isEditorial
-              ? 'bg-[#FFFDF9] border-[1.5px] border-[#09090B] shadow-[0_4px_0_#09090B]'
+            resolvedBorderClass
+              ? `${isEditorial ? 'bg-[#FFFDF9]' : 'bg-white'} ${resolvedBorderClass}`
               : 'surface-card'
           }`}
         >
@@ -920,6 +1030,7 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
             <div className="flex flex-col items-center text-center py-2 sm:py-4 space-y-3.5">
               <RallyWorkflowDiagram
                 editorial={isEditorial}
+                borderWeight={borderWeight}
                 onQuickAction={() => openCreateModal()}
               />
 
@@ -938,7 +1049,7 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
                 onClick={() => openCreateModal()}
                 className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-semibold transition-all cursor-pointer active:scale-[0.98] ${
                   isEditorial
-                    ? 'bg-[#09090B] text-white hover:bg-[#27272A] shadow-[0_2px_0_#FBA1B9]'
+                    ? 'bg-[#09090B] text-white hover:bg-[#27272A]'
                     : 'bg-[#F4F4F6] text-[#18181B] hover:bg-[#E4E4E7]'
                 }`}
               >
@@ -975,8 +1086,8 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
                 key={asset.id}
                 to={`/workspaces/${asset.spaceId}?tab=${asset.section}`}
                 className={`rounded-xl p-3.5 flex items-start justify-between gap-3 transition-all group ${
-                  isEditorial
-                    ? 'bg-white border-[1.25px] border-[#09090B] hover:-translate-y-0.5 shadow-[0_2px_0_#09090B]'
+                  resolvedBorderClass
+                    ? `bg-white ${resolvedBorderClass} hover:-translate-y-0.5`
                     : 'surface-card surface-card-interactive'
                 }`}
               >

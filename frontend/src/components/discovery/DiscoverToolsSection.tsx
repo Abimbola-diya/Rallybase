@@ -1449,6 +1449,7 @@ interface DiscoverToolsSectionProps {
   marqueeHover?: MarqueeHoverVariant;
   explainerHighlightsStyle?: ExplainerHighlightsStyle;
   explainerTheme?: ExplainerThemeVariant;
+  borderWeight?: 'thick' | 'thin' | 'soft';
 }
 
 /**
@@ -1474,6 +1475,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   marqueeHover = 'head-peek',
   explainerHighlightsStyle = 'pills',
   explainerTheme = 'blush-plum',
+  borderWeight = 'thick',
 }) => {
   const isDarkSurface = sectionBreakVariant === 'dark-studio';
   const marqueeSizeSpec = resolveMarqueeSizeSpec(marqueeBoxSize);
@@ -2776,6 +2778,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             placement="outside-top"
             marqueeSize={marqueeBoxSize}
             marqueeHover={marqueeHover}
+            borderWeight={borderWeight}
             isDarkSurface={isDarkSurface}
           />
           <div
@@ -2788,16 +2791,22 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             data-swarm-shade={isDarkSurface ? '#1E1E24' : '#F1F2F6'}
             data-swarm-hold="0.45"
             data-swarm-beat={9.35}
-            className={`rounded-[24px] sm:rounded-[28px] border-[1.5px] ${isDarkSurface
-              ? 'bg-[#141417] border-white/15 text-[#F4F4F5]'
-              : 'bg-white border-[#09090B] text-[#18181B] shadow-[0_10px_30px_rgba(9,9,11,0.06)]'
-              }`}
+            className={`rounded-[24px] sm:rounded-[28px] ${
+              isDarkSurface
+                ? 'border-[1.5px] bg-[#141417] border-white/15 text-[#F4F4F5]'
+                : borderWeight === 'thick'
+                  ? 'border-2 bg-white border-[#09090B] text-[#18181B] shadow-[0_10px_30px_rgba(9,9,11,0.06)]'
+                  : borderWeight === 'thin'
+                    ? 'border bg-white border-[#18181B]/45 text-[#18181B] shadow-[0_8px_24px_rgba(9,9,11,0.04)]'
+                    : 'border bg-white border-[#E4E4E7] text-[#18181B] shadow-[0_6px_20px_rgba(9,9,11,0.03)]'
+            }`}
           >
             <ExplainerTopBorderArtwork
               variant={explainerTopBorder}
               placement="inside-top"
               marqueeSize={marqueeBoxSize}
               marqueeHover={marqueeHover}
+              borderWeight={borderWeight}
               isDarkSurface={isDarkSurface}
             />
             <div className="p-5 sm:p-8 lg:p-9">

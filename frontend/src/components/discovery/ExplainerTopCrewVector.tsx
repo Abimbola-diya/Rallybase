@@ -783,8 +783,18 @@ const InteractiveMarqueeSectors: React.FC<{
   sizeSpec: MarqueeSizeSpec;
   hoverVariant: MarqueeHoverVariant;
   borderCol: string;
+  borderWeight?: 'thick' | 'thin' | 'soft';
   isDarkSurface: boolean;
-}> = ({ sizeSpec, hoverVariant, borderCol, isDarkSurface }) => {
+}> = ({ sizeSpec, hoverVariant, borderCol, borderWeight = 'thick', isDarkSurface }) => {
+  const isThin = borderWeight === 'thin';
+  const isSoft = borderWeight === 'soft';
+  const activeRingWidth = isThin || isSoft ? 'ring-[1px]' : 'ring-[1.5px]';
+  const activeBorderWidth = isThin || isSoft ? 'border' : 'border-[1.5px]';
+  const ringCol = isDarkSurface
+    ? 'ring-white/80'
+    : isSoft
+      ? 'ring-[#71717A]/60'
+      : 'ring-[#09090B]';
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const shouldReduceMotion = useReducedMotion();
   const [vbX, vbY, vbW, vbH] = sizeSpec.viewBox.split(' ').map(Number);
@@ -836,7 +846,7 @@ const InteractiveMarqueeSectors: React.FC<{
               flexBasis: '0%',
             };
             cardBackdropClass = isHovered
-              ? `ring-[1.5px] ring-inset ring-[#09090B] ${cornerRadiusClass}`
+              ? `${activeRingWidth} ring-inset ${ringCol} ${cornerRadiusClass}`
               : cornerRadiusClass;
             if (isHovered) {
               charStyle = {
@@ -856,10 +866,14 @@ const InteractiveMarqueeSectors: React.FC<{
             }
           } else if (hoverVariant === 'card-pop') {
             cardFrameClass = isHovered
-              ? `overflow-hidden -translate-y-3 scale-[1.09] rounded-xl border-[1.5px] ${borderCol} ${
+              ? `overflow-hidden -translate-y-3 scale-[1.09] rounded-xl ${activeBorderWidth} ${borderCol} ${
                   isDarkSurface
                     ? 'shadow-[0_6px_0_rgba(255,255,255,0.24)]'
-                    : 'shadow-[0_6px_0_#09090B]'
+                    : isThin
+                      ? 'shadow-[0_3px_0_rgba(24,24,27,0.3)]'
+                      : isSoft
+                        ? 'shadow-[0_4px_12px_rgba(9,9,11,0.12)]'
+                        : 'shadow-[0_6px_0_#09090B]'
                 }`
               : cornerRadiusClass;
             cardBackdropClass = isHovered ? 'rounded-[10px]' : cornerRadiusClass;
@@ -869,10 +883,14 @@ const InteractiveMarqueeSectors: React.FC<{
               cardFrameStyle = {
                 transform: `translateY(-10px) scale(1.09) rotate(${tiltDeg}deg)`,
               };
-              cardFrameClass = `overflow-hidden rounded-xl border-[1.5px] ${borderCol} ${
+              cardFrameClass = `overflow-hidden rounded-xl ${activeBorderWidth} ${borderCol} ${
                 isDarkSurface
                   ? 'shadow-[5px_5px_0_rgba(255,255,255,0.24)]'
-                  : 'shadow-[5px_5px_0_#09090B]'
+                  : isThin
+                    ? 'shadow-[3px_3px_0_rgba(24,24,27,0.28)]'
+                    : isSoft
+                      ? 'shadow-[0_6px_14px_rgba(9,9,11,0.12)]'
+                      : 'shadow-[5px_5px_0_#09090B]'
               }`;
               cardBackdropClass = 'rounded-[10px]';
               charClass = 'scale-[1.08]';
@@ -886,10 +904,14 @@ const InteractiveMarqueeSectors: React.FC<{
                 transform: 'translateY(-8px) scale(1.06)',
               };
               cardFrameClass = 'overflow-visible';
-              cardBackdropClass = `rounded-xl border-[1.5px] ${borderCol} ${
+              cardBackdropClass = `rounded-xl ${activeBorderWidth} ${borderCol} ${
                 isDarkSurface
                   ? 'shadow-[0_5px_0_rgba(255,255,255,0.24)]'
-                  : 'shadow-[0_5px_0_#09090B]'
+                  : isThin
+                    ? 'shadow-[0_3px_0_rgba(24,24,27,0.28)]'
+                    : isSoft
+                      ? 'shadow-[0_5px_12px_rgba(9,9,11,0.12)]'
+                      : 'shadow-[0_5px_0_#09090B]'
               }`;
               charStyle = {
                 transformOrigin: '50% 100%',
@@ -900,9 +922,7 @@ const InteractiveMarqueeSectors: React.FC<{
             }
           } else if (hoverVariant === 'spotlight-lift') {
             cardBackdropClass = isHovered
-              ? `brightness-[1.05] ring-[1.5px] ring-inset ${
-                  isDarkSurface ? 'ring-white/80' : 'ring-[#09090B]'
-                } ${cornerRadiusClass}`
+              ? `brightness-[1.05] ${activeRingWidth} ring-inset ${ringCol} ${cornerRadiusClass}`
               : cornerRadiusClass;
             if (isHovered) {
               charStyle = {
@@ -968,15 +988,24 @@ export const ExplainerTopBorderArtwork: React.FC<{
   placement: 'outside-top' | 'inside-top';
   marqueeSize?: MarqueeBoxSizeVariant;
   marqueeHover?: MarqueeHoverVariant;
+  borderWeight?: 'thick' | 'thin' | 'soft';
   isDarkSurface?: boolean;
 }> = ({
   variant,
   placement,
   marqueeSize = 'balanced',
   marqueeHover = 'head-peek',
+  borderWeight = 'thick',
   isDarkSurface = false,
 }) => {
-  const borderCol = isDarkSurface ? 'border-white/25' : 'border-[#09090B]';
+  const borderCol = isDarkSurface
+    ? 'border-white/25'
+    : borderWeight === 'thin'
+      ? 'border-[#18181B]/45'
+      : borderWeight === 'soft'
+        ? 'border-[#D4D4D8]'
+        : 'border-[#09090B]';
+  const trayBorderWidth = borderWeight === 'thick' ? 'border-[1.5px]' : 'border';
 
   if (variant === 'off') return null;
 
@@ -1078,16 +1107,27 @@ export const ExplainerTopBorderArtwork: React.FC<{
           data-swarm-box="tray"
           data-swarm-shade="#E8EAEF"
           data-swarm-beat={9.55}
-          className={`mx-auto ${sizeSpec.maxWidthClass} rounded-2xl border-[1.5px] ${borderCol} transition-[max-width] duration-200 ${
+          className={`mx-auto ${sizeSpec.maxWidthClass} rounded-2xl ${trayBorderWidth} ${borderCol} transition-[max-width] duration-200 ${
             isDarkSurface
               ? 'bg-[#1C1C21] shadow-[0_4px_0_rgba(255,255,255,0.2)]'
-              : 'bg-white shadow-[0_4px_0_#09090B]'
+              : borderWeight === 'thick'
+                ? 'bg-white shadow-[0_4px_0_#09090B]'
+                : borderWeight === 'thin'
+                  ? 'bg-white'
+                  : 'bg-white shadow-[0_2px_8px_rgba(9,9,11,0.06)]'
           } p-1.5 sm:p-2`}
         >
           <InteractiveMarqueeSectors
             sizeSpec={sizeSpec}
             hoverVariant={marqueeHover}
-            borderCol={borderCol}
+            borderCol={
+              isDarkSurface
+                ? 'border-white/25'
+                : borderWeight === 'soft'
+                  ? 'border-[#D4D4D8]'
+                  : 'border-[#09090B]'
+            }
+            borderWeight={borderWeight}
             isDarkSurface={isDarkSurface}
           />
         </div>
