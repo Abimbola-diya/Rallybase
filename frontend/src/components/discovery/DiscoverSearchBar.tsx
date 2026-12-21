@@ -305,19 +305,25 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
           data-swarm-phase={isOpen ? paletteSwarmPhase : undefined}
           className={
             isOpen
-              ? 'absolute -top-3 -inset-x-2 sm:-top-5 sm:-inset-x-4 z-40 rounded-2xl p-4 sm:p-6 shadow-[0_24px_56px_-12px_rgba(9,3,25,0.18)]'
+              ? 'absolute -top-3 -inset-x-2 sm:-top-5 sm:-inset-x-4 z-40 rounded-2xl overflow-hidden p-4 sm:p-6 shadow-[0_24px_56px_-12px_rgba(9,3,25,0.18)]'
               : 'relative w-full'
           }
         >
           {isOpen && (
-            <div
-              aria-hidden="true"
-              data-swarm-box="card"
-              data-swarm-beat="0"
-              data-swarm-shade="#D6DAE5"
-              data-swarm-hold="0.5"
-              className="pointer-events-none absolute inset-0 rounded-2xl bg-[#FEFEFE] border border-[#3F3F46]"
-            />
+            <>
+              <div
+                aria-hidden="true"
+                data-swarm-box="card"
+                data-swarm-beat="0"
+                data-swarm-shade="#D6DAE5"
+                data-swarm-hold="0.5"
+                className="pointer-events-none absolute inset-0 rounded-2xl bg-[#FEFEFE]"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-30 rounded-2xl border border-[#3F3F46]"
+              />
+            </>
           )}
 
           {/* Persistent centered rounded search bar */}
@@ -716,13 +722,13 @@ export const DiscoverSearchBar: React.FC<DiscoverSearchBarProps> = ({
                 aria-hidden="true"
                 data-swarm-media
                 data-swarm-beat="1.34"
-                className="hidden md:block pointer-events-none select-none absolute -top-5 -bottom-[21px] -end-[21px] w-[300px] lg:w-[355px] z-0 rounded-ee-[13px] overflow-hidden"
+                className="hidden md:block pointer-events-none select-none absolute -top-4 sm:-top-5 -bottom-4 sm:-bottom-6 -end-4 sm:-end-6 w-[300px] lg:w-[355px] z-0 overflow-hidden"
               >
                 <SearchPaletteArtwork layer="backdrop" className="w-full h-full rtl:-scale-x-100" />
               </div>
               <div
                 aria-hidden="true"
-                className="hidden md:block pointer-events-none select-none absolute -top-5 -bottom-[21px] -end-[21px] w-[300px] lg:w-[355px] z-20 rounded-ee-[13px] overflow-hidden"
+                className="hidden md:block pointer-events-none select-none absolute -top-4 sm:-top-5 -bottom-4 sm:-bottom-6 -end-4 sm:-end-6 w-[300px] lg:w-[355px] z-20 overflow-hidden"
               >
                 <SearchPaletteArtwork
                   layer="avatar"

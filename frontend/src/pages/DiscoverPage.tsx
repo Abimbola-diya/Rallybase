@@ -332,35 +332,38 @@ export const DiscoverPage: React.FC = () => {
         </div>
       </div>
 
-      <DiscoverToolsSection
-        headerPositionVariant="flush"
-        sectionBreakVariant="none"
-        connectorVariant="spin-hub"
-        asteriskPlacement="off"
-        asteriskColor="orange"
-        puzzleVariant="flat-black"
-        toolsArrangement="radial-arc"
-        rightCopyDesign="blueprint-spec"
-        specMarkStyle="equal"
-        treeLineColor="subtle"
-        toolTileColorStyle="vivid-white"
-        explainerBackdropMode="plain"
-        explainerTopBorder="marquee-ledge"
-        marqueeBoxSize="wide"
-        marqueeHover="accordion"
-        explainerHighlightsStyle="pills"
-        explainerTheme="blush-plum"
-        borderWeight="thin"
-      />
-
-      {/* Spaces Hub after Tools section on Home */}
+      {/* Spaces Hub after "Tech Hackathons for you" */}
       <div
         id="home-spaces-hub"
-        className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-4 sm:pt-6 pb-20 min-w-0"
+        className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-12 pb-2 sm:pb-4 min-w-0"
       >
         <WorkspaceSpacesHub
           dockPlacement="none"
           direction="editorial-comic"
+          borderWeight="thin"
+        />
+      </div>
+
+      {/* Tools Section last on Home */}
+      <div className="pb-16 sm:pb-20 min-w-0">
+        <DiscoverToolsSection
+          headerPositionVariant="flush"
+          sectionBreakVariant="none"
+          connectorVariant="spin-hub"
+          asteriskPlacement="off"
+          asteriskColor="orange"
+          puzzleVariant="flat-black"
+          toolsArrangement="radial-arc"
+          rightCopyDesign="blueprint-spec"
+          specMarkStyle="equal"
+          treeLineColor="subtle"
+          toolTileColorStyle="vivid-white"
+          explainerBackdropMode="plain"
+          explainerTopBorder="marquee-ledge"
+          marqueeBoxSize="wide"
+          marqueeHover="accordion"
+          explainerHighlightsStyle="pills"
+          explainerTheme="blush-plum"
           borderWeight="thin"
         />
       </div>

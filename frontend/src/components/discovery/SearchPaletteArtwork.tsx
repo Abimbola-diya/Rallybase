@@ -24,7 +24,7 @@ export const SearchPaletteArtwork: React.FC<SearchPaletteArtworkProps> = ({
 
   return (
     <svg
-      viewBox="0 0 415 374"
+      viewBox="1 1 412 372"
       fill="none"
       preserveAspectRatio="xMaxYMax slice"
       aria-hidden="true"

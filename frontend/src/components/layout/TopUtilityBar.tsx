@@ -389,26 +389,59 @@ export const TopUtilityBar: React.FC<TopUtilityBarProps> = ({
         title="Profile"
         description="Manage your builder identity and workspace shortcuts."
         icon={<User className="w-4 h-4 stroke-[1.85]" />}
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setProfileModalOpen(false)}
+              className="px-3.5 py-2 rounded-xl text-xs font-medium text-[#52525B] hover:text-[#18181B] cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="top-profile-form"
+              className="btn-tactile-primary px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+            >
+              Save profile
+            </button>
+          </div>
+        }
       >
-        <form onSubmit={handleSaveProfile} className="space-y-5">
-          <div className="flex items-center gap-4 p-3.5 rounded-2xl bg-[#F8F8FA] border border-black/[0.06]">
-            <Avatar
-              src={userProfile.avatarUrl}
-              name={userProfile.name}
-              sizeClass="w-14 h-14 rounded-full ring-2 ring-white shadow-sm"
-            />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm font-bold text-[#18181B] truncate">{userProfile.name}</span>
-                <span className="px-2 py-0.5 rounded-full bg-[#EFE6FF] text-[#6B35EC] text-[11px] font-semibold capitalize">
-                  {activeRole}
-                </span>
+        <form id="top-profile-form" onSubmit={handleSaveProfile} className="space-y-4">
+          <div className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F8F8FA] border border-black/[0.06] flex-wrap sm:flex-nowrap">
+            <div className="flex items-center gap-3.5 min-w-0 flex-1">
+              <Avatar
+                src={userProfile.avatarUrl}
+                name={userProfile.name}
+                sizeClass="w-14 h-14 rounded-full ring-2 ring-white shadow-sm shrink-0"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm font-bold text-[#18181B] truncate">{userProfile.name}</span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#EFE6FF] text-[#6B35EC] text-[11px] font-semibold capitalize">
+                    {activeRole}
+                  </span>
+                </div>
+                <p className="text-xs text-[#52525B] truncate">{userProfile.handle}</p>
+                <p className="text-[11px] text-[#71717A] mt-0.5">
+                  {savedCount} active workspace{savedCount === 1 ? '' : 's'} · {vaultItems.length} vault snippets
+                </p>
               </div>
-              <p className="text-xs text-[#52525B] truncate">{userProfile.handle}</p>
-              <p className="text-[11px] text-[#71717A] mt-0.5">
-                {savedCount} active workspace{savedCount === 1 ? '' : 's'} · {vaultItems.length} vault snippets
-              </p>
             </div>
+
+            <button
+              type="button"
+              data-profile-vault-button
+              onClick={() => {
+                setProfileModalOpen(false);
+                onOpenVault();
+              }}
+              className="btn-tactile-secondary px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+            >
+              <FolderArchive aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B]" />
+              <span>Reusable Vault</span>
+            </button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -455,35 +488,6 @@ export const TopUtilityBar: React.FC<TopUtilityBarProps> = ({
               className="w-full p-3 rounded-xl bg-[#F4F4F6] text-sm text-[#18181B] resize-none focus:outline-none focus:ring-2 focus:ring-[#18181B]/15"
             />
           </label>
-
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <button
-              type="button"
-              onClick={() => {
-                setProfileModalOpen(false);
-                onOpenVault();
-              }}
-              className="btn-tactile-secondary px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5"
-            >
-              <FolderArchive aria-hidden="true" className="w-3.5 h-3.5" />
-              <span>Open Reusable Vault</span>
-            </button>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setProfileModalOpen(false)}
-                className="px-3.5 py-2 rounded-xl text-xs font-medium text-[#52525B] hover:text-[#18181B]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="btn-tactile-primary px-4 py-2 rounded-xl text-xs font-semibold"
-              >
-                Save profile
-              </button>
-            </div>
-          </div>
         </form>
       </AccessibleModal>
 

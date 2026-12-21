@@ -6,7 +6,6 @@ import {
   History,
   FolderKanban,
   Bell,
-  FolderArchive,
   Calendar,
   ChevronDown,
   ChevronRight,
@@ -26,9 +25,9 @@ import { getUserTimezone, getTimezoneAbbreviation } from '../../utils/dateUtils'
 import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import { PlatformRole } from '../../types';
 import { BrandBadgeMark } from '../intro/BrandBallLogo';
+import { HomeNavIcon } from './HomeNavIcon';
 
 interface SidebarProps {
-  onOpenVault: () => void;
   onOpenCalendar: () => void;
   onOpenCreateEvent: () => void;
 }
@@ -37,13 +36,12 @@ interface SidebarNavItem {
   label: string;
   path?: string;
   onClick?: () => void;
-  icon: typeof Compass;
+  icon: React.ComponentType<{ className?: string }>;
   exact: boolean;
   badge?: number;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
-  onOpenVault,
   onOpenCalendar,
   onOpenCreateEvent,
 }) => {
@@ -119,16 +117,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
       ]
       : [
         {
+          label: 'Home',
+          path: '/discover',
+          icon: HomeNavIcon,
+          exact: false,
+        },
+        {
           label: 'Recents',
           path: '/recents',
           icon: History,
           exact: true,
-        },
-        {
-          label: 'Home',
-          path: '/discover',
-          icon: Compass,
-          exact: false,
         },
         {
           label: 'Workspace',
@@ -165,11 +163,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
       ]
       : [
-        {
-          label: 'Reusable Vault',
-          icon: FolderArchive,
-          action: onOpenVault,
-        },
         {
           label: 'Calendar Sync',
           icon: Calendar,

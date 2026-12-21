@@ -6,7 +6,6 @@ import {
   FolderKanban,
   Bell,
   Calendar,
-  FolderArchive,
   LayoutDashboard,
   CalendarDays,
   Inbox,
@@ -22,6 +21,7 @@ import { PlatformRole } from '../../types';
 import { BrandBadgeMark } from '../intro/BrandBallLogo';
 import { ChromeSwarmContainer } from '../swarm/SwarmReveal';
 import { TopUtilityBar } from './TopUtilityBar';
+import { HomeNavIcon } from './HomeNavIcon';
 
 export const AppShell: React.FC = () => {
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
@@ -61,6 +61,8 @@ export const AppShell: React.FC = () => {
       pageTitle = opp ? `${opp.title} · HackWorkspace` : 'Opportunity Details · HackWorkspace';
     } else if (path === '/recents') {
       pageTitle = 'Recents · HackWorkspace';
+    } else if (path === '/my-work') {
+      pageTitle = 'My Work · HackWorkspace';
     } else if (path === '/saved') {
       pageTitle = 'Saved Queue · HackWorkspace';
     } else if (path.startsWith('/workspaces/')) {
@@ -85,7 +87,7 @@ export const AppShell: React.FC = () => {
     label: string;
     path?: string;
     onClick?: () => void;
-    icon: typeof Compass;
+    icon: React.ComponentType<{ className?: string }>;
     exact: boolean;
     badge?: number;
   }> =
@@ -119,16 +121,16 @@ export const AppShell: React.FC = () => {
       ]
       : [
         {
+          label: 'Home',
+          path: '/discover',
+          icon: HomeNavIcon,
+          exact: false,
+        },
+        {
           label: 'Recents',
           path: '/recents',
           icon: History,
           exact: true,
-        },
-        {
-          label: 'Home',
-          path: '/discover',
-          icon: Compass,
-          exact: false,
         },
         {
           label: 'Workspace',
@@ -163,7 +165,6 @@ export const AppShell: React.FC = () => {
       >
         {/* Desktop & Tablet Sidebar (>= 768px) */}
         <Sidebar
-          onOpenVault={() => setVaultModalOpen(true)}
           onOpenCalendar={() => setCalendarModalOpen(true)}
           onOpenCreateEvent={() => setCreateEventModalOpen(true)}
         />
@@ -229,7 +230,7 @@ export const AppShell: React.FC = () => {
                 </button>
               </div>
 
-              {activeRole === 'organizer' ? (
+              {activeRole === 'organizer' && (
                 <button
                   type="button"
                   data-swarm-quiet
@@ -239,17 +240,6 @@ export const AppShell: React.FC = () => {
                   className="relative w-9 h-9 rounded-xl btn-tactile-primary flex items-center justify-center before:content-[''] before:absolute before:-inset-1"
                 >
                   <Plus aria-hidden="true" className="w-4 h-4 stroke-[2.2]" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  data-swarm-quiet
-                  data-swarm-beat="1.0"
-                  onClick={() => setVaultModalOpen(true)}
-                  aria-label="Open Reusable Vault"
-                  className="relative w-9 h-9 rounded-xl btn-tactile-secondary text-[#18181B] flex items-center justify-center before:content-[''] before:absolute before:-inset-1"
-                >
-                  <FolderArchive aria-hidden="true" className="w-4 h-4 stroke-[1.75]" />
                 </button>
               )}
 

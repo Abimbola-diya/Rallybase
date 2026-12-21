@@ -1,15 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Calendar,
   CheckCircle2,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Code2,
   FileText,
+  GripHorizontal,
   Lightbulb,
   Lock,
   Plus,
@@ -21,10 +21,11 @@ import {
   X,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Opportunity, OpportunityType, WorkspaceRecord, WorkspaceSectionId } from '../../types';
+import { Opportunity, OpportunityType, WorkspaceRecord } from '../../types';
 import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { getRelativeDeadline } from '../../utils/dateUtils';
 import { CATEGORY_THEMES } from '../../utils/categoryTheme';
+import { inferSpaceScope } from '../../utils/workAssets';
 
 export type SpacesHubDirection =
   | 'clean-launcher'
@@ -85,31 +86,76 @@ export const SPACES_HUB_DIRECTIONS: ReadonlyArray<{
 
 type SpaceScopeFilter = 'all' | 'solo' | 'team';
 
-interface WorkAssetItem {
-  id: string;
-  spaceId: string;
-  spaceTitle: string;
-  title: string;
-  toolLabel: string;
-  section: WorkspaceSectionId;
-  statusLabel: string;
-  accentColor: string;
-  updatedLabel: string;
-}
+type SpacesBgPattern = 'plain' | 'right-dots' | 'both-dots' | 'section-dots';
 
-const TOOL_COLORS: Record<string, string> = {
-  'Idea Lab': '#FBA1B9',
-  'GitHub Repo': '#9EC6E7',
-  'Slide Deck': '#ECA741',
-  'Tasks & Dates': '#92D0A9',
-  'Team Room': '#D896E0',
-  'Proposal AI': '#F58853',
+const DOT_GRID_STYLE: React.CSSProperties = {
+  backgroundColor: '#FFFFFF',
+  backgroundImage: 'radial-gradient(#D4D4D8 1.05px, transparent 1.05px)',
+  backgroundSize: '16px 16px',
 };
 
-const inferSpaceScope = (ws: WorkspaceRecord, opp: Opportunity): 'solo' | 'team' => {
-  if (opp.tags.includes('Solo Space')) return 'solo';
-  if (ws.config?.sections?.team || opp.type === 'hackathon') return 'team';
-  return 'solo';
+const SPACES_BG_OPTIONS: ReadonlyArray<{
+  id: SpacesBgPattern;
+  label: string;
+  hint: string;
+}> = [
+  {
+    id: 'plain',
+    label: 'Normal',
+    hint: 'Clean solid white card backgrounds with zero dot pattern',
+  },
+  {
+    id: 'right-dots',
+    label: 'Create Dots',
+    hint: 'Subtle dot-grid canvas behind the Create a Space workflow panel',
+  },
+  {
+    id: 'both-dots',
+    label: 'Both Dots',
+    hint: 'Dot-grid texture inside both Projects and Create a Space panels',
+  },
+  {
+    id: 'section-dots',
+    label: 'Outer Dots',
+    hint: 'Dotted section backdrop behind solid white Projects and Create a Space cards',
+  },
+];
+
+const SpacesBgThumb: React.FC<{
+  variant: SpacesBgPattern;
+  isActive: boolean;
+}> = ({ variant, isActive }) => {
+  const stroke = isActive ? '#18181B' : '#F4F4F5';
+  const dot = isActive ? 'rgba(24,24,27,0.48)' : 'rgba(244,244,245,0.55)';
+  return (
+    <svg viewBox="0 0 22 14" fill="none" aria-hidden="true" className="w-4 h-3 shrink-0">
+      <rect x="1" y="1" width="20" height="12" rx="2.2" stroke={stroke} strokeWidth="1.1" />
+      <line x1="7.5" y1="1.5" x2="7.5" y2="12.5" stroke={stroke} strokeWidth="0.9" opacity="0.55" />
+      {(variant === 'both-dots' || variant === 'section-dots') && (
+        <>
+          <circle cx="3.3" cy="4.2" r="0.7" fill={dot} />
+          <circle cx="5.4" cy="4.2" r="0.7" fill={dot} />
+          <circle cx="3.3" cy="7" r="0.7" fill={dot} />
+          <circle cx="5.4" cy="7" r="0.7" fill={dot} />
+          <circle cx="3.3" cy="9.8" r="0.7" fill={dot} />
+          <circle cx="5.4" cy="9.8" r="0.7" fill={dot} />
+        </>
+      )}
+      {variant !== 'plain' && (
+        <>
+          <circle cx="11" cy="4.2" r="0.7" fill={dot} />
+          <circle cx="14.2" cy="4.2" r="0.7" fill={dot} />
+          <circle cx="17.4" cy="4.2" r="0.7" fill={dot} />
+          <circle cx="11" cy="7" r="0.7" fill={dot} />
+          <circle cx="14.2" cy="7" r="0.7" fill={dot} />
+          <circle cx="17.4" cy="7" r="0.7" fill={dot} />
+          <circle cx="11" cy="9.8" r="0.7" fill={dot} />
+          <circle cx="14.2" cy="9.8" r="0.7" fill={dot} />
+          <circle cx="17.4" cy="9.8" r="0.7" fill={dot} />
+        </>
+      )}
+    </svg>
+  );
 };
 
 export const SpacesDirectionThumb: React.FC<{
@@ -376,8 +422,54 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
     onDirectionChange?.(next);
   };
   const [scopeFilter, setScopeFilter] = useState<SpaceScopeFilter>('all');
-  const [isMyWorkOpen, setIsMyWorkOpen] = useState(true);
+  const [spacesBg, setSpacesBg] = useState<SpacesBgPattern>('right-dots');
+  const [isBgDockOpen, setIsBgDockOpen] = useState(true);
+  const [bgDockOffset, setBgDockOffset] = useState<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
+  const bgDockRef = useRef<HTMLDivElement | null>(null);
+  const bgPillRef = useRef<HTMLButtonElement | null>(null);
+  const didDragBgDockRef = useRef(false);
   const [isDirectionDockOpen, setIsDirectionDockOpen] = useState(true);
+
+  const activeBgMeta =
+    SPACES_BG_OPTIONS.find((opt) => opt.id === spacesBg) ?? SPACES_BG_OPTIONS[0];
+
+  const startBgDockDrag = (
+    e: React.PointerEvent<HTMLElement>,
+    el: HTMLElement | null
+  ) => {
+    if (e.button !== 0 || !el) return;
+    e.preventDefault();
+    const rect = el.getBoundingClientRect();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const origDx = bgDockOffset.dx;
+    const origDy = bgDockOffset.dy;
+    const minDx = 12 - rect.left + origDx;
+    const maxDx = window.innerWidth - 12 - rect.right + origDx;
+    const minDy = 12 - rect.top + origDy;
+    const maxDy = window.innerHeight - 12 - rect.bottom + origDy;
+    didDragBgDockRef.current = false;
+
+    const handleMove = (moveEvent: PointerEvent) => {
+      const deltaX = moveEvent.clientX - startX;
+      const deltaY = moveEvent.clientY - startY;
+      if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) {
+        didDragBgDockRef.current = true;
+      }
+      setBgDockOffset({
+        dx: Math.min(maxDx, Math.max(minDx, origDx + deltaX)),
+        dy: Math.min(maxDy, Math.max(minDy, origDy + deltaY)),
+      });
+    };
+
+    const handleUp = () => {
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleUp);
+    };
+
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleUp);
+  };
 
   const spaceEntries = useMemo(() => {
     return Object.values(savedWorkspaces)
@@ -513,69 +605,6 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
     navigate(`/workspaces/${created.id}`);
   };
 
-  // Cross-Space recent work items for "My work >"
-  const myWorkAssets = useMemo<WorkAssetItem[]>(() => {
-    const assets: WorkAssetItem[] = [];
-    for (const { workspace, opportunity, scope } of spaceEntries) {
-      if (scopeFilter !== 'all' && scope !== scopeFilter) continue;
-
-      if (workspace.selectedIdeaId || workspace.notes) {
-        assets.push({
-          id: `${workspace.id}-idea`,
-          spaceId: opportunity.id,
-          spaceTitle: opportunity.title,
-          title: workspace.selectedIdeaId ? 'Selected Idea Angle & Notes' : 'Research Notes',
-          toolLabel: 'Idea Lab',
-          section: 'ideas',
-          statusLabel: workspace.selectedIdeaId ? 'Angle locked' : 'In notes',
-          accentColor: TOOL_COLORS['Idea Lab'],
-          updatedLabel: 'Active',
-        });
-      }
-
-      if (workspace.githubRepoUrl) {
-        const repoTail = workspace.githubRepoUrl.split('/').slice(-1)[0] || 'repo';
-        assets.push({
-          id: `${workspace.id}-repo`,
-          spaceId: opportunity.id,
-          spaceTitle: opportunity.title,
-          title: `${repoTail} · Repo & Deck context`,
-          toolLabel: 'GitHub Repo',
-          section: 'pitch_documents',
-          statusLabel: 'Connected',
-          accentColor: TOOL_COLORS['GitHub Repo'],
-          updatedLabel: 'Synced',
-        });
-      }
-
-      const openTasks = (workspace.tasks ?? []).filter((t) => !t.completed).length;
-      const doneReqs = opportunity.requirements.filter(
-        (r) => workspace.items[r.id]?.completed
-      ).length;
-      assets.push({
-        id: `${workspace.id}-checklist`,
-        spaceId: opportunity.id,
-        spaceTitle: opportunity.title,
-        title:
-          opportunity.type === 'grant'
-            ? 'Proposal & submission requirements'
-            : 'Submission checklist & pitch prep',
-        toolLabel: opportunity.type === 'grant' ? 'Proposal AI' : 'Slide Deck',
-        section: opportunity.type === 'grant' ? 'application' : 'tasks_deadlines',
-        statusLabel:
-          openTasks > 0
-            ? `${openTasks} ${openTasks === 1 ? 'task' : 'tasks'} left`
-            : `${doneReqs}/${opportunity.requirements.length} reqs`,
-        accentColor:
-          opportunity.type === 'grant'
-            ? TOOL_COLORS['Proposal AI']
-            : TOOL_COLORS['Slide Deck'],
-        updatedLabel: getRelativeDeadline(opportunity.applicationDeadline).label,
-      });
-    }
-    return assets.slice(0, 6);
-  }, [spaceEntries, scopeFilter]);
-
   const activeDirectionMeta =
     SPACES_HUB_DIRECTIONS.find((d) => d.id === direction) ?? SPACES_HUB_DIRECTIONS[0];
 
@@ -682,7 +711,21 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
     <section
       data-workspace-spaces-hub
       data-spaces-direction={direction}
-      className="space-y-5"
+      data-spaces-bg={spacesBg}
+      style={
+        spacesBg === 'section-dots'
+          ? {
+              backgroundColor: '#FCFCFE',
+              backgroundImage: 'radial-gradient(#D4D4D8 1.05px, transparent 1.05px)',
+              backgroundSize: '18px 18px',
+            }
+          : undefined
+      }
+      className={
+        spacesBg === 'section-dots'
+          ? 'space-y-5 rounded-3xl border border-[#E4E4E7]/85 p-4 sm:p-5'
+          : 'space-y-5'
+      }
     >
       {dockPlacement === 'inline' && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -693,6 +736,7 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-[276px_minmax(0,1fr)] gap-4 sm:gap-5 items-stretch">
         {/* LEFT PANEL */}
         <div
+          style={spacesBg === 'both-dots' ? DOT_GRID_STYLE : undefined}
           className={`rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4 ${
             resolvedBorderClass
               ? `bg-white ${resolvedBorderClass}`
@@ -915,9 +959,14 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
 
         {/* RIGHT PANEL */}
         <div
+          style={
+            spacesBg === 'right-dots' || spacesBg === 'both-dots'
+              ? DOT_GRID_STYLE
+              : undefined
+          }
           className={`rounded-2xl p-6 sm:p-8 flex flex-col justify-center ${
             resolvedBorderClass
-              ? `${isEditorial ? 'bg-[#FFFDF9]' : 'bg-white'} ${resolvedBorderClass}`
+              ? `bg-white ${resolvedBorderClass}`
               : 'surface-card'
           }`}
         >
@@ -1123,60 +1172,19 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
         </div>
       </div>
 
-      {/* Bottom: "My work >" Deliverables Shelf */}
-      <div className="space-y-3 pt-1">
-        <div className="flex items-center justify-center">
-          <button
-            type="button"
-            onClick={() => setIsMyWorkOpen(!isMyWorkOpen)}
-            aria-expanded={isMyWorkOpen}
-            className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#18181B] hover:text-[#52525B] transition-colors cursor-pointer"
-          >
-            <span>My work</span>
-            {isMyWorkOpen ? (
-              <ChevronDown className="w-3.5 h-3.5 text-[#71717A]" aria-hidden="true" />
-            ) : (
-              <ChevronRight className="w-3.5 h-3.5 text-[#71717A]" aria-hidden="true" />
-            )}
-          </button>
-        </div>
-
-        {isMyWorkOpen && myWorkAssets.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {myWorkAssets.map((asset) => (
-              <Link
-                key={asset.id}
-                to={`/workspaces/${asset.spaceId}?tab=${asset.section}`}
-                className={`rounded-xl p-3.5 flex items-start justify-between gap-3 transition-all group ${
-                  resolvedBorderClass
-                    ? `bg-white ${resolvedBorderClass} hover:-translate-y-0.5`
-                    : 'surface-card surface-card-interactive'
-                }`}
-              >
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-1.5">
-                    <span
-                      aria-hidden="true"
-                      style={{ backgroundColor: asset.accentColor }}
-                      className="w-2 h-2 rounded-full shrink-0"
-                    />
-                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#52525B]">
-                      {asset.toolLabel}
-                    </span>
-                  </div>
-                  <p className="text-[13px] font-semibold text-[#18181B] truncate">
-                    {asset.title}
-                  </p>
-                  <p className="text-[11px] text-[#71717A] truncate">{asset.spaceTitle}</p>
-                </div>
-
-                <span className="shrink-0 px-2 py-0.5 rounded-full bg-[#F4F4F6] text-[10.5px] font-semibold text-[#18181B]">
-                  {asset.statusLabel}
-                </span>
-              </Link>
-            ))}
-          </div>
-        )}
+      {/* Bottom: "My work >" link to dedicated My Work page */}
+      <div className="flex items-center justify-center pt-1">
+        <Link
+          to="/my-work"
+          data-my-work-link
+          className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#18181B] hover:text-[#52525B] transition-colors group"
+        >
+          <span>My work</span>
+          <ChevronRight
+            className="w-3.5 h-3.5 text-[#71717A] group-hover:translate-x-0.5 transition-transform"
+            aria-hidden="true"
+          />
+        </Link>
       </div>
 
       {/* Create a Space Modal */}
@@ -1340,6 +1348,101 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
           </div>
         </div>
       )}
+
+      {/* Movable Floating Dot-Grid Background Comparison Dock */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          isBgDockOpen ? (
+            <div
+              ref={bgDockRef}
+              data-spaces-bg-dock
+              style={{
+                left: '50%',
+                bottom: 20,
+                transform: `translate(calc(-50% + ${bgDockOffset.dx}px), ${bgDockOffset.dy}px)`,
+              }}
+              className="fixed z-[9999] flex flex-col gap-1.5 rounded-2xl bg-[#18181B] text-white px-3 py-2 shadow-[0_14px_34px_rgba(0,0,0,0.26)] border border-white/10 select-none w-max max-w-[min(94vw,640px)]"
+            >
+              <div
+                onPointerDown={(e) => startBgDockDrag(e, bgDockRef.current)}
+                onDoubleClick={() => setBgDockOffset({ dx: 0, dy: 0 })}
+                title="Drag to move · Double-click to center"
+                className="flex items-center justify-between gap-2 pb-1 border-b border-white/10 cursor-grab active:cursor-grabbing touch-none"
+              >
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/60">
+                  <GripHorizontal className="w-3.5 h-3.5 text-white/50" aria-hidden="true" />
+                  <span>Spaces Backdrop</span>
+                  <span className="hidden sm:inline text-white/35 normal-case font-normal">
+                    · drag to move
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  data-bg-dock-close
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => setIsBgDockOpen(false)}
+                  aria-label="Collapse Spaces Backdrop controls"
+                  className="rounded-full p-1 text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center gap-1">
+                {SPACES_BG_OPTIONS.map((opt) => {
+                  const isActive = spacesBg === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      data-spaces-bg-choice={opt.id}
+                      onClick={() => setSpacesBg(opt.id)}
+                      aria-pressed={isActive}
+                      title={opt.hint}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-white text-[#18181B]'
+                          : 'text-white/75 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      <SpacesBgThumb variant={opt.id} isActive={isActive} />
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="px-1 text-[10.5px] text-white/65 leading-snug">
+                {activeBgMeta.hint}
+              </p>
+            </div>
+          ) : (
+            <button
+              ref={bgPillRef}
+              type="button"
+              data-bg-dock-open
+              onPointerDown={(e) => startBgDockDrag(e, bgPillRef.current)}
+              onClick={() => {
+                if (didDragBgDockRef.current) {
+                  didDragBgDockRef.current = false;
+                  return;
+                }
+                setIsBgDockOpen(true);
+              }}
+              aria-label="Open Spaces Backdrop controls (drag to move)"
+              title="Click to open · Drag to move"
+              style={{
+                left: '50%',
+                bottom: 20,
+                transform: `translate(calc(-50% + ${bgDockOffset.dx}px), ${bgDockOffset.dy}px)`,
+              }}
+              className="fixed z-[9999] inline-flex items-center gap-1.5 rounded-full bg-[#18181B] text-white px-3.5 py-1.5 text-[11px] font-semibold shadow-[0_12px_30px_rgba(0,0,0,0.22)] border border-white/10 hover:bg-[#27272A] transition-colors cursor-grab active:cursor-grabbing touch-none select-none"
+            >
+              <GripHorizontal className="w-3.5 h-3.5 text-white/55" aria-hidden="true" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-white/80" aria-hidden="true" />
+              <span>Spaces Backdrop</span>
+            </button>
+          ),
+          document.body
+        )}
 
       {/* Floating visual direction switcher dock */}
       {dockPlacement === 'floating' &&

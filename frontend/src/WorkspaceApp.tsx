@@ -6,6 +6,7 @@ import { DiscoverPage } from './pages/DiscoverPage';
 import { SectionRailPage } from './pages/SectionRailPage';
 import { OpportunityDetailPage } from './pages/OpportunityDetailPage';
 import { RecentsPage } from './pages/RecentsPage';
+import { MyWorkPage } from './pages/MyWorkPage';
 import { SavedQueuePage } from './pages/SavedQueuePage';
 import { WorkspacePage } from './pages/WorkspacePage';
 import { NotificationsPage } from './pages/NotificationsPage';
@@ -48,6 +49,7 @@ export function WorkspaceApp() {
             <Route path="discover/:sectionType" element={<SectionRailPage />} />
             <Route path="opportunities/:slug" element={<OpportunityDetailPage />} />
             <Route path="recents" element={<RecentsPage />} />
+            <Route path="my-work" element={<MyWorkPage />} />
             <Route path="saved" element={<SavedQueuePage />} />
             <Route path="workspaces/:workspaceId" element={<WorkspacePage />} />
             <Route path="notifications" element={<NotificationsPage />} />
