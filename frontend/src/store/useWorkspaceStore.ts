@@ -391,8 +391,22 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
           id: 'lagos-fintech-buildathon',
           opportunityId: 'lagos-fintech-buildathon',
           savedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
-          stage: 'saved',
-          items: {},
+          stage: 'preparing',
+          items: {
+            'req-1': {
+              requirementId: 'req-1',
+              completed: true,
+              draftText:
+                'Cross-border SMEs across West Africa face 6–9% FX settlement fees and T+2 delays on traditional rails.',
+              lastEditedAt: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
+            },
+            'req-3': {
+              requirementId: 'req-3',
+              completed: true,
+              deliverableUrl: 'https://github.com/developer/paypulse-core',
+              lastEditedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+            },
+          },
           selectedIdeaId: 'idea-1',
           githubRepoUrl: 'https://github.com/developer/paypulse-core',
           remindersEnabled: true,
@@ -1444,26 +1458,57 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
     }),
     {
       name: 'hackathon-workspace-storage',
-      version: 2,
+      version: 3,
       migrate: (persistedState: unknown, version: number) => {
-        const state = (persistedState ?? {}) as Partial<WorkspaceStore>;
+        let nextState = (persistedState ?? {}) as Partial<WorkspaceStore>;
         if (version < 2) {
-          const existingCustom = state.customOpportunities ?? [];
+          const existingCustom = nextState.customOpportunities ?? [];
           const existingIds = new Set(existingCustom.map((o) => o.id));
           const mergedCustom = [
             ...existingCustom,
             ...SEED_CUSTOM_OPPORTUNITIES.filter((o) => !existingIds.has(o.id)),
           ];
-          return {
-            ...state,
+          nextState = {
+            ...nextState,
             customOpportunities: mergedCustom,
             savedWorkspaces: {
               ...EXTRA_SEED_WORKSPACES,
-              ...(state.savedWorkspaces ?? {}),
+              ...(nextState.savedWorkspaces ?? {}),
             },
           };
         }
-        return state;
+        if (version < 3) {
+          const saved = nextState.savedWorkspaces ?? {};
+          const lagos = saved['lagos-fintech-buildathon'];
+          if (lagos && Object.keys(lagos.items ?? {}).length === 0) {
+            nextState = {
+              ...nextState,
+              savedWorkspaces: {
+                ...saved,
+                'lagos-fintech-buildathon': {
+                  ...lagos,
+                  stage: lagos.stage === 'saved' ? 'preparing' : lagos.stage,
+                  items: {
+                    'req-1': {
+                      requirementId: 'req-1',
+                      completed: true,
+                      draftText:
+                        'Cross-border SMEs across West Africa face 6–9% FX settlement fees and T+2 delays on traditional rails.',
+                      lastEditedAt: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
+                    },
+                    'req-3': {
+                      requirementId: 'req-3',
+                      completed: true,
+                      deliverableUrl: 'https://github.com/developer/paypulse-core',
+                      lastEditedAt: new Date(Date.now() - 45 * 60 * 1000).toISOString(),
+                    },
+                  },
+                },
+              },
+            };
+          }
+        }
+        return nextState;
       },
     }
   )

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { LayoutGroup } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, FolderKanban, History } from 'lucide-react';
 import { Opportunity, OpportunityType } from '../types';
 import { CATEGORY_THEMES } from '../utils/categoryTheme';
 import { OpportunityGroupTabs } from '../components/discovery/OpportunityGroupTabs';
@@ -11,6 +11,8 @@ import {
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
+import { DiscoverCommunitySection } from '../components/discovery/DiscoverCommunitySection';
+import { DiscoverOrganizerBanner } from '../components/discovery/DiscoverOrganizerBanner';
 import { DiscoverToolsSection } from '../components/discovery/DiscoverToolsSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
 import { WorkspaceSpacesHub } from '../components/workspace/WorkspaceSpacesHub';
@@ -335,8 +337,47 @@ export const DiscoverPage: React.FC = () => {
       {/* Spaces Hub after "Tech Hackathons for you" */}
       <div
         id="home-spaces-hub"
-        className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-12 pb-2 sm:pb-4 min-w-0"
+        className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-12 pb-2 sm:pb-4 space-y-5 min-w-0"
       >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            <div
+              aria-hidden="true"
+              className="w-9 h-9 rounded-xl bg-[#FEF9E7] text-[#92400E] border border-[#FEC827]/60 flex items-center justify-center flex-shrink-0 mt-0.5"
+            >
+              <FolderKanban className="w-4 h-4 stroke-[2]" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-lg font-semibold tracking-tight text-[#18181B]">
+                Your Spaces
+              </h2>
+              <p className="text-[13px] text-[#52525B] mt-0.5 max-w-[65ch]">
+                Active build rooms sorted by next deadline, or spin up a new room for any track.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <Link
+              to="/recents"
+              className="btn-tactile-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium min-h-[34px]"
+            >
+              <History className="w-3.5 h-3.5 text-[#52525B]" aria-hidden="true" />
+              <span>Recents</span>
+            </Link>
+            <Link
+              to="/saved"
+              className="btn-tactile-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium min-h-[34px] group/allspaces"
+            >
+              <span>All spaces</span>
+              <ArrowRight
+                aria-hidden="true"
+                className="w-3.5 h-3.5 text-[#52525B] transition-transform duration-150 group-hover/allspaces:translate-x-0.5"
+              />
+            </Link>
+          </div>
+        </div>
+
         <WorkspaceSpacesHub
           dockPlacement="none"
           direction="editorial-comic"
@@ -344,8 +385,13 @@ export const DiscoverPage: React.FC = () => {
         />
       </div>
 
-      {/* Tools Section last on Home */}
-      <div className="pb-16 sm:pb-20 min-w-0">
+      {/* Community Pulse: Open Teams & Shipped Winners */}
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-12 pb-2 sm:pb-4 min-w-0">
+        <DiscoverCommunitySection />
+      </div>
+
+      {/* Tools Section on Home */}
+      <div className="pb-10 sm:pb-12 min-w-0">
         <DiscoverToolsSection
           headerPositionVariant="flush"
           sectionBreakVariant="none"
@@ -366,6 +412,11 @@ export const DiscoverPage: React.FC = () => {
           explainerTheme="blush-plum"
           borderWeight="thin"
         />
+      </div>
+
+      {/* Subtle Organizer Host Strip */}
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pb-16 sm:pb-20 min-w-0">
+        <DiscoverOrganizerBanner />
       </div>
     </div >
   );
