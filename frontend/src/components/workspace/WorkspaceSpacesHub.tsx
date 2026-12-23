@@ -88,12 +88,6 @@ export const SPACES_HUB_DIRECTIONS: ReadonlyArray<{
 
 type SpaceScopeFilter = 'all' | 'solo' | 'team';
 
-const DOT_GRID_STYLE: React.CSSProperties = {
-  backgroundColor: '#FFFFFF',
-  backgroundImage: 'radial-gradient(#D4D4D8 1.05px, transparent 1.05px)',
-  backgroundSize: '16px 16px',
-};
-
 /**
  * Clean minimal connected-node illustration modeled after the workspace empty-state flow,
  * tailored for Rally's Opportunity -> Idea Lab & Repo -> Deliverables pipeline.
@@ -423,29 +417,26 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
             BENTO_PALETTE_OPTIONS[index % BENTO_PALETTE_OPTIONS.length].id
           );
         }}
-        className={`group/sub w-full flex items-center justify-between gap-2 rounded-lg text-start px-2.5 py-2 transition-colors cursor-pointer ${
-          isActive
+        className={`group/sub w-full flex items-center justify-between gap-2 rounded-lg text-start px-2.5 py-2 transition-colors cursor-pointer ${isActive
             ? 'bg-[#18181B] text-white'
             : 'hover:bg-[#F4F4F6] text-[#18181B]'
-        }`}
+          }`}
       >
         <span className="flex items-center gap-2 min-w-0">
           <span
             aria-hidden="true"
-            className={`w-2 h-2 rounded-full shrink-0 ${
-              isActive ? 'bg-white' : dotColor
-            }`}
+            className={`w-2 h-2 rounded-full shrink-0 ${isActive ? 'bg-white' : dotColor
+              }`}
           />
           <span className="text-[12.5px] font-medium truncate">
             {opportunity.title}
           </span>
         </span>
         <span
-          className={`inline-flex items-center gap-1 shrink-0 text-[10px] font-mono ${
-            isActive
+          className={`inline-flex items-center gap-1 shrink-0 text-[10px] font-mono ${isActive
               ? 'text-white/75'
               : 'text-[#71717A] group-hover/sub:text-[#18181B]'
-          }`}
+            }`}
         >
           <span>{rel.label}</span>
           <ChevronRight className="w-3 h-3 opacity-60" aria-hidden="true" />
@@ -588,6 +579,10 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
                   type="button"
                   data-scope-row="solo"
                   onClick={() => {
+                    if (spaceEntries.length === 0) {
+                      openCreateModal({ scope: 'solo' });
+                      return;
+                    }
                     setScopeFilter('solo');
                     if (soloEntries[0]) setSelectedSpaceId(soloEntries[0].workspace.id);
                   }}
@@ -611,6 +606,10 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
                   type="button"
                   data-scope-row="team"
                   onClick={() => {
+                    if (spaceEntries.length === 0) {
+                      openCreateModal({ scope: 'team' });
+                      return;
+                    }
                     setScopeFilter('team');
                     if (teamEntries[0]) setSelectedSpaceId(teamEntries[0].workspace.id);
                   }}
@@ -695,7 +694,6 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
 
           return (
             <div
-              style={DOT_GRID_STYLE}
               className={`rounded-2xl overflow-hidden min-h-[272px] lg:min-h-[288px] flex flex-col ${isFocusCardActive ? 'p-0' : 'p-6 sm:p-8 justify-center'
                 } ${resolvedBorderClass
                   ? `bg-white ${resolvedBorderClass}`

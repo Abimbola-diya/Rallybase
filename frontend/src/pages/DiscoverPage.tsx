@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { LayoutGroup } from 'framer-motion';
-import { ArrowRight, FolderKanban, History } from 'lucide-react';
+import { ArrowRight, Calendar, History } from 'lucide-react';
 import { Opportunity, OpportunityType } from '../types';
 import { CATEGORY_THEMES } from '../utils/categoryTheme';
 import { OpportunityGroupTabs } from '../components/discovery/OpportunityGroupTabs';
@@ -15,6 +15,8 @@ import { DiscoverCommunitySection } from '../components/discovery/DiscoverCommun
 import { DiscoverOrganizerBanner } from '../components/discovery/DiscoverOrganizerBanner';
 import { DiscoverToolsSection } from '../components/discovery/DiscoverToolsSection';
 import { HackathonSectionHeader, type PlanarCategory } from '../components/discovery/HackathonSectionHeader';
+import { CalendarSyncModal } from '../components/calendar/CalendarSyncModal';
+import { SpacesMascotIllustration } from '../components/workspace/SpacesMascotIllustration';
 import { WorkspaceSpacesHub } from '../components/workspace/WorkspaceSpacesHub';
 import { pickDiscoverGreeting } from '../utils/discoverGreetings';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
@@ -54,6 +56,7 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
+  const [isSpacesCalendarOpen, setIsSpacesCalendarOpen] = useState(false);
   const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
@@ -339,23 +342,46 @@ export const DiscoverPage: React.FC = () => {
         id="home-spaces-hub"
         className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-12 pb-2 sm:pb-4 space-y-5 min-w-0"
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-3 min-w-0">
-            <div
-              aria-hidden="true"
-              className="w-9 h-9 rounded-xl bg-[#FEF9E7] text-[#92400E] border border-[#FEC827]/60 flex items-center justify-center flex-shrink-0 mt-0.5"
-            >
-              <FolderKanban className="w-4 h-4 stroke-[2]" />
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-lg font-semibold tracking-tight text-[#18181B]">
-                Your Spaces
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="min-w-0">
+            <div className="inline-flex items-center gap-3.5 sm:gap-5">
+              <h2 className="text-[40px] sm:text-[60px] lg:text-[62px] xl:text-[80px] font-extrabold tracking-[-0.035em] leading-[0.95] text-[#09090B]">
+                <span className="block whitespace-nowrap">Spaces</span>
               </h2>
-              <p className="text-[13px] text-[#52525B] mt-0.5 max-w-[65ch]">
-                Active build rooms sorted by next deadline, or spin up a new room for any track.
-              </p>
+              <span
+                aria-hidden="true"
+                className="inline-flex items-center justify-center w-auto shrink-0 h-[82px] sm:h-[104px] lg:h-[112px] xl:h-[124px] -my-2 sm:-my-4"
+              >
+                <SpacesMascotIllustration className="h-full w-auto max-w-none" />
+              </span>
+            </div>
+            <div className="mt-3.5 sm:mt-4">
+              <button
+                type="button"
+                onClick={() => setIsSpacesCalendarOpen(true)}
+                className="group inline-flex items-center gap-2 rounded-xl py-0.5 pe-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A62C5]/40 cursor-pointer"
+              >
+                <span
+                  aria-hidden="true"
+                  className="inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-110"
+                >
+                  <Calendar className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-[#0A62C5] stroke-[2.15]" />
+                </span>
+                <span className="text-[14px] sm:text-[15px] font-semibold tracking-[-0.01em] text-[#0A62C5] group-hover:text-[#084D9C] group-hover:underline underline-offset-4 decoration-[#0A62C5]/50 whitespace-nowrap">
+                  Sync deadlines to calendar
+                </span>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="w-4 h-4 text-[#0A62C5] group-hover:text-[#084D9C] stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
+                />
+              </button>
             </div>
           </div>
+
+          <CalendarSyncModal
+            isOpen={isSpacesCalendarOpen}
+            onClose={() => setIsSpacesCalendarOpen(false)}
+          />
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <Link

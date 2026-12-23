@@ -347,15 +347,15 @@ const BentoCtaGridOverlay: React.FC<{
   const xPositions = (divisions: number) =>
     w > 0
       ? Array.from({ length: Math.max(0, divisions - 1) }, (_, idx) =>
-          snapPx(((idx + 1) * w) / divisions)
-        )
+        snapPx(((idx + 1) * w) / divisions)
+      )
       : [];
 
   const yPositions = (divisions: number) =>
     h > 0
       ? Array.from({ length: Math.max(0, divisions - 1) }, (_, idx) =>
-          snapPx(((idx + 1) * h) / divisions)
-        )
+        snapPx(((idx + 1) * h) / divisions)
+      )
       : [];
 
   return (
@@ -513,17 +513,17 @@ export const SPINE_RING_OPTIONS: ReadonlyArray<{
   label: string;
   hint: string;
 }> = [
-  { id: 'single-orb', label: 'Single Bead', hint: 'Clean arc with one solid black bead at the moving tip only' },
-  { id: 'dashed-track', label: 'Dashed Track', hint: 'Solid elapsed arc paired with a crisp dotted remaining track' },
-  { id: 'tick-dial', label: 'Watch Dial', hint: '24 radial chronograph ticks — bold black elapsed, faint remaining' },
-  { id: 'segmented-arcs', label: 'Segmented', hint: '12 crisp modular arc blocks around the circle' },
-  { id: 'open-gauge', label: '270° Gauge', hint: 'Open-bottom speedometer arc with a single radial pointer tick' },
-  { id: 'arrow-head', label: 'Arrow Tip', hint: 'Directional arrowhead tangent at the moving elapsed edge' },
-  { id: 'double-bezel', label: 'Double Bezel', hint: 'Fine outer hairline guide ring framing a bold inner progress arc' },
-  { id: 'berry-tip', label: 'Berry Tip', hint: 'Matte black arc capped with a solid deep-berry leading dot' },
-  { id: 'halo-tip', label: 'Halo Pulse', hint: 'Single solid tip with a soft translucent outer aura ring' },
-  { id: 'clean-minimal', label: 'Pure Arc', hint: 'Ultra-clean rounded stroke arc with zero extra dots or adornments' },
-];
+    { id: 'single-orb', label: 'Single Bead', hint: 'Clean arc with one solid black bead at the moving tip only' },
+    { id: 'dashed-track', label: 'Dashed Track', hint: 'Solid elapsed arc paired with a crisp dotted remaining track' },
+    { id: 'tick-dial', label: 'Watch Dial', hint: '24 radial chronograph ticks — bold black elapsed, faint remaining' },
+    { id: 'segmented-arcs', label: 'Segmented', hint: '12 crisp modular arc blocks around the circle' },
+    { id: 'open-gauge', label: '270° Gauge', hint: 'Open-bottom speedometer arc with a single radial pointer tick' },
+    { id: 'arrow-head', label: 'Arrow Tip', hint: 'Directional arrowhead tangent at the moving elapsed edge' },
+    { id: 'double-bezel', label: 'Double Bezel', hint: 'Fine outer hairline guide ring framing a bold inner progress arc' },
+    { id: 'berry-tip', label: 'Berry Tip', hint: 'Matte black arc capped with a solid deep-berry leading dot' },
+    { id: 'halo-tip', label: 'Halo Pulse', hint: 'Single solid tip with a soft translucent outer aura ring' },
+    { id: 'clean-minimal', label: 'Pure Arc', hint: 'Ultra-clean rounded stroke arc with zero extra dots or adornments' },
+  ];
 
 export const SpineRingThumb: React.FC<{
   variant: SpineRingStyle;
@@ -1062,9 +1062,9 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
 
   const cutoffShortDate = Number.isFinite(new Date(opportunity.applicationDeadline).getTime())
     ? new Date(opportunity.applicationDeadline).toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-      })
+      month: 'short',
+      day: 'numeric',
+    })
     : '';
   const nextActionEyebrow = nextIncompleteReq
     ? `Next · Step ${completedReqs + 1} of ${totalReqs}`
@@ -2082,9 +2082,8 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
               {Array.from({ length: dotCount }).map((_, idx) => (
                 <span
                   key={idx}
-                  className={`h-1 rounded-full transition-all duration-200 ${
-                    idx === activeDot ? 'w-3.5 bg-white' : 'w-1 bg-white/40'
-                  }`}
+                  className={`h-1 rounded-full transition-all duration-200 ${idx === activeDot ? 'w-3.5 bg-white' : 'w-1 bg-white/40'
+                    }`}
                 />
               ))}
             </div>
@@ -2103,9 +2102,8 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
       if (bentoPagerStyle === 'minimal-text-step') {
         return (
           <div
-            className={`inline-flex items-center gap-1 shrink-0 ${
-              dark ? 'text-white/90' : 'text-[#18181B]'
-            }`}
+            className={`inline-flex items-center gap-1 shrink-0 ${dark ? 'text-white/90' : 'text-[#18181B]'
+              }`}
           >
             <button
               type="button"
@@ -2189,20 +2187,18 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
             type="button"
             onClick={() => handlePagerClick('prev')}
             aria-label="Previous urgent space"
-            className={`w-7 h-7 rounded-none inline-flex items-center justify-center transition-colors cursor-pointer ${
-              lastPagerDir === 'prev'
-                ? 'bg-[#09090B] text-white border border-white/30'
-                : dark
-                  ? 'bg-white text-[#09090B] hover:bg-[#F4F4F5]'
-                  : 'bg-white text-[#09090B] border border-[#18181B]/25 hover:border-[#09090B]'
-            }`}
+            className={`w-7 h-7 rounded-none inline-flex items-center justify-center transition-colors cursor-pointer ${lastPagerDir === 'prev'
+              ? 'bg-[#09090B] text-white border border-white/30'
+              : dark
+                ? 'bg-white text-[#09090B] hover:bg-[#F4F4F5]'
+                : 'bg-white text-[#09090B] border border-[#18181B]/25 hover:border-[#09090B]'
+              }`}
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
           <span
-            className={`px-1 text-[11px] font-mono font-bold tabular-nums select-none ${
-              dark ? 'text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]' : 'text-[#18181B]'
-            }`}
+            className={`px-1 text-[11px] font-mono font-bold tabular-nums select-none ${dark ? 'text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]' : 'text-[#18181B]'
+              }`}
           >
             {countText}
           </span>
@@ -2210,13 +2206,12 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
             type="button"
             onClick={() => handlePagerClick('next')}
             aria-label="Next urgent space"
-            className={`w-7 h-7 rounded-none inline-flex items-center justify-center transition-colors cursor-pointer ${
-              lastPagerDir === 'next'
-                ? 'bg-[#09090B] text-white border border-white/30'
-                : dark
-                  ? 'bg-white text-[#09090B] hover:bg-[#F4F4F5]'
-                  : 'bg-white text-[#09090B] border border-[#18181B]/25 hover:border-[#09090B]'
-            }`}
+            className={`w-7 h-7 rounded-none inline-flex items-center justify-center transition-colors cursor-pointer ${lastPagerDir === 'next'
+              ? 'bg-[#09090B] text-white border border-white/30'
+              : dark
+                ? 'bg-white text-[#09090B] hover:bg-[#F4F4F5]'
+                : 'bg-white text-[#09090B] border border-[#18181B]/25 hover:border-[#09090B]'
+              }`}
           >
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -2226,11 +2221,9 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
 
     const renderHeroCell = (colClass: string, flushBorderClass: string) => (
       <div
-        className={`${colClass} relative overflow-hidden ${
-          isCompact ? 'p-4 sm:p-5 gap-2' : isTall ? 'p-6 sm:p-7 gap-4' : 'p-5 sm:p-6 gap-3'
-        } flex flex-col justify-between min-w-0 ${cellShapeClass} ${
-          isGapped ? '' : flushBorderClass
-        } ${isPhotoHero ? 'bg-[#18181B] text-white' : 'bg-[#FAECC4]/70'}`}
+        className={`${colClass} relative overflow-hidden ${isCompact ? 'p-4 sm:p-5 gap-2' : isTall ? 'p-6 sm:p-7 gap-4' : 'p-5 sm:p-6 gap-3'
+          } flex flex-col justify-between min-w-0 ${cellShapeClass} ${isGapped ? '' : flushBorderClass
+          } ${isPhotoHero ? 'bg-[#18181B] text-white' : 'bg-[#FAECC4]/70'}`}
       >
         {isPhotoHero && renderEventPhotoLayer()}
         {isPhotoHero && showBentoPhotoGrid && (
@@ -2244,11 +2237,10 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
 
         <div className="relative z-10 flex items-center justify-between gap-3 min-w-0">
           <span
-            className={`text-[10.5px] font-bold uppercase tracking-wider truncate ${
-              isPhotoHero
-                ? 'text-white/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]'
-                : 'text-[#18181B]/75'
-            }`}
+            className={`text-[10.5px] font-bold uppercase tracking-wider truncate ${isPhotoHero
+              ? 'text-white/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]'
+              : 'text-[#18181B]/75'
+              }`}
           >
             {categoryMeta.label} · {opportunity.organizerName}
           </span>
@@ -2256,44 +2248,39 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
             renderBentoPager(isPhotoHero)
           ) : (
             <span
-              className={`text-[10px] font-bold uppercase tracking-wider shrink-0 ${
-                isPhotoHero
-                  ? 'text-white/75 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]'
-                  : 'text-[#18181B]/70'
-              }`}
+              className={`text-[10px] font-bold uppercase tracking-wider shrink-0 ${isPhotoHero
+                ? 'text-white/75 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]'
+                : 'text-[#18181B]/70'
+                }`}
             >
               {scope === 'team' ? 'Team' : 'Solo'} · {opportunity.format}
             </span>
           )}
         </div>
         <div
-          className={`relative z-10 my-auto py-1 space-y-1.5 min-w-0 ${
-            pagerPlacement === 'right-edge' ? 'pe-11' : ''
-          }`}
+          className={`relative z-10 my-auto py-1 space-y-1.5 min-w-0 ${pagerPlacement === 'right-edge' ? 'pe-11' : ''
+            }`}
         >
           <h2
-            className={`${
-              isCompact
-                ? 'text-[18px] sm:text-[20px]'
-                : isTall
-                  ? 'text-[22px] sm:text-[25px]'
-                  : 'text-[20px] sm:text-[23px]'
-            } font-extrabold tracking-[-0.02em] leading-[1.15] ${
-              isPhotoHero
+            className={`${isCompact
+              ? 'text-[18px] sm:text-[20px]'
+              : isTall
+                ? 'text-[22px] sm:text-[25px]'
+                : 'text-[20px] sm:text-[23px]'
+              } font-extrabold tracking-[-0.02em] leading-[1.15] ${isPhotoHero
                 ? 'text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]'
                 : 'text-[#18181B]'
-            }`}
+              }`}
           >
             {opportunity.title}
           </h2>
           {pagerPlacement === 'bottom-right' ? (
             <div className="flex items-end justify-between gap-3 pt-0.5 min-w-0">
               <p
-                className={`text-[12.5px] font-semibold truncate min-w-0 ${
-                  isPhotoHero
-                    ? 'text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]'
-                    : 'text-[#18181B]/75'
-                }`}
+                className={`text-[12.5px] font-semibold truncate min-w-0 ${isPhotoHero
+                  ? 'text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]'
+                  : 'text-[#18181B]/75'
+                  }`}
               >
                 {opportunity.prizePool}
               </p>
@@ -2301,13 +2288,11 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
             </div>
           ) : (
             <p
-              className={`text-[12.5px] font-semibold truncate ${
-                pagerPlacement === 'corner-flush' ? 'pe-28 sm:pe-32' : ''
-              } ${
-                isPhotoHero
+              className={`text-[12.5px] font-semibold truncate ${pagerPlacement === 'corner-flush' ? 'pe-28 sm:pe-32' : ''
+                } ${isPhotoHero
                   ? 'text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]'
                   : 'text-[#18181B]/75'
-              }`}
+                }`}
             >
               {opportunity.prizePool}
             </p>
@@ -2328,11 +2313,9 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
     const renderDialCell = (colClass: string, flushBorderClass: string) => (
       <div
         style={isPhotoHero ? { backgroundColor: bPalette.deadlineBg } : undefined}
-        className={`${colClass} ${
-          isCompact ? 'p-3 sm:p-3.5 gap-1.5' : isTall ? 'p-5 sm:p-6 gap-3' : 'p-4 sm:p-5 gap-2'
-        } flex flex-col justify-between items-center transition-colors duration-200 ${cellShapeClass} ${
-          isGapped ? '' : flushBorderClass
-        } ${isPhotoHero ? '' : 'bg-[#9EC6E7]/50'}`}
+        className={`${colClass} ${isCompact ? 'p-3 sm:p-3.5 gap-1.5' : isTall ? 'p-5 sm:p-6 gap-3' : 'p-4 sm:p-5 gap-2'
+          } flex flex-col justify-between items-center transition-colors duration-200 ${cellShapeClass} ${isGapped ? '' : flushBorderClass
+          } ${isPhotoHero ? '' : 'bg-[#9EC6E7]/50'}`}
       >
         <div className="my-auto flex flex-col items-center justify-center gap-1">
           <div className={`relative ${dialBoxSize} flex items-center justify-center`}>
@@ -2390,18 +2373,15 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
         type="button"
         onClick={() => navigate(`/workspaces/${opportunity.id}?tab=tasks_deadlines`)}
         style={isPhotoHero ? { backgroundColor: bPalette.nextBg } : undefined}
-        className={`${colClass} text-start ${
-          isCompact ? 'px-4 py-2.5' : isTall ? 'px-6 py-5' : 'px-5 sm:px-6 py-4'
-        } transition-colors cursor-pointer flex items-center justify-between gap-3 min-w-0 ${tileRadiusNext} ${
-          isGapped ? '' : flushBorderClass
-        } ${isPhotoHero ? 'hover:brightness-[0.97]' : 'bg-[#92D0A9]/40 hover:bg-[#92D0A9]/60'}`}
+        className={`${colClass} text-start ${isCompact ? 'px-4 py-2.5' : isTall ? 'px-6 py-5' : 'px-5 sm:px-6 py-4'
+          } transition-colors cursor-pointer flex items-center justify-between gap-3 min-w-0 ${tileRadiusNext} ${isGapped ? '' : flushBorderClass
+          } ${isPhotoHero ? 'hover:brightness-[0.97]' : 'bg-[#92D0A9]/40 hover:bg-[#92D0A9]/60'}`}
       >
         <div className="min-w-0">
           <span
             style={isPhotoHero ? { color: bPalette.nextLabelColor } : undefined}
-            className={`text-[10.5px] font-bold uppercase tracking-wider block ${
-              isPhotoHero ? '' : 'text-[#065F46]'
-            }`}
+            className={`text-[10.5px] font-bold uppercase tracking-wider block ${isPhotoHero ? '' : 'text-[#065F46]'
+              }`}
           >
             {nextActionEyebrow}
           </span>
@@ -2423,13 +2403,10 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
       <button
         type="button"
         onClick={() => navigate(`/workspaces/${opportunity.id}`)}
-        className={`group/cta relative overflow-hidden ${colClass} ${
-          isCompact ? 'px-5 py-2.5' : isTall ? 'px-6 py-5' : 'px-6 py-4'
-        } flex items-center justify-center transition-colors cursor-pointer ${tileRadiusCta} ${
-          isGapped ? '' : flushBorderClass
-        } ${
-          isPhotoHero ? bPalette.ctaClass : 'bg-[#09090B] hover:bg-[#27272A] text-white'
-        }`}
+        className={`group/cta relative overflow-hidden ${colClass} ${isCompact ? 'px-5 py-2.5' : isTall ? 'px-6 py-5' : 'px-6 py-4'
+          } flex items-center justify-center transition-colors cursor-pointer ${tileRadiusCta} ${isGapped ? '' : flushBorderClass
+          } ${isPhotoHero ? bPalette.ctaClass : 'bg-[#09090B] hover:bg-[#27272A] text-white'
+          }`}
       >
         <BentoCtaGridOverlay
           patternId={bentoCtaPattern}
@@ -2437,11 +2414,10 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
           compact={isCompact}
         />
         <span
-          className={`relative z-10 inline-flex text-[13px] font-bold ${
-            isVerticalStackCta
-              ? 'flex-row sm:flex-col items-center justify-center gap-2 text-center'
-              : 'items-center justify-center gap-2 whitespace-nowrap'
-          }`}
+          className={`relative z-10 inline-flex text-[13px] font-bold ${isVerticalStackCta
+            ? 'flex-row sm:flex-col items-center justify-center gap-2 text-center'
+            : 'items-center justify-center gap-2 whitespace-nowrap'
+            }`}
         >
           <span>Resume Space</span>
           <ArrowRight
@@ -2501,34 +2477,34 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
       bentoGeometry === 'wide-hero-9-3'
         ? 'sm:col-span-9'
         : bentoGeometry === 'roomy-dial-7-5' ||
-            bentoGeometry === 'bottom-flipped' ||
-            bentoGeometry === 'sharp-swiss' ||
-            bentoGeometry === 'capsule-soft'
+          bentoGeometry === 'bottom-flipped' ||
+          bentoGeometry === 'sharp-swiss' ||
+          bentoGeometry === 'capsule-soft'
           ? 'sm:col-span-7'
           : 'sm:col-span-8';
     const topDialCol =
       bentoGeometry === 'wide-hero-9-3'
         ? 'sm:col-span-3'
         : bentoGeometry === 'roomy-dial-7-5' ||
-            bentoGeometry === 'bottom-flipped' ||
-            bentoGeometry === 'sharp-swiss' ||
-            bentoGeometry === 'capsule-soft'
+          bentoGeometry === 'bottom-flipped' ||
+          bentoGeometry === 'sharp-swiss' ||
+          bentoGeometry === 'capsule-soft'
           ? 'sm:col-span-5'
           : 'sm:col-span-4';
     const bottomNextCol =
       bentoGeometry === 'bottom-flipped'
         ? 'sm:col-span-8'
         : bentoGeometry === 'wide-hero-9-3' ||
-            bentoGeometry === 'roomy-dial-7-5' ||
-            bentoGeometry === 'sharp-swiss'
+          bentoGeometry === 'roomy-dial-7-5' ||
+          bentoGeometry === 'sharp-swiss'
           ? 'sm:col-span-4'
           : 'sm:col-span-5';
     const bottomCtaCol =
       bentoGeometry === 'bottom-flipped'
         ? 'sm:col-span-4'
         : bentoGeometry === 'wide-hero-9-3' ||
-            bentoGeometry === 'roomy-dial-7-5' ||
-            bentoGeometry === 'sharp-swiss'
+          bentoGeometry === 'roomy-dial-7-5' ||
+          bentoGeometry === 'sharp-swiss'
           ? 'sm:col-span-8'
           : 'sm:col-span-7';
 
@@ -3154,48 +3130,42 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
     const pinkSpineColumn = (
       <div
         style={{ backgroundColor: spineSpec.bg }}
-        className={`sm:w-[23.5%] sm:min-w-[168px] sm:max-w-[206px] border-b sm:border-b-0 sm:border-e p-5 sm:px-5 sm:py-6 flex sm:flex-col justify-between gap-3 shrink-0 transition-colors duration-200 ${
-          spineSpec.isDark ? 'border-white/15 text-white' : 'border-[#09090B]/20 text-[#09090B]'
-        }`}
+        className={`sm:w-[23.5%] sm:min-w-[168px] sm:max-w-[206px] border-b sm:border-b-0 sm:border-e p-5 sm:px-5 sm:py-6 flex sm:flex-col justify-between gap-3 shrink-0 transition-colors duration-200 ${spineSpec.isDark ? 'border-white/15 text-white' : 'border-[#09090B]/20 text-[#09090B]'
+          }`}
       >
         <div className="sm:my-auto flex flex-col items-center justify-center gap-2">
           <div className="relative w-[108px] h-[108px] flex items-center justify-center">
             {renderElapsedDialSvg(spineInk, spineTrack, spineSpec.isDark, spineSpec.bg)}
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
               <span
-                className={`text-[24px] font-black font-mono tracking-tight leading-none tabular-nums ${
-                  spineSpec.isDark ? 'text-white' : 'text-[#09090B]'
-                }`}
+                className={`text-[24px] font-black font-mono tracking-tight leading-none tabular-nums ${spineSpec.isDark ? 'text-white' : 'text-[#09090B]'
+                  }`}
               >
                 {shortCountdown.toUpperCase()}
               </span>
               <span
-                className={`text-[9px] font-extrabold uppercase tracking-widest mt-1 ${
-                  spineSpec.isDark ? 'text-white/75' : 'text-[#09090B]/70'
-                }`}
+                className={`text-[9px] font-extrabold uppercase tracking-widest mt-1 ${spineSpec.isDark ? 'text-white/75' : 'text-[#09090B]/70'
+                  }`}
               >
                 {deadline.urgency === 'past' ? 'closed' : 'left'}
               </span>
             </div>
           </div>
           <span
-            className={`text-[10.5px] font-mono font-semibold ${
-              spineSpec.isDark ? 'text-white/75' : 'text-[#09090B]/75'
-            }`}
+            className={`text-[10.5px] font-mono font-semibold ${spineSpec.isDark ? 'text-white/75' : 'text-[#09090B]/75'
+              }`}
           >
             {elapsedPct}% elapsed
           </span>
         </div>
 
         <div
-          className={`hidden sm:block pt-3 border-t space-y-2 ${
-            spineSpec.isDark ? 'border-white/15' : 'border-[#09090B]/15'
-          }`}
+          className={`hidden sm:block pt-3 border-t space-y-2 ${spineSpec.isDark ? 'border-white/15' : 'border-[#09090B]/15'
+            }`}
         >
           <div
-            className={`flex items-center justify-between text-[11px] font-bold ${
-              spineSpec.isDark ? 'text-white' : 'text-[#09090B]'
-            }`}
+            className={`flex items-center justify-between text-[11px] font-bold ${spineSpec.isDark ? 'text-white' : 'text-[#09090B]'
+              }`}
           >
             <span>Ready</span>
             <span className="font-mono">
@@ -3203,15 +3173,13 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
             </span>
           </div>
           <div
-            className={`h-2 w-full rounded-full overflow-hidden ${
-              spineSpec.isDark ? 'bg-white/20' : 'bg-[#09090B]/15'
-            }`}
+            className={`h-2 w-full rounded-full overflow-hidden ${spineSpec.isDark ? 'bg-white/20' : 'bg-[#09090B]/15'
+              }`}
           >
             <div
               style={{ width: `${progressPct}%` }}
-              className={`h-full rounded-full transition-all duration-300 ${
-                spineSpec.isDark ? 'bg-white' : 'bg-[#09090B]'
-              }`}
+              className={`h-full rounded-full transition-all duration-300 ${spineSpec.isDark ? 'bg-white' : 'bg-[#09090B]'
+                }`}
             />
           </div>
         </div>

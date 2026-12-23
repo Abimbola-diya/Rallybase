@@ -1,5 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
-import gsap from 'gsap';
+import React, { useId, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import {
@@ -741,344 +740,8 @@ const MoovePlanarCapsule: React.FC<{
   );
 };
 
-const PLANAR_WORDS: Record<PlanarCategory, string> = {
-  hackathon: 'Hackathons',
-  event: 'Events',
-  grant: 'Grants',
-};
-
-const CATEGORY_SWARM_TOKENS: Record<
-  PlanarCategory,
-  { fill: string; border: string; bg: string }
-> = {
-  hackathon: {
-    fill: '#8B5CF6',
-    border: 'rgba(139, 92, 246, 0.78)',
-    bg: 'rgba(139, 92, 246, 0.14)',
-  },
-  event: {
-    fill: '#F59E0B',
-    border: 'rgba(245, 158, 11, 0.82)',
-    bg: 'rgba(245, 158, 11, 0.15)',
-  },
-  grant: {
-    fill: '#10B981',
-    border: 'rgba(16, 185, 129, 0.78)',
-    bg: 'rgba(16, 185, 129, 0.14)',
-  },
-};
-
-function createSwarmCursorEl(fill: string): HTMLDivElement {
-  const wrap = document.createElement('div');
-  wrap.setAttribute('aria-hidden', 'true');
-  wrap.style.position = 'absolute';
-  wrap.style.top = '0px';
-  wrap.style.left = '0px';
-  wrap.style.pointerEvents = 'none';
-  wrap.style.transformOrigin = 'top left';
-  wrap.style.willChange = 'transform, opacity';
-  wrap.style.opacity = '0';
-
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('width', '19');
-  svg.setAttribute('height', '19');
-  svg.setAttribute('viewBox', '0 0 20 20');
-  svg.setAttribute('fill', 'none');
-  svg.style.filter = 'drop-shadow(0 1.5px 2px rgba(9, 3, 25, 0.22))';
-
-  const path = document.createElementNS(ns, 'path');
-  path.setAttribute('d', 'M1.2 1.2L17.2 8.8L10.2 11.1L7.8 18.4L1.2 1.2Z');
-  path.setAttribute('fill', fill);
-  path.setAttribute('stroke', '#FFFFFF');
-  path.setAttribute('stroke-width', '1.35');
-  path.setAttribute('stroke-linejoin', 'round');
-
-  svg.appendChild(path);
-  wrap.appendChild(svg);
-  return wrap;
-}
-
-function measureWordBox(referenceEl: HTMLElement, word: string): { w: number; h: number } {
-  const cs = window.getComputedStyle(referenceEl);
-  const probe = document.createElement('span');
-  probe.textContent = word;
-  probe.style.position = 'fixed';
-  probe.style.left = '-9999px';
-  probe.style.top = '-9999px';
-  probe.style.visibility = 'hidden';
-  probe.style.pointerEvents = 'none';
-  probe.style.whiteSpace = 'nowrap';
-  probe.style.fontFamily = cs.fontFamily;
-  probe.style.fontSize = cs.fontSize;
-  probe.style.fontWeight = cs.fontWeight;
-  probe.style.fontStyle = cs.fontStyle;
-  probe.style.letterSpacing = cs.letterSpacing;
-  probe.style.lineHeight = cs.lineHeight;
-  document.body.appendChild(probe);
-  const rect = probe.getBoundingClientRect();
-  probe.remove();
-  return {
-    w: Math.max(24, rect.width),
-    h: Math.max(28, rect.height),
-  };
-}
-
 /**
- * Dynamic category word beside "Tech" that triggers Rally's cursor-swarm marquee wipe + retype
- * animation whenever the Moove capsule switches between Hackathons, Events, and Grants.
- */
-const SwarmCategoryWord: React.FC<{
-  category: PlanarCategory;
-  headerBeat: number;
-}> = ({ category, headerBeat }) => {
-  const shouldReduceMotion = useReducedMotion();
-  const [renderedWord, setRenderedWord] = useState<string>(() => PLANAR_WORDS[category]);
-  const wordRef = useRef<HTMLSpanElement | null>(null);
-  const overlayRef = useRef<HTMLSpanElement | null>(null);
-  const prevCategoryRef = useRef<PlanarCategory>(category);
-
-  useEffect(() => {
-    const prevCategory = prevCategoryRef.current;
-    if (prevCategory === category) return;
-    prevCategoryRef.current = category;
-
-    const wordEl = wordRef.current;
-    const overlayEl = overlayRef.current;
-    const targetWord = PLANAR_WORDS[category];
-    if (!wordEl || !overlayEl || shouldReduceMotion) return;
-
-    overlayEl.replaceChildren();
-    wordEl.style.opacity = '1';
-
-    const oldRect = wordEl.getBoundingClientRect();
-    const oRect = overlayEl.getBoundingClientRect();
-    const anchorX = oldRect.left - oRect.left;
-    const anchorY = oldRect.top - oRect.top;
-    const oldW = Math.max(24, oldRect.width);
-    const oldH = Math.max(28, oldRect.height);
-
-    // Measure exact target space width so the swarm cursor draws a frame calibrated to the incoming word
-    const targetBox = measureWordBox(wordEl, targetWord);
-    const newW = targetBox.w;
-    const newH = targetBox.h;
-
-    const fromToken = CATEGORY_SWARM_TOKENS[prevCategory];
-    const toToken = CATEGORY_SWARM_TOKENS[category];
-
-    // 1. Outgoing selection marquee sized to exact old word bounds
-    const oldMarquee = document.createElement('span');
-    oldMarquee.setAttribute('aria-hidden', 'true');
-    oldMarquee.style.position = 'absolute';
-    oldMarquee.style.left = `${anchorX - 4}px`;
-    oldMarquee.style.top = `${anchorY - 3}px`;
-    oldMarquee.style.width = `${oldW + 8}px`;
-    oldMarquee.style.height = `${oldH + 6}px`;
-    oldMarquee.style.borderRadius = '8px';
-    oldMarquee.style.border = `1.5px solid ${fromToken.border}`;
-    oldMarquee.style.backgroundColor = fromToken.bg;
-    oldMarquee.style.transformOrigin = 'top left';
-    oldMarquee.style.pointerEvents = 'none';
-    oldMarquee.style.opacity = '0';
-
-    // 2. Incoming target space marquee sized to exact incoming word bounds ("Hackathons" >> "Events"/"Grants")
-    const newMarquee = document.createElement('span');
-    newMarquee.setAttribute('aria-hidden', 'true');
-    newMarquee.style.position = 'absolute';
-    newMarquee.style.left = `${anchorX - 4}px`;
-    newMarquee.style.top = `${anchorY - 3}px`;
-    newMarquee.style.width = `${newW + 8}px`;
-    newMarquee.style.height = `${newH + 6}px`;
-    newMarquee.style.borderRadius = '8px';
-    newMarquee.style.border = `1.5px dashed ${toToken.border}`;
-    newMarquee.style.backgroundColor = toToken.bg;
-    newMarquee.style.transformOrigin = 'top left';
-    newMarquee.style.pointerEvents = 'none';
-    newMarquee.style.opacity = '0';
-
-    const selectorCursor = createSwarmCursorEl(fromToken.fill);
-    const builderCursor = createSwarmCursorEl(toToken.fill);
-    overlayEl.appendChild(oldMarquee);
-    overlayEl.appendChild(newMarquee);
-    overlayEl.appendChild(selectorCursor);
-    overlayEl.appendChild(builderCursor);
-
-    const selectDur = 0.28;
-    const clearAt = 0.34;
-    const drawBoxStart = 0.32;
-    const drawBoxDur = Math.min(0.36, Math.max(0.24, (newW / 320) * 0.36));
-    const jumpToCaretT = drawBoxStart + drawBoxDur + 0.04;
-    const typeStart = jumpToCaretT + 0.14;
-    const typeDur = Math.max(0.34, targetWord.length * 0.052);
-
-    const selectProxy = { u: 0 };
-    const drawProxy = { u: 0 };
-    const typeProxy = { progress: 0 };
-    const caretRange = document.createRange();
-
-    const tl = gsap.timeline({
-      onComplete: () => {
-        if (wordEl.isConnected) {
-          wordEl.textContent = targetWord;
-        }
-        overlayEl.replaceChildren();
-        setRenderedWord(targetWord);
-      },
-    });
-
-    // Phase 1: Selector cursor enters top-left, drags diagonally across the full old word space, and clears it
-    tl.set(selectorCursor, { x: anchorX - 18, y: anchorY - 14, opacity: 0, scale: 0.8 }, 0);
-    tl.to(selectorCursor, { opacity: 1, scale: 1, duration: 0.1, ease: 'power2.out' }, 0);
-    tl.to(selectorCursor, { x: anchorX - 4, y: anchorY - 3, duration: 0.1, ease: 'power2.inOut' }, 0);
-    tl.set(oldMarquee, { opacity: 1, scaleX: 0.04, scaleY: 0.08 }, 0.08);
-    tl.to(oldMarquee, { scaleX: 1, scaleY: 1, duration: selectDur, ease: 'power2.out' }, 0.08);
-    tl.to(
-      selectProxy,
-      {
-        u: 1,
-        duration: selectDur,
-        ease: 'power2.out',
-        onUpdate: () => {
-          gsap.set(selectorCursor, {
-            x: anchorX - 4 + (oldW + 8) * selectProxy.u,
-            y: anchorY - 3 + (oldH + 6) * selectProxy.u,
-          });
-        },
-      },
-      0.08
-    );
-
-    tl.call(
-      () => {
-        if (wordEl.isConnected) wordEl.textContent = '\u200B';
-      },
-      [],
-      clearAt
-    );
-    tl.to(oldMarquee, { opacity: 0, duration: 0.14, ease: 'power1.out' }, clearAt);
-    tl.to(
-      selectorCursor,
-      {
-        x: anchorX + oldW + 24,
-        y: anchorY + oldH + 14,
-        opacity: 0,
-        scale: 0.82,
-        duration: 0.2,
-        ease: 'power2.out',
-      },
-      clearAt + 0.04
-    );
-
-    // Phase 2: Builder cursor enters top-left and draws the new target-sized box diagonally
-    tl.set(builderCursor, { x: anchorX + 28, y: anchorY - 26, opacity: 0, scale: 0.8 }, 0.18);
-    tl.to(builderCursor, { opacity: 1, scale: 1, duration: 0.12, ease: 'power2.out' }, 0.18);
-    tl.to(builderCursor, { x: anchorX - 4, y: anchorY - 3, duration: 0.14, ease: 'power2.inOut' }, 0.18);
-
-    tl.set(newMarquee, { opacity: 1, scaleX: 0.04, scaleY: 0.08 }, drawBoxStart);
-    tl.to(newMarquee, { scaleX: 1, scaleY: 1, duration: drawBoxDur, ease: 'power2.out' }, drawBoxStart);
-    tl.to(
-      drawProxy,
-      {
-        u: 1,
-        duration: drawBoxDur,
-        ease: 'power2.out',
-        onUpdate: () => {
-          gsap.set(builderCursor, {
-            x: anchorX - 4 + (newW + 8) * drawProxy.u,
-            y: anchorY - 3 + (newH + 6) * drawProxy.u,
-          });
-        },
-      },
-      drawBoxStart
-    );
-
-    // Phase 3: Cursor glides back to start caret and types each character smoothly across the drawn box
-    tl.to(
-      builderCursor,
-      { x: anchorX + 2, y: anchorY + newH * 0.48, duration: 0.14, ease: 'power2.inOut' },
-      jumpToCaretT
-    );
-    tl.to(newMarquee, { opacity: 0.45, duration: 0.12, ease: 'power1.out' }, typeStart);
-    tl.to(
-      typeProxy,
-      {
-        progress: 1,
-        duration: typeDur,
-        ease: 'none',
-        onStart: () => {
-          if (!wordEl.isConnected) return;
-          wordEl.textContent = targetWord.slice(0, 1);
-        },
-        onUpdate: () => {
-          if (!wordEl.isConnected) return;
-          const count = Math.max(
-            1,
-            Math.min(targetWord.length, Math.round(typeProxy.progress * targetWord.length))
-          );
-          const slice = targetWord.slice(0, count);
-          if (wordEl.textContent !== slice) {
-            wordEl.textContent = slice;
-          }
-
-          const node = wordEl.firstChild;
-          if (node && node.nodeType === Node.TEXT_NODE && slice.length > 0) {
-            try {
-              caretRange.setStart(node, slice.length - 1);
-              caretRange.setEnd(node, slice.length);
-              const gr = caretRange.getBoundingClientRect();
-              const liveO = overlayEl.getBoundingClientRect();
-              if (gr.width > 0.5 && gr.height > 0.5) {
-                gsap.set(builderCursor, {
-                  x: gr.right - liveO.left + 2,
-                  y: gr.top - liveO.top + gr.height * 0.48,
-                });
-              }
-            } catch {
-              // Ignore range edge collapse
-            }
-          }
-        },
-      },
-      typeStart
-    );
-
-    const settleT = typeStart + typeDur + 0.06;
-    tl.to(newMarquee, { opacity: 0, duration: 0.18, ease: 'power1.out' }, typeStart + typeDur * 0.85);
-    tl.to(
-      builderCursor,
-      { x: `+=18`, y: `+=14`, opacity: 0, scale: 0.84, duration: 0.22, ease: 'power2.out' },
-      settleT
-    );
-
-    return () => {
-      tl.kill();
-      overlayEl.replaceChildren();
-    };
-  }, [category, shouldReduceMotion]);
-
-  const visibleText = shouldReduceMotion ? PLANAR_WORDS[category] : renderedWord;
-
-  return (
-    <span className="relative inline-block">
-      <span
-        ref={wordRef}
-        data-swarm-text
-        data-swarm-beat={headerBeat + 0.13}
-        className="inline-block"
-      >
-        {visibleText}
-      </span>
-      <span
-        ref={overlayRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-visible z-20"
-      />
-    </span>
-  );
-};
-
-/**
- * Editorial Chowdeck-inspired header for the Tech Hackathons rail:
+ * Editorial Chowdeck-inspired header for the Opportunities rail:
  * bold two-line display headline with binoculars beside "for you", paired with the Moove capsule controller.
  */
 export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
@@ -1104,7 +767,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
       className={`flex flex-col lg:flex-row lg:items-center justify-between gap-7 pt-5 pb-4 sm:pt-7 sm:pb-6 ${
         headerPositionVariant === 'wide-left'
           ? 'lg:gap-14 xl:gap-24'
-          : 'lg:gap-10 xl:gap-16'
+          : 'lg:gap-8 xl:gap-12'
       }`}
     >
       <div
@@ -1115,30 +778,23 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
             : 'shrink-0'
         }
       >
-        <h2 className="text-[34px] sm:text-[46px] lg:text-[48px] xl:text-[56px] font-extrabold tracking-[-0.035em] leading-[1.0] text-[#09090B]">
+        <h2 className="text-[40px] sm:text-[60px] lg:text-[62px] xl:text-[80px] font-extrabold tracking-[-0.035em] leading-[0.95] text-[#09090B]">
           <span
             data-cursor-line1
-            className="block whitespace-nowrap"
+            className="inline-flex items-center whitespace-nowrap"
           >
             <span
               data-swarm-text
               data-swarm-beat={headerBeat + 0.08}
               className="inline-block"
             >
-              Tech
-            </span>{' '}
-            <SwarmCategoryWord category={currentPlanar} headerBeat={headerBeat} />
-          </span>
-          <span className="mt-2 sm:mt-2.5 inline-flex items-center whitespace-nowrap">
-            <span data-swarm-text data-swarm-beat={headerBeat + 0.16} className="inline-block whitespace-nowrap">
-              for you
+              Picks
             </span>
-
             <span
               aria-hidden="true"
               data-swarm-media
               data-swarm-beat={headerBeat + 0.22}
-              className="inline-block ms-4 sm:ms-5 w-[84px] h-[51px] sm:w-[108px] sm:h-[65px] lg:w-[114px] lg:h-[69px] xl:w-[130px] xl:h-[79px] shrink-0"
+              className="inline-block ms-3.5 sm:ms-5 w-[78px] h-[47px] sm:w-[116px] sm:h-[70px] lg:w-[118px] lg:h-[71px] xl:w-[148px] xl:h-[90px] shrink-0"
             >
               <BinocularsIllustration className="w-full h-full" />
             </span>
