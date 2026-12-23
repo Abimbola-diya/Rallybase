@@ -386,19 +386,19 @@ export const DiscoverPage: React.FC = () => {
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <Link
               to="/recents"
-              className="btn-tactile-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium min-h-[34px]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-[1.75px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5] text-xs font-semibold min-h-[36px] transition-colors"
             >
-              <History className="w-3.5 h-3.5 text-[#52525B]" aria-hidden="true" />
+              <History className="w-3.5 h-3.5 text-[#09090B]" aria-hidden="true" />
               <span>Recents</span>
             </Link>
             <Link
               to="/saved"
-              className="btn-tactile-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium min-h-[34px] group/allspaces"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-[1.75px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A] text-xs font-semibold min-h-[36px] transition-colors group/allspaces"
             >
               <span>All spaces</span>
               <ArrowRight
                 aria-hidden="true"
-                className="w-3.5 h-3.5 text-[#52525B] transition-transform duration-150 group-hover/allspaces:translate-x-0.5"
+                className="w-3.5 h-3.5 text-white transition-transform duration-150 group-hover/allspaces:translate-x-0.5"
               />
             </Link>
           </div>

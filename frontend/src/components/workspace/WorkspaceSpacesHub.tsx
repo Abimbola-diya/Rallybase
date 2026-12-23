@@ -418,8 +418,8 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
           );
         }}
         className={`group/sub w-full flex items-center justify-between gap-2 rounded-lg text-start px-2.5 py-2 transition-colors cursor-pointer ${isActive
-            ? 'bg-[#18181B] text-white'
-            : 'hover:bg-[#F4F4F6] text-[#18181B]'
+          ? 'bg-[#18181B] text-white'
+          : 'hover:bg-[#F4F4F6] text-[#18181B]'
           }`}
       >
         <span className="flex items-center gap-2 min-w-0">
@@ -434,8 +434,8 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
         </span>
         <span
           className={`inline-flex items-center gap-1 shrink-0 text-[10px] font-mono ${isActive
-              ? 'text-white/75'
-              : 'text-[#71717A] group-hover/sub:text-[#18181B]'
+            ? 'text-white/75'
+            : 'text-[#71717A] group-hover/sub:text-[#18181B]'
             }`}
         >
           <span>{rel.label}</span>

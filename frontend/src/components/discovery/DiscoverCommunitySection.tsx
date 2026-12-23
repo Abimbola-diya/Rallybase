@@ -1,353 +1,2021 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ArrowUpRight,
+  Award,
   Check,
-  Clock,
-  ExternalLink,
+  ChevronLeft,
+  ChevronRight,
+  GripVertical,
+  MapPin,
   Sparkles,
-  Trophy,
   UserPlus,
-  Users,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { MOCK_OPEN_TEAMS, MOCK_WINNERS, type OpenTeamListing } from '../../data/mockWinners';
-import { useAllOpportunities } from '../../store/useWorkspaceStore';
+import { MOCK_WINNERS } from '../../data/mockWinners';
 import { getRelativeDeadline } from '../../utils/dateUtils';
-import { Avatar } from '../ui/Avatar';
-import { Github } from '../ui/BrandIcons';
+import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
+import { CrewMemberVector } from './ExplainerTopCrewVector';
+import { Github, Linkedin, Twitter } from '../ui/BrandIcons';
+import {
+  COMMUNITY_DIRECTIONS,
+  COMMUNITY_PEOPLE,
+  MATCHMAKER_HEADER_NAMES,
+  MATCHMAKER_LEFT_DIRECTIONS,
+  type CommunityBuilderPerson,
+  type CommunityDirectionId,
+  type MatchmakerLeftDirectionId,
+} from './communityDirections';
+import { MatchmakerLeftPane } from './MatchmakerLeftPane';
 
-type CommunityTab = 'teams' | 'winners';
+const PERSON_TONES = [
+  'bg-[#EFF4FF] text-[#1E3A8A]',
+  'bg-[#FDE2EC] text-[#831843]',
+  'bg-[#FFF2EC] text-[#9A3412]',
+  'bg-[#F4F4F5] text-[#18181B]',
+];
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+}
+
+function getTone(name: string): string {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  return PERSON_TONES[Math.abs(hash) % PERSON_TONES.length];
+}
+
+interface PersonPhotoProps {
+  src?: string;
+  name: string;
+  className?: string;
+  grayscale?: boolean;
+}
+
+const PersonPhoto: React.FC<PersonPhotoProps> = ({
+  src,
+  name,
+  className = 'w-14 h-14 rounded-2xl',
+  grayscale = false,
+}) => {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <div
+      className={`relative overflow-hidden flex items-center justify-center font-bold select-none shrink-0 ${getTone(
+        name
+      )} ${className}`}
+    >
+      <span aria-hidden={Boolean(src && loaded && !failed)}>{getInitials(name)}</span>
+      {src && !failed && (
+        <img
+          src={src}
+          alt={name}
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-200 ${
+            grayscale ? 'grayscale contrast-110' : ''
+          } ${loaded ? 'opacity-100' : 'opacity-0'}`}
+        />
+      )}
+    </div>
+  );
+};
+
+interface JoinCtaButtonProps {
+  person: CommunityBuilderPerson;
+  requested: boolean;
+  onToggle: (person: CommunityBuilderPerson) => void;
+  variant?: 'ink' | 'white' | 'cobalt' | 'link' | 'dark-coral';
+  label?: string;
+}
+
+const JoinCtaButton: React.FC<JoinCtaButtonProps> = ({
+  person,
+  requested,
+  onToggle,
+  variant = 'ink',
+  label = 'Team up',
+}) => {
+  if (variant === 'link') {
+    return (
+      <button
+        type="button"
+        onClick={() => onToggle(person)}
+        className={`inline-flex items-center gap-1.5 text-xs font-bold tracking-tight cursor-pointer transition-colors ${
+          requested ? 'text-[#059669]' : 'text-[#09090B] hover:text-[#2755E0]'
+        }`}
+      >
+        {requested ? (
+          <>
+            <Check className="w-3.5 h-3.5 stroke-[2.4]" aria-hidden="true" />
+            <span>Requested</span>
+          </>
+        ) : (
+          <>
+            <span className="underline underline-offset-4 decoration-[#09090B]/40">{label}</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </>
+        )}
+      </button>
+    );
+  }
+
+  const classesByVariant = requested
+    ? 'border-[1.75px] border-[#059669] bg-[#ECFDF5] text-[#065F46]'
+    : variant === 'white'
+      ? 'border-[1.75px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#09090B] hover:text-white'
+      : variant === 'cobalt'
+        ? 'border-[1.75px] border-[#2755E0] bg-[#2755E0] text-white hover:bg-[#1E40AF]'
+        : variant === 'dark-coral'
+          ? 'border border-[#EC563B] bg-[#EC563B] text-white hover:bg-[#D94329]'
+          : 'border-[1.75px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A]';
+
+  return (
+    <button
+      type="button"
+      onClick={() => onToggle(person)}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all cursor-pointer shrink-0 ${classesByVariant}`}
+    >
+      {requested ? (
+        <>
+          <Check className="w-3.5 h-3.5 stroke-[2.4]" aria-hidden="true" />
+          <span>Requested</span>
+        </>
+      ) : (
+        <>
+          <UserPlus className="w-3.5 h-3.5 stroke-[2]" aria-hidden="true" />
+          <span>{label}</span>
+        </>
+      )}
+    </button>
+  );
+};
 
 export const DiscoverCommunitySection: React.FC = () => {
   const allOpportunities = useAllOpportunities();
-  const [activeTab, setActiveTab] = useState<CommunityTab>('teams');
-  const [requestedTeamIds, setRequestedTeamIds] = useState<Record<string, boolean>>({});
+  const userProfile = useWorkspaceStore((state) => state.userProfile);
+  const [direction, setDirection] = useState<CommunityDirectionId>('matchmaker-deck');
+  const [leftDirection, setLeftDirection] =
+    useState<MatchmakerLeftDirectionId>('chowdeck-ledger');
+  const [leftHeaderNameId, setLeftHeaderNameId] = useState<string>(
+    MATCHMAKER_HEADER_NAMES[0].id
+  );
+  const [dockMode, setDockMode] = useState<'left' | 'names' | 'outer'>('left');
+  const [requestedIds, setRequestedIds] = useState<Record<string, boolean>>({});
+  const [postedSeats, setPostedSeats] = useState<CommunityBuilderPerson[]>([]);
+  const [isPostOpen, setIsPostOpen] = useState(false);
+  const [postOppId, setPostOppId] = useState<string>(() => allOpportunities[0]?.id ?? '');
+  const [postTeamName, setPostTeamName] = useState('');
+  const [postRole, setPostRole] = useState('Product Designer');
+  const [postPitch, setPostPitch] = useState('');
+  const [activePersonId, setActivePersonId] = useState<string>(COMMUNITY_PEOPLE[0].id);
+  const [craftFilter, setCraftFilter] = useState<'all' | 'design' | 'frontend' | 'systems'>('all');
+  const [dockExpanded, setDockExpanded] = useState(true);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
 
-  const handleToggleJoinRequest = (team: OpenTeamListing) => {
-    const alreadyRequested = Boolean(requestedTeamIds[team.id]);
-    setRequestedTeamIds((prev) => ({
-      ...prev,
-      [team.id]: !alreadyRequested,
-    }));
+  // Draggable dock state
+  const [dockOffset, setDockOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const dragRef = useRef<{
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+  } | null>(null);
 
-    if (alreadyRequested) {
-      toast.info(`Withdrew request to join ${team.projectName}`);
-    } else {
-      toast.success(`Request sent to ${team.projectName}`, {
-        description: `Looking for ${team.lookingFor.join(', ')} · ${team.opportunityTitle}`,
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const d = dragRef.current;
+      if (!d) return;
+      const maxX = Math.max(120, window.innerWidth * 0.42);
+      const minY = -(window.innerHeight - 140);
+      setDockOffset({
+        x: Math.max(-maxX, Math.min(maxX, d.origX + (e.clientX - d.startX))),
+        y: Math.max(minY, Math.min(0, d.origY + (e.clientY - d.startY))),
       });
+    };
+    const onUp = () => {
+      dragRef.current = null;
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+  }, []);
+
+  const clampedDock = useMemo(() => {
+    if (typeof window === 'undefined') return dockOffset;
+    const maxX = Math.max(120, window.innerWidth * 0.42);
+    const minY = -(window.innerHeight - 140);
+    return {
+      x: Math.max(-maxX, Math.min(maxX, dockOffset.x)),
+      y: Math.max(minY, Math.min(0, dockOffset.y)),
+    };
+  }, [dockOffset]);
+
+  const peopleList = useMemo(
+    () => [...postedSeats, ...COMMUNITY_PEOPLE],
+    [postedSeats]
+  );
+
+  const handlePublishSeat = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedRole = postRole.trim() || 'Co-Builder';
+    const trimmedPitch = postPitch.trim();
+    if (!trimmedPitch) {
+      toast.error('Add a short 1-line note about what you are building.');
+      return;
+    }
+    const targetOpp =
+      allOpportunities.find((o) => o.id === postOppId) ?? allOpportunities[0];
+    const craftBucket: 'design' | 'frontend' | 'systems' = /design|ui|ux|pitch/i.test(
+      trimmedRole
+    )
+      ? 'design'
+      : /front|mobile|react|motion/i.test(trimmedRole)
+        ? 'frontend'
+        : 'systems';
+
+    const created: CommunityBuilderPerson = {
+      id: `builder-custom-${Date.now()}`,
+      vectorIndex: 0,
+      name: userProfile.name,
+      handle: userProfile.handle,
+      city: 'Your Squad',
+      role: userProfile.roleTitle,
+      craftBucket,
+      avatarUrl: userProfile.avatarUrl,
+      verifiedWins: 1,
+      projectName: postTeamName.trim() || (targetOpp ? `${targetOpp.title} Build` : 'New Team Space'),
+      quote: trimmedPitch,
+      lookingFor: trimmedRole,
+      opportunityId: targetOpp?.id ?? 'custom',
+      opportunitySlug: targetOpp?.slug ?? 'discover',
+      opportunityTitle: targetOpp?.title ?? 'Upcoming Sprint',
+      seatsFilled: 1,
+      seatsTotal: 3,
+      stack: ['TypeScript', 'React'],
+      coBuilders: [],
+      availabilityLabel: 'Online now',
+    };
+
+    setPostedSeats((prev) => [created, ...prev]);
+    setActivePersonId(created.id);
+    setPostTeamName('');
+    setPostPitch('');
+    setIsPostOpen(false);
+    toast.success('Open seat published to Squads', {
+      description: `Looking for ${trimmedRole}${targetOpp ? ` · ${targetOpp.title}` : ''}`,
+    });
+  };
+
+  const deadlineMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const person of peopleList) {
+      const opp = allOpportunities.find((o) => o.id === person.opportunityId);
+      if (opp) {
+        map[person.id] = getRelativeDeadline(opp.applicationDeadline).label.replace('Closes in ', '');
+      }
+    }
+    return map;
+  }, [allOpportunities, peopleList]);
+
+  const handleToggleRequest = (person: CommunityBuilderPerson) => {
+    const next = !requestedIds[person.id];
+    setRequestedIds((prev) => ({ ...prev, [person.id]: next }));
+    if (next) {
+      toast.success(`Request sent to ${person.name}`, {
+        description: `${person.projectName} · Looking for ${person.lookingFor}`,
+      });
+    } else {
+      toast.info(`Withdrew request to ${person.name}`);
     }
   };
+
+  const activeDirIndex = COMMUNITY_DIRECTIONS.findIndex((d) => d.id === direction);
+  const activeDirMeta = COMMUNITY_DIRECTIONS[Math.max(0, activeDirIndex)];
+  const stepDirection = (delta: number) => {
+    const idx = (activeDirIndex + delta + COMMUNITY_DIRECTIONS.length) % COMMUNITY_DIRECTIONS.length;
+    setDirection(COMMUNITY_DIRECTIONS[idx].id);
+  };
+
+  const activeLeftIndex = MATCHMAKER_LEFT_DIRECTIONS.findIndex((d) => d.id === leftDirection);
+  const activeLeftMeta = MATCHMAKER_LEFT_DIRECTIONS[Math.max(0, activeLeftIndex)];
+  const stepLeftDirection = (delta: number) => {
+    const idx =
+      (activeLeftIndex + delta + MATCHMAKER_LEFT_DIRECTIONS.length) %
+      MATCHMAKER_LEFT_DIRECTIONS.length;
+    setLeftDirection(MATCHMAKER_LEFT_DIRECTIONS[idx].id);
+  };
+
+  const activeNameIndex = MATCHMAKER_HEADER_NAMES.findIndex((n) => n.id === leftHeaderNameId);
+  const activeNameMeta = MATCHMAKER_HEADER_NAMES[Math.max(0, activeNameIndex)];
+  const stepHeaderName = (delta: number) => {
+    const idx =
+      (activeNameIndex + delta + MATCHMAKER_HEADER_NAMES.length) %
+      MATCHMAKER_HEADER_NAMES.length;
+    setLeftHeaderNameId(MATCHMAKER_HEADER_NAMES[idx].id);
+  };
+
+  const activeDockGroup = direction === 'matchmaker-deck' ? dockMode : 'outer';
+
+  const peopleFour = peopleList.slice(0, 4);
+  const activeSpotlight =
+    peopleList.find((p) => p.id === activePersonId) ?? peopleList[0];
+  const filteredByCraft = useMemo(() => {
+    if (craftFilter === 'all') return peopleList.slice(0, 4);
+    const matched = peopleList.filter((p) => p.craftBucket === craftFilter);
+    return matched.length > 0 ? matched : peopleList.slice(0, 3);
+  }, [craftFilter, peopleList]);
+
+  const isDarkSurface = direction === 'dark-studio';
+  const headingTitle = 'Squads';
 
   return (
     <section
       data-discover-community
       aria-labelledby="discover-community-heading"
-      className="space-y-5 min-w-0"
+      className={`min-w-0 transition-colors duration-200 ${
+        isDarkSurface
+          ? 'rounded-[28px] bg-[#09090B] text-white p-6 sm:p-8 lg:p-10 space-y-7'
+          : 'space-y-6'
+      }`}
     >
-      {/* Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-        <div className="flex items-start gap-3 min-w-0">
-          <div
-            aria-hidden="true"
-            className="w-9 h-9 rounded-xl bg-[#FDF2F7] text-[#7D0D42] border border-[#FBA1B9]/50 flex items-center justify-center flex-shrink-0 mt-0.5"
-          >
-            {activeTab === 'teams' ? (
-              <Users className="w-4 h-4 stroke-[2]" />
-            ) : (
-              <Trophy className="w-4 h-4 stroke-[2]" />
-            )}
-          </div>
-          <div className="min-w-0">
+      {/* Unified Editorial Header harmonized with Picks & Spaces */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="min-w-0">
+          <div className="inline-flex items-center gap-3.5 sm:gap-5">
             <h2
               id="discover-community-heading"
-              className="text-lg font-semibold tracking-tight text-[#18181B] flex items-center gap-2 flex-wrap"
+              className={`text-[40px] sm:text-[60px] lg:text-[62px] xl:text-[80px] font-extrabold tracking-[-0.035em] leading-[0.95] ${
+                isDarkSurface ? 'text-white' : 'text-[#09090B]'
+              }`}
             >
-              <span>Community Pulse</span>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#F4F4F6] text-[#52525B]">
-                Live builders
-              </span>
+              {headingTitle}
             </h2>
-            <p className="text-[13px] text-[#52525B] mt-0.5 max-w-[65ch]">
-              {activeTab === 'teams'
-                ? 'Active teams recruiting collaborators for upcoming deadlines.'
-                : 'Recent projects shipped on Rally, prize wins, and judge teardowns.'}
-            </p>
+
+            {/* Bespoke Rally Vector Crew Cluster beside Title */}
+            <div
+              className="flex items-center -space-x-2.5 sm:-space-x-3 pt-1"
+              aria-hidden="true"
+            >
+              {[0, 1, 2, 4].map((vecIdx, i) => (
+                <div
+                  key={vecIdx}
+                  style={{ zIndex: 4 - i }}
+                  className={`rounded-full overflow-hidden ring-[3px] w-11 h-11 sm:w-14 sm:h-14 lg:w-16 lg:h-16 ${
+                    isDarkSurface
+                      ? 'ring-[#09090B] border border-white/25'
+                      : 'ring-white border-[1.75px] border-[#09090B]'
+                  }`}
+                >
+                  <CrewMemberVector index={vecIdx} className="w-full h-full" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-3.5 sm:mt-4">
+            <button
+              type="button"
+              onClick={() => setIsPostOpen(true)}
+              className="group inline-flex items-center gap-2 rounded-xl py-0.5 pe-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A62C5]/40 cursor-pointer"
+            >
+              <span
+                aria-hidden="true"
+                className="inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-110"
+              >
+                <UserPlus
+                  className={`w-[18px] h-[18px] sm:w-5 sm:h-5 stroke-[2.15] ${
+                    isDarkSurface ? 'text-[#EC563B]' : 'text-[#0A62C5]'
+                  }`}
+                />
+              </span>
+              <span
+                className={`text-[14px] sm:text-[15px] font-semibold tracking-[-0.01em] sm:whitespace-nowrap ${
+                  isDarkSurface
+                    ? 'text-[#EC563B] group-hover:text-white'
+                    : 'text-[#0A62C5] group-hover:text-[#084D9C] group-hover:underline underline-offset-4 decoration-[#0A62C5]/50'
+                }`}
+              >
+                Fill open seats or join a squad
+              </span>
+              <ArrowRight
+                aria-hidden="true"
+                className={`w-4 h-4 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0 ${
+                  isDarkSurface
+                    ? 'text-[#EC563B] group-hover:text-white'
+                    : 'text-[#0A62C5] group-hover:text-[#084D9C]'
+                }`}
+              />
+            </button>
           </div>
         </div>
 
-        {/* Tab switcher + Leaderboard link */}
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          <div
-            role="tablist"
-            aria-label="Community views"
-            className="inline-flex items-center p-1 rounded-xl bg-[#F4F4F6] border border-[#E4E4E7]"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'teams'}
-              onClick={() => setActiveTab('teams')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                activeTab === 'teams'
-                  ? 'bg-white text-[#18181B] shadow-xs'
-                  : 'text-[#52525B] hover:text-[#18181B]'
-              }`}
-            >
-              <Users className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Open Teams</span>
-              <span className="font-mono text-[10.5px] opacity-70">
-                {MOCK_OPEN_TEAMS.length}
-              </span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'winners'}
-              onClick={() => setActiveTab('winners')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                activeTab === 'winners'
-                  ? 'bg-white text-[#18181B] shadow-xs'
-                  : 'text-[#52525B] hover:text-[#18181B]'
-              }`}
-            >
-              <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Shipped &amp; Won</span>
-              <span className="font-mono text-[10.5px] opacity-70">
-                {MOCK_WINNERS.length}
-              </span>
-            </button>
-          </div>
-
+        <div className="flex items-center gap-2 self-start sm:self-auto">
           <Link
             to="/winners"
-            className="btn-tactile-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium min-h-[34px] group/win"
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold min-h-[36px] transition-colors ${
+              isDarkSurface
+                ? 'border border-white/25 bg-white/10 text-white hover:bg-white hover:text-[#09090B]'
+                : 'border-[1.75px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5]'
+            }`}
           >
-            <span>All winners</span>
+            <Award className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Winners ({MOCK_WINNERS.length})</span>
+          </Link>
+          <Link
+            to="/saved"
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold min-h-[36px] transition-colors group/find ${
+              isDarkSurface
+                ? 'bg-[#EC563B] border border-[#EC563B] text-white hover:bg-[#D94329]'
+                : 'border-[1.75px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A]'
+            }`}
+          >
+            <span>My squad</span>
             <ArrowRight
               aria-hidden="true"
-              className="w-3.5 h-3.5 text-[#52525B] transition-transform duration-150 group-hover/win:translate-x-0.5"
+              className="w-3.5 h-3.5 transition-transform duration-150 group-hover/find:translate-x-0.5"
             />
           </Link>
         </div>
       </div>
 
-      {/* Tab Content */}
-      {activeTab === 'teams' ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {MOCK_OPEN_TEAMS.map((team) => {
-            const matchedOpp = allOpportunities.find((o) => o.id === team.opportunityId);
-            const deadline = matchedOpp
-              ? getRelativeDeadline(matchedOpp.applicationDeadline)
-              : null;
-            const isRequested = Boolean(requestedTeamIds[team.id]);
-
-            return (
-              <article
-                key={team.id}
-                className="rounded-2xl bg-white border border-[#18181B]/45 p-5 flex flex-col justify-between gap-4 hover:border-[#09090B] transition-colors"
-              >
-                <div className="space-y-3">
-                  {/* Top row: target event + seats */}
-                  <div className="flex items-center justify-between gap-2">
-                    <Link
-                      to={`/opportunities/${team.opportunitySlug}`}
-                      className="text-[11px] font-semibold text-[#7D0D42] bg-[#FDF2F7] hover:bg-[#FCE7F3] px-2.5 py-0.5 rounded-md truncate transition-colors"
-                    >
-                      {team.opportunityTitle}
-                    </Link>
-                    <span className="text-[11px] font-mono font-semibold text-[#52525B] shrink-0 tabular-nums">
-                      {team.seatsFilled}/{team.seatsTotal} seats
-                    </span>
+      {/* 01 · Portrait Bento */}
+      {direction === 'portrait-bento' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {peopleFour.map((person) => (
+            <article
+              key={person.id}
+              className="rounded-2xl bg-white border-[1.75px] border-[#09090B] overflow-hidden flex flex-col justify-between transition-transform duration-150 hover:-translate-y-0.5"
+            >
+              <div>
+                <div className="relative aspect-[4/3] bg-[#F4F4F6] overflow-hidden border-b-[1.5px] border-[#09090B]">
+                  <PersonPhoto
+                    src={person.avatarUrl}
+                    name={person.name}
+                    className="w-full h-full rounded-none text-2xl"
+                  />
+                  <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 border border-[#09090B] px-2.5 py-0.5 text-[10.5px] font-bold text-[#09090B]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+                    <span>{person.availabilityLabel}</span>
                   </div>
+                  <div className="absolute bottom-3 right-3 rounded-full bg-[#09090B] text-white px-2.5 py-0.5 text-[10.5px] font-semibold">
+                    {person.verifiedWins} wins
+                  </div>
+                </div>
 
-                  {/* Project title & pitch */}
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-[15px] font-bold text-[#18181B] tracking-tight truncate">
-                        {team.projectName}
-                      </h3>
-                      {deadline && deadline.urgency !== 'past' && (
-                        <span className="inline-flex items-center gap-1 text-[10.5px] font-mono text-[#52525B] shrink-0">
-                          <Clock className="w-3 h-3" aria-hidden="true" />
-                          {deadline.label.replace('Closes in ', '')} left
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[12.5px] text-[#52525B] leading-relaxed line-clamp-2">
-                      {team.pitch}
+                <div className="p-4 space-y-2.5">
+                  <div>
+                    <h3 className="text-[16px] font-extrabold text-[#09090B] tracking-tight truncate">
+                      {person.name}
+                    </h3>
+                    <p className="text-[12px] font-medium text-[#52525B] truncate">
+                      {person.role}
                     </p>
                   </div>
 
-                  {/* Looking for roles */}
-                  <div className="space-y-1.5">
-                    <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#71717A] block">
-                      Looking for
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {team.lookingFor.map((role) => (
-                        <span
-                          key={role}
-                          className="inline-flex items-center rounded-md bg-[#FFF3ED] text-[#9A3412] border border-[#F58853]/35 px-2 py-0.5 text-[11px] font-semibold"
-                        >
-                          + {role}
-                        </span>
-                      ))}
-                      {team.stackTags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center rounded-md bg-[#F4F4F6] text-[#52525B] px-2 py-0.5 text-[11px] font-medium"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
+                  <div className="pt-1 border-t border-[#E4E4E7] flex items-center justify-between gap-2 text-[11.5px]">
+                    <span className="text-[#71717A]">Needs</span>
+                    <span className="font-bold text-[#09090B] truncate">{person.lookingFor}</span>
                   </div>
-                </div>
-
-                {/* Footer: members + action */}
-                <div className="pt-3 border-t border-[#F4F4F6] flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="flex -space-x-2 shrink-0">
-                      {team.members.map((member) => (
-                        <div
-                          key={member.name}
-                          title={`${member.name} · ${member.role}`}
-                          className="rounded-full ring-2 ring-white"
-                        >
-                          <Avatar
-                            src={member.avatarUrl}
-                            name={member.name}
-                            sizeClass="w-7 h-7 rounded-full text-[11px]"
-                          />
-                        </div>
-                      ))}
-                    </div>
-                    <span className="text-[11px] text-[#52525B] truncate">
-                      {team.members[0]?.name.split(' ')[0]}
-                      {team.members.length > 1 ? ` +${team.members.length - 1}` : ''}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => handleToggleJoinRequest(team)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11.5px] font-semibold transition-all cursor-pointer shrink-0 ${
-                      isRequested
-                        ? 'bg-[#ECFDF5] text-[#065F46] border border-[#92D0A9]'
-                        : 'bg-[#09090B] text-white hover:bg-[#27272A]'
-                    }`}
-                  >
-                    {isRequested ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 stroke-[2.25]" aria-hidden="true" />
-                        <span>Requested</span>
-                      </>
-                    ) : (
-                      <>
-                        <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Ask to Join</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {MOCK_WINNERS.map((winner) => (
-            <article
-              key={winner.id}
-              className="rounded-2xl bg-white border border-[#18181B]/45 p-5 flex flex-col justify-between gap-4 hover:border-[#09090B] transition-colors"
-            >
-              <div className="space-y-3">
-                {/* Prize & year */}
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono font-semibold text-[#065F46] bg-[#ECFDF5] px-2.5 py-0.5 rounded-md truncate">
-                    {winner.featuredProject.prizeWon}
-                  </span>
-                  <span className="text-[11px] font-mono text-[#71717A] shrink-0">
-                    {winner.featuredProject.year}
-                  </span>
-                </div>
-
-                {/* Project name & problem */}
-                <div className="space-y-1">
-                  <h3 className="text-[15px] font-bold text-[#18181B] tracking-tight truncate">
-                    {winner.featuredProject.name}
-                  </h3>
-                  <p className="text-[11.5px] font-medium text-[#71717A] truncate">
-                    {winner.featuredProject.hackathonName}
-                  </p>
-                  <p className="text-[12.5px] text-[#52525B] leading-relaxed line-clamp-2 pt-0.5">
-                    {winner.featuredProject.problemSolved}
-                  </p>
-                </div>
-
-                {/* Why they won snippet */}
-                <div className="rounded-xl bg-[#F4F4F6] p-3 space-y-1">
-                  <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#18181B]">
-                    <Sparkles className="w-3 h-3 text-[#7D0D42]" aria-hidden="true" />
-                    Judge note
-                  </span>
-                  <p className="text-[11.5px] text-[#52525B] leading-snug line-clamp-2">
-                    “{winner.featuredProject.whyTheyWon}”
-                  </p>
                 </div>
               </div>
 
-              {/* Builder footer & links */}
-              <div className="pt-3 border-t border-[#F4F4F6] flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Avatar
-                    src={winner.avatarUrl}
-                    name={winner.name}
-                    sizeClass="w-8 h-8 rounded-lg text-xs"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-[12px] font-semibold text-[#18181B] truncate">
-                      {winner.name}
-                    </p>
-                    <p className="text-[10.5px] text-[#71717A] truncate">
-                      {winner.verifiedWinsCount} verified wins
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {winner.featuredProject.repoUrl && (
-                    <a
-                      href={winner.featuredProject.repoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${winner.featuredProject.name} repository`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E7] hover:border-[#09090B] px-2 py-1 text-[11px] font-mono font-medium text-[#18181B] transition-colors"
-                    >
-                      <Github className="w-3 h-3" aria-hidden="true" />
-                      <span>Repo</span>
-                    </a>
-                  )}
-                  {winner.featuredProject.demoUrl && (
-                    <a
-                      href={winner.featuredProject.demoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${winner.featuredProject.name} demo`}
-                      className="inline-flex items-center gap-1 rounded-lg border border-[#E4E4E7] hover:border-[#09090B] px-2 py-1 text-[11px] font-mono font-medium text-[#18181B] transition-colors"
-                    >
-                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                      <span>Demo</span>
-                    </a>
-                  )}
-                </div>
+              <div className="px-4 pb-4 pt-1 flex items-center justify-between gap-2">
+                <Link
+                  to={`/opportunities/${person.opportunitySlug}`}
+                  className="text-[11px] font-semibold text-[#2755E0] hover:underline truncate"
+                >
+                  {person.opportunityTitle}
+                </Link>
+                <JoinCtaButton
+                  person={person}
+                  requested={Boolean(requestedIds[person.id])}
+                  onToggle={handleToggleRequest}
+                />
               </div>
             </article>
           ))}
         </div>
       )}
+
+      {/* 02 · People Directory (Horizontal Human Rows) */}
+      {direction === 'human-roster' && (
+        <div className="rounded-2xl border-[1.75px] border-[#09090B] bg-white divide-y divide-[#E4E4E7] overflow-hidden">
+          {peopleList.slice(0, 5).map((person) => (
+            <div
+              key={person.id}
+              className="p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#FAFAFB] transition-colors"
+            >
+              <div className="flex items-center gap-4 min-w-0">
+                <PersonPhoto
+                  src={person.avatarUrl}
+                  name={person.name}
+                  className="w-14 h-14 rounded-xl border border-[#09090B]/20 text-base"
+                />
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-[15px] font-bold text-[#09090B]">{person.name}</h3>
+                    <span className="text-[11.5px] font-mono text-[#71717A]">{person.handle}</span>
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[#52525B]">
+                      <MapPin className="w-3 h-3" aria-hidden="true" />
+                      {person.city}
+                    </span>
+                  </div>
+                  <p className="text-[13px] text-[#52525B] truncate">
+                    {person.role} · Building <span className="font-semibold text-[#09090B]">{person.projectName}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 sm:justify-end shrink-0">
+                <span className="rounded-full border border-[#09090B]/20 bg-[#FAFAFB] px-3 py-1 text-[11.5px] font-semibold text-[#09090B]">
+                  + {person.lookingFor}
+                </span>
+                <Link
+                  to={`/opportunities/${person.opportunitySlug}`}
+                  className="text-[11.5px] font-semibold text-[#2755E0] hover:underline"
+                >
+                  {person.opportunityTitle}
+                </Link>
+                <JoinCtaButton
+                  person={person}
+                  requested={Boolean(requestedIds[person.id])}
+                  onToggle={handleToggleRequest}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* 03 · Squad Showcase (Big Portraits Side-by-Side) */}
+      {direction === 'squad-stage' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {peopleList.slice(0, 3).map((person) => {
+            const members = [
+              { name: person.name, role: person.role, avatarUrl: person.avatarUrl },
+              ...person.coBuilders,
+            ];
+            return (
+              <article
+                key={person.id}
+                className="rounded-2xl bg-white border-[1.75px] border-[#09090B] p-5 flex flex-col justify-between gap-5"
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <Link
+                      to={`/opportunities/${person.opportunitySlug}`}
+                      className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#2755E0] hover:underline truncate"
+                    >
+                      {person.opportunityTitle}
+                    </Link>
+                    <span className="text-[11px] font-mono font-bold text-[#09090B]">
+                      {person.seatsFilled}/{person.seatsTotal} builders
+                    </span>
+                  </div>
+
+                  {/* People at full prominence */}
+                  <div className="grid grid-cols-2 gap-3">
+                    {members.slice(0, 2).map((m) => (
+                      <div key={m.name} className="space-y-1.5 min-w-0">
+                        <PersonPhoto
+                          src={m.avatarUrl}
+                          name={m.name}
+                          className="w-full aspect-square rounded-xl border border-[#09090B]"
+                        />
+                        <p className="text-[12.5px] font-bold text-[#09090B] truncate">{m.name}</p>
+                        <p className="text-[11px] text-[#52525B] truncate">{m.role}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <p className="text-[12.5px] text-[#52525B] leading-relaxed line-clamp-2">
+                    “{person.quote}”
+                  </p>
+                </div>
+
+                <div className="pt-3 border-t border-[#E4E4E7] flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#71717A]">
+                      Open seat
+                    </span>
+                    <span className="block text-[12.5px] font-bold text-[#09090B] truncate">
+                      {person.lookingFor}
+                    </span>
+                  </div>
+                  <JoinCtaButton
+                    person={person}
+                    requested={Boolean(requestedIds[person.id])}
+                    onToggle={handleToggleRequest}
+                    label="Claim seat"
+                  />
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* 04 · Feature + Roster (Asymmetric Magazine Spread) */}
+      {direction === 'editorial-spread' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <article className="lg:col-span-7 rounded-2xl bg-[#09090B] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="flex flex-col sm:flex-row gap-6 items-start">
+              <PersonPhoto
+                src={activeSpotlight.avatarUrl}
+                name={activeSpotlight.name}
+                className="w-28 h-28 sm:w-36 sm:h-40 rounded-2xl border-2 border-white/20 text-3xl"
+              />
+              <div className="space-y-3 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="rounded-full bg-[#2755E0] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                    {activeSpotlight.availabilityLabel}
+                  </span>
+                  <span className="text-xs font-mono text-white/60">
+                    {activeSpotlight.city} · {activeSpotlight.verifiedWins} wins
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                    {activeSpotlight.name}
+                  </h3>
+                  <p className="text-sm text-white/75">{activeSpotlight.role}</p>
+                </div>
+                <p className="text-sm text-white/85 leading-relaxed">
+                  “{activeSpotlight.quote}”
+                </p>
+              </div>
+            </div>
+
+            <div className="pt-5 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span className="block text-[10px] font-bold uppercase tracking-widest text-white/50">
+                  Teaming up for · {activeSpotlight.opportunityTitle}
+                </span>
+                <span className="text-sm font-bold text-white">
+                  Seeking: {activeSpotlight.lookingFor}
+                </span>
+              </div>
+              <JoinCtaButton
+                person={activeSpotlight}
+                requested={Boolean(requestedIds[activeSpotlight.id])}
+                onToggle={handleToggleRequest}
+                variant="dark-coral"
+                label={`Join ${activeSpotlight.name.split(' ')[0]}`}
+              />
+            </div>
+          </article>
+
+          <div className="lg:col-span-5 rounded-2xl border-[1.75px] border-[#09090B] bg-white divide-y divide-[#E4E4E7] flex flex-col justify-between overflow-hidden">
+            {peopleList.slice(0, 4).map((person) => {
+              const selected = person.id === activeSpotlight.id;
+              return (
+                <button
+                  key={person.id}
+                  type="button"
+                  onClick={() => setActivePersonId(person.id)}
+                  className={`w-full text-left p-4 flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                    selected ? 'bg-[#F4F4F5]' : 'hover:bg-[#FAFAFB]'
+                  }`}
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <PersonPhoto
+                      src={person.avatarUrl}
+                      name={person.name}
+                      className="w-12 h-12 rounded-xl border border-[#09090B]/20 text-sm"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#09090B] truncate">{person.name}</p>
+                      <p className="text-xs text-[#52525B] truncate">Needs: {person.lookingFor}</p>
+                    </div>
+                  </div>
+                  <ArrowUpRight
+                    className={`w-4 h-4 shrink-0 ${
+                      selected ? 'text-[#2755E0]' : 'text-[#71717A]'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* 05 · Maker Pinboard */}
+      {direction === 'polaroid-pinboard' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-2">
+          {peopleFour.map((person, idx) => {
+            const tiltClass =
+              idx % 2 === 0 ? 'lg:-rotate-[0.75deg] hover:rotate-0' : 'lg:rotate-[0.75deg] hover:rotate-0';
+            return (
+              <article
+                key={person.id}
+                className={`rounded-xl bg-white border-[1.75px] border-[#09090B] p-3.5 shadow-[4px_4px_0_#09090B] transition-transform duration-150 ${tiltClass} flex flex-col justify-between gap-3.5`}
+              >
+                <div className="space-y-3">
+                  <div className="aspect-[4/3] rounded-lg overflow-hidden border border-[#09090B]">
+                    <PersonPhoto
+                      src={person.avatarUrl}
+                      name={person.name}
+                      className="w-full h-full rounded-none text-2xl"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-[15px] font-extrabold text-[#09090B] truncate">
+                        {person.name}
+                      </h3>
+                      <span className="text-[10.5px] font-mono text-[#71717A] shrink-0">
+                        {person.city.split(' · ')[0]}
+                      </span>
+                    </div>
+                    <p className="text-[12px] text-[#52525B] line-clamp-2">{person.quote}</p>
+                  </div>
+                </div>
+
+                <div className="pt-2.5 border-t border-dashed border-[#09090B]/30 flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-[#09090B] truncate">
+                    + {person.lookingFor}
+                  </span>
+                  <JoinCtaButton
+                    person={person}
+                    requested={Boolean(requestedIds[person.id])}
+                    onToggle={handleToggleRequest}
+                    variant="white"
+                    label="Connect"
+                  />
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* 06 · Craft Columns (Role-Based Lanes) */}
+      {direction === 'role-lanes' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {(
+            [
+              {
+                key: 'design' as const,
+                title: 'Product, Design & Pitch',
+                accent: 'border-[#EC563B]',
+                people: peopleList.filter((p) => p.craftBucket === 'design'),
+              },
+              {
+                key: 'frontend' as const,
+                title: 'Frontend & Mobile Apps',
+                accent: 'border-[#2755E0]',
+                people: peopleList.filter((p) => p.craftBucket === 'frontend' || p.id === 'builder-team-solpay'),
+              },
+              {
+                key: 'systems' as const,
+                title: 'Systems, AI & Contracts',
+                accent: 'border-[#09090B]',
+                people: peopleList.filter((p) => p.craftBucket === 'systems').slice(0, 2),
+              },
+            ] as const
+          ).map((lane) => (
+            <div
+              key={lane.key}
+              className="rounded-2xl bg-white border-[1.75px] border-[#09090B] p-4 space-y-3"
+            >
+              <div className={`pb-2.5 border-b-2 ${lane.accent} flex items-center justify-between`}>
+                <h3 className="text-[13px] font-extrabold uppercase tracking-wide text-[#09090B]">
+                  {lane.title}
+                </h3>
+                <span className="text-[11px] font-mono font-bold text-[#71717A]">
+                  {lane.people.length}
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {lane.people.map((person) => (
+                  <div
+                    key={person.id}
+                    className="rounded-xl border border-[#E4E4E7] p-3 space-y-2.5 hover:border-[#09090B] transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <PersonPhoto
+                        src={person.avatarUrl}
+                        name={person.name}
+                        className="w-11 h-11 rounded-full"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-[13.5px] font-bold text-[#09090B] truncate">
+                          {person.name}
+                        </p>
+                        <p className="text-[11px] text-[#52525B] truncate">{person.role}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-[#52525B] truncate">
+                        Needs {person.lookingFor}
+                      </span>
+                      <JoinCtaButton
+                        person={person}
+                        requested={Boolean(requestedIds[person.id])}
+                        onToggle={handleToggleRequest}
+                        variant="link"
+                        label="Team up"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* 07 · Matchmaker Inspector (Left Team-Space Collaboration Controls + Right Large Roster Dossier) */}
+      {direction === 'matchmaker-deck' && (
+        <div className="rounded-2xl border-[1.75px] border-[#09090B] bg-white grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+          <MatchmakerLeftPane
+            leftDirection={leftDirection}
+            headerLabel={activeNameMeta.label}
+            teams={peopleList}
+            activeTeamId={activeSpotlight.id}
+            onSelectTeam={setActivePersonId}
+            onOpenPostTeam={() => setIsPostOpen(true)}
+          />
+
+          {/* Right big column: crisp Chowdeck-spaced member roster + open seat ledger */}
+          <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 bg-white">
+            {/* Compact Dossier Header */}
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex items-start gap-4 min-w-0">
+                <PersonPhoto
+                  src={activeSpotlight.avatarUrl}
+                  name={activeSpotlight.name}
+                  className="w-16 h-16 rounded-2xl border-[1.75px] border-[#09090B] text-xl"
+                />
+                <div className="min-w-0 space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-[#09090B] tracking-tight">
+                      {activeSpotlight.projectName}
+                    </h3>
+                    <span className="rounded-full bg-[#EFF4FF] text-[#2755E0] px-2.5 py-0.5 text-[11px] font-bold">
+                      {activeSpotlight.verifiedWins} wins
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-[13px] text-[#52525B] line-clamp-2 max-w-xl leading-relaxed">
+                    “{activeSpotlight.quote}”
+                  </p>
+                </div>
+              </div>
+
+              <JoinCtaButton
+                person={activeSpotlight}
+                requested={Boolean(requestedIds[activeSpotlight.id])}
+                onToggle={handleToggleRequest}
+                label="Ask to join"
+              />
+            </div>
+
+            {/* Spaced Editorial Roster Rows (Femi | ANYWORK | [icons]) */}
+            <div className="border-t border-[#E4E4E7] divide-y divide-[#E4E4E7]">
+              {[
+                {
+                  key: activeSpotlight.id,
+                  displayName: activeSpotlight.name.split(' ')[0],
+                  craftLabel: activeSpotlight.role,
+                  isHighlighted: true,
+                  isOpenSeat: false,
+                  handle: activeSpotlight.handle,
+                },
+                ...activeSpotlight.coBuilders.map((c) => ({
+                  key: `${activeSpotlight.id}-${c.name}`,
+                  displayName: c.name.split(' ')[0],
+                  craftLabel: c.role,
+                  isHighlighted: false,
+                  isOpenSeat: false,
+                  handle: `@${c.name.toLowerCase().replace(/\s+/g, '')}`,
+                })),
+                {
+                  key: `${activeSpotlight.id}-open`,
+                  displayName: `+ ${activeSpotlight.lookingFor.split(' / ')[0]}`,
+                  craftLabel: `OPEN SEAT · ${activeSpotlight.seatsFilled}/${activeSpotlight.seatsTotal} FILLED`,
+                  isHighlighted: false,
+                  isOpenSeat: true,
+                  handle: '',
+                },
+              ].map((row) => (
+                <div
+                  key={row.key}
+                  className={`group/row py-4 sm:py-5 grid grid-cols-[minmax(0,1fr)_auto_auto] sm:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)_auto] items-center gap-3 sm:gap-5 transition-colors ${
+                    row.isHighlighted ? 'border-b border-[#FACC15]' : 'hover:border-[#09090B]/40'
+                  }`}
+                >
+                  <span
+                    className={`text-[21px] sm:text-[26px] font-medium tracking-[-0.025em] truncate transition-colors ${
+                      row.isHighlighted
+                        ? 'text-[#EAB308]'
+                        : row.isOpenSeat
+                          ? 'text-[#2755E0]'
+                          : 'text-[#09090B] group-hover/row:text-[#EAB308]'
+                    }`}
+                  >
+                    {row.displayName}
+                  </span>
+
+                  <span
+                    className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] truncate ${
+                      row.isHighlighted
+                        ? 'text-[#EAB308]'
+                        : 'text-[#18181B] group-hover/row:text-[#EAB308]'
+                    }`}
+                  >
+                    {row.craftLabel}
+                  </span>
+
+                  {row.isOpenSeat ? (
+                    <button
+                      type="button"
+                      onClick={() => handleToggleRequest(activeSpotlight)}
+                      aria-label={`Request open seat for ${activeSpotlight.projectName}`}
+                      className={`h-9 px-3 rounded-lg inline-flex items-center justify-center gap-1.5 text-[11px] font-bold border transition-all cursor-pointer shrink-0 ${
+                        requestedIds[activeSpotlight.id]
+                          ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
+                          : 'bg-white border-[#E4E4E7] hover:border-[#09090B] hover:bg-[#09090B] hover:text-white text-[#09090B]'
+                      }`}
+                    >
+                      {requestedIds[activeSpotlight.id] ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Sent</span>
+                        </>
+                      ) : (
+                        <>
+                          <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Claim</span>
+                        </>
+                      )}
+                    </button>
+                  ) : (
+                    <div className="flex items-center gap-2 shrink-0">
+                      <a
+                        href={`https://x.com/${row.handle.replace(/^@/, '')}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${row.displayName} X profile`}
+                        className={`w-9 h-9 rounded-lg inline-flex items-center justify-center border transition-colors ${
+                          row.isHighlighted
+                            ? 'bg-[#FACC15] border-[#FACC15] text-[#09090B] hover:bg-[#EAB308]'
+                            : 'bg-white border-[#E4E4E7] text-[#09090B] group-hover/row:bg-[#FACC15] group-hover/row:border-[#FACC15]'
+                        }`}
+                      >
+                        <Twitter size={14} />
+                      </a>
+                      <a
+                        href="https://github.com"
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${row.displayName} GitHub`}
+                        className={`w-9 h-9 rounded-lg inline-flex items-center justify-center border transition-colors ${
+                          row.isHighlighted
+                            ? 'bg-[#FACC15] border-[#FACC15] text-[#09090B] hover:bg-[#EAB308]'
+                            : 'bg-white border-[#E4E4E7] text-[#09090B] group-hover/row:bg-[#FACC15] group-hover/row:border-[#FACC15]'
+                        }`}
+                      >
+                        <Github size={14} />
+                      </a>
+                      <a
+                        href="https://linkedin.com"
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`${row.displayName} LinkedIn`}
+                        className={`hidden sm:inline-flex w-9 h-9 rounded-lg items-center justify-center border transition-colors ${
+                          row.isHighlighted
+                            ? 'bg-[#FACC15] border-[#FACC15] text-[#09090B] hover:bg-[#EAB308]'
+                            : 'bg-white border-[#E4E4E7] text-[#09090B] group-hover/row:bg-[#FACC15] group-hover/row:border-[#FACC15]'
+                        }`}
+                      >
+                        <Linkedin size={14} />
+                      </a>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Clean Footer Metadata */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {activeSpotlight.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    className="rounded-full border border-[#E4E4E7] px-2.5 py-0.5 text-[11px] font-semibold text-[#09090B]"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+              <Link
+                to={`/opportunities/${activeSpotlight.opportunitySlug}`}
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#2755E0] hover:underline underline-offset-4"
+              >
+                <span>{activeSpotlight.opportunityTitle}</span>
+                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 08 · Casting Board (Role Call Led by Person) */}
+      {direction === 'casting-call' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {peopleList.slice(0, 3).map((person) => (
+            <article
+              key={person.id}
+              className="rounded-2xl bg-white border-[1.75px] border-[#09090B] p-5 flex flex-col justify-between gap-5"
+            >
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <span className="text-[10.5px] font-bold uppercase tracking-widest text-[#EC563B]">
+                    Needed for {person.opportunityTitle}
+                  </span>
+                  <h3 className="text-xl font-extrabold text-[#09090B] tracking-tight">
+                    {person.lookingFor}
+                  </h3>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-xl bg-[#FAFAFB] border border-[#E4E4E7] p-3">
+                  <PersonPhoto
+                    src={person.avatarUrl}
+                    name={person.name}
+                    className="w-12 h-12 rounded-full border border-[#09090B]/30"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-bold text-[#09090B] truncate">
+                      With {person.name}
+                    </p>
+                    <p className="text-[11px] text-[#52525B] truncate">
+                      {person.role} · {person.verifiedWins} wins
+                    </p>
+                  </div>
+                </div>
+
+                <p className="text-[12.5px] text-[#52525B] leading-relaxed line-clamp-2">
+                  “{person.quote}”
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between gap-2 pt-2">
+                <span className="text-[11px] font-mono text-[#71717A]">
+                  {deadlineMap[person.id] ? `${deadlineMap[person.id]} left` : person.city}
+                </span>
+                <JoinCtaButton
+                  person={person}
+                  requested={Boolean(requestedIds[person.id])}
+                  onToggle={handleToggleRequest}
+                  label="Claim seat"
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* 09 · Clean Craft Filter Matrix */}
+      {direction === 'skill-matrix' && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {(
+              [
+                { id: 'all', label: 'All Builders' },
+                { id: 'design', label: 'Design & Pitch' },
+                { id: 'frontend', label: 'Frontend & Mobile' },
+                { id: 'systems', label: 'Rust, AI & Contracts' },
+              ] as const
+            ).map((pill) => {
+              const active = craftFilter === pill.id;
+              return (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => setCraftFilter(pill.id)}
+                  className={`rounded-full px-4 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#09090B] text-white border-[1.75px] border-[#09090B]'
+                      : 'bg-white text-[#09090B] border-[1.75px] border-[#E4E4E7] hover:border-[#09090B]'
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {filteredByCraft.map((person) => (
+              <article
+                key={person.id}
+                className="rounded-2xl bg-white border-[1.75px] border-[#09090B] p-4 flex flex-col justify-between gap-4"
+              >
+                <div className="flex items-start gap-3">
+                  <PersonPhoto
+                    src={person.avatarUrl}
+                    name={person.name}
+                    className="w-14 h-14 rounded-2xl border border-[#09090B]/20"
+                  />
+                  <div className="min-w-0">
+                    <h3 className="text-[14.5px] font-bold text-[#09090B] truncate">
+                      {person.name}
+                    </h3>
+                    <p className="text-[11.5px] text-[#52525B] line-clamp-2">{person.role}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E4E4E7]">
+                  <span className="text-[11.5px] font-semibold text-[#09090B] truncate">
+                    + {person.lookingFor}
+                  </span>
+                  <JoinCtaButton
+                    person={person}
+                    requested={Boolean(requestedIds[person.id])}
+                    onToggle={handleToggleRequest}
+                    variant="white"
+                  />
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 10 · Co-Builder Duos */}
+      {direction === 'duo-cards' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {peopleList.slice(0, 3).map((person) => {
+            const partner = person.coBuilders[0] ?? {
+              name: person.lookingFor.split(' / ')[0],
+              role: 'Open Co-Builder Seat',
+              avatarUrl: '',
+            };
+            const isPartnerOpen = person.coBuilders.length === 0;
+            return (
+              <article
+                key={person.id}
+                className="rounded-2xl bg-white border-[1.75px] border-[#09090B] p-5 flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <PersonPhoto
+                      src={person.avatarUrl}
+                      name={person.name}
+                      className="w-16 h-16 rounded-2xl border border-[#09090B]"
+                    />
+                    <span className="text-sm font-black text-[#09090B]">+</span>
+                    {isPartnerOpen ? (
+                      <div className="w-16 h-16 rounded-2xl border-2 border-dashed border-[#09090B] flex items-center justify-center text-xs font-bold text-[#09090B]">
+                        YOU
+                      </div>
+                    ) : (
+                      <PersonPhoto
+                        src={partner.avatarUrl}
+                        name={partner.name}
+                        className="w-16 h-16 rounded-2xl border border-[#09090B]"
+                      />
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="text-[15px] font-extrabold text-[#09090B]">
+                      {person.name} {!isPartnerOpen ? `& ${partner.name.split(' ')[0]}` : ''}
+                    </h3>
+                    <p className="text-[12px] text-[#52525B] line-clamp-2 mt-0.5">
+                      {person.quote}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#E4E4E7]">
+                  <span className="text-[11.5px] font-bold text-[#2755E0] truncate">
+                    Need: {person.lookingFor}
+                  </span>
+                  <JoinCtaButton
+                    person={person}
+                    requested={Boolean(requestedIds[person.id])}
+                    onToggle={handleToggleRequest}
+                    label="Join duo"
+                  />
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* 11 · Live Pulse Activity Strip + Builder Grid */}
+      {direction === 'live-ticker-grid' && (
+        <div className="space-y-4">
+          <div className="rounded-full border-[1.75px] border-[#09090B] bg-white px-4 py-2 flex items-center gap-4 overflow-x-auto no-scrollbar">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#09090B] shrink-0">
+              <span className="w-2 h-2 rounded-full bg-[#10B981]" />
+              Live Community
+            </span>
+            {peopleList.slice(0, 4).map((person) => (
+              <span
+                key={person.id}
+                className="text-[12px] text-[#52525B] whitespace-nowrap shrink-0"
+              >
+                <strong className="text-[#09090B]">{person.name.split(' ')[0]}</strong> seeks{' '}
+                <strong className="text-[#2755E0]">{person.lookingFor}</strong>
+              </span>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {peopleFour.map((person) => (
+              <article
+                key={person.id}
+                className="rounded-2xl bg-white border-[1.75px] border-[#09090B] p-4 space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <PersonPhoto
+                    src={person.avatarUrl}
+                    name={person.name}
+                    className="w-14 h-14 rounded-full border border-[#09090B]"
+                  />
+                  <span className="rounded-full border border-[#E4E4E7] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#09090B]">
+                    {person.availabilityLabel}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="text-[15px] font-bold text-[#09090B] truncate">{person.name}</h3>
+                  <p className="text-[12px] text-[#52525B] truncate">{person.role}</p>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E4E4E7]">
+                  <span className="text-[11px] font-bold text-[#09090B] truncate">
+                    +{person.lookingFor}
+                  </span>
+                  <JoinCtaButton
+                    person={person}
+                    requested={Boolean(requestedIds[person.id])}
+                    onToggle={handleToggleRequest}
+                    variant="link"
+                  />
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 12 · Human Portrait Carousel (Echoes Picks Rhythm) */}
+      {direction === 'carousel-portraits' && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              aria-label="Scroll builders left"
+              onClick={() => carouselRef.current?.scrollBy({ left: -340, behavior: 'smooth' })}
+              className="w-9 h-9 rounded-full border-[1.75px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#09090B] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Scroll builders right"
+              onClick={() => carouselRef.current?.scrollBy({ left: 340, behavior: 'smooth' })}
+              className="w-9 h-9 rounded-full border-[1.75px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A] flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div
+            ref={carouselRef}
+            className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory no-scrollbar"
+          >
+            {peopleList.map((person) => (
+              <article
+                key={person.id}
+                className="min-w-[270px] sm:min-w-[300px] snap-start rounded-2xl bg-white border-[1.75px] border-[#09090B] p-4 flex flex-col justify-between gap-4"
+              >
+                <div className="flex items-center gap-3.5">
+                  <PersonPhoto
+                    src={person.avatarUrl}
+                    name={person.name}
+                    className="w-16 h-16 rounded-2xl border border-[#09090B]"
+                  />
+                  <div className="min-w-0">
+                    <h3 className="text-[15px] font-extrabold text-[#09090B] truncate">
+                      {person.name}
+                    </h3>
+                    <p className="text-[12px] text-[#52525B] truncate">{person.role}</p>
+                    <p className="text-[11px] font-semibold text-[#2755E0] mt-0.5 truncate">
+                      {person.opportunityTitle}
+                    </p>
+                  </div>
+                </div>
+                <p className="text-[12px] text-[#52525B] line-clamp-2">“{person.quote}”</p>
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E4E4E7]">
+                  <span className="text-[11px] font-bold text-[#09090B] truncate">
+                    Needs: {person.lookingFor}
+                  </span>
+                  <JoinCtaButton
+                    person={person}
+                    requested={Boolean(requestedIds[person.id])}
+                    onToggle={handleToggleRequest}
+                  />
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 13 · Swiss Ledger */}
+      {direction === 'swiss-ledger' && (
+        <div className="border-t-2 border-b-2 border-[#09090B] divide-y divide-[#09090B]/20 bg-white">
+          <div className="hidden md:grid grid-cols-12 px-3 py-2 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#71717A]">
+            <div className="col-span-4">Builder</div>
+            <div className="col-span-3">Craft &amp; Wins</div>
+            <div className="col-span-3">Seeking for Sprint</div>
+            <div className="col-span-2 text-right">Connect</div>
+          </div>
+          {peopleList.slice(0, 5).map((person) => (
+            <div
+              key={person.id}
+              className="grid grid-cols-1 md:grid-cols-12 items-center gap-3 px-3 py-3.5 hover:bg-[#F4F4F5] transition-colors"
+            >
+              <div className="md:col-span-4 flex items-center gap-3 min-w-0">
+                <PersonPhoto
+                  src={person.avatarUrl}
+                  name={person.name}
+                  className="w-11 h-11 rounded-full border border-[#09090B]"
+                />
+                <div className="min-w-0">
+                  <p className="text-[14px] font-extrabold text-[#09090B] truncate">{person.name}</p>
+                  <p className="text-[11.5px] text-[#71717A] truncate">{person.city}</p>
+                </div>
+              </div>
+              <div className="md:col-span-3 min-w-0">
+                <p className="text-[12.5px] font-medium text-[#09090B] truncate">{person.role}</p>
+                <p className="text-[11px] font-mono text-[#71717A] tabular-nums">
+                  {person.verifiedWins} verified wins
+                </p>
+              </div>
+              <div className="md:col-span-3 min-w-0">
+                <p className="text-[12.5px] font-bold text-[#2755E0] truncate">
+                  + {person.lookingFor}
+                </p>
+                <p className="text-[11px] text-[#52525B] truncate">{person.opportunityTitle}</p>
+              </div>
+              <div className="md:col-span-2 flex md:justify-end">
+                <JoinCtaButton
+                  person={person}
+                  requested={Boolean(requestedIds[person.id])}
+                  onToggle={handleToggleRequest}
+                  variant="white"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* 14 · Circle Presence (Sculptural Circular Community) */}
+      {direction === 'circle-clusters' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {peopleFour.map((person) => (
+            <article
+              key={person.id}
+              className="rounded-3xl bg-white border border-[#E4E4E7] hover:border-[#09090B] p-6 text-center flex flex-col items-center justify-between gap-4 transition-all hover:shadow-[0_10px_28px_rgba(9,9,11,0.06)]"
+            >
+              <div className="flex flex-col items-center space-y-3">
+                <div className="p-1 rounded-full border-2 border-[#2755E0]">
+                  <PersonPhoto
+                    src={person.avatarUrl}
+                    name={person.name}
+                    className="w-24 h-24 rounded-full text-xl"
+                  />
+                </div>
+                <div>
+                  <h3 className="text-[16px] font-extrabold text-[#09090B]">{person.name}</h3>
+                  <p className="text-[12px] text-[#52525B]">{person.role}</p>
+                </div>
+                <p className="text-[12px] text-[#52525B] line-clamp-2 leading-relaxed">
+                  Needs <strong className="text-[#09090B]">{person.lookingFor}</strong> for{' '}
+                  {person.opportunityTitle}
+                </p>
+              </div>
+
+              <JoinCtaButton
+                person={person}
+                requested={Boolean(requestedIds[person.id])}
+                onToggle={handleToggleRequest}
+              />
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* 15 · Builder Voices (Quote-First Human Callouts) */}
+      {direction === 'pitch-quotes' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {peopleList.slice(0, 3).map((person) => (
+            <article
+              key={person.id}
+              className="rounded-2xl bg-white border-[1.75px] border-[#09090B] p-5 flex flex-col justify-between gap-5"
+            >
+              <div className="space-y-3">
+                <Sparkles className="w-4 h-4 text-[#2755E0]" aria-hidden="true" />
+                <p className="text-[15px] font-semibold text-[#09090B] leading-snug">
+                  “{person.quote}”
+                </p>
+              </div>
+
+              <div className="pt-4 border-t border-[#E4E4E7] flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <PersonPhoto
+                    src={person.avatarUrl}
+                    name={person.name}
+                    className="w-11 h-11 rounded-full border border-[#09090B]"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-[13px] font-bold text-[#09090B] truncate">{person.name}</p>
+                    <p className="text-[11px] text-[#52525B] truncate">+{person.lookingFor}</p>
+                  </div>
+                </div>
+                <JoinCtaButton
+                  person={person}
+                  requested={Boolean(requestedIds[person.id])}
+                  onToggle={handleToggleRequest}
+                  variant="white"
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* 16 · Cobalt Studio (Matched to Totem #2755E0) */}
+      {direction === 'cobalt-studio' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {peopleFour.map((person) => (
+            <article
+              key={person.id}
+              className="rounded-2xl bg-[#EFF4FF] border-[1.75px] border-[#2755E0] p-4 flex flex-col justify-between gap-4"
+            >
+              <div className="space-y-3">
+                <div className="aspect-square rounded-xl overflow-hidden border-[1.5px] border-[#2755E0] bg-white">
+                  <PersonPhoto
+                    src={person.avatarUrl}
+                    name={person.name}
+                    className="w-full h-full rounded-none text-2xl"
+                  />
+                </div>
+                <div>
+                  <h3 className="text-[15.5px] font-extrabold text-[#09090B] truncate">
+                    {person.name}
+                  </h3>
+                  <p className="text-[12px] text-[#1E3A8A] truncate">{person.role}</p>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[#2755E0]/20 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold text-[#09090B] truncate">
+                  Needs {person.lookingFor}
+                </span>
+                <JoinCtaButton
+                  person={person}
+                  requested={Boolean(requestedIds[person.id])}
+                  onToggle={handleToggleRequest}
+                  variant="cobalt"
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* 17 · Midnight Gallery (Dark Studio) */}
+      {direction === 'dark-studio' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {peopleFour.map((person) => (
+            <article
+              key={person.id}
+              className="rounded-2xl bg-[#141417] border border-white/15 p-4 flex flex-col justify-between gap-4 hover:border-white/40 transition-colors"
+            >
+              <div className="space-y-3">
+                <div className="aspect-[4/3] rounded-xl overflow-hidden">
+                  <PersonPhoto
+                    src={person.avatarUrl}
+                    name={person.name}
+                    className="w-full h-full rounded-none text-2xl"
+                  />
+                </div>
+                <div>
+                  <h3 className="text-[15.5px] font-bold text-white truncate">{person.name}</h3>
+                  <p className="text-[12px] text-white/65 truncate">{person.role}</p>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-white/80 truncate">
+                  +{person.lookingFor}
+                </span>
+                <JoinCtaButton
+                  person={person}
+                  requested={Boolean(requestedIds[person.id])}
+                  onToggle={handleToggleRequest}
+                  variant="dark-coral"
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* 18 · Newsprint Editorial */}
+      {direction === 'monochrome-press' && (
+        <div className="grid grid-cols-1 md:grid-cols-3 border-[1.75px] border-[#09090B] bg-white divide-y md:divide-y-0 md:divide-x divide-[#09090B]">
+          {peopleList.slice(0, 3).map((person) => (
+            <article key={person.id} className="p-5 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-[10.5px] font-mono uppercase tracking-widest text-[#52525B] border-b border-[#09090B]/20 pb-2">
+                  <span>{person.city}</span>
+                  <span>{person.verifiedWins} WINS</span>
+                </div>
+                <div className="aspect-[16/10] overflow-hidden border border-[#09090B]">
+                  <PersonPhoto
+                    src={person.avatarUrl}
+                    name={person.name}
+                    grayscale
+                    className="w-full h-full rounded-none text-xl"
+                  />
+                </div>
+                <div>
+                  <h3 className="text-lg font-extrabold text-[#09090B] tracking-tight">
+                    {person.name}
+                  </h3>
+                  <p className="text-xs font-semibold text-[#52525B] mt-0.5">{person.role}</p>
+                  <p className="text-xs text-[#09090B]/80 leading-relaxed mt-2 line-clamp-2">
+                    {person.quote}
+                  </p>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[#09090B]/20 flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#09090B] truncate">
+                  Need: {person.lookingFor}
+                </span>
+                <JoinCtaButton
+                  person={person}
+                  requested={Boolean(requestedIds[person.id])}
+                  onToggle={handleToggleRequest}
+                  variant="link"
+                  label="Reach out"
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* 19 · Pure Faces (Minimal Portraits & Names Only) */}
+      {direction === 'minimal-faces' && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-5">
+          {peopleFour.map((person) => (
+            <article key={person.id} className="group space-y-2.5">
+              <div className="aspect-[4/5] rounded-2xl overflow-hidden border-[1.75px] border-[#09090B] bg-[#F4F4F6]">
+                <PersonPhoto
+                  src={person.avatarUrl}
+                  name={person.name}
+                  className="w-full h-full rounded-none text-2xl transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h3 className="text-[14.5px] font-extrabold text-[#09090B] truncate">
+                    {person.name}
+                  </h3>
+                  <p className="text-[11.5px] text-[#52525B] truncate">+{person.lookingFor}</p>
+                </div>
+                <JoinCtaButton
+                  person={person}
+                  requested={Boolean(requestedIds[person.id])}
+                  onToggle={handleToggleRequest}
+                  variant="white"
+                  label="Join"
+                />
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {/* 20 · People Bento Mosaic */}
+      {direction === 'compact-social-wall' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          {/* Left Hero Captain */}
+          <article className="lg:col-span-6 rounded-2xl bg-white border-[1.75px] border-[#09090B] p-5 flex flex-col justify-between gap-5">
+            <div className="flex flex-col sm:flex-row gap-4 items-start">
+              <PersonPhoto
+                src={peopleList[0].avatarUrl}
+                name={peopleList[0].name}
+                className="w-24 h-24 rounded-2xl border border-[#09090B] text-xl"
+              />
+              <div className="space-y-1.5 min-w-0">
+                <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#2755E0]">
+                  Recruiting now · {peopleList[0].opportunityTitle}
+                </span>
+                <h3 className="text-xl font-extrabold text-[#09090B]">
+                  {peopleList[0].name}
+                </h3>
+                <p className="text-xs text-[#52525B] leading-relaxed">
+                  “{peopleList[0].quote}”
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center justify-between pt-3 border-t border-[#E4E4E7]">
+              <span className="text-xs font-bold text-[#09090B]">
+                Needs: {peopleList[0].lookingFor}
+              </span>
+              <JoinCtaButton
+                person={peopleList[0]}
+                requested={Boolean(requestedIds[peopleList[0].id])}
+                onToggle={handleToggleRequest}
+              />
+            </div>
+          </article>
+
+          {/* Right 2 builders + Past Winner proof */}
+          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {peopleList.slice(1, 3).map((person) => (
+              <article
+                key={person.id}
+                className="rounded-2xl bg-white border-[1.75px] border-[#09090B] p-4 flex flex-col justify-between gap-3"
+              >
+                <div className="flex items-center gap-3">
+                  <PersonPhoto
+                    src={person.avatarUrl}
+                    name={person.name}
+                    className="w-12 h-12 rounded-full border border-[#09090B]"
+                  />
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-bold text-[#09090B] truncate">{person.name}</h3>
+                    <p className="text-[11px] text-[#52525B] truncate">{person.role}</p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E4E4E7]">
+                  <span className="text-[11px] font-bold text-[#09090B] truncate">
+                    +{person.lookingFor}
+                  </span>
+                  <JoinCtaButton
+                    person={person}
+                    requested={Boolean(requestedIds[person.id])}
+                    onToggle={handleToggleRequest}
+                    variant="link"
+                  />
+                </div>
+              </article>
+            ))}
+
+            <Link
+              to="/winners"
+              className="sm:col-span-2 rounded-2xl bg-[#09090B] text-white p-4 flex items-center justify-between gap-4 hover:bg-[#18181B] transition-colors group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="flex -space-x-2 shrink-0">
+                  {MOCK_WINNERS.map((w) => (
+                    <PersonPhoto
+                      key={w.id}
+                      src={w.avatarUrl}
+                      name={w.name}
+                      className="w-9 h-9 rounded-full ring-2 ring-[#09090B] text-[10px]"
+                    />
+                  ))}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold truncate">
+                    {MOCK_WINNERS.length} past Rally winners open to advise &amp; co-build
+                  </p>
+                  <p className="text-[11px] text-white/65 truncate">
+                    See shipped demos, repos &amp; judge notes
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* Post an Open Seat Modal */}
+      {typeof document !== 'undefined' &&
+        isPostOpen &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Post an open squad seat"
+            className="fixed inset-0 z-[10000] bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+          >
+          <div className="bg-white text-[#09090B] rounded-2xl border-[1.75px] border-[#09090B] shadow-[0_18px_48px_rgba(9,9,11,0.2)] w-full max-w-md p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="w-7 h-7 rounded-lg bg-[#09090B] text-white flex items-center justify-center">
+                  <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                </span>
+                <h3 className="text-base font-extrabold tracking-tight">Post an open seat</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsPostOpen(false)}
+                aria-label="Close modal"
+                className="rounded-lg p-1.5 text-[#71717A] hover:text-[#09090B] hover:bg-[#F4F4F6] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handlePublishSeat} className="space-y-3.5">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-[#09090B]">Target sprint</label>
+                <select
+                  value={postOppId}
+                  onChange={(e) => setPostOppId(e.target.value)}
+                  className="w-full rounded-xl border border-[#E4E4E7] px-3 py-2 text-xs text-[#09090B] bg-white focus:outline-none focus:border-[#09090B]"
+                >
+                  {allOpportunities.map((opp) => (
+                    <option key={opp.id} value={opp.id}>
+                      {opp.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-[#09090B]">Team space name</label>
+                <input
+                  type="text"
+                  value={postTeamName}
+                  onChange={(e) => setPostTeamName(e.target.value)}
+                  placeholder="e.g. KudiMesh Relay"
+                  className="w-full rounded-xl border border-[#E4E4E7] px-3 py-2 text-xs text-[#09090B] focus:outline-none focus:border-[#09090B]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-[#09090B]">Role needed</label>
+                <input
+                  type="text"
+                  value={postRole}
+                  onChange={(e) => setPostRole(e.target.value)}
+                  placeholder="e.g. Product Designer, Smart Contracts, ML Dev"
+                  className="w-full rounded-xl border border-[#E4E4E7] px-3 py-2 text-xs text-[#09090B] focus:outline-none focus:border-[#09090B]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-[#09090B]">What you have so far</label>
+                <textarea
+                  rows={2}
+                  value={postPitch}
+                  onChange={(e) => setPostPitch(e.target.value)}
+                  placeholder="Backend API and pitch outline ready — looking for someone to own UI & prototyping."
+                  className="w-full rounded-xl border border-[#E4E4E7] px-3 py-2 text-xs text-[#09090B] focus:outline-none focus:border-[#09090B] resize-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsPostOpen(false)}
+                  className="px-3.5 py-2 rounded-full text-xs font-semibold text-[#52525B] hover:bg-[#F4F4F6] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-full bg-[#09090B] text-white hover:bg-[#27272A] px-4 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span>Publish seat</span>
+                  <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Movable Bottom Visual Control Dock for all 20 Directions */}
+      {typeof document !== 'undefined' &&
+        !isPostOpen &&
+        createPortal(
+          <div
+            style={{
+              position: 'fixed',
+              bottom: 14,
+              left: '50%',
+              transform: `translate(calc(-50% + ${clampedDock.x}px), ${clampedDock.y}px)`,
+              zIndex: 9999,
+            }}
+            role="region"
+            aria-label="Community visual direction explorer"
+            className="flex flex-col gap-2 rounded-2xl bg-[#09090B]/95 backdrop-blur-md border border-white/15 px-3.5 py-2.5 shadow-[0_18px_48px_rgba(9,9,11,0.42)] w-fit max-w-[95vw] text-white select-none"
+          >
+            {/* Top Bar: Drag handle + Prev/Next + Active rationale + Toggle Grid */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                <span
+                  onPointerDown={(e) => {
+                    e.preventDefault();
+                    dragRef.current = {
+                      startX: e.clientX,
+                      startY: e.clientY,
+                      origX: clampedDock.x,
+                      origY: clampedDock.y,
+                    };
+                  }}
+                  title="Drag to move"
+                  className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.08em] text-white/60 cursor-grab active:cursor-grabbing shrink-0"
+                >
+                  <GripVertical className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {activeDockGroup === 'left'
+                      ? `Left Pane (${activeLeftMeta.num}/20)`
+                      : activeDockGroup === 'names'
+                        ? `Header Name (${activeNameMeta.num}/10)`
+                        : `Squads (${activeDirMeta.num}/20)`}
+                  </span>
+                </span>
+
+                <div className="inline-flex items-center gap-1 rounded-xl bg-white/10 p-0.5 shrink-0">
+                  <button
+                    type="button"
+                    aria-label={
+                      activeDockGroup === 'left'
+                        ? 'Previous left pane direction'
+                        : activeDockGroup === 'names'
+                          ? 'Previous header name option'
+                          : 'Previous design direction'
+                    }
+                    onClick={() =>
+                      activeDockGroup === 'left'
+                        ? stepLeftDirection(-1)
+                        : activeDockGroup === 'names'
+                          ? stepHeaderName(-1)
+                          : stepDirection(-1)
+                    }
+                    className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="px-2 text-[11.5px] font-bold whitespace-nowrap">
+                    {activeDockGroup === 'left'
+                      ? activeLeftMeta.label
+                      : activeDockGroup === 'names'
+                        ? activeNameMeta.label
+                        : activeDirMeta.label}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={
+                      activeDockGroup === 'left'
+                        ? 'Next left pane direction'
+                        : activeDockGroup === 'names'
+                          ? 'Next header name option'
+                          : 'Next design direction'
+                    }
+                    onClick={() =>
+                      activeDockGroup === 'left'
+                        ? stepLeftDirection(1)
+                        : activeDockGroup === 'names'
+                          ? stepHeaderName(1)
+                          : stepDirection(1)
+                    }
+                    className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <span className="hidden lg:inline text-[11px] text-white/65 truncate max-w-[290px]">
+                  {activeDockGroup === 'left'
+                    ? activeLeftMeta.hint
+                    : activeDockGroup === 'names'
+                      ? activeNameMeta.hint
+                      : activeDirMeta.hint}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {direction === 'matchmaker-deck' && (
+                  <div className="inline-flex items-center rounded-lg bg-white/10 p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDockMode('left');
+                        setDockExpanded(true);
+                      }}
+                      className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold cursor-pointer ${
+                        dockMode === 'left' ? 'bg-white text-[#09090B]' : 'text-white/75 hover:text-white'
+                      }`}
+                    >
+                      Left 20
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDockMode('names');
+                        setDockExpanded(true);
+                      }}
+                      className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold cursor-pointer ${
+                        dockMode === 'names' ? 'bg-[#FACC15] text-[#09090B]' : 'text-white/75 hover:text-white'
+                      }`}
+                    >
+                      Names 10
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDockMode('outer');
+                        setDockExpanded(true);
+                      }}
+                      className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold cursor-pointer ${
+                        dockMode === 'outer' ? 'bg-white text-[#09090B]' : 'text-white/75 hover:text-white'
+                      }`}
+                    >
+                      Squads 20
+                    </button>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setDockExpanded((v) => !v)}
+                  className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10.5px] font-semibold cursor-pointer shrink-0"
+                >
+                  {dockExpanded ? 'Hide' : 'Explore'}
+                </button>
+              </div>
+            </div>
+
+            {/* Visual Direction / Naming Buttons */}
+            {dockExpanded && (
+              <div className="flex flex-wrap items-center gap-1 pt-1.5 border-t border-white/10 max-w-[920px]">
+                {(activeDockGroup === 'left'
+                  ? MATCHMAKER_LEFT_DIRECTIONS
+                  : activeDockGroup === 'names'
+                    ? MATCHMAKER_HEADER_NAMES
+                    : COMMUNITY_DIRECTIONS
+                ).map((opt) => {
+                  const active =
+                    activeDockGroup === 'left'
+                      ? leftDirection === opt.id
+                      : activeDockGroup === 'names'
+                        ? leftHeaderNameId === opt.id
+                        : direction === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      title={`${opt.num} · ${opt.label}: ${opt.hint}`}
+                      onClick={() => {
+                        if (activeDockGroup === 'left') {
+                          setLeftDirection(opt.id as MatchmakerLeftDirectionId);
+                        } else if (activeDockGroup === 'names') {
+                          setLeftHeaderNameId(opt.id);
+                        } else {
+                          setDirection(opt.id as CommunityDirectionId);
+                        }
+                      }}
+                      className={`px-2 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'bg-white text-[#09090B] shadow-xs'
+                          : 'bg-white/5 text-white/75 hover:bg-white/15 hover:text-white'
+                      }`}
+                    >
+                      <span className="opacity-55 mr-1 font-mono">{opt.num}</span>
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 };

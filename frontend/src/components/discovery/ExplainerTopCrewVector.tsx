@@ -1396,3 +1396,33 @@ export const MarqueeHoverThumb: React.FC<{
     </svg>
   );
 };
+
+/**
+ * Renders an individual Rally crew mascot vector on its panel color wash (or transparent),
+ * used for People / Community avatars, cards, and header clusters.
+ */
+export const CrewMemberVector: React.FC<{
+  index: number;
+  withBackdrop?: boolean;
+  className?: string;
+}> = ({ index, withBackdrop = true, className = 'w-full h-full' }) => {
+  const safeIdx = ((index % CREW_PANELS.length) + CREW_PANELS.length) % CREW_PANELS.length;
+  const panel = CREW_PANELS[safeIdx];
+
+  return (
+    <div
+      style={withBackdrop ? { backgroundColor: panel.bg } : undefined}
+      className={`relative overflow-hidden flex items-end justify-center select-none ${className}`}
+      aria-hidden="true"
+    >
+      <CrewVectorArtwork
+        viewBox={panel.tightViewBox}
+        preserveAspectRatio="xMidYMax meet"
+        showBackdrop={false}
+        panelIndex={panel.index}
+        characterScale={1.08}
+        className="w-full h-full block"
+      />
+    </div>
+  );
+};
