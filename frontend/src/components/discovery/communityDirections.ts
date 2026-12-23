@@ -355,70 +355,313 @@ export interface MatchmakerHeaderNameOption {
 
 export const MATCHMAKER_HEADER_NAMES: ReadonlyArray<MatchmakerHeaderNameOption> = [
   {
-    id: 'open-seats',
+    id: 'teams-that-need-you',
     num: '01',
-    label: 'Open Seats',
-    hint: 'Direct & scannable: tells solo builders immediately these are open spots to claim.',
+    label: 'Teams That need you',
+    hint: 'Connects both sides cleanly: creators listed spaces here because they need a teammate.',
   },
   {
-    id: 'teams-recruiting',
+    id: 'be-a-teammate',
     num: '02',
-    label: 'Teams Recruiting',
-    hint: 'Signals two-sided intent: formed teams actively seeking missing roles.',
+    label: 'Be a Teammate',
+    hint: 'Same quiet cadence as Need a Teammate, written directly for the builder coming to join.',
   },
   {
-    id: 'join-a-squad',
+    id: 'join-a-team',
     num: '03',
-    label: 'Join a Squad',
-    hint: 'Action-first wording centered on plugging straight into an active team.',
+    label: 'Join a Team',
+    hint: 'Simplest 3-word explanation of what every listed space below lets you do.',
   },
   {
-    id: 'fill-these-seats',
+    id: 'find-your-team',
     num: '04',
-    label: 'Fill These Seats',
-    hint: 'Highlights the exact purpose of the list: open seats waiting for builders.',
+    label: 'Find Your Team',
+    hint: 'Visitor-first framing: browse teams already formed for upcoming sprints.',
   },
   {
-    id: 'need-a-teammate',
+    id: 'take-a-seat',
     num: '05',
-    label: 'Need a Teammate',
-    hint: 'Human, conversational callout directly from teams missing a collaborator.',
+    label: 'Take a Seat',
+    hint: 'Quiet conversational invitation linking straight to the open seats on the right.',
   },
   {
-    id: 'squads-seeking',
+    id: 'teammate-wanted',
     num: '06',
-    label: 'Squads Seeking',
-    hint: 'Concise editorial phrasing echoing Rally Squads without corporate jargon.',
+    label: 'Teammate Wanted',
+    hint: 'Classic notice-board clarity showing every team has an open role waiting.',
   },
   {
-    id: 'build-with-us',
+    id: 'pick-a-team',
     num: '07',
-    label: 'Build With Us',
-    hint: 'Warm Chowdeck Founder-Story cadence inviting co-builders into active sprints.',
+    label: 'Pick a Team',
+    hint: 'Tactile, straightforward selector prompt telling builders what to click next.',
   },
   {
-    id: 'open-lineups',
+    id: 'join-their-team',
     num: '08',
-    label: 'Open Lineups',
-    hint: 'Sports/hack-sprint metaphor emphasizing rosters forming for upcoming events.',
+    label: 'Join Their Team',
+    hint: 'Warm human phrasing reminding visitors real builders are waiting on the right.',
   },
   {
-    id: 'who-needs-you',
+    id: 'needs-a-teammate',
     num: '09',
-    label: 'Teams Missing +1',
-    hint: 'Concrete visual cue showing squads that only need 1–2 builders to complete.',
+    label: 'Needs a Teammate',
+    hint: 'Third-person label framing each row as a team looking for its next builder.',
   },
   {
-    id: 'co-build-now',
+    id: 'team-up-here',
     num: '10',
-    label: 'Co-Build Roster',
-    hint: 'Connects the left selector directly to the live team roster shown on the right.',
+    label: 'Team Up Here',
+    hint: 'Simple, unhurried callout welcoming solo builders into existing event teams.',
+  },
+];
+
+export interface MatchmakerBannerPaletteOption {
+  id: string;
+  num: string;
+  label: string;
+  hint: string;
+  bgClass: string;
+  textClass: string;
+  ringClass: string;
+  dotClass: string;
+  actionClass: string;
+  swatchHex: string;
+}
+
+export const MATCHMAKER_BANNER_PALETTES: ReadonlyArray<MatchmakerBannerPaletteOption> = [
+  {
+    id: 'forest-gold',
+    num: '01',
+    label: 'Forest & Gold',
+    hint: 'Signature Chowdeck deep forest green #0C513F with white type & gold accent.',
+    bgClass: 'bg-[#0C513F]',
+    textClass: 'text-white',
+    ringClass: 'bg-[#09090B]',
+    dotClass: 'bg-[#FACC15]',
+    actionClass: 'text-[#FACC15] hover:text-white',
+    swatchHex: '#0C513F',
+  },
+  {
+    id: 'ink-gold',
+    num: '02',
+    label: 'Ink & Gold',
+    hint: 'High-contrast matte black #09090B syncing directly to the gold active roster.',
+    bgClass: 'bg-[#09090B]',
+    textClass: 'text-white',
+    ringClass: 'bg-white',
+    dotClass: 'bg-[#FACC15]',
+    actionClass: 'text-[#FACC15] hover:text-white',
+    swatchHex: '#09090B',
+  },
+  {
+    id: 'rally-cobalt',
+    num: '03',
+    label: 'Rally Cobalt',
+    hint: 'Tied straight to Squads Totem cobalt #2755E0 with yellow core dot.',
+    bgClass: 'bg-[#2755E0]',
+    textClass: 'text-white',
+    ringClass: 'bg-[#09090B]',
+    dotClass: 'bg-[#FACC15]',
+    actionClass: 'text-[#FACC15] hover:text-white',
+    swatchHex: '#2755E0',
+  },
+  {
+    id: 'sun-gold',
+    num: '04',
+    label: 'Sun Gold',
+    hint: 'Echoes the bright #FACC15 active captain highlight in high-contrast ink.',
+    bgClass: 'bg-[#FACC15]',
+    textClass: 'text-[#09090B]',
+    ringClass: 'bg-[#09090B]',
+    dotClass: 'bg-white',
+    actionClass: 'text-[#09090B] hover:opacity-70',
+    swatchHex: '#FACC15',
+  },
+  {
+    id: 'pure-white',
+    num: '05',
+    label: 'Pure White',
+    hint: 'Crisp pure white studio header with bold ink typography and cobalt CTA.',
+    bgClass: 'bg-white',
+    textClass: 'text-[#09090B]',
+    ringClass: 'bg-[#09090B]',
+    dotClass: 'bg-[#FACC15]',
+    actionClass: 'text-[#2755E0] hover:text-[#09090B]',
+    swatchHex: '#FFFFFF',
+  },
+  {
+    id: 'vermilion',
+    num: '06',
+    label: 'Vermilion Coral',
+    hint: 'Warm Rally flame #EC563B matching Picks embers and Totem eye.',
+    bgClass: 'bg-[#EC563B]',
+    textClass: 'text-white',
+    ringClass: 'bg-[#09090B]',
+    dotClass: 'bg-[#FACC15]',
+    actionClass: 'text-[#FFF5D6] hover:text-white',
+    swatchHex: '#EC563B',
+  },
+  {
+    id: 'acid-lime',
+    num: '07',
+    label: 'Acid Lime',
+    hint: 'Vibrant #B5F267 neon paper header contrasting sharply with ink black.',
+    bgClass: 'bg-[#B5F267]',
+    textClass: 'text-[#09090B]',
+    ringClass: 'bg-[#09090B]',
+    dotClass: 'bg-[#B5F267]',
+    actionClass: 'text-[#09090B] underline underline-offset-4',
+    swatchHex: '#B5F267',
+  },
+  {
+    id: 'studio-pink',
+    num: '08',
+    label: 'Studio Pink',
+    hint: 'Synced with Rally Idea Lab #FFC4EB rose paper and ink bullseye.',
+    bgClass: 'bg-[#FFC4EB]',
+    textClass: 'text-[#09090B]',
+    ringClass: 'bg-[#09090B]',
+    dotClass: 'bg-white',
+    actionClass: 'text-[#09090B] hover:opacity-70',
+    swatchHex: '#FFC4EB',
+  },
+  {
+    id: 'aubergine',
+    num: '09',
+    label: 'Deep Plum',
+    hint: 'Rich plum #3B1D3F editorial banner paired with soft pink beacon.',
+    bgClass: 'bg-[#3B1D3F]',
+    textClass: 'text-white',
+    ringClass: 'bg-[#09090B]',
+    dotClass: 'bg-[#FFC4EB]',
+    actionClass: 'text-[#FFC4EB] hover:text-white',
+    swatchHex: '#3B1D3F',
+  },
+  {
+    id: 'klein-azure',
+    num: '10',
+    label: 'Klein Azure',
+    hint: 'International Klein Blue #002FA7 print banner with gold accent.',
+    bgClass: 'bg-[#002FA7]',
+    textClass: 'text-white',
+    ringClass: 'bg-[#09090B]',
+    dotClass: 'bg-white',
+    actionClass: 'text-[#FACC15] hover:text-white',
+    swatchHex: '#002FA7',
+  },
+  {
+    id: 'espresso',
+    num: '11',
+    label: 'Espresso Cream',
+    hint: 'Warm dark espresso #2A1B12 with archival cream typography.',
+    bgClass: 'bg-[#2A1B12]',
+    textClass: 'text-[#FBF7EE]',
+    ringClass: 'bg-[#09090B]',
+    dotClass: 'bg-[#FACC15]',
+    actionClass: 'text-[#FACC15] hover:text-white',
+    swatchHex: '#2A1B12',
+  },
+  {
+    id: 'midnight-mint',
+    num: '12',
+    label: 'Slate & Mint',
+    hint: 'Deep slate #0F172A paired with live-recruiting mint #4ADE80 pulse.',
+    bgClass: 'bg-[#0F172A]',
+    textClass: 'text-white',
+    ringClass: 'bg-[#09090B]',
+    dotClass: 'bg-[#4ADE80]',
+    actionClass: 'text-[#4ADE80] hover:text-white',
+    swatchHex: '#0F172A',
+  },
+];
+
+export type LedgerSeatBadgeId =
+  | 'poster-stacked'
+  | 'explicit-phrase'
+  | 'human-slots'
+  | 'split-badge'
+  | 'need-first'
+  | 'ring-gauge'
+  | 'tally-tile'
+  | 'double-cell'
+  | 'mono-ratio'
+  | 'pip-poster';
+
+export interface LedgerSeatBadgeOption {
+  id: LedgerSeatBadgeId;
+  num: string;
+  label: string;
+  hint: string;
+}
+
+export const LEDGER_SEAT_BADGE_DIRECTIONS: ReadonlyArray<LedgerSeatBadgeOption> = [
+  {
+    id: 'poster-stacked',
+    num: '01',
+    label: 'Tile + Open',
+    hint: 'Poster square pairing 2/4 with clear "2 open" label inside the colored block.',
+  },
+  {
+    id: 'explicit-phrase',
+    num: '02',
+    label: 'In + Open',
+    hint: 'Zero ambiguity: "2 in" teammates formed over "+2 open" roles to fill.',
+  },
+  {
+    id: 'human-slots',
+    num: '03',
+    label: 'Seat Matrix',
+    hint: 'Visual 2x2 / 3-slot mini grid showing filled members vs dashed open seats.',
+  },
+  {
+    id: 'split-badge',
+    num: '04',
+    label: 'Split Stamp',
+    hint: 'Two-band bordered square: filled ratio top strip + dark "NEED 2" bottom strip.',
+  },
+  {
+    id: 'need-first',
+    num: '05',
+    label: '+Need First',
+    hint: 'Leads large with +2 needed above quiet 2/4 squad context inside the square.',
+  },
+  {
+    id: 'ring-gauge',
+    num: '06',
+    label: 'Progress Ring',
+    hint: 'Circular arc inside the poster tile visualizing filled vs remaining seats.',
+  },
+  {
+    id: 'tally-tile',
+    num: '07',
+    label: 'Slot Bars',
+    hint: 'Filled vs dashed capacity segments right above "+2 need" inside the square.',
+  },
+  {
+    id: 'double-cell',
+    num: '08',
+    label: 'Dual Pill',
+    hint: 'Fused two-cell chip separating teammates in ("2") from seeking ("+2").',
+  },
+  {
+    id: 'mono-ratio',
+    num: '09',
+    label: 'Mono Ledger',
+    hint: 'Clean neutral index square lighting up on selection with explicit open count.',
+  },
+  {
+    id: 'pip-poster',
+    num: '10',
+    label: 'Corner Pip',
+    hint: 'Chunky 2/4 poster tile from your reference with a +2 dark corner pip.',
   },
 ];
 
 export interface CommunityBuilderPerson {
   id: string;
   teamId?: string;
+  teamName: string;
   vectorIndex: number;
   name: string;
   handle: string;
@@ -443,6 +686,7 @@ export interface CommunityBuilderPerson {
 const TEAM_EXTRA_META: Record<
   string,
   {
+    teamName: string;
     handle: string;
     city: string;
     craftBucket: 'design' | 'frontend' | 'systems';
@@ -452,6 +696,7 @@ const TEAM_EXTRA_META: Record<
   }
 > = {
   'team-kudimesh': {
+    teamName: 'USSD Crew',
     handle: '@emeka_sol',
     city: 'Lagos · WAT',
     craftBucket: 'systems',
@@ -461,6 +706,7 @@ const TEAM_EXTRA_META: Record<
     availabilityLabel: 'Online now',
   },
   'team-tracegrid': {
+    teamName: 'Eval Squad',
     handle: '@amara_pitch',
     city: 'Nairobi · EAT',
     craftBucket: 'design',
@@ -470,6 +716,7 @@ const TEAM_EXTRA_META: Record<
     availabilityLabel: 'Active today',
   },
   'team-solpay': {
+    teamName: '0xBora',
     handle: '@zainab_ux',
     city: 'Lagos · WAT',
     craftBucket: 'design',
@@ -490,6 +737,7 @@ function buildFromOpenTeam(team: OpenTeamListing, idx: number): CommunityBuilder
   return {
     id: `builder-${team.id}`,
     teamId: team.id,
+    teamName: meta?.teamName ?? `${(lead?.name ?? 'Sprint').split(' ')[0]}'s Crew`,
     vectorIndex: idx,
     name: lead?.name ?? team.projectName,
     handle: meta?.handle ?? `@${(lead?.name ?? 'builder').toLowerCase().replace(/\s+/g, '')}`,
@@ -519,6 +767,7 @@ export const COMMUNITY_PEOPLE: CommunityBuilderPerson[] = [
   ...MOCK_OPEN_TEAMS.map((t, idx) => buildFromOpenTeam(t, idx)),
   {
     id: 'builder-tobi',
+    teamName: 'Team Tobi',
     vectorIndex: 3,
     name: MOCK_WINNERS[0].name,
     handle: MOCK_WINNERS[0].handle,
@@ -542,6 +791,7 @@ export const COMMUNITY_PEOPLE: CommunityBuilderPerson[] = [
   },
   {
     id: 'builder-kofi',
+    teamName: 'ZK Accra',
     vectorIndex: 4,
     name: 'Kofi Mensah',
     handle: '@kofi_anchor',
@@ -574,6 +824,7 @@ export const COMMUNITY_PEOPLE: CommunityBuilderPerson[] = [
   },
   {
     id: 'builder-sade',
+    teamName: 'Midnight Shippers',
     vectorIndex: 5,
     name: 'Sade Adeyemi',
     handle: '@sade_ships',

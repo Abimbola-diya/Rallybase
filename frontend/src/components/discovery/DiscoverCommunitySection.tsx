@@ -23,10 +23,13 @@ import { Github, Linkedin, Twitter } from '../ui/BrandIcons';
 import {
   COMMUNITY_DIRECTIONS,
   COMMUNITY_PEOPLE,
+  LEDGER_SEAT_BADGE_DIRECTIONS,
+  MATCHMAKER_BANNER_PALETTES,
   MATCHMAKER_HEADER_NAMES,
   MATCHMAKER_LEFT_DIRECTIONS,
   type CommunityBuilderPerson,
   type CommunityDirectionId,
+  type LedgerSeatBadgeId,
   type MatchmakerLeftDirectionId,
 } from './communityDirections';
 import { MatchmakerLeftPane } from './MatchmakerLeftPane';
@@ -166,10 +169,14 @@ export const DiscoverCommunitySection: React.FC = () => {
   const [direction, setDirection] = useState<CommunityDirectionId>('matchmaker-deck');
   const [leftDirection, setLeftDirection] =
     useState<MatchmakerLeftDirectionId>('chowdeck-ledger');
-  const [leftHeaderNameId, setLeftHeaderNameId] = useState<string>(
-    MATCHMAKER_HEADER_NAMES[0].id
+  const [leftHeaderNameId, setLeftHeaderNameId] = useState<string>('teams-that-need-you');
+  const [bannerPaletteId, setBannerPaletteId] = useState<string>(
+    MATCHMAKER_BANNER_PALETTES[0].id
   );
-  const [dockMode, setDockMode] = useState<'left' | 'names' | 'outer'>('left');
+  const [seatBadgeStyle, setSeatBadgeStyle] = useState<LedgerSeatBadgeId>('poster-stacked');
+  const [dockMode, setDockMode] = useState<'badges' | 'left' | 'names' | 'colors' | 'outer'>(
+    'badges'
+  );
   const [requestedIds, setRequestedIds] = useState<Record<string, boolean>>({});
   const [postedSeats, setPostedSeats] = useState<CommunityBuilderPerson[]>([]);
   const [isPostOpen, setIsPostOpen] = useState(false);
@@ -248,6 +255,7 @@ export const DiscoverCommunitySection: React.FC = () => {
 
     const created: CommunityBuilderPerson = {
       id: `builder-custom-${Date.now()}`,
+      teamName: postTeamName.trim() || `${userProfile.name.split(' ')[0]}'s Team`,
       vectorIndex: 0,
       name: userProfile.name,
       handle: userProfile.handle,
@@ -256,7 +264,7 @@ export const DiscoverCommunitySection: React.FC = () => {
       craftBucket,
       avatarUrl: userProfile.avatarUrl,
       verifiedWins: 1,
-      projectName: postTeamName.trim() || (targetOpp ? `${targetOpp.title} Build` : 'New Team Space'),
+      projectName: targetOpp ? `${targetOpp.title} Build` : 'Sprint Prototype',
       quote: trimmedPitch,
       lookingFor: trimmedRole,
       opportunityId: targetOpp?.id ?? 'custom',
@@ -294,11 +302,11 @@ export const DiscoverCommunitySection: React.FC = () => {
     const next = !requestedIds[person.id];
     setRequestedIds((prev) => ({ ...prev, [person.id]: next }));
     if (next) {
-      toast.success(`Request sent to ${person.name}`, {
+      toast.success(`Request sent to ${person.teamName}`, {
         description: `${person.projectName} · Looking for ${person.lookingFor}`,
       });
     } else {
-      toast.info(`Withdrew request to ${person.name}`);
+      toast.info(`Withdrew request to ${person.teamName}`);
     }
   };
 
@@ -325,6 +333,28 @@ export const DiscoverCommunitySection: React.FC = () => {
       (activeNameIndex + delta + MATCHMAKER_HEADER_NAMES.length) %
       MATCHMAKER_HEADER_NAMES.length;
     setLeftHeaderNameId(MATCHMAKER_HEADER_NAMES[idx].id);
+  };
+
+  const activePaletteIndex = MATCHMAKER_BANNER_PALETTES.findIndex(
+    (p) => p.id === bannerPaletteId
+  );
+  const activePaletteMeta = MATCHMAKER_BANNER_PALETTES[Math.max(0, activePaletteIndex)];
+  const stepBannerPalette = (delta: number) => {
+    const idx =
+      (activePaletteIndex + delta + MATCHMAKER_BANNER_PALETTES.length) %
+      MATCHMAKER_BANNER_PALETTES.length;
+    setBannerPaletteId(MATCHMAKER_BANNER_PALETTES[idx].id);
+  };
+
+  const activeBadgeIndex = LEDGER_SEAT_BADGE_DIRECTIONS.findIndex(
+    (b) => b.id === seatBadgeStyle
+  );
+  const activeBadgeMeta = LEDGER_SEAT_BADGE_DIRECTIONS[Math.max(0, activeBadgeIndex)];
+  const stepSeatBadge = (delta: number) => {
+    const idx =
+      (activeBadgeIndex + delta + LEDGER_SEAT_BADGE_DIRECTIONS.length) %
+      LEDGER_SEAT_BADGE_DIRECTIONS.length;
+    setSeatBadgeStyle(LEDGER_SEAT_BADGE_DIRECTIONS[idx].id);
   };
 
   const activeDockGroup = direction === 'matchmaker-deck' ? dockMode : 'outer';
@@ -847,6 +877,8 @@ export const DiscoverCommunitySection: React.FC = () => {
           <MatchmakerLeftPane
             leftDirection={leftDirection}
             headerLabel={activeNameMeta.label}
+            bannerPalette={activePaletteMeta}
+            seatBadgeStyle={seatBadgeStyle}
             teams={peopleList}
             activeTeamId={activeSpotlight.id}
             onSelectTeam={setActivePersonId}
@@ -866,8 +898,11 @@ export const DiscoverCommunitySection: React.FC = () => {
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-xl sm:text-2xl font-extrabold text-[#09090B] tracking-tight">
-                      {activeSpotlight.projectName}
+                      {activeSpotlight.teamName}
                     </h3>
+                    <span className="rounded-full bg-[#F4F4F6] text-[#09090B] px-2.5 py-0.5 text-[11px] font-semibold">
+                      Building {activeSpotlight.projectName}
+                    </span>
                     <span className="rounded-full bg-[#EFF4FF] text-[#2755E0] px-2.5 py-0.5 text-[11px] font-bold">
                       {activeSpotlight.verifiedWins} wins
                     </span>
@@ -946,7 +981,7 @@ export const DiscoverCommunitySection: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleToggleRequest(activeSpotlight)}
-                      aria-label={`Request open seat for ${activeSpotlight.projectName}`}
+                      aria-label={`Request open seat for ${activeSpotlight.teamName}`}
                       className={`h-9 px-3 rounded-lg inline-flex items-center justify-center gap-1.5 text-[11px] font-bold border transition-all cursor-pointer shrink-0 ${
                         requestedIds[activeSpotlight.id]
                           ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
@@ -1764,12 +1799,12 @@ export const DiscoverCommunitySection: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-[#09090B]">Team space name</label>
+                <label className="text-xs font-bold text-[#09090B]">Team name</label>
                 <input
                   type="text"
                   value={postTeamName}
                   onChange={(e) => setPostTeamName(e.target.value)}
-                  placeholder="e.g. KudiMesh Relay"
+                  placeholder="e.g. Lagos Node, 0xPay, Midnight Shippers"
                   className="w-full rounded-xl border border-[#E4E4E7] px-3 py-2 text-xs text-[#09090B] focus:outline-none focus:border-[#09090B]"
                 />
               </div>
@@ -1852,11 +1887,15 @@ export const DiscoverCommunitySection: React.FC = () => {
                 >
                   <GripVertical className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
-                    {activeDockGroup === 'left'
-                      ? `Left Pane (${activeLeftMeta.num}/20)`
-                      : activeDockGroup === 'names'
-                        ? `Header Name (${activeNameMeta.num}/10)`
-                        : `Squads (${activeDirMeta.num}/20)`}
+                    {activeDockGroup === 'badges'
+                      ? `Seat Tiles (${activeBadgeMeta.num}/10)`
+                      : activeDockGroup === 'left'
+                        ? `Left Pane (${activeLeftMeta.num}/20)`
+                        : activeDockGroup === 'names'
+                          ? `Header Name (${activeNameMeta.num}/10)`
+                          : activeDockGroup === 'colors'
+                            ? `Banner Colors (${activePaletteMeta.num}/12)`
+                            : `Squads (${activeDirMeta.num}/20)`}
                   </span>
                 </span>
 
@@ -1864,45 +1903,65 @@ export const DiscoverCommunitySection: React.FC = () => {
                   <button
                     type="button"
                     aria-label={
-                      activeDockGroup === 'left'
-                        ? 'Previous left pane direction'
-                        : activeDockGroup === 'names'
-                          ? 'Previous header name option'
-                          : 'Previous design direction'
+                      activeDockGroup === 'badges'
+                        ? 'Previous seat tile style'
+                        : activeDockGroup === 'left'
+                          ? 'Previous left pane direction'
+                          : activeDockGroup === 'names'
+                            ? 'Previous header name option'
+                            : activeDockGroup === 'colors'
+                              ? 'Previous banner palette'
+                              : 'Previous design direction'
                     }
                     onClick={() =>
-                      activeDockGroup === 'left'
-                        ? stepLeftDirection(-1)
-                        : activeDockGroup === 'names'
-                          ? stepHeaderName(-1)
-                          : stepDirection(-1)
+                      activeDockGroup === 'badges'
+                        ? stepSeatBadge(-1)
+                        : activeDockGroup === 'left'
+                          ? stepLeftDirection(-1)
+                          : activeDockGroup === 'names'
+                            ? stepHeaderName(-1)
+                            : activeDockGroup === 'colors'
+                              ? stepBannerPalette(-1)
+                              : stepDirection(-1)
                     }
                     className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
                   <span className="px-2 text-[11.5px] font-bold whitespace-nowrap">
-                    {activeDockGroup === 'left'
-                      ? activeLeftMeta.label
-                      : activeDockGroup === 'names'
-                        ? activeNameMeta.label
-                        : activeDirMeta.label}
+                    {activeDockGroup === 'badges'
+                      ? activeBadgeMeta.label
+                      : activeDockGroup === 'left'
+                        ? activeLeftMeta.label
+                        : activeDockGroup === 'names'
+                          ? activeNameMeta.label
+                          : activeDockGroup === 'colors'
+                            ? activePaletteMeta.label
+                            : activeDirMeta.label}
                   </span>
                   <button
                     type="button"
                     aria-label={
-                      activeDockGroup === 'left'
-                        ? 'Next left pane direction'
-                        : activeDockGroup === 'names'
-                          ? 'Next header name option'
-                          : 'Next design direction'
+                      activeDockGroup === 'badges'
+                        ? 'Next seat tile style'
+                        : activeDockGroup === 'left'
+                          ? 'Next left pane direction'
+                          : activeDockGroup === 'names'
+                            ? 'Next header name option'
+                            : activeDockGroup === 'colors'
+                              ? 'Next banner palette'
+                              : 'Next design direction'
                     }
                     onClick={() =>
-                      activeDockGroup === 'left'
-                        ? stepLeftDirection(1)
-                        : activeDockGroup === 'names'
-                          ? stepHeaderName(1)
-                          : stepDirection(1)
+                      activeDockGroup === 'badges'
+                        ? stepSeatBadge(1)
+                        : activeDockGroup === 'left'
+                          ? stepLeftDirection(1)
+                          : activeDockGroup === 'names'
+                            ? stepHeaderName(1)
+                            : activeDockGroup === 'colors'
+                              ? stepBannerPalette(1)
+                              : stepDirection(1)
                     }
                     className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
                   >
@@ -1910,12 +1969,16 @@ export const DiscoverCommunitySection: React.FC = () => {
                   </button>
                 </div>
 
-                <span className="hidden lg:inline text-[11px] text-white/65 truncate max-w-[290px]">
-                  {activeDockGroup === 'left'
-                    ? activeLeftMeta.hint
-                    : activeDockGroup === 'names'
-                      ? activeNameMeta.hint
-                      : activeDirMeta.hint}
+                <span className="hidden lg:inline text-[11px] text-white/65 truncate max-w-[260px]">
+                  {activeDockGroup === 'badges'
+                    ? activeBadgeMeta.hint
+                    : activeDockGroup === 'left'
+                      ? activeLeftMeta.hint
+                      : activeDockGroup === 'names'
+                        ? activeNameMeta.hint
+                        : activeDockGroup === 'colors'
+                          ? activePaletteMeta.hint
+                          : activeDirMeta.hint}
                 </span>
               </div>
 
@@ -1925,14 +1988,26 @@ export const DiscoverCommunitySection: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => {
-                        setDockMode('left');
+                        setDockMode('badges');
                         setDockExpanded(true);
                       }}
                       className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold cursor-pointer ${
-                        dockMode === 'left' ? 'bg-white text-[#09090B]' : 'text-white/75 hover:text-white'
+                        dockMode === 'badges' ? 'bg-[#B5F267] text-[#09090B]' : 'text-white/75 hover:text-white'
                       }`}
                     >
-                      Left 20
+                      Seats 10
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDockMode('colors');
+                        setDockExpanded(true);
+                      }}
+                      className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold cursor-pointer ${
+                        dockMode === 'colors' ? 'bg-white text-[#09090B]' : 'text-white/75 hover:text-white'
+                      }`}
+                    >
+                      Colors 12
                     </button>
                     <button
                       type="button"
@@ -1945,6 +2020,18 @@ export const DiscoverCommunitySection: React.FC = () => {
                       }`}
                     >
                       Names 10
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDockMode('left');
+                        setDockExpanded(true);
+                      }}
+                      className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold cursor-pointer ${
+                        dockMode === 'left' ? 'bg-white text-[#09090B]' : 'text-white/75 hover:text-white'
+                      }`}
+                    >
+                      Left 20
                     </button>
                     <button
                       type="button"
@@ -1971,46 +2058,76 @@ export const DiscoverCommunitySection: React.FC = () => {
               </div>
             </div>
 
-            {/* Visual Direction / Naming Buttons */}
+            {/* Visual Direction / Naming / Palette / Seat Badge Buttons */}
             {dockExpanded && (
               <div className="flex flex-wrap items-center gap-1 pt-1.5 border-t border-white/10 max-w-[920px]">
-                {(activeDockGroup === 'left'
-                  ? MATCHMAKER_LEFT_DIRECTIONS
-                  : activeDockGroup === 'names'
-                    ? MATCHMAKER_HEADER_NAMES
-                    : COMMUNITY_DIRECTIONS
-                ).map((opt) => {
-                  const active =
-                    activeDockGroup === 'left'
-                      ? leftDirection === opt.id
-                      : activeDockGroup === 'names'
-                        ? leftHeaderNameId === opt.id
-                        : direction === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      title={`${opt.num} · ${opt.label}: ${opt.hint}`}
-                      onClick={() => {
-                        if (activeDockGroup === 'left') {
-                          setLeftDirection(opt.id as MatchmakerLeftDirectionId);
-                        } else if (activeDockGroup === 'names') {
-                          setLeftHeaderNameId(opt.id);
-                        } else {
-                          setDirection(opt.id as CommunityDirectionId);
-                        }
-                      }}
-                      className={`px-2 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                        active
-                          ? 'bg-white text-[#09090B] shadow-xs'
-                          : 'bg-white/5 text-white/75 hover:bg-white/15 hover:text-white'
-                      }`}
-                    >
-                      <span className="opacity-55 mr-1 font-mono">{opt.num}</span>
-                      {opt.label}
-                    </button>
-                  );
-                })}
+                {activeDockGroup === 'colors'
+                  ? MATCHMAKER_BANNER_PALETTES.map((pal) => {
+                      const active = bannerPaletteId === pal.id;
+                      return (
+                        <button
+                          key={pal.id}
+                          type="button"
+                          title={`${pal.num} · ${pal.label}: ${pal.hint}`}
+                          onClick={() => setBannerPaletteId(pal.id)}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                            active
+                              ? 'bg-white text-[#09090B] shadow-xs'
+                              : 'bg-white/5 text-white/80 hover:bg-white/15 hover:text-white'
+                          }`}
+                        >
+                          <span
+                            className="w-2.5 h-2.5 rounded-full border border-white/30 shrink-0"
+                            style={{ backgroundColor: pal.swatchHex }}
+                            aria-hidden="true"
+                          />
+                          {pal.label}
+                        </button>
+                      );
+                    })
+                  : (activeDockGroup === 'badges'
+                      ? LEDGER_SEAT_BADGE_DIRECTIONS
+                      : activeDockGroup === 'left'
+                        ? MATCHMAKER_LEFT_DIRECTIONS
+                        : activeDockGroup === 'names'
+                          ? MATCHMAKER_HEADER_NAMES
+                          : COMMUNITY_DIRECTIONS
+                    ).map((opt) => {
+                      const active =
+                        activeDockGroup === 'badges'
+                          ? seatBadgeStyle === opt.id
+                          : activeDockGroup === 'left'
+                            ? leftDirection === opt.id
+                            : activeDockGroup === 'names'
+                              ? leftHeaderNameId === opt.id
+                              : direction === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          title={`${opt.num} · ${opt.label}: ${opt.hint}`}
+                          onClick={() => {
+                            if (activeDockGroup === 'badges') {
+                              setSeatBadgeStyle(opt.id as LedgerSeatBadgeId);
+                            } else if (activeDockGroup === 'left') {
+                              setLeftDirection(opt.id as MatchmakerLeftDirectionId);
+                            } else if (activeDockGroup === 'names') {
+                              setLeftHeaderNameId(opt.id);
+                            } else {
+                              setDirection(opt.id as CommunityDirectionId);
+                            }
+                          }}
+                          className={`px-2 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                            active
+                              ? 'bg-white text-[#09090B] shadow-xs'
+                              : 'bg-white/5 text-white/75 hover:bg-white/15 hover:text-white'
+                          }`}
+                        >
+                          <span className="opacity-55 mr-1 font-mono">{opt.num}</span>
+                          {opt.label}
+                        </button>
+                      );
+                    })}
               </div>
             )}
           </div>,

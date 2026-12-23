@@ -2,12 +2,16 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, Plus, Sparkles } from 'lucide-react';
 import {
   type CommunityBuilderPerson,
+  type LedgerSeatBadgeId,
+  type MatchmakerBannerPaletteOption,
   type MatchmakerLeftDirectionId,
 } from './communityDirections';
 
 interface MatchmakerLeftPaneProps {
   leftDirection: MatchmakerLeftDirectionId;
   headerLabel: string;
+  bannerPalette: MatchmakerBannerPaletteOption;
+  seatBadgeStyle: LedgerSeatBadgeId;
   teams: CommunityBuilderPerson[];
   activeTeamId: string;
   onSelectTeam: (teamId: string) => void;
@@ -152,6 +156,219 @@ const SeatBlocks: React.FC<{
   );
 };
 
+const LedgerSeatTile: React.FC<{
+  styleId: LedgerSeatBadgeId;
+  index: number;
+  filled: number;
+  total: number;
+  active: boolean;
+}> = ({ styleId, index, filled, total, active }) => {
+  const openCount = Math.max(1, total - filled);
+  const colorCls = POSTER_COLORS[index % POSTER_COLORS.length];
+
+  if (styleId === 'explicit-phrase') {
+    return (
+      <span
+        className={`min-w-[58px] h-12 px-2 rounded-xl border border-[#09090B]/20 flex flex-col items-center justify-center leading-none gap-1 shrink-0 ${colorCls} ${
+          active ? 'ring-1 ring-[#09090B]' : ''
+        }`}
+      >
+        <span className="text-[12px] font-extrabold tabular-nums">{filled} in</span>
+        <span className="text-[9px] font-bold uppercase tracking-wide opacity-80">
+          +{openCount} open
+        </span>
+      </span>
+    );
+  }
+
+  if (styleId === 'human-slots') {
+    return (
+      <span
+        className={`w-12 h-12 rounded-xl border border-[#09090B]/20 flex flex-col items-center justify-center gap-1 shrink-0 ${colorCls} ${
+          active ? 'ring-1 ring-[#09090B]' : ''
+        }`}
+      >
+        <span className="flex flex-wrap items-center justify-center gap-1 max-w-[28px]">
+          {Array.from({ length: total }).map((_, idx) => (
+            <span
+              key={idx}
+              className={`w-2.5 h-2.5 rounded-full ${
+                idx < filled
+                  ? 'bg-[#09090B]'
+                  : 'border-[1.5px] border-dashed border-[#09090B]/60'
+              }`}
+            />
+          ))}
+        </span>
+        <span className="text-[8px] font-extrabold uppercase tracking-wider leading-none opacity-80">
+          +{openCount} left
+        </span>
+      </span>
+    );
+  }
+
+  if (styleId === 'split-badge') {
+    return (
+      <span
+        className={`w-12 h-12 rounded-xl border-[1.5px] border-[#09090B] overflow-hidden grid grid-rows-[1fr_17px] shrink-0 ${
+          active ? 'shadow-[2px_2px_0px_#09090B]' : ''
+        }`}
+      >
+        <span className={`flex items-center justify-center text-[12px] font-extrabold tabular-nums ${colorCls}`}>
+          {filled}/{total}
+        </span>
+        <span className="bg-[#09090B] text-white flex items-center justify-center text-[8px] font-extrabold uppercase tracking-wider">
+          Need {openCount}
+        </span>
+      </span>
+    );
+  }
+
+  if (styleId === 'need-first') {
+    return (
+      <span
+        className={`w-12 h-12 rounded-xl border border-[#09090B]/20 flex flex-col items-center justify-center leading-none gap-0.5 shrink-0 ${colorCls} ${
+          active ? 'ring-1 ring-[#09090B]' : ''
+        }`}
+      >
+        <span className="text-[15px] font-black tabular-nums">+{openCount}</span>
+        <span className="text-[8px] font-extrabold uppercase tracking-wider opacity-75">
+          in {filled}/{total}
+        </span>
+      </span>
+    );
+  }
+
+  if (styleId === 'ring-gauge') {
+    const r = 15;
+    const circ = 2 * Math.PI * r;
+    const progress = Math.min(1, filled / Math.max(1, total));
+    return (
+      <span
+        className={`relative w-12 h-12 rounded-xl border border-[#09090B]/20 flex items-center justify-center shrink-0 ${colorCls} ${
+          active ? 'ring-1 ring-[#09090B]' : ''
+        }`}
+      >
+        <svg width="38" height="38" viewBox="0 0 38 38" className="-rotate-90" aria-hidden="true">
+          <circle
+            cx="19"
+            cy="19"
+            r={r}
+            fill="none"
+            stroke="rgba(9,9,11,0.22)"
+            strokeWidth="3"
+            strokeDasharray="2.5 2.5"
+          />
+          <circle
+            cx="19"
+            cy="19"
+            r={r}
+            fill="none"
+            stroke="#09090B"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray={`${circ * progress} ${circ}`}
+          />
+        </svg>
+        <span className="absolute text-[9.5px] font-extrabold tabular-nums">
+          {filled}/{total}
+        </span>
+      </span>
+    );
+  }
+
+  if (styleId === 'tally-tile') {
+    return (
+      <span
+        className={`w-12 h-12 rounded-xl border border-[#09090B]/20 px-1.5 flex flex-col items-center justify-center gap-1.5 shrink-0 ${colorCls} ${
+          active ? 'ring-1 ring-[#09090B]' : ''
+        }`}
+      >
+        <span className="w-full flex items-center gap-0.5">
+          {Array.from({ length: total }).map((_, idx) => (
+            <span
+              key={idx}
+              className={`h-1.5 flex-1 rounded-[2px] ${
+                idx < filled
+                  ? 'bg-[#09090B]'
+                  : 'border border-dashed border-[#09090B]/55 bg-white/40'
+              }`}
+            />
+          ))}
+        </span>
+        <span className="text-[8.5px] font-extrabold uppercase tracking-tight leading-none">
+          +{openCount} need
+        </span>
+      </span>
+    );
+  }
+
+  if (styleId === 'double-cell') {
+    return (
+      <span className="h-11 rounded-xl border-[1.5px] border-[#09090B] overflow-hidden inline-flex items-stretch shrink-0">
+        <span className={`px-2 flex items-center justify-center text-[11px] font-extrabold tabular-nums ${colorCls}`}>
+          {filled} in
+        </span>
+        <span className="bg-white px-2 border-l border-[#09090B] flex items-center justify-center text-[11px] font-extrabold text-[#2755E0] tabular-nums">
+          +{openCount}
+        </span>
+      </span>
+    );
+  }
+
+  if (styleId === 'mono-ratio') {
+    return (
+      <span
+        className={`w-12 h-12 rounded-xl border flex flex-col items-center justify-center leading-none gap-1 shrink-0 transition-colors ${
+          active
+            ? `${colorCls} border-[#09090B]`
+            : 'bg-[#FAFAFB] text-[#09090B] border-[#E4E4E7]'
+        }`}
+      >
+        <span className="text-[12.5px] font-mono font-bold tabular-nums">
+          {filled}/{total}
+        </span>
+        <span className="text-[8px] font-mono font-bold uppercase opacity-75">
+          +{openCount} open
+        </span>
+      </span>
+    );
+  }
+
+  if (styleId === 'pip-poster') {
+    return (
+      <span
+        className={`relative w-12 h-12 rounded-xl border border-[#09090B]/20 flex items-center justify-center shrink-0 ${colorCls} ${
+          active ? 'ring-1 ring-[#09090B]' : ''
+        }`}
+      >
+        <span className="text-[13.5px] font-extrabold tabular-nums">
+          {filled}/{total}
+        </span>
+        <span className="absolute -top-1.5 -right-1.5 rounded-full bg-[#09090B] text-white px-1.5 py-[1px] text-[8.5px] font-extrabold leading-tight shadow-xs">
+          +{openCount}
+        </span>
+      </span>
+    );
+  }
+
+  // Default 01 · Poster Stacked (2/4 + 2 OPEN)
+  return (
+    <span
+      className={`w-12 h-12 rounded-xl border border-[#09090B]/20 flex flex-col items-center justify-center leading-none gap-1 shrink-0 ${colorCls} ${
+        active ? 'ring-1 ring-[#09090B]' : ''
+      }`}
+    >
+      <span className="text-[13px] font-extrabold tabular-nums">
+        {filled}/{total}
+      </span>
+      <span className="text-[8px] font-extrabold uppercase tracking-wider opacity-80">
+        {openCount} open
+      </span>
+    </span>
+  );
+};
+
 /**
  * Left collaboration rail for the Matchmaker view (20 researched visual directions).
  * Anchors discovery around Team Spaces created for specific events + open seats to fill.
@@ -159,6 +376,8 @@ const SeatBlocks: React.FC<{
 export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   leftDirection,
   headerLabel,
+  bannerPalette,
+  seatBadgeStyle,
   teams,
   activeTeamId,
   onSelectTeam,
@@ -192,24 +411,25 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
     </button>
   );
 
-  // 01 · Chowdeck Ledger (Forest green #0C513F bullseye header + synced editorial ledger rules)
+  // 01 · Chowdeck Ledger (Adjustable palette banner + bullseye dot + synced editorial ledger rules)
   if (leftDirection === 'chowdeck-ledger') {
     return (
       <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-[#09090B] flex flex-col">
         {/* Chowdeck-style Top Banner */}
-        <div className="bg-[#0C513F] border-b border-[#09090B] px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <span
-              className="w-4 h-4 rounded-full bg-[#09090B] flex items-center justify-center shrink-0"
-              aria-hidden="true"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FACC15]" />
-            </span>
-            <h4 className="text-lg sm:text-[21px] font-medium tracking-[-0.02em] text-white truncate">
-              {headerLabel}
-            </h4>
-          </div>
-          {renderPostTrigger('text-[#FACC15] hover:text-white shrink-0')}
+        <div
+          className={`${bannerPalette.bgClass} border-b border-[#09090B] px-5 sm:px-6 py-5 sm:py-6 flex items-center gap-3 transition-colors duration-200`}
+        >
+          <span
+            className={`w-[18px] h-[18px] rounded-full ${bannerPalette.ringClass} flex items-center justify-center shrink-0`}
+            aria-hidden="true"
+          >
+            <span className={`w-[7px] h-[7px] rounded-full ${bannerPalette.dotClass}`} />
+          </span>
+          <h4
+            className={`text-2xl sm:text-[26px] xl:text-[28px] font-semibold tracking-[-0.03em] leading-[1.08] ${bannerPalette.textClass} truncate`}
+          >
+            {headerLabel}
+          </h4>
         </div>
 
         {/* Crisp Divider Ledger Body */}
@@ -219,7 +439,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
             aria-label={`Select from ${headerLabel}`}
             className="divide-y divide-[#E4E4E7]"
           >
-            {teams.map((team) => {
+            {teams.map((team, idx) => {
               const active = team.id === activeTeamId;
               return (
                 <button
@@ -228,32 +448,32 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                   role="option"
                   aria-selected={active}
                   onClick={() => onSelectTeam(team.id)}
-                  className={`w-full text-left py-3.5 px-1 flex items-center justify-between gap-3 transition-colors cursor-pointer group ${
+                  className={`w-full text-left py-3 px-1 flex items-center gap-3 transition-colors cursor-pointer group ${
                     active ? 'border-b border-[#FACC15]' : 'hover:bg-[#FAFAFB]'
                   }`}
                 >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className={`text-[15px] font-bold tracking-tight truncate transition-colors ${
-                          active
-                            ? 'text-[#EAB308]'
-                            : 'text-[#09090B] group-hover:text-[#EAB308]'
-                        }`}
-                      >
-                        {team.projectName}
-                      </span>
-                      <span className="text-[10px] font-bold text-[#71717A] tabular-nums shrink-0">
-                        {team.seatsFilled}/{team.seatsTotal}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#52525B] truncate">
-                      <span className="truncate">{team.opportunityTitle}</span>
-                      <span className="text-[#D4D4D8]">·</span>
-                      <span className="text-[#2755E0] shrink-0">+{primaryOpenRole(team)}</span>
-                    </div>
+                  <LedgerSeatTile
+                    styleId={seatBadgeStyle}
+                    index={idx}
+                    filled={team.seatsFilled}
+                    total={team.seatsTotal}
+                    active={active}
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <span
+                      className={`block text-[15px] font-bold tracking-tight truncate transition-colors ${
+                        active
+                          ? 'text-[#EAB308]'
+                          : 'text-[#09090B] group-hover:text-[#EAB308]'
+                      }`}
+                    >
+                      {team.teamName}
+                    </span>
+                    <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#52525B] truncate">
+                      {team.opportunityTitle}
+                    </p>
                   </div>
-                  <SquadAvatarStack team={team} />
+                  <SquadAvatarStack team={team} sizeClass="w-5 h-5 text-[8px]" />
                 </button>
               );
             })}
@@ -294,7 +514,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <span className="text-[13.5px] font-bold truncate">{team.projectName}</span>
+                    <span className="text-[13.5px] font-bold truncate">{team.teamName}</span>
                     <span
                       className={`text-[10px] font-bold tabular-nums shrink-0 ${
                         active ? 'text-[#FACC15]' : 'text-[#71717A]'
@@ -363,7 +583,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                       }`}
                     >
                       <div className="min-w-0">
-                        <p className="text-[13px] font-bold truncate">{team.projectName}</p>
+                        <p className="text-[13px] font-bold truncate">{team.teamName}</p>
                         <p
                           className={`text-[10.5px] truncate ${
                             active ? 'text-white/75' : 'text-[#52525B]'
@@ -424,7 +644,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[13.5px] font-extrabold truncate">
-                      {team.projectName}
+                      {team.teamName}
                     </span>
                     <span className="text-[10.5px] font-bold text-[#2755E0] shrink-0">
                       + {primaryOpenRole(team)}
@@ -472,7 +692,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13.5px] font-extrabold text-[#09090B] truncate">
-                    {team.projectName}
+                    {team.teamName}
                   </span>
                   <SeatBlocks
                     filled={team.seatsFilled}
@@ -528,7 +748,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                         active ? 'bg-[#2755E0]' : 'bg-[#FACC15]'
                       }`}
                     />
-                    <span className="text-[13.5px] font-bold truncate">{team.projectName}</span>
+                    <span className="text-[13.5px] font-bold truncate">{team.teamName}</span>
                   </div>
                   <p
                     className={`text-[10.5px] font-mono truncate pl-3.5 ${
@@ -605,7 +825,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                 }`}
               >
                 <div className="min-w-0">
-                  <p className="text-[13.5px] font-bold truncate">{team.projectName}</p>
+                  <p className="text-[13.5px] font-bold truncate">{team.teamName}</p>
                   <p
                     className={`text-[11px] truncate ${
                       active ? 'text-white/80' : 'text-[#52525B]'
@@ -661,7 +881,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
               >
                 <div className="min-w-0">
                   <p className={`text-[13.5px] font-extrabold truncate ${active ? 'text-[#2755E0]' : 'text-[#09090B]'}`}>
-                    {team.projectName}
+                    {team.teamName}
                   </p>
                   <p className="text-[11px] text-[#52525B] truncate">
                     {team.opportunityTitle} · Need {primaryOpenRole(team)}
@@ -716,7 +936,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                   />
                   <div className="min-w-0">
                     <p className="text-[13px] font-bold text-[#09090B] truncate">
-                      {team.projectName}
+                      {team.teamName}
                     </p>
                     <p className="text-[10px] font-mono text-[#52525B] truncate">
                       CH.{String(idx + 1).padStart(2, '0')} · {team.opportunityTitle}
@@ -763,7 +983,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                 </span>
                 <div className="min-w-0">
                   <p className="text-[13.5px] font-extrabold tracking-tight truncate">
-                    {team.projectName}
+                    {team.teamName}
                   </p>
                   <p className={`text-[10.5px] truncate ${active ? 'text-white/75' : 'text-[#52525B]'}`}>
                     {team.opportunityTitle} · {team.seatsFilled}/{team.seatsTotal} filled
@@ -812,7 +1032,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                     + {primaryOpenRole(team)}
                   </p>
                   <p className={`text-[12px] font-semibold truncate ${active ? 'text-white' : 'text-[#09090B]'}`}>
-                    {team.projectName}{' '}
+                    {team.teamName}{' '}
                     <span className={`font-normal ${active ? 'text-white/70' : 'text-[#52525B]'}`}>
                       · {team.opportunityTitle}
                     </span>
@@ -856,7 +1076,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
               >
                 <div className="min-w-0">
                   <p className="text-[14px] font-extrabold tracking-tight truncate">
-                    {team.projectName}
+                    {team.teamName}
                   </p>
                   <p className={`text-[11px] truncate ${active ? 'text-[#FBF7EE]/75' : 'text-[#52525B]'}`}>
                     {team.opportunityTitle}
@@ -916,7 +1136,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13px] font-extrabold text-[#09090B] truncate">
-                    {team.projectName}
+                    {team.teamName}
                   </span>
                   <span className="text-[10px] font-mono font-bold text-[#2755E0] shrink-0">
                     +{primaryOpenRole(team)}
@@ -961,7 +1181,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-extrabold truncate">{team.projectName}</span>
+                  <span className="text-[13px] font-extrabold truncate">{team.teamName}</span>
                   <span
                     className={`text-[10px] font-bold shrink-0 ${
                       active ? 'text-[#FACC15]' : 'text-[#2755E0]'
@@ -1014,7 +1234,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13.5px] font-bold text-[#09090B] truncate">
-                    {team.projectName}
+                    {team.teamName}
                   </span>
                   <span className="text-[10.5px] font-bold text-[#52525B] truncate">
                     {team.opportunityTitle}
@@ -1085,7 +1305,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                 <div className="px-3 py-2 min-w-0 flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-[13px] font-extrabold text-[#09090B] truncate">
-                      {team.projectName}
+                      {team.teamName}
                     </p>
                     <p className="text-[10.5px] text-[#52525B] truncate">
                       {team.opportunityTitle}
@@ -1132,7 +1352,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
               >
                 <div className="min-w-0">
                   <p className="text-[13.5px] font-extrabold text-[#09090B] truncate">
-                    {team.projectName}
+                    {team.teamName}
                   </p>
                   <p className="text-[11px] text-[#52525B] truncate">
                     {team.opportunityTitle} · Need {primaryOpenRole(team)}
@@ -1187,7 +1407,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[13.5px] font-extrabold text-[#09090B] truncate">
-                    {team.projectName} ·{' '}
+                    {team.teamName} ·{' '}
                     <span className="font-semibold text-[#2755E0]">+{primaryOpenRole(team)}</span>
                   </span>
                   <SquadAvatarStack team={team} sizeClass="w-5 h-5 text-[8px]" />
@@ -1227,7 +1447,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                       active ? 'text-[#2755E0]' : 'text-[#09090B] group-hover:text-[#2755E0]'
                     }`}
                   >
-                    {team.projectName}
+                    {team.teamName}
                   </p>
                   <p className="text-[11px] text-[#71717A] truncate">
                     {team.opportunityTitle} · {team.seatsFilled}/{team.seatsTotal}
@@ -1284,7 +1504,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[13.5px] font-extrabold text-[#09090B] truncate">
-                    {team.projectName}
+                    {team.teamName}
                   </p>
                   <p className="text-[11px] text-[#52525B] truncate">
                     {team.opportunityTitle} · +{primaryOpenRole(team)}
