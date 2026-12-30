@@ -10,6 +10,7 @@ import {
   BentoVectorStyleId,
   CardAccentBarColorMode,
   CardBorderStyleId,
+  CardCornerStyleId,
   CardFooterStyleId,
   CardHeroStyleId,
   CardLayoutRhythmId,
@@ -53,6 +54,8 @@ interface OpportunityCardProps {
   heroStyle?: CardHeroStyleId;
   /** Outer & divider stroke thickness for Bento Ticket cards. */
   borderStyle?: CardBorderStyleId;
+  /** Outer card corner radius treatment ('square' or 'rounded'). */
+  cornerStyle?: CardCornerStyleId;
   /** Footer button palette alignment style. */
   footerStyle?: CardFooterStyleId;
   /** Vertical title accent bar color mode on layout 7. */
@@ -103,6 +106,11 @@ const BENTO_BORDER_CLASSES: Record<CardBorderStyleId, string> = {
   borderless: 'bg-white rounded-2xl border border-black/[0.04]',
 };
 
+function applyCornerStyle(classes: string, cornerStyle: CardCornerStyleId): string {
+  if (cornerStyle === 'rounded') return classes;
+  return classes.replace(/\brounded-(?:2xl|\[20px\])\b/g, 'rounded-none');
+}
+
 export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   opportunity,
   isMatched = false,
@@ -116,6 +124,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   layoutRhythm = 'full_prize_rows',
   heroStyle = 'rounded_inset',
   borderStyle = 'hairline_1px',
+  cornerStyle = 'square',
   footerStyle = 'match_solid',
   accentBarColorMode = 'category_theme',
   showCategoryPill = false,
@@ -199,15 +208,17 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
     layoutRhythm,
     heroStyle,
     borderStyle,
+    cornerStyle,
     footerStyle,
     accentBarColorMode,
     showCategoryPill,
   };
 
-  const cardSurfaceClasses =
+  const baseCardSurfaceClasses =
     cardStyle === 'bento_ticket'
       ? BENTO_BORDER_CLASSES[borderStyle]
       : ARTICLE_CLASSES[cardStyle];
+  const cardSurfaceClasses = applyCornerStyle(baseCardSurfaceClasses, cornerStyle);
 
   const cardElement = (
     <motion.article
@@ -216,6 +227,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
       data-card-style={cardStyle}
       data-hero-style={heroStyle}
       data-border-style={borderStyle}
+      data-corner-style={cornerStyle}
       {...swarmProps({ 'data-swarm-box': 'card', 'data-swarm-beat': swarmBeat })}
       transition={{ type: 'spring', duration: 0.32, bounce: 0.05 }}
       style={articleStyle}
@@ -230,12 +242,13 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   );
 
   if (cardStyle === 'canvas_swarm') {
+    const backdropCornerClass = cornerStyle === 'square' ? 'rounded-none' : 'rounded-2xl';
     return (
       <div className="relative h-full p-1">
         <div
           aria-hidden="true"
           style={{ backgroundColor: playful.matteBg }}
-          className="pointer-events-none absolute inset-1.5 rounded-2xl border border-[#18181B]/15 translate-x-1.5 translate-y-1.5 rotate-[1.4deg] z-0"
+          className={`pointer-events-none absolute inset-1.5 ${backdropCornerClass} border border-[#18181B]/15 translate-x-1.5 translate-y-1.5 rotate-[1.4deg] z-0`}
         />
         {cardElement}
       </div>

@@ -218,6 +218,27 @@ export const CARD_BORDER_STYLE_OPTIONS: CardBorderStyleOption[] = [
   { id: 'borderless', label: 'Borderless' },
 ];
 
+export type CardCornerStyleId = 'square' | 'rounded';
+
+export interface CardCornerStyleOption {
+  id: CardCornerStyleId;
+  label: string;
+  shortDesc: string;
+}
+
+export const CARD_CORNER_STYLE_OPTIONS: CardCornerStyleOption[] = [
+  {
+    id: 'square',
+    label: 'Square',
+    shortDesc: 'Crisp 90° square card corners',
+  },
+  {
+    id: 'rounded',
+    label: 'Round',
+    shortDesc: 'Soft rounded card corners',
+  },
+];
+
 export type CardFooterStyleId =
   | 'current'
   | 'match_solid'
@@ -345,6 +366,7 @@ export interface CategoryPlayfulPalette {
   solid: string;
   bentoBg: string;
   cornerVectorColors: [string, string, string];
+  ctaSolidBg: string;
   ctaTintBg: string;
   ctaTintInk: string;
   softWash: string;
@@ -359,8 +381,9 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
     solid: '#7C3AED',
     bentoBg: '#A31558',
     cornerVectorColors: ['#D97706', '#7DD3FC', '#FFFFFF'],
-    ctaTintBg: '#FCE7F3',
-    ctaTintInk: '#A31558',
+    ctaSolidBg: '#7C3AED',
+    ctaTintBg: '#DECAFF',
+    ctaTintInk: '#18181B',
     softWash: '#FAF6FF',
     matteBg: '#EFE6FF',
     inkText: '#3B0764',
@@ -371,6 +394,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
     solid: '#EA580C',
     bentoBg: '#CE4A12',
     cornerVectorColors: ['#FDE68A', '#FFFFFF', '#FBCFE8'],
+    ctaSolidBg: '#CE4A12',
     ctaTintBg: '#FFEDD5',
     ctaTintInk: '#9A3412',
     softWash: '#FFF9F2',
@@ -383,6 +407,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
     solid: '#059669',
     bentoBg: '#097456',
     cornerVectorColors: ['#F9A8D4', '#FFFFFF', '#FDE68A'],
+    ctaSolidBg: '#097456',
     ctaTintBg: '#DCFCE7',
     ctaTintInk: '#065F46',
     softWash: '#F2FCF7',
@@ -395,6 +420,7 @@ export const CATEGORY_PLAYFUL_PALETTE: Record<OpportunityType, CategoryPlayfulPa
     solid: '#4F46E5',
     bentoBg: '#463EB8',
     cornerVectorColors: ['#C4B9FE', '#FFFFFF', '#F9A8D4'],
+    ctaSolidBg: '#463EB8',
     ctaTintBg: '#E0E7FF',
     ctaTintInk: '#3730A3',
     softWash: '#F5F6FF',

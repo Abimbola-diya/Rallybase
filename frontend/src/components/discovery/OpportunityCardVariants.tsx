@@ -13,6 +13,7 @@ import {
   BentoVectorStyleId,
   CardAccentBarColorMode,
   CardBorderStyleId,
+  CardCornerStyleId,
   CardFooterStyleId,
   CardHeroStyleId,
   CardLayoutRhythmId,
@@ -43,6 +44,7 @@ export interface SharedCardLayoutProps {
   layoutRhythm?: CardLayoutRhythmId;
   heroStyle?: CardHeroStyleId;
   borderStyle?: CardBorderStyleId;
+  cornerStyle?: CardCornerStyleId;
   footerStyle?: CardFooterStyleId;
   accentBarColorMode?: CardAccentBarColorMode;
   showCategoryPill?: boolean;
@@ -130,9 +132,9 @@ const CardFooterButtons: React.FC<{
   playful,
   footerStyle = 'match_solid',
 }) => {
-  const accentBg = playful?.bentoBg ?? '#A31558';
-  const tintBg = playful?.ctaTintBg ?? '#FCE7F3';
-  const tintInk = playful?.ctaTintInk ?? '#A31558';
+  const accentBg = playful?.ctaSolidBg ?? playful?.bentoBg ?? '#7C3AED';
+  const tintBg = playful?.ctaTintBg ?? '#DECAFF';
+  const tintInk = playful?.ctaTintInk ?? '#18181B';
 
   const usesTintedSaved =
     isSaved && (footerStyle === 'match_solid' || footerStyle === 'tint_saved');
@@ -142,36 +144,18 @@ const CardFooterButtons: React.FC<{
     : footerStyle === 'current'
       ? 'btn-tactile-accent'
       : usesTintedSaved
-        ? 'font-semibold hover:brightness-95'
-        : 'btn-tactile-secondary font-semibold';
+        ? 'font-medium hover:brightness-95'
+        : 'btn-tactile-secondary font-medium';
 
   const savedStyle: React.CSSProperties | undefined = usesTintedSaved
     ? { backgroundColor: tintBg, color: tintInk }
     : undefined;
 
-  const checkColor =
+  const savedIconColor =
     footerStyle === 'soft_airy'
       ? accentBg
       : footerStyle === 'neutral_mono'
         ? '#097456'
-        : undefined;
-
-  const primaryCtaClass =
-    footerStyle === 'current'
-      ? 'btn-tactile-primary'
-      : footerStyle === 'match_solid'
-        ? 'text-white hover:brightness-95'
-        : footerStyle === 'soft_airy'
-          ? 'hover:brightness-95'
-          : footerStyle === 'neutral_mono'
-            ? 'bg-white border border-[#18181B]/18 text-[#18181B] hover:bg-[#F4F4F6]'
-            : 'btn-tactile-secondary';
-
-  const primaryCtaStyle: React.CSSProperties | undefined =
-    footerStyle === 'match_solid'
-      ? { backgroundColor: accentBg, color: '#FFFFFF' }
-      : footerStyle === 'soft_airy'
-        ? { backgroundColor: tintBg, color: tintInk }
         : undefined;
 
   return (
@@ -191,11 +175,11 @@ const CardFooterButtons: React.FC<{
       >
         {isSaved ? (
           <>
-            <Check
+            <Bookmark
               {...swarmProps({ 'data-swarm-row-icon': true })}
               aria-hidden="true"
-              style={checkColor ? { color: checkColor } : undefined}
-              className="w-3.5 h-3.5 stroke-[2.25]"
+              style={savedIconColor ? { color: savedIconColor } : undefined}
+              className="w-3.5 h-3.5 fill-current stroke-[1.75]"
             />
             <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.4 })}>Saved</span>
           </>
@@ -207,26 +191,14 @@ const CardFooterButtons: React.FC<{
         )}
       </button>
 
-      {isSaved ? (
-        <Link
-          to={`/workspaces/${opportunity.id}`}
-          {...swarmProps({ 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.36 })}
-          style={primaryCtaStyle}
-          className={`ps-3.5 pe-3 py-1.5 rounded-xl rally-card-btn font-semibold inline-flex items-center gap-1.5 min-h-[32px] group/btn transition-[transform,background-color,color,filter] duration-150 active:scale-[0.96] ${primaryCtaClass}`}
-        >
-          <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.44 })}>Open Workspace</span>
-          <ArrowRight {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.52 })} aria-hidden="true" className="w-3.5 h-3.5 stroke-[2] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
-        </Link>
-      ) : (
-        <Link
-          to={`/opportunities/${opportunity.slug}`}
-          {...swarmProps({ 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.36 })}
-          className="btn-tactile-secondary ps-3.5 pe-3 py-1.5 rounded-xl rally-card-btn font-medium inline-flex items-center gap-1.5 min-h-[32px] group/btn"
-        >
-          <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.44 })}>Preview</span>
-          <ArrowRight {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.52 })} aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
-        </Link>
-      )}
+      <Link
+        to={`/opportunities/${opportunity.slug}`}
+        {...swarmProps({ 'data-swarm-box': 'btn', 'data-swarm-beat': swarmBeat + 1.36 })}
+        className="btn-tactile-secondary ps-3.5 pe-3 py-1.5 rounded-xl rally-card-btn font-medium inline-flex items-center gap-1.5 min-h-[32px] group/btn"
+      >
+        <span {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 1.44 })}>Preview</span>
+        <ArrowRight {...swarmProps({ 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 1.52 })} aria-hidden="true" className="w-3.5 h-3.5 text-[#52525B] stroke-[1.75] rtl:-scale-x-100 transition-transform duration-150 group-hover/btn:translate-x-0.5" />
+      </Link>
     </div>
   );
 };
@@ -355,6 +327,7 @@ export const BentoTicketCardContent: React.FC<
   layoutRhythm = 'full_prize_rows',
   heroStyle = 'rounded_inset',
   borderStyle = 'hairline_1px',
+  cornerStyle = 'square',
   footerStyle = 'match_solid',
   accentBarColorMode = 'category_theme',
   showCategoryPill = false,
@@ -630,7 +603,7 @@ export const BentoTicketCardContent: React.FC<
         >
           {renderFullCoverPhoto({
             heightClass: 'h-32',
-            roundedClass: 'rounded-xl border border-white/75',
+            roundedClass: `${cornerStyle === 'square' ? 'rounded-none' : 'rounded-xl'} border border-white/75`,
             children: (
               <>
                 <div className="pointer-events-none absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2 z-10">
@@ -672,7 +645,9 @@ export const BentoTicketCardContent: React.FC<
                 </div>
                 <div
                   style={gridTextureStyle}
-                  className="pointer-events-auto absolute bottom-0 left-0 z-10 max-w-[82%] rounded-tr-[18px] px-4 py-3 sm:px-5"
+                  className={`pointer-events-auto absolute bottom-0 left-0 z-10 max-w-[82%] ${
+                    cornerStyle === 'square' ? 'rounded-none' : 'rounded-tr-[18px]'
+                  } px-4 py-3 sm:px-5`}
                 >
                   {renderTitleLink('light')}
                 </div>
@@ -779,7 +754,9 @@ export const BentoTicketCardContent: React.FC<
             {...swarmProps({ 'data-swarm-media': true, 'data-swarm-beat': swarmBeat + 0.32 })}
             onClick={openImagePreview}
             aria-label={`View full picture and details for ${opportunity.title} (${formatViewCount(viewCount)} views)`}
-            className="group/thumb relative w-16 h-16 rounded-xl overflow-hidden border-2 border-white/85 hover:border-white shrink-0 shadow-sm hover:shadow-md cursor-pointer transition-[transform,border-color,box-shadow] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC501] focus-visible:ring-offset-1"
+            className={`group/thumb relative w-16 h-16 ${
+              cornerStyle === 'square' ? 'rounded-none' : 'rounded-xl'
+            } overflow-hidden border-2 border-white/85 hover:border-white shrink-0 shadow-sm hover:shadow-md cursor-pointer transition-[transform,border-color,box-shadow] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC501] focus-visible:ring-offset-1`}
           >
             <div className="w-full h-full transition-transform duration-200 ease-out group-hover/thumb:scale-105 group-focus-visible/thumb:scale-105">
               <EventBanner
@@ -931,7 +908,7 @@ export const BentoTicketCardContent: React.FC<
               {opportunity.summary}
             </p>
 
-            <div className="px-3 py-2 rounded-xl bg-[#F4F4F6] flex items-center justify-between gap-2.5 text-xs min-w-0">
+            <div className={`px-3 py-2 ${cornerStyle === 'square' ? 'rounded-none' : 'rounded-xl'} bg-[#F4F4F6] flex items-center justify-between gap-2.5 text-xs min-w-0`}>
               <span className="font-mono font-bold text-[#09090B] truncate min-w-0">
                 {opportunity.prizePool}
               </span>
