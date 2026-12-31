@@ -190,6 +190,7 @@ const makeSeededOpportunity = (opts: {
   organizerName: string;
   tags: string[];
   summary: string;
+  bannerUrl?: string;
 }): Opportunity => ({
   id: opts.id,
   slug: opts.id,
@@ -201,6 +202,7 @@ const makeSeededOpportunity = (opts: {
   location: 'Remote',
   prizePool: opts.prizePool,
   tags: opts.tags,
+  bannerUrl: opts.bannerUrl,
   bannerTheme: 'amber_horizon',
   organizerName: opts.organizerName,
   applicantCount: 42,
@@ -247,6 +249,7 @@ const SEED_CUSTOM_OPPORTUNITIES: Opportunity[] = [
     organizerName: 'Starknet Foundation',
     tags: ['Solo Space', 'Cairo', 'Payments'],
     summary: 'Solo indie build for gasless stablecoin checkout links.',
+    bannerUrl: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=80',
   }),
   makeSeededOpportunity({
     id: 'solo-paystack-cli-kit',
@@ -1458,7 +1461,7 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
     }),
     {
       name: 'hackathon-workspace-storage',
-      version: 3,
+      version: 4,
       migrate: (persistedState: unknown, version: number) => {
         let nextState = (persistedState ?? {}) as Partial<WorkspaceStore>;
         if (version < 2) {
@@ -1507,6 +1510,23 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
               },
             };
           }
+        }
+        if (version < 4) {
+          const seededBannerById = new Map(
+            SEED_CUSTOM_OPPORTUNITIES.filter((o) => Boolean(o.bannerUrl)).map((o) => [
+              o.id,
+              o.bannerUrl,
+            ])
+          );
+          const existingCustom = nextState.customOpportunities ?? [];
+          nextState = {
+            ...nextState,
+            customOpportunities: existingCustom.map((opp) =>
+              !opp.bannerUrl && seededBannerById.has(opp.id)
+                ? { ...opp, bannerUrl: seededBannerById.get(opp.id) }
+                : opp
+            ),
+          };
         }
         return nextState;
       },

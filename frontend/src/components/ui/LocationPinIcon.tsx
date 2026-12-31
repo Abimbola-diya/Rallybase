@@ -1,7 +1,7 @@
 import React from 'react';
 import { OpportunityType } from '../../types';
 
-export type LocationPinTone = OpportunityType | 'amber';
+export type LocationPinTone = OpportunityType | 'amber' | 'black';
 
 interface PinPalette {
   body: string;
@@ -41,6 +41,7 @@ const PIN_PALETTES: Record<LocationPinTone, PinPalette> = {
     highlight: '#F59E0B',
     shadow: '#92400E',
   },
+  black: BLACK_PIN_PALETTE,
 };
 
 interface LocationPinIconProps extends React.SVGProps<SVGSVGElement> {

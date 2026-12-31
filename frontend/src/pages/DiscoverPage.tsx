@@ -10,7 +10,6 @@ import {
   OpportunityGroupTab,
 } from '../utils/opportunityGroups';
 import { OpportunityCarousel } from '../components/discovery/OpportunityCarousel';
-import type { CardCornerStyleId } from '../components/discovery/cardThemePresets';
 import { CursorRevealSection } from '../components/discovery/CursorRevealSection';
 import { DiscoverCommunitySection } from '../components/discovery/DiscoverCommunitySection';
 import { DiscoverOrganizerBanner } from '../components/discovery/DiscoverOrganizerBanner';
@@ -57,7 +56,6 @@ export const DiscoverPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
   const [featuredPlanar, setFeaturedPlanar] = useState<PlanarCategory>('hackathon');
-  const [cardCornerStyle, setCardCornerStyle] = useState<CardCornerStyleId>('square');
   const [isSpacesCalendarOpen, setIsSpacesCalendarOpen] = useState(false);
   const [heroGreeting] = useState<string>(() => pickDiscoverGreeting());
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
@@ -328,8 +326,10 @@ export const DiscoverPage: React.FC = () => {
                       layoutRhythm="full_prize_rows"
                       heroStyle="rounded_inset"
                       borderStyle="hairline_1px"
-                      cornerStyle={cardCornerStyle}
-                      onCornerStyleChange={setCardCornerStyle}
+                      cornerStyle="square"
+                      bentoVariant="flush_photo"
+                      metaVariant="dark_chip"
+                      vectorRenderMode="colored"
                       footerStyle="match_solid"
                       accentBarColorMode="category_theme"
                     />

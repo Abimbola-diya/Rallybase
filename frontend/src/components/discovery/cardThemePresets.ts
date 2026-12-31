@@ -239,6 +239,266 @@ export const CARD_CORNER_STYLE_OPTIONS: CardCornerStyleOption[] = [
   },
 ];
 
+export type BentoCardVariantId =
+  | 'flush_photo'
+  | 'color_flap'
+  | 'photo_bento_band'
+  | 'split_bento_2col'
+  | 'left_spine_rail'
+  | 'title_first_grid'
+  | 'asymmetric_5_7'
+  | 'split_flip_bottom'
+  | 'framed_bento_mat'
+  | 'folder_notch'
+  | 'swiss_4cell'
+  | 'duotone_poster'
+  | 'prize_hero_cell'
+  | 'offset_hard_shadow'
+  | 'notebook_grid'
+  | 'editorial_twotone'
+  | 'compact_strip'
+  | 'index_ledger'
+  | 'obsidian_header'
+  | 'full_bleed_scrim';
+
+export interface BentoCardVariantMeta {
+  id: BentoCardVariantId;
+  num: string;
+  label: string;
+  hint: string;
+}
+
+export const BENTO_CARD_VARIANTS: ReadonlyArray<BentoCardVariantMeta> = [
+  {
+    id: 'flush_photo',
+    num: '01',
+    label: 'Flush Photo',
+    hint: 'Top full-bleed cover + middle accent-bar title strip + white details body',
+  },
+  {
+    id: 'color_flap',
+    num: '02',
+    label: 'Color Flap',
+    hint: 'Grid-textured colored bento header with 64px corner thumbnail + white ticket body',
+  },
+  {
+    id: 'photo_bento_band',
+    num: '03',
+    label: 'Photo + Band',
+    hint: 'Full-width top photo seated above a colored grid title band & vector mark',
+  },
+  {
+    id: 'split_bento_2col',
+    num: '04',
+    label: 'Split 8/4',
+    hint: 'Asymmetric 8-column photo left + 4-column colored bento prize & vector tile right',
+  },
+  {
+    id: 'left_spine_rail',
+    num: '05',
+    label: 'Side Spine',
+    hint: 'Vertical colored bento spine on the left edge beside stacked photo & details',
+  },
+  {
+    id: 'title_first_grid',
+    num: '06',
+    label: 'Title First',
+    hint: 'Title & corner vector pinned in top bento cell, photo in the middle, prize below',
+  },
+  {
+    id: 'asymmetric_5_7',
+    num: '07',
+    label: 'Asym 5/7',
+    hint: 'Compact 5-col photo tile paired beside a 7-col title & deadline cell on top',
+  },
+  {
+    id: 'split_flip_bottom',
+    num: '08',
+    label: 'Split Flip',
+    hint: 'Inverted bento ticket: white editorial body on top + colored grid flap at bottom',
+  },
+  {
+    id: 'framed_bento_mat',
+    num: '09',
+    label: 'Framed Mat',
+    hint: 'Colored grid bento frame mat holding an inset cover banner above white details',
+  },
+  {
+    id: 'folder_notch',
+    num: '10',
+    label: 'Folder Notch',
+    hint: 'Tall cover photo with a colored bento grid folder tab tucked bottom-left',
+  },
+  {
+    id: 'swiss_4cell',
+    num: '11',
+    label: 'Swiss 4-Cell',
+    hint: 'Architectural 1px black-divided 4-cell bento grid splitting photo, prize, & meta',
+  },
+  {
+    id: 'duotone_poster',
+    num: '12',
+    label: 'Duotone Grid',
+    hint: 'Bento-tinted duotone photography with grid overlay & white title inside the frame',
+  },
+  {
+    id: 'prize_hero_cell',
+    num: '13',
+    label: 'Prize Tile',
+    hint: 'Top bento row pairing a soft-tinted prize hero tile left with photo tile right',
+  },
+  {
+    id: 'offset_hard_shadow',
+    num: '14',
+    label: 'Offset Pop',
+    hint: 'Crisp 4px hard black offset shadow + yellow corner asterisk stamp & 2-col meta',
+  },
+  {
+    id: 'notebook_grid',
+    num: '15',
+    label: 'Notebook Grid',
+    hint: 'Subtle congruent graph-paper grid across the entire card + tinted prize tray',
+  },
+  {
+    id: 'editorial_twotone',
+    num: '16',
+    label: 'Two-Tone',
+    hint: 'Soft pastel wash header cell on top, mid cover band, crisp white action footer',
+  },
+  {
+    id: 'compact_strip',
+    num: '17',
+    label: 'Slim Strip',
+    hint: 'Slim 96px panoramic top strip + bold typography + 2-column Deadline/Location cells',
+  },
+  {
+    id: 'index_ledger',
+    num: '18',
+    label: 'Index Ledger',
+    hint: 'Editorial numbered bento index cell (01/02/03) + top-right photo + ledger rows',
+  },
+  {
+    id: 'obsidian_header',
+    num: '19',
+    label: 'Black Slab',
+    hint: 'High-contrast solid #09090B black top title & prize slab above photo & details',
+  },
+  {
+    id: 'full_bleed_scrim',
+    num: '20',
+    label: 'Full Bleed',
+    hint: 'Tall immersive photo with dark scrim holding title & prize + compact bottom bar',
+  },
+];
+
+export type MetaRowVariantId =
+  | 'square_pip'
+  | 'clean_text'
+  | 'clock_icon'
+  | 'soft_tag'
+  | 'bordered_stamp'
+  | 'split_2cell'
+  | 'stacked_2line'
+  | 'dark_chip'
+  | 'accent_rule'
+  | 'slash_ledger';
+
+export interface MetaRowVariantMeta {
+  id: MetaRowVariantId;
+  num: string;
+  label: string;
+  hint: string;
+}
+
+export const META_ROW_VARIANTS: ReadonlyArray<MetaRowVariantMeta> = [
+  {
+    id: 'square_pip',
+    num: '01',
+    label: 'Square Pip',
+    hint: 'Sharp 8px square urgency pip without the thick round ring',
+  },
+  {
+    id: 'clean_text',
+    num: '02',
+    label: 'Clean Text',
+    hint: 'Zero icon noise — pure typography for format, organizer, and deadline',
+  },
+  {
+    id: 'clock_icon',
+    num: '03',
+    label: 'Clock Icon',
+    hint: 'Minimal outline clock icon matching the black location pin below',
+  },
+  {
+    id: 'soft_tag',
+    num: '04',
+    label: 'Soft Tag',
+    hint: 'Subtle square-cornered tinted urgency badge around the deadline',
+  },
+  {
+    id: 'bordered_stamp',
+    num: '05',
+    label: '1px Stamp',
+    hint: 'Crisp 1px black rectangular deadline stamp matching the bento grid',
+  },
+  {
+    id: 'split_2cell',
+    num: '06',
+    label: 'Split Cell',
+    hint: '1px bordered 2-cell strip dividing Organizer left from Deadline right',
+  },
+  {
+    id: 'stacked_2line',
+    num: '07',
+    label: '2-Line Stack',
+    hint: 'Full organizer name on its own line so nothing gets cut off',
+  },
+  {
+    id: 'dark_chip',
+    num: '08',
+    label: 'Black Chip',
+    hint: 'High-contrast solid #09090B square deadline badge on the right',
+  },
+  {
+    id: 'accent_rule',
+    num: '09',
+    label: 'Side Rule',
+    hint: 'Thin 3px vertical urgency bar beside the deadline text',
+  },
+  {
+    id: 'slash_ledger',
+    num: '10',
+    label: 'Slash Ledger',
+    hint: 'Uppercase monospace editorial ledger: FORMAT / ORGANIZER + DUE',
+  },
+];
+
+export type VectorRenderMode = 'outline' | 'black' | 'colored';
+
+export interface VectorRenderModeOption {
+  id: VectorRenderMode;
+  label: string;
+  shortDesc: string;
+}
+
+export const VECTOR_RENDER_MODE_OPTIONS: ReadonlyArray<VectorRenderModeOption> = [
+  {
+    id: 'outline',
+    label: 'Outline',
+    shortDesc: 'Black & white drawn vector outline with no color fill',
+  },
+  {
+    id: 'black',
+    label: 'Black',
+    shortDesc: 'Solid plain #09090B black vector fill',
+  },
+  {
+    id: 'colored',
+    label: 'Color',
+    shortDesc: 'Solid colored vector marks',
+  },
+];
+
 export type CardFooterStyleId =
   | 'current'
   | 'match_solid'

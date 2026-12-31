@@ -7,6 +7,7 @@ import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { toast } from 'sonner';
 import {
+  BentoCardVariantId,
   BentoVectorStyleId,
   CardAccentBarColorMode,
   CardBorderStyleId,
@@ -17,10 +18,11 @@ import {
   CardStyleId,
   CATEGORY_PLAYFUL_PALETTE,
   HackathonColorSyncMode,
+  MetaRowVariantId,
+  VectorRenderMode,
   resolvePlanarColors,
 } from './cardThemePresets';
 import {
-  BentoTicketCardContent,
   CanvasSwarmCardContent,
   ContrastBandCardContent,
   HeroHighlightCardContent,
@@ -30,6 +32,7 @@ import {
   SplitFlipFullCardContent,
   SurfaceCardVariantContent,
 } from './OpportunityCardVariants';
+import { BentoCardDesignContent } from './BentoCardDesignVariants';
 
 interface OpportunityCardProps {
   opportunity: Opportunity;
@@ -56,6 +59,12 @@ interface OpportunityCardProps {
   borderStyle?: CardBorderStyleId;
   /** Outer card corner radius treatment ('square' or 'rounded'). */
   cornerStyle?: CardCornerStyleId;
+  /** Bento card design layout variant ('01'..'20'). */
+  bentoVariant?: BentoCardVariantId;
+  /** Meta & deadline row visual style ('01'..'10'). */
+  metaVariant?: MetaRowVariantId;
+  /** Vector mark fill vs B&W outline rendering mode. */
+  vectorRenderMode?: VectorRenderMode;
   /** Footer button palette alignment style. */
   footerStyle?: CardFooterStyleId;
   /** Vertical title accent bar color mode on layout 7. */
@@ -69,7 +78,6 @@ interface OpportunityCardProps {
 const VARIANT_RENDERERS: Partial<Record<CardStyleId, React.FC<SharedCardLayoutProps>>> = {
   split_flip: SplitFlipCardContent,
   split_flip_bleed: SplitFlipFullCardContent,
-  bento_ticket: BentoTicketCardContent,
   hero_highlight: HeroHighlightCardContent,
   canvas_swarm: CanvasSwarmCardContent,
   contrast_band: ContrastBandCardContent,
@@ -101,8 +109,7 @@ const ARTICLE_CLASSES: Record<CardStyleId, string> = {
 
 const BENTO_BORDER_CLASSES: Record<CardBorderStyleId, string> = {
   thick_2px: 'bg-white rounded-2xl border-[2px] border-[#18181B]/85',
-  hairline_1px:
-    'bg-white rounded-2xl border border-[#18181B]/12 hover:border-[#18181B]/28',
+  hairline_1px: 'bg-white rounded-2xl border border-[#09090B]',
   borderless: 'bg-white rounded-2xl border border-black/[0.04]',
 };
 
@@ -125,6 +132,9 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   heroStyle = 'rounded_inset',
   borderStyle = 'hairline_1px',
   cornerStyle = 'square',
+  bentoVariant = 'flush_photo',
+  metaVariant = 'dark_chip',
+  vectorRenderMode = 'colored',
   footerStyle = 'match_solid',
   accentBarColorMode = 'category_theme',
   showCategoryPill = false,
@@ -184,8 +194,12 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
   const locationText = opportunity.location || 'Online';
   const VariantRenderer = VARIANT_RENDERERS[cardStyle];
 
+  const hasHardShadow =
+    cardStyle === 'offset_pop' ||
+    (cardStyle === 'bento_ticket' && bentoVariant === 'offset_hard_shadow');
+
   const articleStyle: React.CSSProperties = {
-    boxShadow: cardStyle === 'offset_pop' ? '5px 5px 0px #09090B' : 'none',
+    boxShadow: hasHardShadow ? '4px 4px 0px #09090B' : 'none',
     backgroundColor: 'var(--bg-card, #FFFFFF)',
   };
 
@@ -209,6 +223,8 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
     heroStyle,
     borderStyle,
     cornerStyle,
+    metaVariant,
+    vectorRenderMode,
     footerStyle,
     accentBarColorMode,
     showCategoryPill,
@@ -228,12 +244,15 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
       data-hero-style={heroStyle}
       data-border-style={borderStyle}
       data-corner-style={cornerStyle}
+      data-bento-variant={cardStyle === 'bento_ticket' ? bentoVariant : undefined}
       {...swarmProps({ 'data-swarm-box': 'card', 'data-swarm-beat': swarmBeat })}
       transition={{ type: 'spring', duration: 0.32, bounce: 0.05 }}
       style={articleStyle}
       className={`relative z-10 group h-full overflow-hidden flex flex-col min-w-0 transition-colors duration-150 ${cardSurfaceClasses}`}
     >
-      {VariantRenderer ? (
+      {cardStyle === 'bento_ticket' ? (
+        <BentoCardDesignContent {...sharedProps} bentoVariant={bentoVariant} />
+      ) : VariantRenderer ? (
         <VariantRenderer {...sharedProps} />
       ) : (
         <SurfaceCardVariantContent {...sharedProps} cardStyle={cardStyle} />

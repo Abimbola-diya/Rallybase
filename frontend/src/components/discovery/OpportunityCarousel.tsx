@@ -6,8 +6,8 @@ import { Opportunity, OpportunityType } from '../../types';
 import { useSequentialEyeSlot } from '../../lib/use-icon-animation';
 import { OpportunityCard } from './OpportunityCard';
 import {
+  BentoCardVariantId,
   BentoVectorStyleId,
-  CARD_CORNER_STYLE_OPTIONS,
   CATEGORY_PLAYFUL_PALETTE,
   CardAccentBarColorMode,
   CardBorderStyleId,
@@ -17,6 +17,8 @@ import {
   CardLayoutRhythmId,
   CardStyleId,
   HackathonColorSyncMode,
+  MetaRowVariantId,
+  VectorRenderMode,
 } from './cardThemePresets';
 
 interface OpportunityCarouselProps {
@@ -32,7 +34,9 @@ interface OpportunityCarouselProps {
   heroStyle?: CardHeroStyleId;
   borderStyle?: CardBorderStyleId;
   cornerStyle?: CardCornerStyleId;
-  onCornerStyleChange?: (cornerStyle: CardCornerStyleId) => void;
+  bentoVariant?: BentoCardVariantId;
+  metaVariant?: MetaRowVariantId;
+  vectorRenderMode?: VectorRenderMode;
   footerStyle?: CardFooterStyleId;
   accentBarColorMode?: CardAccentBarColorMode;
   firstVectorColor?: string;
@@ -162,75 +166,6 @@ const CarouselArrowButton: React.FC<CarouselArrowButtonProps> = ({
 };
 
 /**
- * Miniature diagram icon rendered inside each Card Corners visual button so
- * square (90deg) vs rounded corners are recognizable at a glance.
- */
-const CardCornerThumb: React.FC<{
-  variant: CardCornerStyleId;
-  isActive: boolean;
-}> = ({ variant, isActive }) => {
-  const stroke = isActive ? '#09090B' : 'rgba(255,255,255,0.8)';
-  const fill = isActive ? 'rgba(9,9,11,0.08)' : 'rgba(255,255,255,0.08)';
-  const rx = variant === 'square' ? 0 : 3.5;
-
-  return (
-    <svg
-      viewBox="0 0 20 16"
-      fill="none"
-      aria-hidden="true"
-      className="w-[18px] h-[14px] shrink-0"
-    >
-      <rect
-        x="1.5"
-        y="1.5"
-        width="17"
-        height="13"
-        rx={rx}
-        fill={fill}
-        stroke={stroke}
-        strokeWidth="1.5"
-      />
-      <line x1="1.5" y1="6.5" x2="18.5" y2="6.5" stroke={stroke} strokeWidth="1.1" />
-    </svg>
-  );
-};
-
-const CardCornersVisualToggle: React.FC<{
-  cornerStyle: CardCornerStyleId;
-  onChange: (cornerStyle: CardCornerStyleId) => void;
-}> = ({ cornerStyle, onChange }) => (
-  <div
-    role="group"
-    aria-label="Card corners visual control"
-    className="inline-flex items-center gap-1 rounded-xl bg-[#09090B] border border-[#09090B] p-1 text-white shadow-sm shrink-0"
-  >
-    <span className="px-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-white/60 select-none">
-      Corners
-    </span>
-    {CARD_CORNER_STYLE_OPTIONS.map((opt) => {
-      const isActive = cornerStyle === opt.id;
-      return (
-        <button
-          key={opt.id}
-          type="button"
-          onClick={() => onChange(opt.id)}
-          aria-pressed={isActive}
-          title={opt.shortDesc}
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-            isActive
-              ? 'bg-white text-[#09090B] shadow-xs'
-              : 'bg-white/5 text-white/75 hover:bg-white/15 hover:text-white'
-          }`}
-        >
-          <CardCornerThumb variant={opt.id} isActive={isActive} />
-          <span>{opt.label}</span>
-        </button>
-      );
-    })}
-  </div>
-);
-
-/**
  * Renders 3 OpportunityCards per desktop viewport (2 on tablet, 1 on mobile) in a horizontal
  * snap-scroll carousel with Next/Prev controls, or a 3-column grid when filtered.
  */
@@ -247,7 +182,9 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
   heroStyle = 'rounded_inset',
   borderStyle = 'hairline_1px',
   cornerStyle = 'square',
-  onCornerStyleChange,
+  bentoVariant = 'flush_photo',
+  metaVariant = 'dark_chip',
+  vectorRenderMode = 'colored',
   footerStyle = 'match_solid',
   accentBarColorMode = 'category_theme',
   firstVectorColor,
@@ -323,48 +260,41 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
 
   if (mode === 'grid') {
     return (
-      <div className="space-y-4">
-        {onCornerStyleChange && opportunities.length > 0 && (
-          <div className="flex justify-end">
-            <CardCornersVisualToggle
-              cornerStyle={cornerStyle}
-              onChange={onCornerStyleChange}
-            />
-          </div>
-        )}
-        <motion.div
-          layout
-          data-cursor-grid
-          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6"
-        >
-          {opportunities.map((opportunity, cardIdx) => {
-            const isMatched =
-              selectedInterests.length > 0 &&
-              opportunity.tags.some((tag) => selectedInterests.includes(tag));
+      <motion.div
+        layout
+        data-cursor-grid
+        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6"
+      >
+        {opportunities.map((opportunity, cardIdx) => {
+          const isMatched =
+            selectedInterests.length > 0 &&
+            opportunity.tags.some((tag) => selectedInterests.includes(tag));
 
-            return (
-              <OpportunityCard
-                key={opportunity.id}
-                opportunity={opportunity}
-                isMatched={isMatched}
-                swarmBeat={cardBaseBeat + cardIdx * 0.24}
-                cardStyle={cardStyle}
-                colorSyncMode={colorSyncMode}
-                cardIndex={cardIdx}
-                bentoVector={bentoVector}
-                isEyeTurn={cardIdx === activeEyeCardIdx}
-                layoutRhythm={layoutRhythm}
-                heroStyle={heroStyle}
-                borderStyle={borderStyle}
-                cornerStyle={cornerStyle}
-                footerStyle={footerStyle}
-                accentBarColorMode={accentBarColorMode}
-                firstVectorColor={firstVectorColor}
-              />
-            );
-          })}
-        </motion.div>
-      </div>
+          return (
+            <OpportunityCard
+              key={opportunity.id}
+              opportunity={opportunity}
+              isMatched={isMatched}
+              swarmBeat={cardBaseBeat + cardIdx * 0.24}
+              cardStyle={cardStyle}
+              colorSyncMode={colorSyncMode}
+              cardIndex={cardIdx}
+              bentoVector={bentoVector}
+              isEyeTurn={cardIdx === activeEyeCardIdx}
+              layoutRhythm={layoutRhythm}
+              heroStyle={heroStyle}
+              borderStyle={borderStyle}
+              cornerStyle={cornerStyle}
+              bentoVariant={bentoVariant}
+              metaVariant={metaVariant}
+              vectorRenderMode={vectorRenderMode}
+              footerStyle={footerStyle}
+              accentBarColorMode={accentBarColorMode}
+              firstVectorColor={firstVectorColor}
+            />
+          );
+        })}
+      </motion.div>
     );
   }
 
@@ -424,6 +354,9 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
                 heroStyle={heroStyle}
                 borderStyle={borderStyle}
                 cornerStyle={cornerStyle}
+                bentoVariant={bentoVariant}
+                metaVariant={metaVariant}
+                vectorRenderMode={vectorRenderMode}
                 footerStyle={footerStyle}
                 accentBarColorMode={accentBarColorMode}
                 firstVectorColor={firstVectorColor}
@@ -461,32 +394,23 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
             />
           </a>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            {onCornerStyleChange && (
-              <CardCornersVisualToggle
-                cornerStyle={cornerStyle}
-                onChange={onCornerStyleChange}
-              />
-            )}
-
-            <div className="flex items-center gap-3 shrink-0">
-              <CarouselArrowButton
-                direction="prev"
-                disabled={!scrollState.canPrev}
-                label={`Previous ${categoryLabel} card`}
-                bgColor={navArrowBg}
-                iconColor="#FFFDF7"
-                onClick={() => scrollByCard(-1)}
-              />
-              <CarouselArrowButton
-                direction="next"
-                disabled={!scrollState.canNext}
-                label={`Next ${categoryLabel} card`}
-                bgColor={navArrowBg}
-                iconColor="#FFFDF7"
-                onClick={() => scrollByCard(1)}
-              />
-            </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <CarouselArrowButton
+              direction="prev"
+              disabled={!scrollState.canPrev}
+              label={`Previous ${categoryLabel} card`}
+              bgColor={navArrowBg}
+              iconColor="#FFFDF7"
+              onClick={() => scrollByCard(-1)}
+            />
+            <CarouselArrowButton
+              direction="next"
+              disabled={!scrollState.canNext}
+              label={`Next ${categoryLabel} card`}
+              bgColor={navArrowBg}
+              iconColor="#FFFDF7"
+              onClick={() => scrollByCard(1)}
+            />
           </div>
         </div>
       )}

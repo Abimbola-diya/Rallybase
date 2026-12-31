@@ -19,7 +19,10 @@ import {
   CardLayoutRhythmId,
   CategoryPlayfulPalette,
   CardStyleId,
+  MetaRowVariantId,
+  VectorRenderMode,
 } from './cardThemePresets';
+import { CardMetaDeadlineRow } from './BentoCardDesignVariants';
 
 export type SwarmPropsFn = <T extends Record<string, unknown>>(
   attrs: T
@@ -45,6 +48,8 @@ export interface SharedCardLayoutProps {
   heroStyle?: CardHeroStyleId;
   borderStyle?: CardBorderStyleId;
   cornerStyle?: CardCornerStyleId;
+  metaVariant?: MetaRowVariantId;
+  vectorRenderMode?: VectorRenderMode;
   footerStyle?: CardFooterStyleId;
   accentBarColorMode?: CardAccentBarColorMode;
   showCategoryPill?: boolean;
@@ -64,7 +69,7 @@ export const MiniRallyAsterisk: React.FC<{ className?: string; color?: string }>
   </svg>
 );
 
-const MarkerHighlightSvg: React.FC<{ color?: string }> = ({ color = '#FFC501' }) => (
+export const MarkerHighlightSvg: React.FC<{ color?: string }> = ({ color = '#FFC501' }) => (
   <svg
     viewBox="0 0 180 28"
     preserveAspectRatio="none"
@@ -106,14 +111,14 @@ const FigmaCursorHostTag: React.FC<{ host: string; color: string }> = ({ host, c
   </span>
 );
 
-const MatchedBadge: React.FC = () => (
+export const MatchedBadge: React.FC = () => (
   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-100 text-orange-950 text-[11px] font-semibold">
     <Sparkles aria-hidden="true" className="w-3 h-3 stroke-[2]" />
     <span>Matched</span>
   </span>
 );
 
-const CardFooterButtons: React.FC<{
+export const CardFooterButtons: React.FC<{
   opportunity: Opportunity;
   isSaved: boolean;
   onSaveToggle: (e: React.MouseEvent) => void;
@@ -265,7 +270,7 @@ export const SplitFlipFullCardContent: React.FC<SharedCardLayoutProps> = ({
           <div className="flex items-center justify-between gap-2 pt-0.5 text-xs">
             <span className="font-mono font-bold text-[#09090B] truncate">{opportunity.prizePool}</span>
             <span className="inline-flex items-center gap-1 rally-card-meta text-[#52525B] truncate max-w-[135px] shrink-0">
-              <LocationPinIcon tone={opportunity.type} className="w-3.5 h-3.5 shrink-0" />
+              <LocationPinIcon tone="black" className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">{locationText}</span>
             </span>
           </div>
@@ -328,6 +333,8 @@ export const BentoTicketCardContent: React.FC<
   heroStyle = 'rounded_inset',
   borderStyle = 'hairline_1px',
   cornerStyle = 'square',
+  metaVariant = 'dark_chip',
+  vectorRenderMode = 'colored',
   footerStyle = 'match_solid',
   accentBarColorMode = 'category_theme',
   showCategoryPill = false,
@@ -345,8 +352,8 @@ export const BentoTicketCardContent: React.FC<
         : 'border-b-2 border-[#18181B]/85'
       : borderStyle === 'hairline_1px'
         ? inverted
-          ? 'border-t border-black/[0.08]'
-          : 'border-b border-black/[0.08]'
+          ? 'border-t border-[#09090B]'
+          : 'border-b border-[#09090B]'
         : '';
 
   const gridTextureStyle: React.CSSProperties = {
@@ -473,6 +480,11 @@ export const BentoTicketCardContent: React.FC<
             className="!h-full"
           />
         </div>
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[#09090B]/[0.14]"
+        />
 
         {scrimGradient && (
           <div
@@ -719,6 +731,7 @@ export const BentoTicketCardContent: React.FC<
             <BentoCornerVector
               variant={bentoVector}
               cardIndex={cardIndex}
+              renderMode={vectorRenderMode}
               colors={
                 playful.cornerVectorColors.map((c) =>
                   c === '#FFFFFF' ? playful.bentoBg : c
@@ -786,22 +799,22 @@ export const BentoTicketCardContent: React.FC<
   const locationNode = (
     <span className="inline-flex items-center gap-1 rally-card-meta text-[#52525B] truncate max-w-[135px] shrink-0">
       <LocationPinIcon
-        tone={opportunity.type}
-        vectorColor={cornerVectorColor}
+        tone="black"
         className="w-3.5 h-3.5 shrink-0"
       />
       <span className="truncate">{locationText}</span>
     </span>
   );
 
-  const deadlineNode = (
-    <span className="inline-flex items-center gap-1 font-mono tabular-nums shrink-0">
-      <span
-        aria-hidden="true"
-        className={`w-2.5 h-2.5 rounded-full border-[1.75px] border-[#09090B] shrink-0 ${urgencyDot}`}
-      />
-      {deadlineLabel}
-    </span>
+  const renderMetaDeadline = () => (
+    <CardMetaDeadlineRow
+      format={opportunity.format}
+      organizerName={opportunity.organizerName}
+      deadlineLabel={deadlineLabel}
+      urgencyDot={urgencyDot}
+      metaVariant={metaVariant}
+      borderStyle={borderStyle}
+    />
   );
 
   const tagsText = opportunity.tags.slice(0, 3).map((t) => `#${t}`).join(' · ');
@@ -811,12 +824,7 @@ export const BentoTicketCardContent: React.FC<
       <div className="space-y-3.5 min-w-0">
         {layoutRhythm === 'baseline' && (
           <>
-            <div className="flex items-center justify-between gap-2 text-[11px] text-[#52525B]">
-              <span className="font-medium capitalize">
-                {opportunity.format} · {opportunity.organizerName}
-              </span>
-              {deadlineNode}
-            </div>
+            {renderMetaDeadline()}
 
             <p
               {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })}
@@ -836,12 +844,7 @@ export const BentoTicketCardContent: React.FC<
 
         {layoutRhythm === 'ruler_truncate' && (
           <>
-            <div className="flex items-center justify-between gap-2.5 text-[11px] text-[#52525B] min-w-0">
-              <span className="font-medium capitalize truncate min-w-0">
-                {opportunity.format} · {opportunity.organizerName}
-              </span>
-              {deadlineNode}
-            </div>
+            {renderMetaDeadline()}
 
             <p
               {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })}
@@ -865,12 +868,7 @@ export const BentoTicketCardContent: React.FC<
 
         {layoutRhythm === 'structured_slots' && (
           <>
-            <div className="flex items-start justify-between gap-2.5 text-[11px] text-[#52525B] min-h-[32px] min-w-0">
-              <span className="font-medium capitalize line-clamp-2 leading-snug min-w-0">
-                {opportunity.format} · {opportunity.organizerName}
-              </span>
-              <span className="pt-0.5 shrink-0">{deadlineNode}</span>
-            </div>
+            {renderMetaDeadline()}
 
             <p
               {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })}
@@ -894,12 +892,7 @@ export const BentoTicketCardContent: React.FC<
 
         {layoutRhythm === 'pill_bar' && (
           <>
-            <div className="flex items-center justify-between gap-2.5 text-[11px] text-[#52525B] min-w-0">
-              <span className="font-medium capitalize truncate min-w-0">
-                {opportunity.format} · {opportunity.organizerName}
-              </span>
-              {deadlineNode}
-            </div>
+            {renderMetaDeadline()}
 
             <p
               {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })}
@@ -923,12 +916,7 @@ export const BentoTicketCardContent: React.FC<
 
         {layoutRhythm === 'full_prize_rows' && (
           <>
-            <div className="flex items-center justify-between gap-2.5 rally-card-meta text-[#52525B] min-w-0">
-              <span className="font-medium capitalize truncate min-w-0">
-                {opportunity.format} · {opportunity.organizerName}
-              </span>
-              {deadlineNode}
-            </div>
+            {renderMetaDeadline()}
 
             <p
               {...swarmProps({ 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.85 })}
@@ -1058,7 +1046,7 @@ export const HeroHighlightCardContent: React.FC<SharedCardLayoutProps> = ({
                 <span className="relative z-10">{opportunity.prizePool}</span>
               </span>
               <span className="inline-flex items-center gap-1 text-[11px] text-[#52525B] truncate max-w-[140px]">
-                <LocationPinIcon tone={opportunity.type} className="w-3.5 h-3.5 shrink-0" />
+                <LocationPinIcon tone="black" className="w-3.5 h-3.5 shrink-0" />
                 <span className="truncate">{locationText}</span>
               </span>
             </div>
@@ -1148,7 +1136,7 @@ export const CanvasSwarmCardContent: React.FC<SharedCardLayoutProps> = ({
           <div className="p-3 rounded-xl bg-[#F4F4F6] flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[#18181B] font-mono tabular-nums">{opportunity.prizePool}</span>
             <span className="text-[#52525B] text-[11px] inline-flex items-center gap-1 truncate max-w-[150px]">
-              <LocationPinIcon tone={opportunity.type} className="w-3.5 h-3.5 shrink-0" />
+              <LocationPinIcon tone="black" className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">{locationText}</span>
             </span>
           </div>
@@ -1238,7 +1226,7 @@ export const ContrastBandCardContent: React.FC<SharedCardLayoutProps> = ({
         <div className="flex items-center justify-between gap-2 text-[11px] text-[#52525B]">
           <span className="truncate">{opportunity.tags.slice(0, 2).map((t) => `#${t}`).join(' · ')}</span>
           <span className="inline-flex items-center gap-1 shrink-0">
-            <LocationPinIcon tone={opportunity.type} className="w-3.5 h-3.5 shrink-0" />
+            <LocationPinIcon tone="black" className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate max-w-[120px]">{locationText}</span>
           </span>
         </div>
@@ -1399,7 +1387,7 @@ const InkCornerDoodle: React.FC<{ accent: string }> = ({ accent }) => (
   </svg>
 );
 
-const CongruentGridOverlay: React.FC = () => {
+export const CongruentGridOverlay: React.FC = () => {
   const hostRef = React.useRef<HTMLDivElement | null>(null);
   const [counts, setCounts] = React.useState<{ cols: number; rows: number }>({
     cols: 13,
@@ -1611,7 +1599,7 @@ export const SurfaceCardVariantContent: React.FC<
             >
               <LocationPinIcon
                 {...swarmProps({ 'data-swarm-row-icon': true })}
-                tone={opportunity.type}
+                tone="black"
                 className="w-3.5 h-3.5 flex-shrink-0"
               />
               <span
