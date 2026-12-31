@@ -19,6 +19,7 @@ import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspace
 type HostLayoutMode =
   | 'standard'
   | 'split-stage'
+  | 'left-stage-stacked'
   | 'action-rail'
   | 'ledger-columns'
   | 'corner-bleed'
@@ -59,8 +60,8 @@ const HOST_MARK_COLOR_BY_DESIGN: Record<string, string> = {
   'electric-violet': '#7C3AED',
   'blush-poster': '#DB2777',
   'blueprint-split': '#1D4ED8',
-  'obsidian-split': '#FFD700',
-  'solar-amber': '#FFD700',
+  'obsidian-split': '#F26939',
+  'solar-amber': '#D97706',
   'swiss-ledger': '#18181B',
   'mint-matrix': '#059669',
   'coral-broadcast': '#E65E5D',
@@ -75,7 +76,23 @@ const HOST_MARK_COLOR_BY_DESIGN: Record<string, string> = {
   'centered-monument': '#7C3AED',
   'forest-botanical': '#059669',
   'corner-bleed': '#7C3AED',
+  'obsidian-mega-left': '#F26939',
 };
+
+const HOST_MARK_COLOR_SWATCHES: ReadonlyArray<{
+  id: string;
+  label: string;
+  color: string | null;
+  swatch: string;
+}> = [
+  { id: 'auto', label: 'Auto', color: null, swatch: 'conic-gradient(#F26939, #09090B, #7C3AED, #1D4ED8, #F26939)' },
+  { id: 'orange', label: 'Orange', color: '#F26939', swatch: '#F26939' },
+  { id: 'black', label: 'Black', color: '#09090B', swatch: '#09090B' },
+  { id: 'violet', label: 'Violet', color: '#7C3AED', swatch: '#7C3AED' },
+  { id: 'cobalt', label: 'Cobalt', color: '#1D4ED8', swatch: '#1D4ED8' },
+  { id: 'emerald', label: 'Emerald', color: '#059669', swatch: '#059669' },
+  { id: 'berry', label: 'Berry', color: '#DB2777', swatch: '#DB2777' },
+];
 
 /**
  * Radiating sunburst mark paired beside the Host section heading.
@@ -232,7 +249,7 @@ const HOST_BANNER_DESIGNS: ReadonlyArray<HostBannerDesignSpec> = [
     headerPrimaryClass: 'border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A]',
     headerSecondaryClass: 'border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5]',
     buttonShapeClass: 'rounded-full',
-    primaryCtaClass: 'bg-[#FFD700] hover:bg-[#FACC15] text-[#09090B]',
+    primaryCtaClass: 'bg-white hover:bg-[#F4F4F5] text-[#09090B]',
     secondaryCtaClass: 'border-[1.5px] border-white/25 bg-white/10 hover:bg-white/20 text-white',
     stageClass: 'bg-[#FAFAFB] border-white/15',
     megaphoneSizeClass: 'w-[162px] h-[152px] sm:w-[198px] sm:h-[188px] lg:w-[230px] lg:h-[218px]',
@@ -652,6 +669,33 @@ const HOST_BANNER_DESIGNS: ReadonlyArray<HostBannerDesignSpec> = [
     megaphoneSizeClass: 'w-[196px] h-[184px] sm:w-[244px] sm:h-[230px] lg:w-[276px] lg:h-[260px]',
     dividerBorderClass: 'border-[#09090B]/10',
   },
+  {
+    id: 'obsidian-mega-left',
+    num: '21',
+    label: 'White + Obsidian Split',
+    hint: 'Words & megaphone on left white grid; stacked buttons on black right rail',
+    swatchPrimary: '#FAFAFB',
+    swatchSecondary: '#09090B',
+    layout: 'left-stage-stacked',
+    patternId: 'fine-grid',
+    patternTone: 'light-bg',
+    cellSize: 24,
+    cardClass: 'bg-[#FAFAFB] ring-1 ring-black/[0.08] shadow-[0_14px_40px_rgba(9,9,11,0.07)]',
+    isDarkCard: false,
+    eyebrowText: 'For Organisers',
+    eyebrowClass: 'bg-white border border-[#E4E4E7] text-[#52525B]',
+    headlineClass: 'text-[#09090B]',
+    bodyClass: 'text-[#52525B]',
+    subLinkClass: 'text-[#7C3AED] hover:text-[#6D28D9] focus-visible:text-[#6D28D9]',
+    headerPrimaryClass: 'border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A]',
+    headerSecondaryClass: 'border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5]',
+    buttonShapeClass: 'rounded-full',
+    primaryCtaClass: 'bg-[#FFD700] hover:bg-[#FACC15] text-[#09090B]',
+    secondaryCtaClass: 'border-[1.5px] border-white/25 bg-white/10 hover:bg-white/20 text-white',
+    stageClass: 'bg-[#09090B] border-black/15',
+    megaphoneSizeClass: 'w-[144px] h-[136px] sm:w-[172px] sm:h-[162px] lg:w-[196px] lg:h-[184px]',
+    dividerBorderClass: 'border-black/10',
+  },
 ];
 
 /**
@@ -665,7 +709,8 @@ export const DiscoverOrganizerBanner: React.FC = () => {
   const allOpportunities = useAllOpportunities();
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [designId, setDesignId] = useState<string>('graph-paper');
+  const [designId, setDesignId] = useState<string>('obsidian-mega-left');
+  const [markColorOverride, setMarkColorOverride] = useState<string | null>(null);
   const [dockExpanded, setDockExpanded] = useState(true);
   const [dockClosed, setDockClosed] = useState(false);
   const [dockPos, setDockPos] = useState<{ x: number; y: number } | null>(null);
@@ -844,7 +889,7 @@ export const DiscoverOrganizerBanner: React.FC = () => {
               className="inline-flex items-end shrink-0 pb-[2px] sm:pb-[3px] lg:pb-[4px]"
             >
               <HostSunburstMark
-                color={HOST_MARK_COLOR_BY_DESIGN[design.id] ?? '#7C3AED'}
+                color={markColorOverride ?? HOST_MARK_COLOR_BY_DESIGN[design.id] ?? '#7C3AED'}
                 className="h-[26px] sm:h-[37px] lg:h-[40px] xl:h-[50px] w-auto"
               />
             </span>
@@ -883,7 +928,7 @@ export const DiscoverOrganizerBanner: React.FC = () => {
               className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090B]/90 text-white hover:bg-[#09090B] text-[11px] font-semibold cursor-pointer shadow-xs transition-colors"
             >
               <SlidersHorizontal className="w-3 h-3" aria-hidden="true" />
-              <span>Styles ({design.num}/20)</span>
+              <span>Styles ({design.num}/21)</span>
             </button>
           )}
         </div>
@@ -935,6 +980,52 @@ export const DiscoverOrganizerBanner: React.FC = () => {
           tone={design.patternTone}
           cellSize={design.cellSize}
         />
+
+        {design.layout === 'left-stage-stacked' && (
+          <div className="relative z-10 w-full grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_316px] items-stretch">
+            <div className="px-6 py-7 sm:px-9 sm:py-9 lg:px-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 lg:gap-8 min-w-0">
+              <div className="min-w-0 flex-1">
+                {renderEyebrow()}
+
+                <h3
+                  data-swarm-text
+                  data-swarm-beat={0.26}
+                  className={`mt-3.5 text-[23px] sm:text-[28px] lg:text-[31px] font-extrabold tracking-[-0.03em] leading-[1.12] max-w-[22ch] ${design.headlineClass}`}
+                >
+                  Got something for the tech community?
+                </h3>
+
+                <p
+                  data-swarm-text
+                  data-swarm-beat={0.36}
+                  className={`mt-2.5 text-[13.5px] sm:text-[14.5px] max-w-[46ch] leading-relaxed ${design.bodyClass}`}
+                >
+                  List your hackathon, tech meetup, grant, conference, or programme on Rally. Give people one place to find out about it and get involved.
+                </p>
+              </div>
+
+              <div
+                data-swarm-pop
+                data-swarm-beat={0.22}
+                aria-hidden="true"
+                className="flex items-center justify-center shrink-0"
+              >
+                <img
+                  src={organizerMegaphoneSvg}
+                  alt=""
+                  className={`${design.megaphoneSizeClass} object-contain select-none pointer-events-none drop-shadow-[0_14px_24px_rgba(9,9,11,0.12)]`}
+                />
+              </div>
+            </div>
+
+            <div
+              className={`relative border-t lg:border-t-0 lg:border-l px-6 py-7 sm:px-8 flex flex-col justify-center ${design.stageClass}`}
+            >
+              <BentoCtaGridOverlay patternId="fine-grid" tone="black-bg" cellSize={24} />
+              <div className="relative z-10 w-full">{renderCardActions({ vertical: true })}</div>
+            </div>
+          </div>
+        )}
 
         {design.layout === 'split-stage' && (
           <div className="relative z-10 w-full grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(240px,36%)] items-stretch">
@@ -1226,7 +1317,7 @@ export const DiscoverOrganizerBanner: React.FC = () => {
                   aria-hidden="true"
                 />
                 <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-white/60 whitespace-nowrap">
-                  Host ({design.num}/20)
+                  Host ({design.num}/21)
                 </span>
 
                 <div className="inline-flex items-center gap-1 rounded-xl bg-white/10 p-0.5 shrink-0">
@@ -1268,7 +1359,7 @@ export const DiscoverOrganizerBanner: React.FC = () => {
                   onClick={() => setDockExpanded((v) => !v)}
                   className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10.5px] font-semibold cursor-pointer"
                 >
-                  {dockExpanded ? 'Hide' : 'Compare 20'}
+                  {dockExpanded ? 'Hide' : 'Compare 21'}
                 </button>
                 <button
                   type="button"
@@ -1282,7 +1373,34 @@ export const DiscoverOrganizerBanner: React.FC = () => {
             </div>
 
             {dockExpanded && (
-              <div className="flex flex-wrap items-center gap-1 pt-1.5 border-t border-white/10 max-w-[880px]">
+              <>
+                <div className="flex flex-wrap items-center gap-1 pt-1.5 border-t border-white/10 max-w-[880px]">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-white/50 pe-1 whitespace-nowrap">
+                    Mark:
+                  </span>
+                  {HOST_MARK_COLOR_SWATCHES.map((opt) => {
+                    const active = markColorOverride === opt.color;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setMarkColorOverride(opt.color)}
+                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                          active
+                            ? 'bg-white text-[#09090B] shadow-xs'
+                            : 'bg-white/5 text-white/75 hover:bg-white/15 hover:text-white'
+                        }`}
+                      >
+                        <span
+                          className="w-2.5 h-2.5 rounded-full border border-white/30 shrink-0"
+                          style={{ background: opt.swatch }}
+                        />
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex flex-wrap items-center gap-1 pt-1.5 border-t border-white/10 max-w-[880px]">
                 {HOST_BANNER_DESIGNS.map((opt) => {
                   const active = designId === opt.id;
                   return (
@@ -1310,7 +1428,8 @@ export const DiscoverOrganizerBanner: React.FC = () => {
                     </button>
                   );
                 })}
-              </div>
+                </div>
+              </>
             )}
           </div>,
           document.body

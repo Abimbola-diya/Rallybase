@@ -1,7 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Check, ChevronDown, Wrench } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  GripVertical,
+  SlidersHorizontal,
+  Wrench,
+  X,
+} from 'lucide-react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   ArrowUpRight01Icon,
@@ -16,6 +27,7 @@ import {
 } from '@hugeicons/core-free-icons';
 import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { buildWorkAssets } from '../../utils/workAssets';
+import { BentoCtaGridOverlay } from '../workspace/SpacesFocusCard';
 import { CalendarSyncModal } from '../calendar/CalendarSyncModal';
 import {
   ExplainerTopBorderArtwork,
@@ -26,7 +38,6 @@ import {
   MarqueeHoverThumb,
   MARQUEE_SIZE_OPTIONS,
   MarqueeSizeThumb,
-  resolveExplainerTheme,
   resolveMarqueeSizeSpec,
   resolveToolAccentShape,
   ToolAccentVector,
@@ -96,11 +107,11 @@ const DISCOVER_TOOLS: ToolItem[] = [
     longDescription:
       "Found something worth going after? Give it a Space. Its application requirements, important dates, research, ideas and team all have a place to live. Keep track of what you've done, what's left to do and what comes next. No more scattered links, forgotten deadlines or wondering where you saved that document.",
     highlights: ['Dates & docs', 'Track progress', 'Team hub'],
-    tileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
+    tileClass: 'bg-[#FCEEF5] group-hover:bg-[#F9DFEC]',
     warmTileClass: 'bg-[#EDEDEF] group-hover:bg-[#E3E3E7]',
     iconDef: Route01Icon,
     iconSize: 23,
-    pastelColor: '#18181B',
+    pastelColor: '#DB2777',
   },
   {
     id: 'slide-deck',
@@ -185,7 +196,7 @@ const DISCOVER_TOOLS: ToolItem[] = [
     workspaceTab: 'community',
     iconDef: MessageMultiple02Icon,
     iconSize: 23,
-    pastelColor: '#8C6239',
+    pastelColor: '#B45309',
   },
 ];
 
@@ -250,6 +261,17 @@ const WARM_EARTH_SLOTS: ReadonlyArray<{ tileClass: string; iconColor: string }> 
 const TOOL_INDEX_BY_ID: Record<string, number> = Object.fromEntries(
   DISCOVER_TOOLS.map((t, idx) => [t.id, idx])
 );
+
+const TOOL_SELECTED_VECTOR_ACCENTS: Record<string, string> = {
+  'idea-lab': '#C4B5FD',
+  spaces: '#FBA1B9',
+  'slide-deck': '#93C5FD',
+  'demo-studio': '#6EE7B7',
+  'pitch-coach': '#67E8F9',
+  'proposal-ai': '#FDA4AF',
+  'team-finder': '#86EFAC',
+  community: '#FCD34D',
+};
 
 function resolveToolTileAppearance(
   tool: Pick<ToolItem, 'id' | 'tileClass' | 'warmTileClass' | 'pastelColor'>,
@@ -899,6 +921,172 @@ const TOOL_DROPDOWN_GROUPS: ReadonlyArray<{
   { label: 'Spaces & Team', ids: ['spaces', 'team-finder', 'community'] },
 ];
 
+type MonoToolCardColorId =
+  | 'obsidian-black'
+  | 'warm-stone'
+  | 'crisp-white'
+  | 'charcoal-slate'
+  | 'gallery-ivory'
+  | 'midnight-navy'
+  | 'quiet-violet'
+  | 'soft-rose';
+
+interface MonoToolPaletteSpec {
+  id: MonoToolCardColorId;
+  label: string;
+  swatch: string;
+  isDark: boolean;
+  cardBg: string;
+  cardClass: string;
+  burstFill: string;
+  labelClass: string;
+  bodyClass: string;
+  dividerClass: string;
+  chipClass: string;
+  ctaClass: string;
+}
+
+const MONO_TOOL_PALETTES: ReadonlyArray<MonoToolPaletteSpec> = [
+  {
+    id: 'obsidian-black',
+    label: 'Black',
+    swatch: '#09090B',
+    isDark: true,
+    cardBg: '#09090B',
+    cardClass: 'border border-black/15',
+    burstFill: '#FFFFFF',
+    labelClass: 'text-white/70',
+    bodyClass: 'text-white',
+    dividerClass: 'border-white/15',
+    chipClass: 'bg-white/12 text-white border border-white/15',
+    ctaClass: 'bg-white text-[#09090B] hover:bg-[#F4F4F5]',
+  },
+  {
+    id: 'warm-stone',
+    label: 'Warm Stone',
+    swatch: '#F4F4F5',
+    isDark: false,
+    cardBg: '#F4F4F5',
+    cardClass: 'border border-[#09090B]/10',
+    burstFill: '#09090B',
+    labelClass: 'text-[#52525B]',
+    bodyClass: 'text-[#09090B]',
+    dividerClass: 'border-black/10',
+    chipClass: 'bg-white text-[#09090B] border border-black/10',
+    ctaClass: 'bg-[#09090B] text-white hover:bg-[#27272A]',
+  },
+  {
+    id: 'crisp-white',
+    label: 'Crisp White',
+    swatch: '#FFFFFF',
+    isDark: false,
+    cardBg: '#FFFFFF',
+    cardClass: 'border-[1.5px] border-[#09090B]/15',
+    burstFill: '#09090B',
+    labelClass: 'text-[#52525B]',
+    bodyClass: 'text-[#09090B]',
+    dividerClass: 'border-black/10',
+    chipClass: 'bg-[#F4F4F5] text-[#09090B]',
+    ctaClass: 'bg-[#09090B] text-white hover:bg-[#27272A]',
+  },
+  {
+    id: 'charcoal-slate',
+    label: 'Charcoal',
+    swatch: '#18181B',
+    isDark: true,
+    cardBg: '#18181B',
+    cardClass: 'border border-white/10',
+    burstFill: '#FFFFFF',
+    labelClass: 'text-white/70',
+    bodyClass: 'text-[#FAFAFA]',
+    dividerClass: 'border-white/15',
+    chipClass: 'bg-white/10 text-white/95',
+    ctaClass: 'bg-white text-[#09090B] hover:bg-[#F4F4F5]',
+  },
+  {
+    id: 'gallery-ivory',
+    label: 'Warm Ivory',
+    swatch: '#F8F6F0',
+    isDark: false,
+    cardBg: '#F8F6F0',
+    cardClass: 'border border-[#18181B]/12',
+    burstFill: '#18181B',
+    labelClass: 'text-[#52525B]',
+    bodyClass: 'text-[#18181B]',
+    dividerClass: 'border-black/10',
+    chipClass: 'bg-white/90 text-[#18181B] border border-black/10',
+    ctaClass: 'bg-[#18181B] text-white hover:bg-[#27272A]',
+  },
+  {
+    id: 'midnight-navy',
+    label: 'Deep Navy',
+    swatch: '#141C2E',
+    isDark: true,
+    cardBg: '#141C2E',
+    cardClass: 'border border-[#9EC6E7]/20',
+    burstFill: '#FFFFFF',
+    labelClass: 'text-white/70',
+    bodyClass: 'text-white',
+    dividerClass: 'border-white/15',
+    chipClass: 'bg-white/12 text-white',
+    ctaClass: 'bg-white text-[#141C2E] hover:bg-[#E2E8F0]',
+  },
+  {
+    id: 'quiet-violet',
+    label: 'Soft Violet',
+    swatch: '#F5F3FF',
+    isDark: false,
+    cardBg: '#F5F3FF',
+    cardClass: 'border border-[#7C3AED]/15',
+    burstFill: '#09090B',
+    labelClass: 'text-[#5B21B6]/75',
+    bodyClass: 'text-[#1E1038]',
+    dividerClass: 'border-[#7C3AED]/15',
+    chipClass: 'bg-white text-[#1E1038] border border-[#7C3AED]/15',
+    ctaClass: 'bg-[#09090B] text-white hover:bg-[#27272A]',
+  },
+  {
+    id: 'soft-rose',
+    label: 'Soft Blush',
+    swatch: '#FDF2F8',
+    isDark: false,
+    cardBg: '#FDF2F8',
+    cardClass: 'border border-[#DB2777]/15',
+    burstFill: '#09090B',
+    labelClass: 'text-[#831843]/75',
+    bodyClass: 'text-[#09090B]',
+    dividerClass: 'border-[#DB2777]/15',
+    chipClass: 'bg-white/90 text-[#09090B] border border-[#DB2777]/15',
+    ctaClass: 'bg-[#09090B] text-white hover:bg-[#27272A]',
+  },
+];
+
+type ToolsExplainerLayoutId =
+  | 'calm-duo'
+  | 'no-scroll-grid'
+  | 'hairline-split'
+  | 'top-pills'
+  | 'swiss-index'
+  | 'whisper-list'
+  | 'header-band'
+  | 'studio-grid';
+
+const TOOLS_EXPLAINER_LAYOUTS: ReadonlyArray<{
+  id: ToolsExplainerLayoutId;
+  num: string;
+  label: string;
+  hint: string;
+}> = [
+  { id: 'calm-duo', num: '01', label: 'Calm Duo', hint: 'Classic two-column list with single-color panel' },
+  { id: 'no-scroll-grid', num: '02', label: '2x4 All Visible', hint: 'All 8 tools visible at once with zero scrollbar' },
+  { id: 'hairline-split', num: '03', label: 'Hairline Split', hint: 'Clean vertical divider & quiet ghost rows' },
+  { id: 'top-pills', num: '04', label: 'Top Pill Bar', hint: 'Full-width tool tabs above one wide hero card' },
+  { id: 'swiss-index', num: '05', label: 'Swiss Index', hint: '01–08 typographic ledger rows with horizontal rules' },
+  { id: 'whisper-list', num: '06', label: 'Minimal Line', hint: 'Bar-accented list items so only the card holds weight' },
+  { id: 'header-band', num: '07', label: 'Header Band', hint: 'Ruled top header strip separating title & copy' },
+  { id: 'studio-grid', num: '08', label: 'Grid Canvas', hint: 'Subtle synced square gridlines inside the single-color card' },
+];
+
 /**
  * Editorial toolkit header + interactive two-column tool explainer
  * ("Tools." / "What it does."), giving instant access to Rally workspace tools.
@@ -909,15 +1097,18 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   connectorVariant = 'spin-hub',
   asteriskPlacement = 'off',
   asteriskColor = 'orange',
-  toolTileColorStyle = 'spaces-mono',
+  toolTileColorStyle: _toolTileColorStyle = 'spaces-mono',
   explainerBackdropMode = 'black-half',
   explainerTopBorder = 'marquee-ledge',
   marqueeBoxSize = 'wide',
   marqueeHover = 'head-peek',
   explainerHighlightsStyle = 'pills',
-  explainerTheme = 'blush-plum',
+  explainerTheme: _explainerTheme = 'blush-plum',
   borderWeight = 'borderless',
 }) => {
+  void _toolTileColorStyle;
+  void _explainerTheme;
+
   const isDarkSurface = sectionBreakVariant === 'dark-studio';
   const marqueeSizeSpec = resolveMarqueeSizeSpec(marqueeBoxSize);
   const asteriskFill =
@@ -935,12 +1126,85 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
     DISCOVER_TOOLS.findIndex((t) => t.id === selectedExplainerToolId)
   );
   const selectedExplainerTool = DISCOVER_TOOLS[selectedExplainerIdx] ?? DISCOVER_TOOLS[0];
-  const themeTokens = resolveExplainerTheme(explainerTheme, selectedExplainerIdx, isDarkSurface);
-  const { backgroundColor: detailCardBg, ...detailCardRestStyle } = themeTokens.detailCardStyle;
+
+  const [cardColorId, setCardColorId] = useState<MonoToolCardColorId>('obsidian-black');
+  const [cardLayoutId, setCardLayoutId] = useState<ToolsExplainerLayoutId>('calm-duo');
+  const [dockExpanded, setDockExpanded] = useState(true);
+  const [dockClosed, setDockClosed] = useState(true);
+  const [dockPos, setDockPos] = useState<{ x: number; y: number } | null>(null);
+  const [isDraggingDock, setIsDraggingDock] = useState(false);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const dragStateRef = useRef<{
+    startX: number;
+    startY: number;
+    origX: number;
+    origY: number;
+    width: number;
+    height: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!isDraggingDock) return;
+    const handleMove = (e: PointerEvent) => {
+      const st = dragStateRef.current;
+      if (!st) return;
+      const maxX = Math.max(8, window.innerWidth - st.width - 8);
+      const maxY = Math.max(8, window.innerHeight - st.height - 8);
+      setDockPos({
+        x: Math.min(maxX, Math.max(8, st.origX + (e.clientX - st.startX))),
+        y: Math.min(maxY, Math.max(8, st.origY + (e.clientY - st.startY))),
+      });
+    };
+    const handleEnd = () => {
+      dragStateRef.current = null;
+      setIsDraggingDock(false);
+    };
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleEnd);
+    window.addEventListener('pointercancel', handleEnd);
+    return () => {
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleEnd);
+      window.removeEventListener('pointercancel', handleEnd);
+    };
+  }, [isDraggingDock]);
+
+  const handleDockDragStart = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    const el = dockRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    dragStateRef.current = {
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: rect.left,
+      origY: rect.top,
+      width: rect.width,
+      height: rect.height,
+    };
+    setDockPos({ x: rect.left, y: rect.top });
+    setIsDraggingDock(true);
+  };
+
+  const activePalette =
+    MONO_TOOL_PALETTES.find((p) => p.id === cardColorId) ?? MONO_TOOL_PALETTES[0];
+  const activeLayoutIdx = Math.max(
+    0,
+    TOOLS_EXPLAINER_LAYOUTS.findIndex((l) => l.id === cardLayoutId)
+  );
+  const activeLayoutMeta = TOOLS_EXPLAINER_LAYOUTS[activeLayoutIdx];
+  const stepLayout = (delta: number) => {
+    const next =
+      (activeLayoutIdx + delta + TOOLS_EXPLAINER_LAYOUTS.length) %
+      TOOLS_EXPLAINER_LAYOUTS.length;
+    setCardLayoutId(TOOLS_EXPLAINER_LAYOUTS[next].id);
+  };
+
   const detailCardDynamicStyle = {
-    ...detailCardRestStyle,
-    '--explainer-detail-bg': detailCardBg,
+    backgroundColor: activePalette.cardBg,
+    '--explainer-detail-bg': activePalette.cardBg,
   } as React.CSSProperties;
+
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
   const [tryToolMenuOpen, setTryToolMenuOpen] = useState(false);
   const tryToolRef = useRef<HTMLDivElement>(null);
@@ -1084,7 +1348,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             )}
           </div>
 
-          <div className="sm:col-start-1 sm:row-start-2">
+          <div className="sm:col-start-1 sm:row-start-2 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => launchTool(selectedExplainerTool)}
@@ -1112,6 +1376,17 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                 className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
               />
             </button>
+
+            {dockClosed && (
+              <button
+                type="button"
+                onClick={() => setDockClosed(false)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#09090B]/90 text-white hover:bg-[#09090B] text-[11px] font-semibold cursor-pointer shadow-xs transition-colors"
+              >
+                <SlidersHorizontal className="w-3 h-3" aria-hidden="true" />
+                <span>Card Styles ({activeLayoutMeta.num}/08)</span>
+              </button>
+            )}
           </div>
 
           <div
@@ -1168,7 +1443,8 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                           .filter((t): t is ToolItem => Boolean(t))
                           .map((tool) => {
                             const selected = tool.id === selectedExplainerTool.id;
-                            const appearance = resolveToolTileAppearance(tool, 'spaces-mono', false);
+                            const appearance = resolveToolTileAppearance(tool, 'pastel', false);
+                            const selectedAccent = TOOL_SELECTED_VECTOR_ACCENTS[tool.id] ?? '#FFFFFF';
 
                             return (
                               <button
@@ -1181,7 +1457,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                                   setTryToolMenuOpen(false);
                                   launchTool(tool);
                                 }}
-                                className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs font-semibold transition-colors cursor-pointer ${
+                                className={`group w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs font-semibold transition-colors cursor-pointer ${
                                   selected
                                     ? 'bg-[#09090B] text-white'
                                     : 'text-[#18181B] hover:bg-[#F4F4F5]'
@@ -1196,7 +1472,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                                     <HugeiconsIcon
                                       icon={tool.iconDef}
                                       size={14}
-                                      color={selected ? '#FFFFFF' : appearance.iconColor}
+                                      color={selected ? selectedAccent : appearance.iconColor}
                                       strokeWidth={1.9}
                                     />
                                   </span>
@@ -1272,12 +1548,13 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             data-explainer-top-border={explainerTopBorder}
             data-explainer-marquee-size={marqueeBoxSize}
             data-explainer-marquee-hover={marqueeHover}
-            data-explainer-theme={explainerTheme}
+            data-explainer-theme={cardColorId}
+            data-explainer-layout={cardLayoutId}
             data-swarm-box="card"
             data-swarm-shade={isDarkSurface ? '#1E1E24' : '#F1F2F6'}
             data-swarm-hold="0.45"
             data-swarm-beat={0.55}
-            className={`flow-root rounded-[24px] sm:rounded-[28px] ${
+            className={`flow-root rounded-none ${
               isDarkSurface
                 ? 'border-[1.5px] bg-[#141417] border-white/15 text-[#F4F4F5]'
                 : borderWeight === 'borderless'
@@ -1299,236 +1576,463 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
               isDarkSurface={isDarkSurface}
             />
             <div className="p-5 sm:p-8 lg:p-9">
-              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] gap-7 lg:gap-10 items-start">
-                {/* Left column: Selectable Tools list */}
-                <div className="min-w-0">
-                  <h3
-                    className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] leading-none ${themeTokens.headingClass}`}
-                  >
-                    <span data-swarm-text data-swarm-beat={0.85} className="inline-block">
-                      Tools.
-                    </span>
-                  </h3>
+              {(() => {
+                const headingClass = isDarkSurface ? 'text-white' : 'text-[#09090B]';
+                const isTopPills = cardLayoutId === 'top-pills';
+                const isGridLeft = cardLayoutId === 'no-scroll-grid';
+                const isHairlineSplit = cardLayoutId === 'hairline-split';
+                const isSwissIndex = cardLayoutId === 'swiss-index';
+                const isWhisper = cardLayoutId === 'whisper-list';
+                const isHeaderBand = cardLayoutId === 'header-band';
+                const isStudioGrid = cardLayoutId === 'studio-grid';
+                const detailAccentColor = activePalette.isDark
+                  ? (TOOL_SELECTED_VECTOR_ACCENTS[selectedExplainerTool.id] ?? activePalette.burstFill)
+                  : selectedExplainerTool.pastelColor;
 
-                  <div
-                    role="listbox"
-                    aria-label="Select a tool to inspect what it does"
-                    className="mt-5 max-h-[304px] overflow-y-auto pe-2.5 space-y-2.5"
-                  >
-                    {DISCOVER_TOOLS.map((tool, rowIdx) => {
-                      const isSelected = tool.id === selectedExplainerTool.id;
-                      const isInitialVisibleRow = rowIdx < 5;
-                      const rowBeat = 0.95 + rowIdx * 0.09;
-                      const appearance = resolveToolTileAppearance(tool, toolTileColorStyle, isDarkSurface);
-                      return (
-                        <button
-                          key={tool.id}
-                          type="button"
-                          role="option"
-                          aria-selected={isSelected}
-                          data-explainer-tool={tool.id}
-                          onClick={() => setSelectedExplainerToolId(tool.id)}
-                          style={isSelected ? themeTokens.selectedRowStyle : undefined}
-                          {...(isInitialVisibleRow
-                            ? {
-                              'data-swarm-box': 'btn',
-                              'data-swarm-shade': isSelected ? '#27272A' : '#ECECEF',
-                              'data-swarm-beat': rowBeat,
-                            }
-                            : {})}
-                          className={`w-full flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-start transition-[background-color,color,transform] duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19294F] ${isSelected ? themeTokens.selectedRowClass : themeTokens.unselectedRowClass
-                            }`}
-                        >
-                          <span
-                            {...(isInitialVisibleRow ? { 'data-swarm-row': true } : {})}
-                            className="flex items-center gap-3 min-w-0"
-                          >
-                            <span
-                              {...(isInitialVisibleRow ? { 'data-swarm-row-icon': true } : {})}
-                              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isSelected
-                                ? 'bg-white/[0.14]'
-                                : appearance.tileClass
-                                }`}
-                            >
-                              <HugeiconsIcon
-                                icon={tool.iconDef}
-                                size={15}
-                                color={isSelected ? themeTokens.selectedAccentColor : appearance.iconColor}
-                                strokeWidth={1.85}
-                              />
-                            </span>
-                            <span
-                              {...(isInitialVisibleRow
-                                ? { 'data-swarm-text': true, 'data-swarm-beat': rowBeat + 0.16 }
-                                : {})}
-                              className="text-[14px] sm:text-[14.5px] font-semibold tracking-[-0.01em] truncate"
-                            >
-                              {tool.label}
-                            </span>
-                            {tool.badge && (
-                              <span
-                                {...(isInitialVisibleRow
-                                  ? { 'data-swarm-quiet': true, 'data-swarm-beat': rowBeat + 0.24 }
-                                  : {})}
-                                className={`px-1.5 py-0.5 rounded text-[9.5px] font-semibold leading-none shrink-0 ${isSelected
-                                  ? themeTokens.selectedBadgeClass
-                                  : 'bg-[#FCE7F3] text-[#DB2777]'
-                                  }`}
-                              >
-                                {tool.badge}
-                              </span>
-                            )}
-                          </span>
-
-                          {isSelected && (
-                            <span
-                              {...(isInitialVisibleRow
-                                ? { 'data-swarm-pop': true, 'data-swarm-beat': rowBeat + 0.3 }
-                                : {})}
-                              className="inline-flex shrink-0"
-                            >
-                              <ToolAccentVector
-                                shape={resolveToolAccentShape(tool.id)}
-                                fill={themeTokens.selectedAccentColor}
-                                className="w-5 h-5 shrink-0"
-                              />
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Right column: Selected tool explanation */}
-                <div className="min-w-0">
-                  <h3
-                    className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] leading-none ${themeTokens.headingClass}`}
-                  >
-                    <span data-swarm-text data-swarm-beat={0.9} className="inline-block">
-                      What it does.
-                    </span>
-                  </h3>
-
+                const renderDetailCard = () => (
                   <div
                     data-explainer-detail={selectedExplainerTool.id}
                     style={detailCardDynamicStyle}
                     data-swarm-box="card"
-                    data-swarm-shade={isDarkSurface ? '#22222A' : '#E6E7EC'}
+                    data-swarm-shade={activePalette.isDark ? '#22222A' : '#E6E7EC'}
                     data-swarm-hold="0.45"
                     data-swarm-beat={1.02}
-                    className={`mt-5 rounded-2xl p-6 sm:p-7 min-h-[304px] flex flex-col justify-between gap-5 bg-[var(--explainer-detail-bg)] ${themeTokens.detailCardClass}`}
+                    className={`relative overflow-hidden ${isTopPills ? 'mt-0' : 'mt-5'} w-full self-start rounded-2xl ${
+                      isHeaderBand ? '' : 'p-6 sm:p-7 gap-7'
+                    } flex flex-col transition-colors duration-200 ${activePalette.cardClass}`}
                   >
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2.5">
-                          <span
-                            data-swarm-pop
-                            data-swarm-beat={1.22}
-                            className="inline-flex shrink-0"
-                          >
+                    {isStudioGrid && (
+                      <BentoCtaGridOverlay
+                        patternId="fine-grid"
+                        tone={activePalette.isDark ? 'black-bg' : 'light-bg'}
+                        cellSize={22}
+                      />
+                    )}
+
+                    {isHeaderBand ? (
+                      <>
+                        <div
+                          className={`relative z-10 px-6 sm:px-7 py-4 border-b flex items-center justify-between gap-3 ${activePalette.dividerClass}`}
+                        >
+                          <div className="flex items-center gap-2.5">
                             <ToolAccentVector
                               shape={resolveToolAccentShape(selectedExplainerTool.id)}
-                              fill={themeTokens.detailBurstFill}
-                              className="w-6 h-6 shrink-0"
+                              fill={detailAccentColor}
+                              className="w-5 h-5 shrink-0"
                             />
-                          </span>
-                          <span
-                            data-swarm-text
-                            data-swarm-beat={1.28}
-                            className={`text-[12px] font-bold uppercase tracking-[0.08em] inline-block ${themeTokens.detailLabelClass}`}
+                            <span
+                              className={`text-[12px] font-bold uppercase tracking-[0.08em] ${activePalette.labelClass}`}
+                            >
+                              {selectedExplainerTool.label}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            data-explainer-launch
+                            onClick={() => launchTool(selectedExplainerTool)}
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold active:scale-95 transition-[background-color,opacity,transform] cursor-pointer ${activePalette.ctaClass}`}
                           >
-                            {selectedExplainerTool.label}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          data-explainer-launch
-                          onClick={() => launchTool(selectedExplainerTool)}
-                          style={themeTokens.ctaButtonStyle}
-                          data-swarm-box="btn"
-                          data-swarm-shade="#27272A"
-                          data-swarm-beat={1.34}
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold active:scale-95 transition-[background-color,opacity,transform] cursor-pointer ${themeTokens.ctaButtonClass}`}
-                        >
-                          <span data-swarm-text data-swarm-beat={1.44} className="inline-block">
-                            Open {selectedExplainerTool.label}
-                          </span>
-                          <span data-swarm-quiet data-swarm-beat={1.52} className="inline-flex">
+                            <span>Open {selectedExplainerTool.label}</span>
                             <HugeiconsIcon icon={ArrowUpRight01Icon} size={13} strokeWidth={2} />
-                          </span>
-                        </button>
-                      </div>
+                          </button>
+                        </div>
 
-                      <p
-                        data-swarm-text
-                        data-swarm-beat={1.42}
-                        className={`text-[16px] sm:text-[18px] leading-[1.58] font-medium tracking-[-0.015em] ${themeTokens.detailBodyClass}`}
-                      >
-                        {selectedExplainerTool.longDescription}
-                      </p>
-                    </div>
-
-                    {explainerHighlightsStyle === 'zigzag-white' ? (
-                      <div
-                        data-explainer-highlights="zigzag-white"
-                        className={`flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-3 border-t ${themeTokens.detailDividerClass}`}
-                      >
-                        {selectedExplainerTool.highlights.map((item, chipIdx) => (
-                          <span
-                            key={item}
-                            data-swarm-box="chip"
-                            data-swarm-shade="transparent"
-                            data-swarm-beat={1.85 + chipIdx * 0.1}
-                            className="inline-flex flex-col items-start"
+                        <div className="relative z-10 px-6 sm:px-7 py-6 sm:py-7">
+                          <p
+                            className={`text-[16px] sm:text-[18px] leading-[1.58] font-medium tracking-[-0.015em] ${activePalette.bodyClass}`}
                           >
+                            {selectedExplainerTool.longDescription}
+                          </p>
+                        </div>
+
+                        <div
+                          className={`relative z-10 px-6 sm:px-7 py-4 border-t flex flex-wrap items-center gap-2 ${activePalette.dividerClass}`}
+                        >
+                          {selectedExplainerTool.highlights.map((item) => (
                             <span
-                              data-swarm-text
-                              data-swarm-beat={1.93 + chipIdx * 0.1}
-                              className={`text-[12.5px] font-bold tracking-[-0.01em] leading-tight inline-block ${themeTokens.detailBodyClass}`}
+                              key={item}
+                              className={`rounded-full px-3 py-1 text-[11.5px] font-semibold ${activePalette.chipClass}`}
                             >
                               {item}
                             </span>
-                            <ZigzagUnderlineVector color="#FFFFFF" />
-                          </span>
-                        ))}
-                      </div>
+                          ))}
+                        </div>
+                      </>
                     ) : (
-                      <div
-                        data-explainer-highlights={explainerHighlightsStyle}
-                        className={`flex flex-wrap items-center gap-2 pt-2 border-t ${themeTokens.detailDividerClass}`}
-                      >
-                        {selectedExplainerTool.highlights.map((item, chipIdx) => (
-                          <span
-                            key={item}
-                            data-swarm-box="chip"
-                            data-swarm-shade={
-                              explainerHighlightsStyle === 'pills-ink'
-                                ? '#27272A'
-                                : explainerHighlightsStyle === 'pills'
-                                  ? '#E6A0B5'
-                                  : '#FFFFFF'
-                            }
-                            data-swarm-beat={1.85 + chipIdx * 0.1}
-                            className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors duration-150 ${resolveHighlightPillClass(
-                              explainerHighlightsStyle,
-                              themeTokens.detailChipClass
-                            )}`}
-                          >
-                            <span
-                              data-swarm-text
-                              data-swarm-beat={1.93 + chipIdx * 0.1}
-                              className="inline-block"
+                      <>
+                        <div className="relative z-10 space-y-4">
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-2.5">
+                              <span
+                                data-swarm-pop
+                                data-swarm-beat={1.22}
+                                className="inline-flex shrink-0"
+                              >
+                                <ToolAccentVector
+                                  shape={resolveToolAccentShape(selectedExplainerTool.id)}
+                                  fill={detailAccentColor}
+                                  className="w-6 h-6 shrink-0"
+                                />
+                              </span>
+                              <span
+                                data-swarm-text
+                                data-swarm-beat={1.28}
+                                className={`text-[12px] font-bold uppercase tracking-[0.08em] inline-block ${activePalette.labelClass}`}
+                              >
+                                {selectedExplainerTool.label}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              data-explainer-launch
+                              onClick={() => launchTool(selectedExplainerTool)}
+                              data-swarm-box="btn"
+                              data-swarm-shade="#27272A"
+                              data-swarm-beat={1.34}
+                              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold active:scale-95 transition-[background-color,opacity,transform] cursor-pointer ${activePalette.ctaClass}`}
                             >
-                              {item}
-                            </span>
-                          </span>
-                        ))}
-                      </div>
+                              <span data-swarm-text data-swarm-beat={1.44} className="inline-block">
+                                Open {selectedExplainerTool.label}
+                              </span>
+                              <span data-swarm-quiet data-swarm-beat={1.52} className="inline-flex">
+                                <HugeiconsIcon icon={ArrowUpRight01Icon} size={13} strokeWidth={2} />
+                              </span>
+                            </button>
+                          </div>
+
+                          <p
+                            data-swarm-text
+                            data-swarm-beat={1.42}
+                            className={`text-[16px] sm:text-[18px] leading-[1.58] font-medium tracking-[-0.015em] ${activePalette.bodyClass}`}
+                          >
+                            {selectedExplainerTool.longDescription}
+                          </p>
+                        </div>
+
+                        {explainerHighlightsStyle === 'zigzag-white' ? (
+                          <div
+                            data-explainer-highlights="zigzag-white"
+                            className={`relative z-10 flex flex-wrap items-center gap-x-5 gap-y-2.5 pt-4 border-t ${activePalette.dividerClass}`}
+                          >
+                            {selectedExplainerTool.highlights.map((item, chipIdx) => (
+                              <span
+                                key={item}
+                                data-swarm-box="chip"
+                                data-swarm-shade="transparent"
+                                data-swarm-beat={1.85 + chipIdx * 0.1}
+                                className="inline-flex flex-col items-start"
+                              >
+                                <span
+                                  data-swarm-text
+                                  data-swarm-beat={1.93 + chipIdx * 0.1}
+                                  className={`text-[12.5px] font-bold tracking-[-0.01em] leading-tight inline-block ${activePalette.bodyClass}`}
+                                >
+                                  {item}
+                                </span>
+                                <ZigzagUnderlineVector color="#FFFFFF" />
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <div
+                            data-explainer-highlights={explainerHighlightsStyle}
+                            className={`relative z-10 flex flex-wrap items-center gap-2 pt-4 border-t ${activePalette.dividerClass}`}
+                          >
+                            {selectedExplainerTool.highlights.map((item, chipIdx) => (
+                              <span
+                                key={item}
+                                data-swarm-box="chip"
+                                data-swarm-shade={activePalette.isDark ? '#27272A' : '#ECECEF'}
+                                data-swarm-beat={1.85 + chipIdx * 0.1}
+                                className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors duration-150 ${
+                                  activePalette.isDark
+                                    ? activePalette.chipClass
+                                    : resolveHighlightPillClass(
+                                        explainerHighlightsStyle,
+                                        activePalette.chipClass
+                                      )
+                                }`}
+                              >
+                                <span
+                                  data-swarm-text
+                                  data-swarm-beat={1.93 + chipIdx * 0.1}
+                                  className="inline-block"
+                                >
+                                  {item}
+                                </span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
-                </div>
-              </div>
+                );
+
+                if (isTopPills) {
+                  return (
+                    <div className="space-y-6">
+                      <div className="flex flex-col gap-4">
+                        <div className="flex items-baseline justify-between gap-4 flex-wrap">
+                          <h3
+                            className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] leading-none ${headingClass}`}
+                          >
+                            <span data-swarm-text data-swarm-beat={0.85} className="inline-block">
+                              Tools.
+                            </span>
+                          </h3>
+                          <span className="text-[12px] font-semibold uppercase tracking-[0.09em] text-[#71717A]">
+                            What it does
+                          </span>
+                        </div>
+                        <div
+                          role="listbox"
+                          aria-label="Select a tool to inspect what it does"
+                          className="flex flex-wrap items-center gap-2"
+                        >
+                          {DISCOVER_TOOLS.map((tool) => {
+                            const isSelected = tool.id === selectedExplainerTool.id;
+                            const appearance = resolveToolTileAppearance(tool, 'pastel', isDarkSurface);
+                            const selectedAccent = TOOL_SELECTED_VECTOR_ACCENTS[tool.id] ?? '#FFFFFF';
+                            return (
+                              <button
+                                key={tool.id}
+                                type="button"
+                                role="option"
+                                aria-selected={isSelected}
+                                onClick={() => setSelectedExplainerToolId(tool.id)}
+                                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors cursor-pointer ${
+                                  isSelected
+                                    ? 'bg-[#09090B] text-white'
+                                    : 'bg-[#FAFAFB] text-[#18181B] border border-[#E4E4E7] hover:border-[#09090B]'
+                                }`}
+                              >
+                                <HugeiconsIcon
+                                  icon={tool.iconDef}
+                                  size={14}
+                                  color={isSelected ? selectedAccent : appearance.iconColor}
+                                  strokeWidth={1.9}
+                                />
+                                <span>{tool.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      {renderDetailCard()}
+                    </div>
+                  );
+                }
+
+                return (
+                  <div
+                    className={`grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] ${
+                      isHairlineSplit ? 'gap-7 lg:gap-0' : 'gap-7 lg:gap-10'
+                    } items-stretch`}
+                  >
+                    {/* Left column: Selectable Tools list */}
+                    <div
+                      className={`min-w-0 ${
+                        isHairlineSplit ? 'lg:pe-8 lg:border-r lg:border-[#E4E4E7]' : ''
+                      }`}
+                    >
+                      <h3
+                        className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] leading-none ${headingClass}`}
+                      >
+                        <span data-swarm-text data-swarm-beat={0.85} className="inline-block">
+                          Tools.
+                        </span>
+                      </h3>
+
+                      <div
+                        role="listbox"
+                        aria-label="Select a tool to inspect what it does"
+                        className={
+                          isGridLeft
+                            ? 'mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5'
+                            : isSwissIndex
+                              ? 'mt-5 divide-y divide-[#E4E4E7] border-y border-[#E4E4E7]'
+                              : isWhisper
+                                ? 'mt-5 space-y-1'
+                                : 'mt-5 max-h-[400px] overflow-y-auto pe-2.5 space-y-2.5'
+                        }
+                      >
+                        {DISCOVER_TOOLS.map((tool, rowIdx) => {
+                          const isSelected = tool.id === selectedExplainerTool.id;
+                          const isInitialVisibleRow = rowIdx < 6;
+                          const rowBeat = 0.95 + rowIdx * 0.09;
+                          const appearance = resolveToolTileAppearance(tool, 'pastel', isDarkSurface);
+                          const selectedAccent = TOOL_SELECTED_VECTOR_ACCENTS[tool.id] ?? '#FFFFFF';
+
+                          if (isSwissIndex) {
+                            return (
+                              <button
+                                key={tool.id}
+                                type="button"
+                                role="option"
+                                aria-selected={isSelected}
+                                data-explainer-tool={tool.id}
+                                onClick={() => setSelectedExplainerToolId(tool.id)}
+                                className={`w-full flex items-center justify-between gap-3 px-3 py-3 text-start transition-colors cursor-pointer ${
+                                  isSelected
+                                    ? 'bg-[#09090B] text-white'
+                                    : 'bg-white text-[#18181B] hover:bg-[#FAFAFB]'
+                                }`}
+                              >
+                                <span className="flex items-center gap-3 min-w-0">
+                                  <span
+                                    className={`font-mono text-[11px] tabular-nums shrink-0 ${
+                                      isSelected ? 'text-white/60' : 'text-[#A1A1AA]'
+                                    }`}
+                                  >
+                                    {String(rowIdx + 1).padStart(2, '0')}
+                                  </span>
+                                  <span className="text-[14px] font-semibold truncate">{tool.label}</span>
+                                </span>
+                                {isSelected && (
+                                  <ToolAccentVector
+                                    shape={resolveToolAccentShape(tool.id)}
+                                    fill={selectedAccent}
+                                    className="w-4 h-4 shrink-0"
+                                  />
+                                )}
+                              </button>
+                            );
+                          }
+
+                          if (isWhisper) {
+                            return (
+                              <button
+                                key={tool.id}
+                                type="button"
+                                role="option"
+                                aria-selected={isSelected}
+                                data-explainer-tool={tool.id}
+                                onClick={() => setSelectedExplainerToolId(tool.id)}
+                                className={`w-full flex items-center justify-between gap-3 border-l-2 px-3.5 py-2.5 text-start transition-colors cursor-pointer ${
+                                  isSelected
+                                    ? 'border-[#09090B] bg-[#F4F4F5] text-[#09090B]'
+                                    : 'border-transparent text-[#52525B] hover:text-[#09090B] hover:bg-[#FAFAFB]'
+                                }`}
+                              >
+                                <span className="flex items-center gap-3 min-w-0">
+                                  <HugeiconsIcon
+                                    icon={tool.iconDef}
+                                    size={15}
+                                    color={appearance.iconColor}
+                                    strokeWidth={1.85}
+                                  />
+                                  <span className={`text-[14px] truncate ${isSelected ? 'font-bold' : 'font-medium'}`}>
+                                    {tool.label}
+                                  </span>
+                                </span>
+                                {isSelected && (
+                                  <ArrowRight className="w-3.5 h-3.5 text-[#09090B] shrink-0" aria-hidden="true" />
+                                )}
+                              </button>
+                            );
+                          }
+
+                          return (
+                            <button
+                              key={tool.id}
+                              type="button"
+                              role="option"
+                              aria-selected={isSelected}
+                              data-explainer-tool={tool.id}
+                              onClick={() => setSelectedExplainerToolId(tool.id)}
+                              {...(isInitialVisibleRow
+                                ? {
+                                  'data-swarm-box': 'btn',
+                                  'data-swarm-shade': isSelected ? '#27272A' : '#ECECEF',
+                                  'data-swarm-beat': rowBeat,
+                                }
+                                : {})}
+                              className={`group w-full flex items-center justify-between gap-3 rounded-xl ${
+                                isGridLeft ? 'px-3.5 py-3' : 'px-4 py-3.5'
+                              } text-start transition-[background-color,color,transform] duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#19294F] ${
+                                isSelected
+                                  ? 'bg-[#09090B] text-white shadow-[0_6px_18px_rgba(9,9,11,0.12)]'
+                                  : isHairlineSplit
+                                    ? 'bg-transparent text-[#18181B] hover:bg-[#F4F4F5]'
+                                    : 'bg-[#FAFAFB] text-[#18181B] hover:bg-[#F3F3F6] border border-[#EEEEF2]'
+                              }`}
+                            >
+                              <span
+                                {...(isInitialVisibleRow ? { 'data-swarm-row': true } : {})}
+                                className="flex items-center gap-3 min-w-0"
+                              >
+                                <span
+                                  {...(isInitialVisibleRow ? { 'data-swarm-row-icon': true } : {})}
+                                  className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                                    isSelected ? 'bg-white/[0.14]' : appearance.tileClass
+                                  }`}
+                                >
+                                  <HugeiconsIcon
+                                    icon={tool.iconDef}
+                                    size={15}
+                                    color={isSelected ? selectedAccent : appearance.iconColor}
+                                    strokeWidth={1.85}
+                                  />
+                                </span>
+                                <span
+                                  {...(isInitialVisibleRow
+                                    ? { 'data-swarm-text': true, 'data-swarm-beat': rowBeat + 0.16 }
+                                    : {})}
+                                  className="text-[14px] sm:text-[14.5px] font-semibold tracking-[-0.01em] truncate"
+                                >
+                                  {tool.label}
+                                </span>
+                                {tool.badge && !isGridLeft && (
+                                  <span
+                                    {...(isInitialVisibleRow
+                                      ? { 'data-swarm-quiet': true, 'data-swarm-beat': rowBeat + 0.24 }
+                                      : {})}
+                                    className={`px-1.5 py-0.5 rounded text-[9.5px] font-semibold leading-none shrink-0 ${
+                                      isSelected
+                                        ? 'bg-white/15 text-white'
+                                        : 'bg-[#E4E4E7]/70 text-[#52525B]'
+                                    }`}
+                                  >
+                                    {tool.badge}
+                                  </span>
+                                )}
+                              </span>
+
+                              {isSelected && !isGridLeft && (
+                                <span
+                                  {...(isInitialVisibleRow
+                                    ? { 'data-swarm-pop': true, 'data-swarm-beat': rowBeat + 0.3 }
+                                    : {})}
+                                  className="inline-flex shrink-0"
+                                >
+                                  <ToolAccentVector
+                                    shape={resolveToolAccentShape(tool.id)}
+                                    fill={selectedAccent}
+                                    className="w-5 h-5 shrink-0"
+                                  />
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Right column: Selected tool explanation */}
+                    <div className={`min-w-0 flex flex-col ${isHairlineSplit ? 'lg:ps-8' : ''}`}>
+                      <h3
+                        className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] leading-none ${headingClass}`}
+                      >
+                        <span data-swarm-text data-swarm-beat={0.9} className="inline-block">
+                          What it does.
+                        </span>
+                      </h3>
+                      {renderDetailCard()}
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>
@@ -1538,6 +2042,151 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         isOpen={calendarModalOpen}
         onClose={() => setCalendarModalOpen(false)}
       />
+
+      {!dockClosed &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={dockRef}
+            style={
+              dockPos
+                ? {
+                    position: 'fixed',
+                    left: dockPos.x,
+                    top: dockPos.y,
+                    zIndex: 9999,
+                  }
+                : {
+                    position: 'fixed',
+                    bottom: 14,
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    zIndex: 9999,
+                  }
+            }
+            role="region"
+            aria-label="Tools card color and layout explorer"
+            className="flex flex-col gap-2 rounded-2xl bg-[#09090B]/95 backdrop-blur-md border border-white/15 px-3.5 py-2.5 shadow-[0_18px_48px_rgba(9,9,11,0.42)] text-white select-none w-fit max-w-[95vw]"
+          >
+            <div
+              onPointerDown={handleDockDragStart}
+              title="Drag to move"
+              className={`flex flex-wrap items-center justify-between gap-3 touch-none ${
+                isDraggingDock ? 'cursor-grabbing' : 'cursor-grab'
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <GripVertical className="w-3.5 h-3.5 text-white/45 shrink-0" aria-hidden="true" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-white/60 whitespace-nowrap">
+                  Tools Card ({activeLayoutMeta.num}/08)
+                </span>
+
+                <div className="inline-flex items-center gap-1 rounded-xl bg-white/10 p-0.5 shrink-0">
+                  <button
+                    type="button"
+                    aria-label="Previous layout direction"
+                    onClick={() => stepLayout(-1)}
+                    className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="px-2 text-[11.5px] font-bold whitespace-nowrap">
+                    {activeLayoutMeta.label}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Next layout direction"
+                    onClick={() => stepLayout(1)}
+                    className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <span className="hidden lg:inline text-[11px] text-white/60 truncate max-w-[260px]">
+                  {activeLayoutMeta.hint}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setDockExpanded((v) => !v)}
+                  className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10.5px] font-semibold cursor-pointer"
+                >
+                  {dockExpanded ? 'Hide' : 'Compare'}
+                </button>
+                <button
+                  type="button"
+                  aria-label="Close tools card explorer"
+                  onClick={() => setDockClosed(true)}
+                  className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-white/80 hover:text-white cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {dockExpanded && (
+              <div className="flex flex-col gap-1.5 pt-1.5 border-t border-white/10 max-w-[820px]">
+                <div className="flex flex-wrap items-center gap-1">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-white/50 mr-1">
+                    Color
+                  </span>
+                  {MONO_TOOL_PALETTES.map((pal) => {
+                    const active = cardColorId === pal.id;
+                    return (
+                      <button
+                        key={pal.id}
+                        type="button"
+                        onClick={() => setCardColorId(pal.id)}
+                        className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                          active
+                            ? 'bg-white text-[#09090B] shadow-xs'
+                            : 'bg-white/5 text-white/75 hover:bg-white/15 hover:text-white'
+                        }`}
+                      >
+                        <span
+                          className={`w-2.5 h-2.5 rounded-full border shrink-0 ${
+                            active ? 'border-black/25' : 'border-white/30'
+                          }`}
+                          style={{ backgroundColor: pal.swatch }}
+                        />
+                        <span>{pal.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-white/50 mr-1">
+                    Layout
+                  </span>
+                  {TOOLS_EXPLAINER_LAYOUTS.map((lay) => {
+                    const active = cardLayoutId === lay.id;
+                    return (
+                      <button
+                        key={lay.id}
+                        type="button"
+                        title={`${lay.num} · ${lay.label}: ${lay.hint}`}
+                        onClick={() => setCardLayoutId(lay.id)}
+                        className={`px-2 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                          active
+                            ? 'bg-white text-[#09090B] shadow-xs'
+                            : 'bg-white/5 text-white/75 hover:bg-white/15 hover:text-white'
+                        }`}
+                      >
+                        <span className="opacity-55 mr-1 font-mono">{lay.num}</span>
+                        {lay.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>,
+          document.body
+        )}
     </section >
   );
 };
