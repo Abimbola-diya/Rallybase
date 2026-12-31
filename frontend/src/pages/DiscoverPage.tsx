@@ -345,113 +345,134 @@ export const DiscoverPage: React.FC = () => {
       {/* Spaces Hub after "Tech Hackathons for you" */}
       <div
         id="home-spaces-hub"
-        className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-12 pb-2 sm:pb-4 space-y-5 min-w-0"
+        className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-12 pb-2 sm:pb-4 min-w-0"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center gap-x-4 gap-y-3.5">
-          <div className="min-w-0 sm:col-start-1 sm:row-start-1">
-            <div className="inline-flex items-center gap-3.5 sm:gap-5">
-              <h2 className="text-[40px] sm:text-[60px] lg:text-[62px] xl:text-[80px] font-extrabold tracking-[-0.035em] leading-[0.95] text-[#09090B]">
-                <span className="block whitespace-nowrap">Spaces</span>
-              </h2>
-              <span
-                aria-hidden="true"
-                className="inline-flex items-center justify-center w-auto shrink-0 h-[82px] sm:h-[104px] lg:h-[112px] xl:h-[124px] -my-2 sm:-my-4"
+        <CursorRevealSection className="space-y-5 min-w-0">
+          <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center gap-x-4 gap-y-3.5">
+            <div className="min-w-0 sm:col-start-1 sm:row-start-1">
+              <div className="inline-flex items-center gap-3.5 sm:gap-5">
+                <h2 className="text-[40px] sm:text-[60px] lg:text-[62px] xl:text-[80px] font-extrabold tracking-[-0.035em] leading-[0.95] text-[#09090B]">
+                  <span data-swarm-text data-swarm-beat={0.08} className="block whitespace-nowrap">Spaces</span>
+                </h2>
+                <span
+                  data-swarm-media
+                  data-swarm-beat={0.22}
+                  aria-hidden="true"
+                  className="inline-flex items-center justify-center w-auto shrink-0 h-[82px] sm:h-[104px] lg:h-[112px] xl:h-[124px] -my-2 sm:-my-4"
+                >
+                  <SpacesMascotIllustration className="h-full w-auto max-w-none" />
+                </span>
+              </div>
+            </div>
+
+            <div className="sm:col-start-1 sm:row-start-2">
+              <button
+                type="button"
+                onClick={() => setIsSpacesCalendarOpen(true)}
+                className="group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold text-[#7C3AED] hover:text-[#6D28D9] focus-visible:text-[#6D28D9] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 focus-visible:outline-none cursor-pointer"
               >
-                <SpacesMascotIllustration className="h-full w-auto max-w-none" />
-              </span>
+                <span
+                  data-swarm-pop
+                  data-swarm-beat={0.25}
+                  aria-hidden="true"
+                  className="inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-110"
+                >
+                  <Calendar className="w-3.5 h-3.5 stroke-[2.15]" />
+                </span>
+                <span data-swarm-text data-swarm-beat={0.29} className="whitespace-nowrap">
+                  Sync deadlines to calendar
+                </span>
+                <ArrowRight
+                  data-swarm-quiet
+                  data-swarm-beat={0.4}
+                  aria-hidden="true"
+                  className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
+                />
+              </button>
+            </div>
+
+            <CalendarSyncModal
+              isOpen={isSpacesCalendarOpen}
+              onClose={() => setIsSpacesCalendarOpen(false)}
+            />
+
+            <div className="sm:col-start-2 sm:row-start-1 sm:self-center grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-[304px] sm:max-w-none sm:w-[304px] lg:w-[324px] xl:w-[356px] shrink-0">
+              <Link
+                to="/recents"
+                data-swarm-box="btn"
+                data-swarm-beat={0.16}
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full border-[2px] sm:border-[2.5px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5] text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors"
+              >
+                <History data-swarm-quiet data-swarm-beat={0.26} className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#09090B] stroke-[2.25] shrink-0" aria-hidden="true" />
+                <span data-swarm-text data-swarm-beat={0.3}>Recents</span>
+              </Link>
+              <Link
+                to="/saved"
+                data-swarm-box="btn"
+                data-swarm-shade="#27272A"
+                data-swarm-beat={0.24}
+                className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full border-[2px] sm:border-[2.5px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A] text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors group/allspaces"
+              >
+                <span data-swarm-text data-swarm-beat={0.36}>All spaces</span>
+                <ArrowRight
+                  data-swarm-quiet
+                  data-swarm-beat={0.45}
+                  aria-hidden="true"
+                  className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white stroke-[2.25] shrink-0 transition-transform duration-150 group-hover/allspaces:translate-x-0.5"
+                />
+              </Link>
             </div>
           </div>
 
-          <div className="sm:col-start-1 sm:row-start-2">
-            <button
-              type="button"
-              onClick={() => setIsSpacesCalendarOpen(true)}
-              className="group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold text-[#7C3AED] hover:text-[#6D28D9] focus-visible:text-[#6D28D9] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 focus-visible:outline-none cursor-pointer"
-            >
-              <span
-                aria-hidden="true"
-                className="inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-110"
-              >
-                <Calendar className="w-3.5 h-3.5 stroke-[2.15]" />
-              </span>
-              <span className="whitespace-nowrap">
-                Sync deadlines to calendar
-              </span>
-              <ArrowRight
-                aria-hidden="true"
-                className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
-              />
-            </button>
-          </div>
-
-          <CalendarSyncModal
-            isOpen={isSpacesCalendarOpen}
-            onClose={() => setIsSpacesCalendarOpen(false)}
+          <WorkspaceSpacesHub
+            dockPlacement="none"
+            direction="editorial-comic"
+            borderWeight="thin"
+            cornerStyle="square"
+            solidBorderInk={false}
+            borderless
           />
-
-          <div className="sm:col-start-2 sm:row-start-1 sm:self-center grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-[304px] sm:max-w-none sm:w-[304px] lg:w-[324px] xl:w-[356px] shrink-0">
-            <Link
-              to="/recents"
-              className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full border-[2px] sm:border-[2.5px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5] text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors"
-            >
-              <History className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#09090B] stroke-[2.25] shrink-0" aria-hidden="true" />
-              <span>Recents</span>
-            </Link>
-            <Link
-              to="/saved"
-              className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full border-[2px] sm:border-[2.5px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A] text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors group/allspaces"
-            >
-              <span>All spaces</span>
-              <ArrowRight
-                aria-hidden="true"
-                className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white stroke-[2.25] shrink-0 transition-transform duration-150 group-hover/allspaces:translate-x-0.5"
-              />
-            </Link>
-          </div>
-        </div>
-
-        <WorkspaceSpacesHub
-          dockPlacement="none"
-          direction="editorial-comic"
-          borderWeight="thin"
-          cornerStyle="square"
-          solidBorderInk={false}
-          borderless
-        />
+        </CursorRevealSection>
       </div>
 
       {/* Community Pulse: Open Teams & Shipped Winners */}
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-12 pb-2 sm:pb-4 min-w-0">
-        <DiscoverCommunitySection />
+        <CursorRevealSection as="div" className="min-w-0">
+          <DiscoverCommunitySection />
+        </CursorRevealSection>
       </div>
 
       {/* Tools Section on Home */}
       <div className="pb-10 sm:pb-12 min-w-0">
-        <DiscoverToolsSection
-          headerPositionVariant="flush"
-          sectionBreakVariant="none"
-          connectorVariant="none"
-          asteriskPlacement="off"
-          asteriskColor="orange"
-          puzzleVariant="flat-black"
-          toolsArrangement="radial-arc"
-          rightCopyDesign="blueprint-spec"
-          specMarkStyle="equal"
-          treeLineColor="subtle"
-          toolTileColorStyle="vivid-white"
-          explainerBackdropMode="plain"
-          explainerTopBorder="marquee-ledge"
-          marqueeBoxSize="wide"
-          marqueeHover="accordion"
-          explainerHighlightsStyle="pills"
-          explainerTheme="blush-plum"
-          borderWeight="borderless"
-        />
+        <CursorRevealSection as="div" className="min-w-0">
+          <DiscoverToolsSection
+            headerPositionVariant="flush"
+            sectionBreakVariant="none"
+            connectorVariant="none"
+            asteriskPlacement="off"
+            asteriskColor="orange"
+            puzzleVariant="flat-black"
+            toolsArrangement="radial-arc"
+            rightCopyDesign="blueprint-spec"
+            specMarkStyle="equal"
+            treeLineColor="subtle"
+            toolTileColorStyle="vivid-white"
+            explainerBackdropMode="plain"
+            explainerTopBorder="marquee-ledge"
+            marqueeBoxSize="wide"
+            marqueeHover="accordion"
+            explainerHighlightsStyle="pills"
+            explainerTheme="blush-plum"
+            borderWeight="borderless"
+          />
+        </CursorRevealSection>
       </div>
 
       {/* Subtle Organizer Host Strip */}
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pb-16 sm:pb-20 min-w-0">
-        <DiscoverOrganizerBanner />
+        <CursorRevealSection as="div" className="min-w-0">
+          <DiscoverOrganizerBanner />
+        </CursorRevealSection>
       </div>
     </div >
   );

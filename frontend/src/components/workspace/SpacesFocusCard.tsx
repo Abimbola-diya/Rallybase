@@ -286,7 +286,7 @@ export const BENTO_PAGER_OPTIONS: ReadonlyArray<BentoPagerStyleSpec> = [
   },
 ];
 
-const BentoCtaGridOverlay: React.FC<{
+export const BentoCtaGridOverlay: React.FC<{
   patternId: BentoCtaPatternId;
   tone: 'light-bg' | 'vivid-bg' | 'black-bg' | 'photo-bg';
   compact?: boolean;
@@ -2221,6 +2221,9 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
 
     const renderHeroCell = (colClass: string, flushBorderClass: string) => (
       <div
+        data-swarm-box="card"
+        data-swarm-shade={isPhotoHero ? '#27272A' : '#E6E7EC'}
+        data-swarm-beat={0.68}
         className={`${colClass} relative overflow-hidden ${isCompact ? 'p-4 sm:p-5 gap-2' : isTall ? 'p-6 sm:p-7 gap-4' : 'p-5 sm:p-6 gap-3'
           } flex flex-col justify-between min-w-0 ${cellShapeClass} ${isGapped ? '' : flushBorderClass
           } ${isPhotoHero ? 'bg-[#18181B] text-white' : 'bg-[#FAECC4]/70'}`}
@@ -2237,6 +2240,8 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
 
         <div className="relative z-10 flex items-center justify-between gap-3 min-w-0">
           <span
+            data-swarm-text
+            data-swarm-beat={0.84}
             className={`text-[10.5px] font-bold uppercase tracking-wider truncate ${isPhotoHero
               ? 'text-white/80 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]'
               : 'text-[#18181B]/75'
@@ -2245,9 +2250,13 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
             {categoryMeta.label} · {opportunity.organizerName}
           </span>
           {pagerPlacement === 'top-right' ? (
-            renderBentoPager(isPhotoHero)
+            <span data-swarm-quiet data-swarm-beat={0.9} className="shrink-0">
+              {renderBentoPager(isPhotoHero)}
+            </span>
           ) : (
             <span
+              data-swarm-quiet
+              data-swarm-beat={0.9}
               className={`text-[10px] font-bold uppercase tracking-wider shrink-0 ${isPhotoHero
                 ? 'text-white/75 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]'
                 : 'text-[#18181B]/70'
@@ -2262,6 +2271,8 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
             }`}
         >
           <h2
+            data-swarm-text
+            data-swarm-beat={0.92}
             className={`${isCompact
               ? 'text-[18px] sm:text-[20px]'
               : isTall
@@ -2277,6 +2288,8 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
           {pagerPlacement === 'bottom-right' ? (
             <div className="flex items-end justify-between gap-3 pt-0.5 min-w-0">
               <p
+                data-swarm-text
+                data-swarm-beat={1.06}
                 className={`text-[12.5px] font-semibold truncate min-w-0 ${isPhotoHero
                   ? 'text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]'
                   : 'text-[#18181B]/75'
@@ -2284,10 +2297,14 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
               >
                 {opportunity.prizePool}
               </p>
-              {renderBentoPager(isPhotoHero)}
+              <span data-swarm-quiet data-swarm-beat={1.12} className="shrink-0">
+                {renderBentoPager(isPhotoHero)}
+              </span>
             </div>
           ) : (
             <p
+              data-swarm-text
+              data-swarm-beat={1.06}
               className={`text-[12.5px] font-semibold truncate ${pagerPlacement === 'corner-flush' ? 'pe-28 sm:pe-32' : ''
                 } ${isPhotoHero
                   ? 'text-white/85 drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]'
@@ -2300,10 +2317,10 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
         </div>
 
         {pagerPlacement === 'corner-flush' && (
-          <div className="absolute bottom-0 right-0 z-10">{renderBentoPager(isPhotoHero)}</div>
+          <div data-swarm-quiet data-swarm-beat={1.12} className="absolute bottom-0 right-0 z-10">{renderBentoPager(isPhotoHero)}</div>
         )}
         {pagerPlacement === 'right-edge' && (
-          <div className="absolute right-3 top-1/2 -translate-y-1/2 z-10">
+          <div data-swarm-quiet data-swarm-beat={1.12} className="absolute right-3 top-1/2 -translate-y-1/2 z-10">
             {renderBentoPager(isPhotoHero)}
           </div>
         )}
@@ -2312,6 +2329,8 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
 
     const renderDialCell = (colClass: string, flushBorderClass: string) => (
       <div
+        data-swarm-box="card"
+        data-swarm-beat={0.78}
         style={isPhotoHero ? { backgroundColor: bPalette.deadlineBg } : undefined}
         className={`${colClass} ${isCompact ? 'p-3 sm:p-3.5 gap-1.5' : isTall ? 'p-5 sm:p-6 gap-3' : 'p-4 sm:p-5 gap-2'
           } flex flex-col justify-between items-center transition-colors duration-200 ${cellShapeClass} ${isGapped ? '' : flushBorderClass
@@ -2319,25 +2338,29 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
       >
         <div className="my-auto flex flex-col items-center justify-center gap-1">
           <div className={`relative ${dialBoxSize} flex items-center justify-center`}>
-            {renderElapsedDialSvg(
-              '#09090B',
-              'rgba(9, 9, 11, 0.16)',
-              false,
-              isPhotoHero ? bPalette.deadlineBg : '#CBE0F2'
-            )}
+            <span data-swarm-pop data-swarm-beat={0.92} className="absolute inset-0">
+              {renderElapsedDialSvg(
+                '#09090B',
+                'rgba(9, 9, 11, 0.16)',
+                false,
+                isPhotoHero ? bPalette.deadlineBg : '#CBE0F2'
+              )}
+            </span>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
               <span
+                data-swarm-text
+                data-swarm-beat={0.98}
                 className={`${dialCountText} font-black font-mono text-[#09090B] tracking-tight leading-none tabular-nums`}
               >
                 {shortCountdown.toUpperCase()}
               </span>
-              <span className="text-[8.5px] font-extrabold uppercase tracking-widest text-[#09090B]/65 mt-1">
+              <span data-swarm-quiet data-swarm-beat={1.04} className="text-[8.5px] font-extrabold uppercase tracking-widest text-[#09090B]/65 mt-1">
                 {deadline.urgency === 'past' ? 'closed' : 'left'}
               </span>
             </div>
           </div>
           {!isCompact && (
-            <span className="text-[10px] font-mono font-semibold text-[#09090B]/65 text-center">
+            <span data-swarm-quiet data-swarm-beat={1.06} className="text-[10px] font-mono font-semibold text-[#09090B]/65 text-center">
               {deadline.urgency === 'past'
                 ? cutoffShortDate
                   ? `Closed ${cutoffShortDate}`
@@ -2350,7 +2373,7 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
         </div>
 
         <div className="w-full space-y-1">
-          <div className="flex items-center justify-between text-[11px] font-mono font-bold text-[#18181B]">
+          <div data-swarm-quiet data-swarm-beat={1.08} className="flex items-center justify-between text-[11px] font-mono font-bold text-[#18181B]">
             <span>Submission</span>
             <span>
               {totalReqs > 0 && completedReqs === totalReqs
@@ -2358,7 +2381,7 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
                 : `${completedReqs}/${totalReqs}`}
             </span>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-[#18181B]/15 overflow-hidden">
+          <div data-swarm-line data-swarm-beat={1.12} className="h-1.5 w-full rounded-full bg-[#18181B]/15 overflow-hidden">
             <div
               style={{ width: `${progressPct}%` }}
               className="h-full rounded-full bg-[#18181B] transition-all duration-300"
@@ -2371,6 +2394,9 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
     const renderNextActionCell = (colClass: string, flushBorderClass: string) => (
       <button
         type="button"
+        data-swarm-box="btn"
+        data-swarm-shade="#F1F2F6"
+        data-swarm-beat={0.86}
         onClick={() => navigate(`/workspaces/${opportunity.id}?tab=tasks_deadlines`)}
         style={isPhotoHero ? { backgroundColor: bPalette.nextBg } : undefined}
         className={`${colClass} text-start ${isCompact ? 'px-4 py-2.5' : isTall ? 'px-6 py-5' : 'px-5 sm:px-6 py-4'
@@ -2379,17 +2405,19 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
       >
         <div className="min-w-0">
           <span
+            data-swarm-text
+            data-swarm-beat={1.0}
             style={isPhotoHero ? { color: bPalette.nextLabelColor } : undefined}
             className={`text-[10.5px] font-bold uppercase tracking-wider block ${isPhotoHero ? '' : 'text-[#065F46]'
               }`}
           >
             {nextActionEyebrow}
           </span>
-          <span className="text-[12.5px] font-semibold text-[#18181B] truncate block mt-0.5">
+          <span data-swarm-text data-swarm-beat={1.08} className="text-[12.5px] font-semibold text-[#18181B] truncate block mt-0.5">
             {nextActionLabel}
           </span>
         </div>
-        <ArrowRight className="w-4 h-4 text-[#18181B] shrink-0" aria-hidden="true" />
+        <ArrowRight data-swarm-quiet data-swarm-beat={1.16} className="w-4 h-4 text-[#18181B] shrink-0" aria-hidden="true" />
       </button>
     );
 
@@ -2402,6 +2430,9 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
     const renderCtaCell = (colClass: string, flushBorderClass: string) => (
       <button
         type="button"
+        data-swarm-box="btn"
+        data-swarm-shade="#27272A"
+        data-swarm-beat={0.96}
         onClick={() => navigate(`/workspaces/${opportunity.id}`)}
         className={`group/cta relative overflow-hidden ${colClass} ${isCompact ? 'px-5 py-2.5' : isTall ? 'px-6 py-5' : 'px-6 py-4'
           } flex items-center justify-center transition-colors cursor-pointer ${tileRadiusCta} ${isGapped ? '' : flushBorderClass
@@ -2419,8 +2450,10 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
             : 'items-center justify-center gap-2 whitespace-nowrap'
             }`}
         >
-          <span>Resume Space</span>
+          <span data-swarm-text data-swarm-beat={1.1}>Resume Space</span>
           <ArrowRight
+            data-swarm-quiet
+            data-swarm-beat={1.18}
             className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover/cta:translate-x-0.5"
             aria-hidden="true"
           />

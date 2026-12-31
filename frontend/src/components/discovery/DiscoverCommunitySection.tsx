@@ -58,6 +58,7 @@ interface PersonPhotoProps {
   name: string;
   className?: string;
   grayscale?: boolean;
+  swarmBeat?: number;
 }
 
 const PersonPhoto: React.FC<PersonPhotoProps> = ({
@@ -65,12 +66,14 @@ const PersonPhoto: React.FC<PersonPhotoProps> = ({
   name,
   className = 'w-14 h-14 rounded-2xl',
   grayscale = false,
+  swarmBeat,
 }) => {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
 
   return (
     <div
+      {...(swarmBeat !== undefined ? { 'data-swarm-media': true, 'data-swarm-beat': swarmBeat } : {})}
       className={`relative overflow-hidden flex items-center justify-center font-bold select-none shrink-0 ${getTone(
         name
       )} ${className}`}
@@ -98,6 +101,7 @@ interface JoinCtaButtonProps {
   variant?: 'ink' | 'white' | 'cobalt' | 'link' | 'dark-coral';
   label?: string;
   size?: 'sm' | 'lg';
+  swarmBeat?: number;
 }
 
 const JoinCtaButton: React.FC<JoinCtaButtonProps> = ({
@@ -107,6 +111,7 @@ const JoinCtaButton: React.FC<JoinCtaButtonProps> = ({
   variant = 'ink',
   label = 'Team up',
   size = 'sm',
+  swarmBeat,
 }) => {
   if (variant === 'link') {
     return (
@@ -152,6 +157,13 @@ const JoinCtaButton: React.FC<JoinCtaButtonProps> = ({
     <button
       type="button"
       onClick={() => onToggle(person)}
+      {...(swarmBeat !== undefined
+        ? {
+            'data-swarm-box': 'btn',
+            'data-swarm-shade': variant === 'white' ? '#E6E7EC' : '#27272A',
+            'data-swarm-beat': swarmBeat,
+          }
+        : {})}
       className={`inline-flex items-center justify-center rounded-full transition-all cursor-pointer shrink-0 ${sizeClasses} ${classesByVariant}`}
     >
       {requested ? (
@@ -161,8 +173,12 @@ const JoinCtaButton: React.FC<JoinCtaButtonProps> = ({
         </>
       ) : (
         <>
-          <UserPlus className={`${iconSizeClass} stroke-[2]`} aria-hidden="true" />
-          <span>{label}</span>
+          <UserPlus
+            {...(swarmBeat !== undefined ? { 'data-swarm-quiet': true, 'data-swarm-beat': swarmBeat + 0.14 } : {})}
+            className={`${iconSizeClass} stroke-[2]`}
+            aria-hidden="true"
+          />
+          <span {...(swarmBeat !== undefined ? { 'data-swarm-text': true, 'data-swarm-beat': swarmBeat + 0.08 } : {})}>{label}</span>
         </>
       )}
     </button>
@@ -312,7 +328,7 @@ export const DiscoverCommunitySection: React.FC = () => {
                 isDarkSurface ? 'text-white' : 'text-[#09090B]'
               }`}
             >
-              <span className="block whitespace-nowrap">{headingTitle}</span>
+              <span data-swarm-text data-swarm-beat={0.08} className="block whitespace-nowrap">{headingTitle}</span>
             </h2>
 
             {/* Bespoke Rally Vector Crew Cluster beside Title */}
@@ -323,6 +339,8 @@ export const DiscoverCommunitySection: React.FC = () => {
               {[0, 1, 2, 4].map((vecIdx, i) => (
                 <div
                   key={vecIdx}
+                  data-swarm-pop
+                  data-swarm-beat={0.18 + i * 0.06}
                   style={{ zIndex: 4 - i }}
                   className={`rounded-full overflow-hidden ring-[2.5px] w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 ${
                     isDarkSurface
@@ -348,15 +366,19 @@ export const DiscoverCommunitySection: React.FC = () => {
             }`}
           >
             <span
+              data-swarm-pop
+              data-swarm-beat={0.25}
               aria-hidden="true"
               className="inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-110"
             >
               <UserPlus className="w-3.5 h-3.5 stroke-[2.15]" />
             </span>
-            <span className="sm:whitespace-nowrap">
+            <span data-swarm-text data-swarm-beat={0.29} className="sm:whitespace-nowrap">
               Fill open seats or join a squad
             </span>
             <ArrowRight
+              data-swarm-quiet
+              data-swarm-beat={0.4}
               aria-hidden="true"
               className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
             />
@@ -366,25 +388,32 @@ export const DiscoverCommunitySection: React.FC = () => {
         <div className="sm:col-start-2 sm:row-start-1 sm:self-center grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-[304px] sm:max-w-none sm:w-[304px] lg:w-[324px] xl:w-[356px] shrink-0">
           <Link
             to="/winners"
+            data-swarm-box="btn"
+            data-swarm-beat={0.16}
             className={`inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors ${
               isDarkSurface
                 ? 'border-[2px] sm:border-[2.5px] border-white/25 bg-white/10 text-white hover:bg-white hover:text-[#09090B]'
                 : 'border-[2px] sm:border-[2.5px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5]'
             }`}
           >
-            <Award className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2.25] shrink-0" aria-hidden="true" />
-            <span>Winners ({MOCK_WINNERS.length})</span>
+            <Award data-swarm-quiet data-swarm-beat={0.26} className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2.25] shrink-0" aria-hidden="true" />
+            <span data-swarm-text data-swarm-beat={0.3}>Winners ({MOCK_WINNERS.length})</span>
           </Link>
           <Link
             to="/saved"
+            data-swarm-box="btn"
+            data-swarm-shade="#27272A"
+            data-swarm-beat={0.24}
             className={`inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors group/find ${
               isDarkSurface
                 ? 'bg-[#EC563B] border-[2px] sm:border-[2.5px] border-[#EC563B] text-white hover:bg-[#D94329]'
                 : 'border-[2px] sm:border-[2.5px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A]'
             }`}
           >
-            <span>My squad</span>
+            <span data-swarm-text data-swarm-beat={0.36}>My squad</span>
             <ArrowRight
+              data-swarm-quiet
+              data-swarm-beat={0.45}
               aria-hidden="true"
               className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2.25] shrink-0 transition-transform duration-150 group-hover/find:translate-x-0.5"
             />
@@ -784,7 +813,11 @@ export const DiscoverCommunitySection: React.FC = () => {
 
       {/* 07 · Matchmaker Inspector (Left Team-Space Collaboration Controls + Right Large Roster Dossier) */}
       {direction === 'matchmaker-deck' && (
-        <div className="rounded-none border-0 shadow-[0_2px_14px_rgba(9,9,11,0.06)] bg-white grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+        <div
+          data-swarm-box="card"
+          data-swarm-beat={0.45}
+          className="rounded-none border-0 shadow-[0_2px_14px_rgba(9,9,11,0.06)] bg-white grid grid-cols-1 lg:grid-cols-12 overflow-hidden"
+        >
           <MatchmakerLeftPane
             leftDirection={leftDirection}
             headerLabel={activeNameMeta.label}
@@ -804,11 +837,12 @@ export const DiscoverCommunitySection: React.FC = () => {
                 <PersonPhoto
                   src={activeSpotlight.avatarUrl}
                   name={activeSpotlight.name}
+                  swarmBeat={0.62}
                   className="w-16 h-16 rounded-xl border-0 text-xl"
                 />
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <h3 className="text-xl sm:text-2xl font-extrabold text-[#09090B] tracking-tight">
+                    <h3 data-swarm-text data-swarm-beat={0.7} className="text-xl sm:text-2xl font-extrabold text-[#09090B] tracking-tight">
                       {activeSpotlight.teamName}
                     </h3>
 
@@ -905,19 +939,23 @@ export const DiscoverCommunitySection: React.FC = () => {
 
                     {dossierMetaStyle === 'bracket_code' && (
                       <div className="inline-flex items-center gap-4 sm:gap-5 flex-wrap">
-                        <span className="font-mono text-[13.5px] font-semibold text-[#09090B]">
+                        <span data-swarm-text data-swarm-beat={0.8} className="font-mono text-[13.5px] font-semibold text-[#09090B]">
                           [ {activeSpotlight.projectName} ]
                         </span>
                         <Link
                           to="/winners"
+                          data-swarm-box="chip"
+                          data-swarm-beat={0.86}
                           aria-label={`View ${activeSpotlight.verifiedWins} verified wins on Winners`}
                           className="inline-flex items-center gap-1.5 border-[1.5px] border-[#09090B]/30 hover:border-[#09090B] hover:bg-[#FAFAFB] px-2.5 py-1 text-[12.5px] font-semibold text-[#09090B] leading-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30"
                         >
                           <Award
+                            data-swarm-quiet
+                            data-swarm-beat={0.94}
                             className="w-3.5 h-3.5 text-[#09090B]"
                             aria-hidden="true"
                           />
-                          <span>{activeSpotlight.verifiedWins} wins</span>
+                          <span data-swarm-text data-swarm-beat={0.9}>{activeSpotlight.verifiedWins} wins</span>
                         </Link>
                       </div>
                     )}
@@ -945,7 +983,7 @@ export const DiscoverCommunitySection: React.FC = () => {
                     </p>
                   )}
 
-                  <p className="text-xs sm:text-[13px] text-[#52525B] line-clamp-2 max-w-xl leading-relaxed">
+                  <p data-swarm-text data-swarm-beat={0.92} className="text-xs sm:text-[13px] text-[#52525B] line-clamp-2 max-w-xl leading-relaxed">
                     “{activeSpotlight.quote}”
                   </p>
                 </div>
@@ -957,6 +995,7 @@ export const DiscoverCommunitySection: React.FC = () => {
                 onToggle={handleToggleRequest}
                 label="Ask to join"
                 size="lg"
+                swarmBeat={1.0}
               />
             </div>
 
@@ -993,8 +1032,9 @@ export const DiscoverCommunitySection: React.FC = () => {
                     : null;
                 const activeRosterKey = hoveredRosterKey ?? resolvedSelectedKey;
 
-                return rosterRows.map((row) => {
+                return rosterRows.map((row, rowIdx) => {
                   const isHighlighted = !row.isOpenSeat && row.key === activeRosterKey;
+                  const rowBeat = 1.08 + rowIdx * 0.1;
                   return (
                     <div
                       key={row.key}
@@ -1024,7 +1064,7 @@ export const DiscoverCommunitySection: React.FC = () => {
                           aria-label={`Request open seat for ${activeSpotlight.teamName}`}
                           className="text-left text-[21px] sm:text-[26px] font-medium tracking-[-0.025em] truncate text-[#2755E0] hover:underline underline-offset-4 decoration-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2755E0]/40 rounded-sm"
                         >
-                          {row.displayName}
+                          <span data-swarm-text data-swarm-beat={rowBeat}>{row.displayName}</span>
                         </button>
                       ) : (
                         <a
@@ -1037,11 +1077,13 @@ export const DiscoverCommunitySection: React.FC = () => {
                             isHighlighted ? 'text-[#EAB308]' : 'text-[#09090B]'
                           }`}
                         >
-                          {row.displayName}
+                          <span data-swarm-text data-swarm-beat={rowBeat}>{row.displayName}</span>
                         </a>
                       )}
 
                       <span
+                        data-swarm-quiet
+                        data-swarm-beat={rowBeat + 0.08}
                         className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] truncate transition-colors ${
                           isHighlighted ? 'text-[#EAB308]' : 'text-[#18181B]'
                         }`}
@@ -1052,6 +1094,8 @@ export const DiscoverCommunitySection: React.FC = () => {
                       {row.isOpenSeat ? (
                         <button
                           type="button"
+                          data-swarm-pop
+                          data-swarm-beat={rowBeat + 0.12}
                           onClick={() => handleToggleRequest(activeSpotlight)}
                           aria-label={`Request open seat for ${activeSpotlight.teamName}`}
                           className={`justify-self-end h-9 px-3 rounded-lg inline-flex items-center justify-center gap-1.5 text-[11px] font-bold border transition-all cursor-pointer shrink-0 ${
@@ -1073,7 +1117,7 @@ export const DiscoverCommunitySection: React.FC = () => {
                           )}
                         </button>
                       ) : (
-                        <div className="justify-self-end flex items-center gap-2 shrink-0">
+                        <div data-swarm-pop data-swarm-beat={rowBeat + 0.12} className="justify-self-end flex items-center gap-2 shrink-0">
                           <a
                             href={`https://x.com/${row.handle.replace(/^@/, '')}`}
                             target="_blank"
@@ -1146,11 +1190,11 @@ export const DiscoverCommunitySection: React.FC = () => {
                 )}
 
                 {footerLayoutVariant === 'two_cell_stamp' && (
-                  <div className="w-full flex items-stretch border-[1.5px] border-[#09090B] text-[12px] sm:text-[12.5px] leading-none">
-                    <span className="px-3.5 py-2.5 bg-[#09090B] text-white font-mono font-bold uppercase tracking-wider shrink-0 flex items-center">
+                  <div data-swarm-box="tray" data-swarm-beat={1.38} className="w-full flex items-stretch border-[1.5px] border-[#09090B] text-[12px] sm:text-[12.5px] leading-none">
+                    <span data-swarm-text data-swarm-beat={1.45} className="px-3.5 py-2.5 bg-[#09090B] text-white font-mono font-bold uppercase tracking-wider shrink-0 flex items-center">
                       Role needed
                     </span>
-                    <span className="flex-1 px-3.5 py-2.5 bg-white text-[#09090B] font-semibold flex items-center justify-center text-center">
+                    <span data-swarm-text data-swarm-beat={1.5} className="flex-1 px-3.5 py-2.5 bg-white text-[#09090B] font-semibold flex items-center justify-center text-center">
                       {activeSpotlight.lookingFor}
                     </span>
                   </div>
@@ -1240,8 +1284,10 @@ export const DiscoverCommunitySection: React.FC = () => {
                     to={`/opportunities/${activeSpotlight.opportunitySlug}`}
                     className="group/event inline-flex items-center justify-center gap-2 text-[19px] sm:text-[22px] font-bold tracking-tight text-[#2755E0] hover:text-[#1D4ED8] hover:underline underline-offset-4 decoration-2 transition-colors"
                   >
-                    <span>{activeSpotlight.opportunityTitle}</span>
+                    <span data-swarm-text data-swarm-beat={1.56}>{activeSpotlight.opportunityTitle}</span>
                     <ArrowUpRight
+                      data-swarm-quiet
+                      data-swarm-beat={1.64}
                       className="w-5 h-5 stroke-[2.25] shrink-0 transition-transform duration-150 group-hover/event:translate-x-0.5 group-hover/event:-translate-y-0.5"
                       aria-hidden="true"
                     />

@@ -410,15 +410,22 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
       <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-black/[0.06] flex flex-col">
         {/* Chowdeck-style Top Banner */}
         <div
+          data-swarm-box="tray"
+          data-swarm-shade="#27272A"
+          data-swarm-beat={0.55}
           className={`${bannerPalette.bgClass} border-b border-black/[0.06] px-5 sm:px-6 py-5 sm:py-6 flex items-center gap-3 transition-colors duration-200`}
         >
           <span
+            data-swarm-pop
+            data-swarm-beat={0.68}
             className={`w-[18px] h-[18px] rounded-full ${bannerPalette.ringClass} flex items-center justify-center shrink-0`}
             aria-hidden="true"
           >
             <span className={`w-[7px] h-[7px] rounded-full ${bannerPalette.dotClass}`} />
           </span>
           <h4
+            data-swarm-text
+            data-swarm-beat={0.72}
             className={`text-2xl sm:text-[26px] xl:text-[28px] font-semibold tracking-[-0.03em] leading-[1.28] ${bannerPalette.textClass} truncate`}
           >
             {headerLabel}
@@ -433,6 +440,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
           >
             {teams.map((team, idx) => {
               const active = team.id === activeTeamId;
+              const rowBeat = 0.78 + idx * 0.08;
               return (
                 <button
                   key={team.id}
@@ -446,15 +454,19 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                       : 'border-[#E4E4E7] last:border-b-transparent hover:border-[#FACC15] hover:bg-[#FAFAFB]'
                   }`}
                 >
-                  <LedgerSeatTile
-                    styleId={seatBadgeStyle}
-                    index={idx}
-                    filled={team.seatsFilled}
-                    total={team.seatsTotal}
-                    active={active}
-                  />
+                  <span data-swarm-pop data-swarm-beat={rowBeat} className="shrink-0">
+                    <LedgerSeatTile
+                      styleId={seatBadgeStyle}
+                      index={idx}
+                      filled={team.seatsFilled}
+                      total={team.seatsTotal}
+                      active={active}
+                    />
+                  </span>
                   <div className="min-w-0 flex-1 space-y-1">
                     <span
+                      data-swarm-text
+                      data-swarm-beat={rowBeat + 0.06}
                       className={`block text-[15px] font-bold tracking-tight truncate transition-colors ${
                         active
                           ? 'text-[#EAB308]'
@@ -463,11 +475,17 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                     >
                       {team.teamName}
                     </span>
-                    <p className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#52525B] truncate">
+                    <p
+                      data-swarm-quiet
+                      data-swarm-beat={rowBeat + 0.14}
+                      className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#52525B] truncate"
+                    >
                       {team.opportunityTitle}
                     </p>
                   </div>
-                  <SquadAvatarStack team={team} sizeClass="w-5 h-5 text-[8px]" />
+                  <span data-swarm-quiet data-swarm-beat={rowBeat + 0.16} className="shrink-0">
+                    <SquadAvatarStack team={team} sizeClass="w-5 h-5 text-[8px]" />
+                  </span>
                 </button>
               );
             })}

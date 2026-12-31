@@ -466,6 +466,8 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
         {/* LEFT PANEL */}
         <div
           data-spaces-corner-style={cornerStyle}
+          data-swarm-box="card"
+          data-swarm-beat={0.45}
           className={`${panelCornerClass} p-4 sm:p-5 lg:min-h-[288px] flex flex-col justify-between gap-4 ${resolvedBorderClass
             ? `bg-white ${resolvedBorderClass}`
             : 'surface-card'
@@ -502,18 +504,20 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
                   onClick={() => setScopeFilter('all')}
                   className="inline-flex items-center gap-1 text-[13.5px] font-bold text-[#18181B] hover:text-[#52525B] transition-colors cursor-pointer"
                 >
-                  <span>
+                  <span data-swarm-text data-swarm-beat={0.62}>
                     {direction === 'pipeline-map'
                       ? 'Active Spaces'
                       : direction === 'command-deck'
                         ? 'Space Mode'
                         : 'Projects'}
                   </span>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#71717A]" aria-hidden="true" />
+                  <ChevronRight data-swarm-quiet data-swarm-beat={0.7} className="w-3.5 h-3.5 text-[#71717A]" aria-hidden="true" />
                 </button>
               )}
               <button
                 type="button"
+                data-swarm-pop
+                data-swarm-beat={0.64}
                 onClick={() =>
                   openCreateModal(isDrillIntoScope ? { scope: scopeFilter } : undefined)
                 }
@@ -601,12 +605,14 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
                 >
                   <span className="flex items-center gap-2.5 min-w-0">
                     <span
+                      data-swarm-pop
+                      data-swarm-beat={0.7}
                       aria-hidden="true"
                       className="w-3.5 h-3.5 rounded-[4px] bg-[#FACC15] shrink-0 border border-black/10"
                     />
-                    <span className="text-[13px] font-medium truncate">Solo space</span>
+                    <span data-swarm-text data-swarm-beat={0.74} className="text-[13px] font-medium truncate">Solo space</span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 shrink-0">
+                  <span data-swarm-quiet data-swarm-beat={0.82} className="inline-flex items-center gap-1.5 shrink-0">
                     <span className="text-[10.5px] font-mono opacity-65">{soloCount}</span>
                     <Lock className="w-3.5 h-3.5 opacity-65" aria-hidden="true" />
                     <ChevronRight className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
@@ -628,11 +634,15 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <span
+                      data-swarm-pop
+                      data-swarm-beat={0.78}
                       aria-hidden="true"
                       className="w-3.5 h-3.5 rounded-[4px] bg-[#E9D5FF] shrink-0 border border-black/10"
                     />
-                    <span className="text-[13px] font-medium truncate">Team space</span>
+                    <span data-swarm-text data-swarm-beat={0.82} className="text-[13px] font-medium truncate">Team space</span>
                     <span
+                      data-swarm-quiet
+                      data-swarm-beat={0.88}
                       className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wide shrink-0 ${isEditorial
                         ? 'bg-[#FBA1B9] text-[#09090B]'
                         : 'bg-[#FCE7F3] text-[#DB2777]'
@@ -641,7 +651,7 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
                       TEAMS
                     </span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 shrink-0">
+                  <span data-swarm-quiet data-swarm-beat={0.9} className="inline-flex items-center gap-1.5 shrink-0">
                     <span className="text-[10.5px] font-mono opacity-65">{teamCount}</span>
                     <Users className="w-3.5 h-3.5 opacity-65" aria-hidden="true" />
                     <ChevronRight className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
@@ -675,7 +685,7 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
             )}
           </div>
 
-          <div className="pt-2 border-t border-[#F4F4F6] flex items-center justify-between text-[11px] text-[#71717A]">
+          <div data-swarm-quiet data-swarm-beat={0.94} className="pt-2 border-t border-[#F4F4F6] flex items-center justify-between text-[11px] text-[#71717A]">
             <span>
               {isDrillIntoScope
                 ? `${activeDrillEntries.length} ${scopeFilter} projects`
@@ -706,6 +716,8 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
           return (
             <div
               data-spaces-corner-style={cornerStyle}
+              data-swarm-box="card"
+              data-swarm-beat={0.55}
               className={`${panelCornerClass} overflow-hidden min-h-[272px] lg:min-h-[288px] flex flex-col ${isFocusCardActive ? 'p-0' : 'p-6 sm:p-8 justify-center'
                 } ${resolvedBorderClass
                   ? `bg-white ${resolvedBorderClass}`
@@ -918,17 +930,19 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
               ) : (
                 /* Empty state: Clean Launcher & Rally Editorial center stage */
                 <div className="flex flex-col items-center text-center py-2 sm:py-4 space-y-3.5">
-                  <RallyWorkflowDiagram
-                    editorial={isEditorial}
-                    borderWeight={borderWeight}
-                    onQuickAction={() => openCreateModal()}
-                  />
+                  <div data-swarm-media data-swarm-beat={0.7}>
+                    <RallyWorkflowDiagram
+                      editorial={isEditorial}
+                      borderWeight={borderWeight}
+                      onQuickAction={() => openCreateModal()}
+                    />
+                  </div>
 
                   <div className="space-y-1 max-w-md">
-                    <h2 className="text-[16px] sm:text-[18px] font-bold text-[#18181B] tracking-tight">
+                    <h2 data-swarm-text data-swarm-beat={0.84} className="text-[16px] sm:text-[18px] font-bold text-[#18181B] tracking-tight">
                       Create a space
                     </h2>
-                    <p className="text-[12.5px] sm:text-[13px] text-[#52525B] leading-relaxed">
+                    <p data-swarm-text data-swarm-beat={0.94} className="text-[12.5px] sm:text-[13px] text-[#52525B] leading-relaxed">
                       Keep requirements, dates, ideas, repo context, and deliverables in one place.
                     </p>
                   </div>
@@ -936,14 +950,17 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
                   <button
                     type="button"
                     data-new-space-cta
+                    data-swarm-box="btn"
+                    data-swarm-shade={isEditorial ? '#27272A' : '#E6E7EC'}
+                    data-swarm-beat={1.06}
                     onClick={() => openCreateModal()}
                     className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[12.5px] font-semibold transition-all cursor-pointer active:scale-[0.98] ${isEditorial
                       ? 'bg-[#09090B] text-white hover:bg-[#27272A]'
                       : 'bg-[#F4F4F6] text-[#18181B] hover:bg-[#E4E4E7]'
                       }`}
                   >
-                    <span>New space</span>
-                    <Plus className="w-3.5 h-3.5 stroke-[2.25]" aria-hidden="true" />
+                    <span data-swarm-text data-swarm-beat={1.14}>New space</span>
+                    <Plus data-swarm-quiet data-swarm-beat={1.2} className="w-3.5 h-3.5 stroke-[2.25]" aria-hidden="true" />
                   </button>
                 </div>
               )}

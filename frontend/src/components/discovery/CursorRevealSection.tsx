@@ -18,6 +18,8 @@ interface CursorRevealSectionProps {
   joinInitialViewport?: boolean;
   /** Optional beat offset passed to `data-swarm-beat` when participating in initial viewport swarm. */
   initialBeat?: number;
+  /** Host element tag; use `'div'` when wrapping a child that already renders `<section>`. */
+  as?: 'section' | 'div';
 }
 
 /**
@@ -29,6 +31,7 @@ export const CursorRevealSection: React.FC<CursorRevealSectionProps> = ({
   className = '',
   joinInitialViewport = false,
   initialBeat,
+  as = 'section',
 }) => {
   const initialPhase = useInitialSwarmPhase();
   // Lock initial-delegation mode per mount instance so joining stops once initial entry completes
@@ -36,7 +39,7 @@ export const CursorRevealSection: React.FC<CursorRevealSectionProps> = ({
     () => joinInitialViewport && initialPhase !== 'done'
   );
 
-  const sectionRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const cursorRefs = useRef<Array<HTMLDivElement | null>>([]);
   const shouldReduceMotion = useReducedMotion();
@@ -83,9 +86,11 @@ export const CursorRevealSection: React.FC<CursorRevealSectionProps> = ({
     };
   }, [isInitialDelegated, shouldReduceMotion]);
 
+  const HostTag = as;
+
   return (
     <CursorSectionContext.Provider value={effectivePhase}>
-      <section
+      <HostTag
         ref={sectionRef}
         data-cursor-section
         data-cursor-phase={effectivePhase}
@@ -98,7 +103,7 @@ export const CursorRevealSection: React.FC<CursorRevealSectionProps> = ({
         {!isInitialDelegated && effectivePhase !== 'done' && (
           <SwarmCursorLayer cursorRefs={cursorRefs} overlayRef={overlayRef} count={8} />
         )}
-      </section>
+      </HostTag>
     </CursorSectionContext.Provider>
   );
 };

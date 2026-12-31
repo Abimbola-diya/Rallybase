@@ -784,11 +784,20 @@ const InteractiveMarqueeSectors: React.FC<{
   hoverVariant: MarqueeHoverVariant;
   borderCol: string;
   borderWeight?: 'thick' | 'thin' | 'soft' | 'borderless';
+  cornerStyle?: 'rounded' | 'square';
   isDarkSurface: boolean;
-}> = ({ sizeSpec, hoverVariant, borderCol, borderWeight = 'thick', isDarkSurface }) => {
+}> = ({
+  sizeSpec,
+  hoverVariant,
+  borderCol,
+  borderWeight = 'thick',
+  cornerStyle = 'rounded',
+  isDarkSurface,
+}) => {
   const isThin = borderWeight === 'thin';
   const isSoft = borderWeight === 'soft';
   const isBorderless = borderWeight === 'borderless';
+  const isSquare = cornerStyle === 'square';
   const activeRingWidth = isThin || isSoft || isBorderless ? 'ring-[1px]' : 'ring-[1.5px]';
   const activeBorderWidth = isThin || isSoft || isBorderless ? 'border' : 'border-[1.5px]';
   const ringCol = isDarkSurface
@@ -796,7 +805,7 @@ const InteractiveMarqueeSectors: React.FC<{
     : isSoft
       ? 'ring-[#71717A]/60'
       : isBorderless
-        ? 'ring-[#09090B]/15'
+        ? 'ring-[#09090B]'
         : 'ring-[#09090B]';
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const shouldReduceMotion = useReducedMotion();
@@ -808,12 +817,14 @@ const InteractiveMarqueeSectors: React.FC<{
   return (
     <div
       data-swarm-media
-      data-swarm-beat={9.88}
+      data-swarm-beat={0.95}
       data-marquee-hover={hoverVariant}
       onMouseLeave={() => setHoveredIdx(null)}
-      className={`relative flex ${aspectUtility} rounded-xl ${
-        isBorderless ? '' : `border ${borderCol}`
-      } ${clipsToStrip ? 'overflow-hidden' : 'overflow-visible'} select-none`}
+      className={`relative flex ${aspectUtility} ${
+        isSquare ? 'rounded-none' : 'rounded-xl'
+      } border ${borderCol} ${
+        clipsToStrip ? 'overflow-hidden' : 'overflow-visible'
+      } select-none`}
     >
       {CREW_PANELS.map((panel, idx) => {
         const isHovered = hoveredIdx === panel.index;
@@ -822,11 +833,13 @@ const InteractiveMarqueeSectors: React.FC<{
         const isLast = idx === CREW_PANELS.length - 1;
         const sectorViewBox = `${(vbX + idx * sectorW).toFixed(2)} ${vbY} ${sectorW.toFixed(2)} ${vbH}`;
 
-        const cornerRadiusClass = isFirst
-          ? 'rounded-l-[11px]'
-          : isLast
-            ? 'rounded-r-[11px]'
-            : '';
+        const cornerRadiusClass = isSquare
+          ? ''
+          : isFirst
+            ? 'rounded-l-[11px]'
+            : isLast
+              ? 'rounded-r-[11px]'
+              : '';
 
         const isCardPopStyle =
           hoverVariant === 'card-pop' ||
@@ -992,6 +1005,7 @@ export const ExplainerTopBorderArtwork: React.FC<{
   marqueeSize?: MarqueeBoxSizeVariant;
   marqueeHover?: MarqueeHoverVariant;
   borderWeight?: 'thick' | 'thin' | 'soft' | 'borderless';
+  cornerStyle?: 'rounded' | 'square';
   isDarkSurface?: boolean;
 }> = ({
   variant,
@@ -999,23 +1013,17 @@ export const ExplainerTopBorderArtwork: React.FC<{
   marqueeSize = 'balanced',
   marqueeHover = 'head-peek',
   borderWeight = 'thick',
+  cornerStyle = 'rounded',
   isDarkSurface = false,
 }) => {
   const borderCol = isDarkSurface
     ? 'border-white/25'
-    : borderWeight === 'borderless'
-      ? 'border-transparent'
-      : borderWeight === 'thin'
-        ? 'border-[#18181B]/45'
-        : borderWeight === 'soft'
-          ? 'border-[#D4D4D8]'
-          : 'border-[#09090B]';
-  const trayBorderWidth =
-    borderWeight === 'borderless'
-      ? 'border-0'
-      : borderWeight === 'thick'
-        ? 'border-[1.5px]'
-        : 'border';
+    : borderWeight === 'thin' || borderWeight === 'borderless'
+      ? 'border-[#18181B]/45'
+      : borderWeight === 'soft'
+        ? 'border-[#D4D4D8]'
+        : 'border-[#09090B]';
+  const trayBorderWidth = borderWeight === 'thick' ? 'border-[1.5px]' : 'border';
 
   if (variant === 'off') return null;
 
@@ -1116,12 +1124,14 @@ export const ExplainerTopBorderArtwork: React.FC<{
         <div
           data-swarm-box="tray"
           data-swarm-shade="#E8EAEF"
-          data-swarm-beat={9.55}
-          className={`mx-auto ${sizeSpec.maxWidthClass} rounded-2xl ${trayBorderWidth} ${borderCol} transition-[max-width] duration-200 ${
+          data-swarm-beat={0.72}
+          className={`mx-auto ${sizeSpec.maxWidthClass} ${
+            cornerStyle === 'square' ? 'rounded-none' : 'rounded-2xl'
+          } ${trayBorderWidth} ${borderCol} transition-[max-width] duration-200 ${
             isDarkSurface
               ? 'bg-[#1C1C21] shadow-[0_4px_0_rgba(255,255,255,0.2)]'
               : borderWeight === 'borderless'
-                ? 'bg-white shadow-[0_6px_20px_rgba(9,9,11,0.06)]'
+                ? 'bg-white'
                 : borderWeight === 'thick'
                   ? 'bg-white shadow-[0_4px_0_#09090B]'
                   : borderWeight === 'thin'
@@ -1135,13 +1145,12 @@ export const ExplainerTopBorderArtwork: React.FC<{
             borderCol={
               isDarkSurface
                 ? 'border-white/25'
-                : borderWeight === 'borderless'
-                  ? 'border-white/40'
-                  : borderWeight === 'soft'
-                    ? 'border-[#D4D4D8]'
-                    : 'border-[#09090B]'
+                : borderWeight === 'soft'
+                  ? 'border-[#D4D4D8]'
+                  : 'border-[#09090B]'
             }
             borderWeight={borderWeight}
+            cornerStyle={cornerStyle}
             isDarkSurface={isDarkSurface}
           />
         </div>

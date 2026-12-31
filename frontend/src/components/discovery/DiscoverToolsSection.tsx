@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, Check, ChevronDown, Wrench } from 'lucide-react';
@@ -892,6 +891,14 @@ interface DiscoverToolsSectionProps {
   borderWeight?: 'thick' | 'thin' | 'soft' | 'borderless';
 }
 
+const TOOL_DROPDOWN_GROUPS: ReadonlyArray<{
+  label: string;
+  ids: ReadonlyArray<string>;
+}> = [
+  { label: 'Build & Pitch', ids: ['idea-lab', 'slide-deck', 'demo-studio', 'pitch-coach', 'proposal-ai'] },
+  { label: 'Spaces & Team', ids: ['spaces', 'team-finder', 'community'] },
+];
+
 /**
  * Editorial toolkit header + interactive two-column tool explainer
  * ("Tools." / "What it does."), giving instant access to Rally workspace tools.
@@ -909,7 +916,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   marqueeHover = 'head-peek',
   explainerHighlightsStyle = 'pills',
   explainerTheme = 'blush-plum',
-  borderWeight = 'thick',
+  borderWeight = 'borderless',
 }) => {
   const isDarkSurface = sectionBreakVariant === 'dark-studio';
   const marqueeSizeSpec = resolveMarqueeSizeSpec(marqueeBoxSize);
@@ -936,9 +943,6 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
   } as React.CSSProperties;
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
   const [tryToolMenuOpen, setTryToolMenuOpen] = useState(false);
-  const [activeBorderWeight, setActiveBorderWeight] = useState<
-    'thick' | 'thin' | 'soft' | 'borderless'
-  >(borderWeight);
   const tryToolRef = useRef<HTMLDivElement>(null);
 
   const toolDraftCount = useMemo(
@@ -987,7 +991,6 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
     <section
       data-discover-tools
       data-break-variant={sectionBreakVariant}
-      data-initial-swarm
       aria-labelledby="discover-tools-heading"
       style={
         sectionBreakVariant === 'dot-grid'
@@ -1053,14 +1056,14 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
               <span className="inline-flex items-center whitespace-nowrap">
                 <span
                   data-swarm-text
-                  data-swarm-beat="6.1"
+                  data-swarm-beat={0.08}
                   className="inline-block"
                 >
                   Tools
                 </span>
                 <span
                   data-swarm-media
-                  data-swarm-beat="7.9"
+                  data-swarm-beat={0.22}
                   className="inline-flex items-center justify-center shrink-0 select-none align-middle rounded-xl ms-3.5 sm:ms-5 w-[34px] h-[34px] sm:w-[46px] sm:h-[46px] lg:w-[48px] lg:h-[48px] xl:w-[58px] xl:h-[58px]"
                   aria-hidden="true"
                 >
@@ -1092,15 +1095,19 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
               }`}
             >
               <span
+                data-swarm-pop
+                data-swarm-beat={0.25}
                 aria-hidden="true"
                 className="inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-110"
               >
                 <Wrench className="w-3.5 h-3.5 stroke-[2.15]" />
               </span>
-              <span className="whitespace-nowrap">
+              <span data-swarm-text data-swarm-beat={0.29} className="whitespace-nowrap">
                 Open a tool in workspace
               </span>
               <ArrowRight
+                data-swarm-quiet
+                data-swarm-beat={0.4}
                 aria-hidden="true"
                 className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
               />
@@ -1111,18 +1118,28 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             ref={tryToolRef}
             className="relative sm:col-start-2 sm:row-start-1 sm:self-center shrink-0 grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-[304px] sm:max-w-none sm:w-[304px] lg:w-[324px] xl:w-[356px]"
           >
-            <Link to="/my-work" className={secondaryPillClass}>
-              <span>Drafts ({toolDraftCount})</span>
+            <Link
+              to="/my-work"
+              data-swarm-box="btn"
+              data-swarm-beat={0.16}
+              className={secondaryPillClass}
+            >
+              <span data-swarm-text data-swarm-beat={0.3}>Drafts ({toolDraftCount})</span>
             </Link>
             <button
               type="button"
+              data-swarm-box="btn"
+              data-swarm-shade="#27272A"
+              data-swarm-beat={0.24}
               aria-expanded={tryToolMenuOpen}
               aria-haspopup="listbox"
               onClick={() => setTryToolMenuOpen((prev) => !prev)}
               className={primaryPillClass}
             >
-              <span>Try tool</span>
+              <span data-swarm-text data-swarm-beat={0.36}>Try tool</span>
               <ChevronDown
+                data-swarm-quiet
+                data-swarm-beat={0.45}
                 aria-hidden="true"
                 className={`w-4 h-4 stroke-[2.25] shrink-0 transition-transform duration-150 ${
                   tryToolMenuOpen ? 'rotate-180' : ''
@@ -1134,63 +1151,67 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
               <div
                 role="listbox"
                 aria-label="Choose a tool to try"
-                className="absolute right-0 top-[calc(100%+8px)] z-50 w-72 rounded-2xl border-2 border-[#09090B] bg-white p-1.5 shadow-[0_14px_32px_rgba(9,9,11,0.16)]"
+                className="absolute right-0 top-[calc(100%+8px)] z-50 w-[min(92vw,264px)] rounded-xl border border-[#09090B]/15 bg-white p-1.5 shadow-[0_16px_38px_rgba(9,9,11,0.12)]"
               >
-                <div className="px-2.5 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#71717A]">
-                  Open a tool
-                </div>
-                {DISCOVER_TOOLS.map((tool) => {
-                  const selected = tool.id === selectedExplainerTool.id;
-                  const appearance = resolveToolTileAppearance(tool, toolTileColorStyle, false);
-                  return (
-                    <button
-                      key={tool.id}
-                      type="button"
-                      role="option"
-                      aria-selected={selected}
-                      onClick={() => {
-                        setSelectedExplainerToolId(tool.id);
-                        setTryToolMenuOpen(false);
-                        launchTool(tool);
-                      }}
-                      className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs font-semibold transition-colors cursor-pointer ${
-                        selected
-                          ? 'bg-[#09090B] text-white'
-                          : 'text-[#18181B] hover:bg-[#F4F4F5]'
-                      }`}
+                <div className="space-y-1.5">
+                  {TOOL_DROPDOWN_GROUPS.map((group, gIdx) => (
+                    <div
+                      key={group.label}
+                      className={gIdx > 0 ? 'pt-1.5 border-t border-[#E4E4E7]' : 'pt-0.5'}
                     >
-                      <span className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
-                            selected ? 'bg-white/15' : appearance.tileClass
-                          }`}
-                        >
-                          <HugeiconsIcon
-                            icon={tool.iconDef}
-                            size={14}
-                            color={selected ? '#FFFFFF' : appearance.iconColor}
-                            strokeWidth={1.9}
-                          />
-                        </span>
-                        <span className="truncate">{tool.label}</span>
-                      </span>
-                      <span className="inline-flex items-center gap-1.5 shrink-0">
-                        {tool.badge && (
-                          <span
-                            className={`px-1.5 py-0.5 rounded text-[9.5px] font-semibold leading-none ${
-                              selected
-                                ? 'bg-white/15 text-white'
-                                : 'bg-[#FCE7F3] text-[#DB2777]'
-                            }`}
-                          >
-                            {tool.badge}
-                          </span>
-                        )}
-                        {selected && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
-                      </span>
-                    </button>
-                  );
-                })}
+                      <div className="px-2.5 pb-1 text-[10px] font-bold uppercase tracking-[0.09em] text-[#71717A]">
+                        {group.label}
+                      </div>
+                      <div className="space-y-0.5">
+                        {group.ids
+                          .map((id) => DISCOVER_TOOLS.find((t) => t.id === id))
+                          .filter((t): t is ToolItem => Boolean(t))
+                          .map((tool) => {
+                            const selected = tool.id === selectedExplainerTool.id;
+                            const appearance = resolveToolTileAppearance(tool, 'spaces-mono', false);
+
+                            return (
+                              <button
+                                key={tool.id}
+                                type="button"
+                                role="option"
+                                aria-selected={selected}
+                                onClick={() => {
+                                  setSelectedExplainerToolId(tool.id);
+                                  setTryToolMenuOpen(false);
+                                  launchTool(tool);
+                                }}
+                                className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs font-semibold transition-colors cursor-pointer ${
+                                  selected
+                                    ? 'bg-[#09090B] text-white'
+                                    : 'text-[#18181B] hover:bg-[#F4F4F5]'
+                                }`}
+                              >
+                                <span className="flex items-center gap-2.5 min-w-0">
+                                  <span
+                                    className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
+                                      selected ? 'bg-white/15' : appearance.tileClass
+                                    }`}
+                                  >
+                                    <HugeiconsIcon
+                                      icon={tool.iconDef}
+                                      size={14}
+                                      color={selected ? '#FFFFFF' : appearance.iconColor}
+                                      strokeWidth={1.9}
+                                    />
+                                  </span>
+                                  <span className="truncate">{tool.label}</span>
+                                </span>
+                                {selected && (
+                                  <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                )}
+                              </button>
+                            );
+                          })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
           </div>
@@ -1242,7 +1263,8 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             placement="outside-top"
             marqueeSize={marqueeBoxSize}
             marqueeHover={marqueeHover}
-            borderWeight={activeBorderWeight}
+            borderWeight={borderWeight}
+            cornerStyle="rounded"
             isDarkSurface={isDarkSurface}
           />
           <div
@@ -1254,15 +1276,15 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             data-swarm-box="card"
             data-swarm-shade={isDarkSurface ? '#1E1E24' : '#F1F2F6'}
             data-swarm-hold="0.45"
-            data-swarm-beat={9.35}
-            className={`rounded-[24px] sm:rounded-[28px] ${
+            data-swarm-beat={0.55}
+            className={`flow-root rounded-[24px] sm:rounded-[28px] ${
               isDarkSurface
                 ? 'border-[1.5px] bg-[#141417] border-white/15 text-[#F4F4F5]'
-                : activeBorderWeight === 'borderless'
-                  ? 'border-0 bg-white text-[#18181B] shadow-[0_8px_28px_rgba(9,9,11,0.05)]'
-                  : activeBorderWeight === 'thick'
+                : borderWeight === 'borderless'
+                  ? 'border-0 bg-white text-[#18181B] drop-shadow-[0_8px_24px_rgba(9,9,11,0.06)]'
+                  : borderWeight === 'thick'
                     ? 'border-2 bg-white border-[#09090B] text-[#18181B] shadow-[0_10px_30px_rgba(9,9,11,0.06)]'
-                    : activeBorderWeight === 'thin'
+                    : borderWeight === 'thin'
                       ? 'border bg-white border-[#18181B]/45 text-[#18181B] shadow-[0_8px_24px_rgba(9,9,11,0.04)]'
                       : 'border bg-white border-[#E4E4E7] text-[#18181B] shadow-[0_6px_20px_rgba(9,9,11,0.03)]'
             }`}
@@ -1272,7 +1294,8 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
               placement="inside-top"
               marqueeSize={marqueeBoxSize}
               marqueeHover={marqueeHover}
-              borderWeight={activeBorderWeight}
+              borderWeight={borderWeight}
+              cornerStyle="rounded"
               isDarkSurface={isDarkSurface}
             />
             <div className="p-5 sm:p-8 lg:p-9">
@@ -1282,7 +1305,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                   <h3
                     className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] leading-none ${themeTokens.headingClass}`}
                   >
-                    <span data-swarm-text data-swarm-beat={9.68} className="inline-block">
+                    <span data-swarm-text data-swarm-beat={0.85} className="inline-block">
                       Tools.
                     </span>
                   </h3>
@@ -1295,7 +1318,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                     {DISCOVER_TOOLS.map((tool, rowIdx) => {
                       const isSelected = tool.id === selectedExplainerTool.id;
                       const isInitialVisibleRow = rowIdx < 5;
-                      const rowBeat = 9.8 + rowIdx * 0.09;
+                      const rowBeat = 0.95 + rowIdx * 0.09;
                       const appearance = resolveToolTileAppearance(tool, toolTileColorStyle, isDarkSurface);
                       return (
                         <button
@@ -1382,7 +1405,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                   <h3
                     className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] leading-none ${themeTokens.headingClass}`}
                   >
-                    <span data-swarm-text data-swarm-beat={9.74} className="inline-block">
+                    <span data-swarm-text data-swarm-beat={0.9} className="inline-block">
                       What it does.
                     </span>
                   </h3>
@@ -1393,7 +1416,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                     data-swarm-box="card"
                     data-swarm-shade={isDarkSurface ? '#22222A' : '#E6E7EC'}
                     data-swarm-hold="0.45"
-                    data-swarm-beat={9.95}
+                    data-swarm-beat={1.02}
                     className={`mt-5 rounded-2xl p-6 sm:p-7 min-h-[304px] flex flex-col justify-between gap-5 bg-[var(--explainer-detail-bg)] ${themeTokens.detailCardClass}`}
                   >
                     <div className="space-y-4">
@@ -1401,7 +1424,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                         <div className="flex items-center gap-2.5">
                           <span
                             data-swarm-pop
-                            data-swarm-beat={10.22}
+                            data-swarm-beat={1.22}
                             className="inline-flex shrink-0"
                           >
                             <ToolAccentVector
@@ -1412,7 +1435,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                           </span>
                           <span
                             data-swarm-text
-                            data-swarm-beat={10.28}
+                            data-swarm-beat={1.28}
                             className={`text-[12px] font-bold uppercase tracking-[0.08em] inline-block ${themeTokens.detailLabelClass}`}
                           >
                             {selectedExplainerTool.label}
@@ -1425,13 +1448,13 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                           style={themeTokens.ctaButtonStyle}
                           data-swarm-box="btn"
                           data-swarm-shade="#27272A"
-                          data-swarm-beat={10.36}
+                          data-swarm-beat={1.34}
                           className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold active:scale-95 transition-[background-color,opacity,transform] cursor-pointer ${themeTokens.ctaButtonClass}`}
                         >
-                          <span data-swarm-text data-swarm-beat={10.48} className="inline-block">
+                          <span data-swarm-text data-swarm-beat={1.44} className="inline-block">
                             Open {selectedExplainerTool.label}
                           </span>
-                          <span data-swarm-quiet data-swarm-beat={10.6} className="inline-flex">
+                          <span data-swarm-quiet data-swarm-beat={1.52} className="inline-flex">
                             <HugeiconsIcon icon={ArrowUpRight01Icon} size={13} strokeWidth={2} />
                           </span>
                         </button>
@@ -1439,7 +1462,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
 
                       <p
                         data-swarm-text
-                        data-swarm-beat={10.45}
+                        data-swarm-beat={1.42}
                         className={`text-[16px] sm:text-[18px] leading-[1.58] font-medium tracking-[-0.015em] ${themeTokens.detailBodyClass}`}
                       >
                         {selectedExplainerTool.longDescription}
@@ -1456,12 +1479,12 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                             key={item}
                             data-swarm-box="chip"
                             data-swarm-shade="transparent"
-                            data-swarm-beat={11.08 + chipIdx * 0.12}
+                            data-swarm-beat={1.85 + chipIdx * 0.1}
                             className="inline-flex flex-col items-start"
                           >
                             <span
                               data-swarm-text
-                              data-swarm-beat={11.16 + chipIdx * 0.12}
+                              data-swarm-beat={1.93 + chipIdx * 0.1}
                               className={`text-[12.5px] font-bold tracking-[-0.01em] leading-tight inline-block ${themeTokens.detailBodyClass}`}
                             >
                               {item}
@@ -1486,7 +1509,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                                   ? '#E6A0B5'
                                   : '#FFFFFF'
                             }
-                            data-swarm-beat={11.08 + chipIdx * 0.12}
+                            data-swarm-beat={1.85 + chipIdx * 0.1}
                             className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition-colors duration-150 ${resolveHighlightPillClass(
                               explainerHighlightsStyle,
                               themeTokens.detailChipClass
@@ -1494,7 +1517,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                           >
                             <span
                               data-swarm-text
-                              data-swarm-beat={11.16 + chipIdx * 0.12}
+                              data-swarm-beat={1.93 + chipIdx * 0.1}
                               className="inline-block"
                             >
                               {item}
@@ -1515,51 +1538,6 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
         isOpen={calendarModalOpen}
         onClose={() => setCalendarModalOpen(false)}
       />
-
-      {typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            style={{
-              position: 'fixed',
-              bottom: 14,
-              left: '50%',
-              transform: 'translateX(-50%)',
-              zIndex: 9999,
-            }}
-            role="region"
-            aria-label="Tools card border toggle"
-            className="flex items-center gap-2 rounded-2xl bg-[#09090B]/95 backdrop-blur-md border border-white/15 px-3.5 py-2 shadow-[0_18px_48px_rgba(9,9,11,0.42)] text-white select-none"
-          >
-            <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-white/60 px-1 whitespace-nowrap">
-              Tools Border
-            </span>
-            <div className="inline-flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setActiveBorderWeight('borderless')}
-                className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                  activeBorderWeight === 'borderless'
-                    ? 'bg-white text-[#09090B] shadow-xs'
-                    : 'bg-white/10 text-white/80 hover:bg-white/15 hover:text-white'
-                }`}
-              >
-                Borderless
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveBorderWeight('thin')}
-                className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                  activeBorderWeight !== 'borderless'
-                    ? 'bg-white text-[#09090B] shadow-xs'
-                    : 'bg-white/10 text-white/80 hover:bg-white/15 hover:text-white'
-                }`}
-              >
-                Bordered
-              </button>
-            </div>
-          </div>,
-          document.body
-        )}
     </section >
   );
 };

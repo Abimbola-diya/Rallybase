@@ -860,7 +860,9 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
   let interruptActiveWave: (() => void) | null = null;
   let waveStartScrollTop = 0;
   const scrollPosByTarget = new WeakMap<EventTarget, { pos: number; t: number }>();
-  const mainScrollEl = rootEl.querySelector<HTMLElement>('[data-main-surface]');
+  const mainScrollEl =
+    rootEl.querySelector<HTMLElement>('[data-main-surface]') ??
+    rootEl.closest<HTMLElement>('[data-main-surface]');
   const getScrollOffset = () => (mainScrollEl ? mainScrollEl.scrollTop : window.scrollY);
 
   const restoreElementProps = (t: TaskSpec) => {
