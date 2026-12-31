@@ -349,7 +349,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
           <Link
             to={`/discover?group=${resolvedCategoryType}`}
             data-carousel-see-more-link
-            className="group/cta inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[#7C3AED] hover:text-[#6D28D9] focus-visible:text-[#6D28D9] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 cursor-pointer focus-visible:outline-none whitespace-nowrap"
+            className="group/cta inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[#09090B] hover:text-[#52525B] focus-visible:text-[#52525B] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 cursor-pointer focus-visible:outline-none whitespace-nowrap"
           >
             <span>See more here</span>
             <ArrowRight

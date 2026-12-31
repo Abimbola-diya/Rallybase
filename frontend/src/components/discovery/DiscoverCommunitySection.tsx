@@ -362,7 +362,7 @@ export const DiscoverCommunitySection: React.FC = () => {
             className={`group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none cursor-pointer ${
               isDarkSurface
                 ? 'text-[#EC563B] hover:text-white focus-visible:text-white'
-                : 'text-[#7C3AED] hover:text-[#6D28D9] focus-visible:text-[#6D28D9] hover:underline focus-visible:underline underline-offset-4 decoration-2'
+                : 'text-[#09090B] hover:text-[#52525B] focus-visible:text-[#52525B] hover:underline focus-visible:underline underline-offset-4 decoration-2'
             }`}
           >
             <span
