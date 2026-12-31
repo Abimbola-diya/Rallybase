@@ -170,10 +170,8 @@ export const DiscoverCommunitySection: React.FC = () => {
   const [leftDirection, setLeftDirection] =
     useState<MatchmakerLeftDirectionId>('chowdeck-ledger');
   const [leftHeaderNameId, setLeftHeaderNameId] = useState<string>('teams-that-need-you');
-  const [bannerPaletteId, setBannerPaletteId] = useState<string>(
-    MATCHMAKER_BANNER_PALETTES[0].id
-  );
-  const [seatBadgeStyle, setSeatBadgeStyle] = useState<LedgerSeatBadgeId>('poster-stacked');
+  const [bannerPaletteId, setBannerPaletteId] = useState<string>('ink-gold');
+  const [seatBadgeStyle, setSeatBadgeStyle] = useState<LedgerSeatBadgeId>('mono-ratio');
   const [dockMode, setDockMode] = useState<'badges' | 'left' | 'names' | 'colors' | 'outer'>(
     'badges'
   );
@@ -419,34 +417,24 @@ export const DiscoverCommunitySection: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsPostOpen(true)}
-              className="group inline-flex items-center gap-2 rounded-xl py-0.5 pe-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A62C5]/40 cursor-pointer"
+              className={`group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none cursor-pointer ${
+                isDarkSurface
+                  ? 'text-[#EC563B] hover:text-white focus-visible:text-white'
+                  : 'text-[#7C3AED] hover:text-[#6D28D9] focus-visible:text-[#6D28D9] hover:underline focus-visible:underline underline-offset-4 decoration-2'
+              }`}
             >
               <span
                 aria-hidden="true"
                 className="inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-110"
               >
-                <UserPlus
-                  className={`w-[18px] h-[18px] sm:w-5 sm:h-5 stroke-[2.15] ${
-                    isDarkSurface ? 'text-[#EC563B]' : 'text-[#0A62C5]'
-                  }`}
-                />
+                <UserPlus className="w-3.5 h-3.5 stroke-[2.15]" />
               </span>
-              <span
-                className={`text-[14px] sm:text-[15px] font-semibold tracking-[-0.01em] sm:whitespace-nowrap ${
-                  isDarkSurface
-                    ? 'text-[#EC563B] group-hover:text-white'
-                    : 'text-[#0A62C5] group-hover:text-[#084D9C] group-hover:underline underline-offset-4 decoration-[#0A62C5]/50'
-                }`}
-              >
+              <span className="sm:whitespace-nowrap">
                 Fill open seats or join a squad
               </span>
               <ArrowRight
                 aria-hidden="true"
-                className={`w-4 h-4 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0 ${
-                  isDarkSurface
-                    ? 'text-[#EC563B] group-hover:text-white'
-                    : 'text-[#0A62C5] group-hover:text-[#084D9C]'
-                }`}
+                className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
               />
             </button>
           </div>
@@ -873,7 +861,7 @@ export const DiscoverCommunitySection: React.FC = () => {
 
       {/* 07 · Matchmaker Inspector (Left Team-Space Collaboration Controls + Right Large Roster Dossier) */}
       {direction === 'matchmaker-deck' && (
-        <div className="rounded-2xl border-[1.75px] border-[#09090B] bg-white grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+        <div className="rounded-none border-0 shadow-[0_2px_14px_rgba(9,9,11,0.06)] bg-white grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
           <MatchmakerLeftPane
             leftDirection={leftDirection}
             headerLabel={activeNameMeta.label}
@@ -893,7 +881,7 @@ export const DiscoverCommunitySection: React.FC = () => {
                 <PersonPhoto
                   src={activeSpotlight.avatarUrl}
                   name={activeSpotlight.name}
-                  className="w-16 h-16 rounded-2xl border-[1.75px] border-[#09090B] text-xl"
+                  className="w-16 h-16 rounded-xl border-0 text-xl"
                 />
                 <div className="min-w-0 space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">

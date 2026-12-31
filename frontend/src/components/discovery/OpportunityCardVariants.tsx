@@ -737,7 +737,7 @@ export const BentoTicketCardContent: React.FC<
                   c === '#FFFFFF' ? playful.bentoBg : c
                 ) as [string, string, string]
               }
-              className="w-8 h-8"
+              className="w-[26px] h-[26px]"
             />
           </div>
         </div>

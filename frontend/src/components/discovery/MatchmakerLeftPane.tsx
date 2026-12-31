@@ -162,16 +162,16 @@ const LedgerSeatTile: React.FC<{
   filled: number;
   total: number;
   active: boolean;
-}> = ({ styleId, index, filled, total, active }) => {
+}> = ({ styleId, filled, total, active }) => {
   const openCount = Math.max(1, total - filled);
-  const colorCls = POSTER_COLORS[index % POSTER_COLORS.length];
+  const tileToneCls = active
+    ? 'bg-[#F4F4F6] text-[#09090B] border-[#09090B]'
+    : 'bg-[#FAFAFB] text-[#09090B] border-[#E4E4E7]';
 
   if (styleId === 'explicit-phrase') {
     return (
       <span
-        className={`min-w-[58px] h-12 px-2 rounded-xl border border-[#09090B]/20 flex flex-col items-center justify-center leading-none gap-1 shrink-0 ${colorCls} ${
-          active ? 'ring-1 ring-[#09090B]' : ''
-        }`}
+        className={`min-w-[58px] h-12 px-2 rounded-xl border flex flex-col items-center justify-center leading-none gap-1 shrink-0 transition-colors ${tileToneCls}`}
       >
         <span className="text-[12px] font-extrabold tabular-nums">{filled} in</span>
         <span className="text-[9px] font-bold uppercase tracking-wide opacity-80">
@@ -184,9 +184,7 @@ const LedgerSeatTile: React.FC<{
   if (styleId === 'human-slots') {
     return (
       <span
-        className={`w-12 h-12 rounded-xl border border-[#09090B]/20 flex flex-col items-center justify-center gap-1 shrink-0 ${colorCls} ${
-          active ? 'ring-1 ring-[#09090B]' : ''
-        }`}
+        className={`w-12 h-12 rounded-xl border flex flex-col items-center justify-center gap-1 shrink-0 transition-colors ${tileToneCls}`}
       >
         <span className="flex flex-wrap items-center justify-center gap-1 max-w-[28px]">
           {Array.from({ length: total }).map((_, idx) => (
@@ -210,11 +208,15 @@ const LedgerSeatTile: React.FC<{
   if (styleId === 'split-badge') {
     return (
       <span
-        className={`w-12 h-12 rounded-xl border-[1.5px] border-[#09090B] overflow-hidden grid grid-rows-[1fr_17px] shrink-0 ${
-          active ? 'shadow-[2px_2px_0px_#09090B]' : ''
+        className={`w-12 h-12 rounded-xl border overflow-hidden grid grid-rows-[1fr_17px] shrink-0 transition-colors ${
+          active ? 'border-[#09090B] shadow-[2px_2px_0px_#09090B]' : 'border-[#E4E4E7]'
         }`}
       >
-        <span className={`flex items-center justify-center text-[12px] font-extrabold tabular-nums ${colorCls}`}>
+        <span
+          className={`flex items-center justify-center text-[12px] font-extrabold tabular-nums ${
+            active ? 'bg-[#F4F4F6] text-[#09090B]' : 'bg-[#FAFAFB] text-[#09090B]'
+          }`}
+        >
           {filled}/{total}
         </span>
         <span className="bg-[#09090B] text-white flex items-center justify-center text-[8px] font-extrabold uppercase tracking-wider">
@@ -227,9 +229,7 @@ const LedgerSeatTile: React.FC<{
   if (styleId === 'need-first') {
     return (
       <span
-        className={`w-12 h-12 rounded-xl border border-[#09090B]/20 flex flex-col items-center justify-center leading-none gap-0.5 shrink-0 ${colorCls} ${
-          active ? 'ring-1 ring-[#09090B]' : ''
-        }`}
+        className={`w-12 h-12 rounded-xl border flex flex-col items-center justify-center leading-none gap-0.5 shrink-0 transition-colors ${tileToneCls}`}
       >
         <span className="text-[15px] font-black tabular-nums">+{openCount}</span>
         <span className="text-[8px] font-extrabold uppercase tracking-wider opacity-75">
@@ -245,9 +245,7 @@ const LedgerSeatTile: React.FC<{
     const progress = Math.min(1, filled / Math.max(1, total));
     return (
       <span
-        className={`relative w-12 h-12 rounded-xl border border-[#09090B]/20 flex items-center justify-center shrink-0 ${colorCls} ${
-          active ? 'ring-1 ring-[#09090B]' : ''
-        }`}
+        className={`relative w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${tileToneCls}`}
       >
         <svg width="38" height="38" viewBox="0 0 38 38" className="-rotate-90" aria-hidden="true">
           <circle
@@ -280,9 +278,7 @@ const LedgerSeatTile: React.FC<{
   if (styleId === 'tally-tile') {
     return (
       <span
-        className={`w-12 h-12 rounded-xl border border-[#09090B]/20 px-1.5 flex flex-col items-center justify-center gap-1.5 shrink-0 ${colorCls} ${
-          active ? 'ring-1 ring-[#09090B]' : ''
-        }`}
+        className={`w-12 h-12 rounded-xl border px-1.5 flex flex-col items-center justify-center gap-1.5 shrink-0 transition-colors ${tileToneCls}`}
       >
         <span className="w-full flex items-center gap-0.5">
           {Array.from({ length: total }).map((_, idx) => (
@@ -305,11 +301,23 @@ const LedgerSeatTile: React.FC<{
 
   if (styleId === 'double-cell') {
     return (
-      <span className="h-11 rounded-xl border-[1.5px] border-[#09090B] overflow-hidden inline-flex items-stretch shrink-0">
-        <span className={`px-2 flex items-center justify-center text-[11px] font-extrabold tabular-nums ${colorCls}`}>
+      <span
+        className={`h-11 rounded-xl border overflow-hidden inline-flex items-stretch shrink-0 transition-colors ${
+          active ? 'border-[#09090B]' : 'border-[#E4E4E7]'
+        }`}
+      >
+        <span
+          className={`px-2 flex items-center justify-center text-[11px] font-extrabold tabular-nums ${
+            active ? 'bg-[#F4F4F6] text-[#09090B]' : 'bg-[#FAFAFB] text-[#09090B]'
+          }`}
+        >
           {filled} in
         </span>
-        <span className="bg-white px-2 border-l border-[#09090B] flex items-center justify-center text-[11px] font-extrabold text-[#2755E0] tabular-nums">
+        <span
+          className={`bg-white px-2 border-l flex items-center justify-center text-[11px] font-extrabold text-[#09090B] tabular-nums ${
+            active ? 'border-[#09090B]' : 'border-[#E4E4E7]'
+          }`}
+        >
           +{openCount}
         </span>
       </span>
@@ -319,16 +327,16 @@ const LedgerSeatTile: React.FC<{
   if (styleId === 'mono-ratio') {
     return (
       <span
-        className={`w-12 h-12 rounded-xl border flex flex-col items-center justify-center leading-none gap-1 shrink-0 transition-colors ${
+        className={`w-14 h-14 rounded-xl border-2 flex flex-col items-center justify-center leading-none gap-1 shrink-0 transition-colors ${
           active
-            ? `${colorCls} border-[#09090B]`
-            : 'bg-[#FAFAFB] text-[#09090B] border-[#E4E4E7]'
+            ? 'bg-[#F4F4F6] text-[#09090B] border-[#09090B]'
+            : 'bg-[#FAFAFB] text-[#09090B] border-[#09090B]/25'
         }`}
       >
-        <span className="text-[12.5px] font-mono font-bold tabular-nums">
+        <span className="text-[14px] font-mono font-bold tabular-nums">
           {filled}/{total}
         </span>
-        <span className="text-[8px] font-mono font-bold uppercase opacity-75">
+        <span className="text-[8.5px] font-mono font-bold uppercase opacity-75">
           +{openCount} open
         </span>
       </span>
@@ -338,9 +346,7 @@ const LedgerSeatTile: React.FC<{
   if (styleId === 'pip-poster') {
     return (
       <span
-        className={`relative w-12 h-12 rounded-xl border border-[#09090B]/20 flex items-center justify-center shrink-0 ${colorCls} ${
-          active ? 'ring-1 ring-[#09090B]' : ''
-        }`}
+        className={`relative w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${tileToneCls}`}
       >
         <span className="text-[13.5px] font-extrabold tabular-nums">
           {filled}/{total}
@@ -355,9 +361,7 @@ const LedgerSeatTile: React.FC<{
   // Default 01 · Poster Stacked (2/4 + 2 OPEN)
   return (
     <span
-      className={`w-12 h-12 rounded-xl border border-[#09090B]/20 flex flex-col items-center justify-center leading-none gap-1 shrink-0 ${colorCls} ${
-        active ? 'ring-1 ring-[#09090B]' : ''
-      }`}
+      className={`w-12 h-12 rounded-xl border flex flex-col items-center justify-center leading-none gap-1 shrink-0 transition-colors ${tileToneCls}`}
     >
       <span className="text-[13px] font-extrabold tabular-nums">
         {filled}/{total}
@@ -414,10 +418,10 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 01 · Chowdeck Ledger (Adjustable palette banner + bullseye dot + synced editorial ledger rules)
   if (leftDirection === 'chowdeck-ledger') {
     return (
-      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-[#09090B] flex flex-col">
+      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-black/[0.06] flex flex-col">
         {/* Chowdeck-style Top Banner */}
         <div
-          className={`${bannerPalette.bgClass} border-b border-[#09090B] px-5 sm:px-6 py-5 sm:py-6 flex items-center gap-3 transition-colors duration-200`}
+          className={`${bannerPalette.bgClass} border-b border-black/[0.06] px-5 sm:px-6 py-5 sm:py-6 flex items-center gap-3 transition-colors duration-200`}
         >
           <span
             className={`w-[18px] h-[18px] rounded-full ${bannerPalette.ringClass} flex items-center justify-center shrink-0`}
@@ -426,7 +430,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
             <span className={`w-[7px] h-[7px] rounded-full ${bannerPalette.dotClass}`} />
           </span>
           <h4
-            className={`text-2xl sm:text-[26px] xl:text-[28px] font-semibold tracking-[-0.03em] leading-[1.08] ${bannerPalette.textClass} truncate`}
+            className={`text-2xl sm:text-[26px] xl:text-[28px] font-semibold tracking-[-0.03em] leading-[1.28] ${bannerPalette.textClass} truncate`}
           >
             {headerLabel}
           </h4>
@@ -486,7 +490,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 02 · Tools Rail (Synced with Rally's Tools. selector pattern)
   if (leftDirection === 'tools-rail') {
     return (
-      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-[#09090B] p-5 sm:p-6 flex flex-col gap-3">
+      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-black/[0.06] p-5 sm:p-6 flex flex-col gap-3">
         <div className="flex items-baseline justify-between px-0.5">
           <h4 className="text-xl font-extrabold tracking-tight text-[#09090B]">{headerLabel}.</h4>
           {renderPostTrigger('text-[#71717A] hover:text-[#09090B]')}
@@ -543,7 +547,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 03 · Event Grouped (Hackathon-first grouping of recruiting teams)
   if (leftDirection === 'event-grouped') {
     return (
-      <div className="lg:col-span-5 bg-[#FAFAFB] border-b lg:border-b-0 lg:border-r border-[#09090B] p-4 sm:p-5 flex flex-col gap-3">
+      <div className="lg:col-span-5 bg-[#FAFAFB] border-b lg:border-b-0 lg:border-r border-black/[0.06] p-4 sm:p-5 flex flex-col gap-3">
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#09090B]">
             By Event ({groupedByEvent.length})
@@ -612,7 +616,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 04 · Roster Strips (Co-builder presence + empty seat led)
   if (leftDirection === 'roster-strips') {
     return (
-      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-[#09090B] p-4 sm:p-5 flex flex-col gap-3">
+      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-black/[0.06] p-4 sm:p-5 flex flex-col gap-3">
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#71717A]">
             {headerLabel} ({teams.length})
@@ -666,7 +670,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 05 · Seat Meter (Architectural seat fill bar visualizer)
   if (leftDirection === 'seat-meter') {
     return (
-      <div className="lg:col-span-5 bg-[#FAFAFB] border-b lg:border-b-0 lg:border-r border-[#09090B] p-4 sm:p-5 flex flex-col gap-3">
+      <div className="lg:col-span-5 bg-[#FAFAFB] border-b lg:border-b-0 lg:border-r border-black/[0.06] p-4 sm:p-5 flex flex-col gap-3">
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#71717A]">
             Open Seat Capacity
@@ -717,7 +721,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 06 · Obsidian Console (High-contrast matte dark team deck vs white sheet)
   if (leftDirection === 'obsidian-console') {
     return (
-      <div className="lg:col-span-5 bg-[#09090B] text-white border-b lg:border-b-0 lg:border-r border-[#09090B] p-4 sm:p-5 flex flex-col gap-3">
+      <div className="lg:col-span-5 bg-[#09090B] text-white border-b lg:border-b-0 lg:border-r border-black/[0.06] p-4 sm:p-5 flex flex-col gap-3">
         <div className="flex items-center justify-between px-1">
           <span className="text-[10.5px] font-mono uppercase tracking-[0.14em] text-white/60">
             OPEN SQUADS [{String(teams.length).padStart(2, '0')}]
@@ -782,7 +786,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
       { id: 'systems', label: 'Systems/AI' },
     ];
     return (
-      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-[#09090B] p-4 sm:p-5 flex flex-col gap-3">
+      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-black/[0.06] p-4 sm:p-5 flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex flex-wrap gap-1" role="tablist" aria-label="Filter by open role">
             {filterTabs.map((tab) => {
@@ -852,7 +856,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 08 · Cobalt Header (Totem Cobalt band synced with Squads header)
   if (leftDirection === 'cobalt-directory') {
     return (
-      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-[#09090B] flex flex-col">
+      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-black/[0.06] flex flex-col">
         <div className="bg-[#2755E0] text-white px-5 py-3.5 flex items-center justify-between">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/75">
@@ -901,7 +905,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 09 · Braun Hardware (Dieter Rams / Teenage Engineering matte aluminum rail)
   if (leftDirection === 'braun-hardware') {
     return (
-      <div className="lg:col-span-5 bg-[#F4F4F2] border-b lg:border-b-0 lg:border-r border-[#09090B] p-4 sm:p-5 flex flex-col gap-3">
+      <div className="lg:col-span-5 bg-[#F4F4F2] border-b lg:border-b-0 lg:border-r border-black/[0.06] p-4 sm:p-5 flex flex-col gap-3">
         <div className="flex items-center justify-between border-b border-[#09090B]/20 pb-2.5">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#FF5A26]" />
@@ -957,7 +961,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 10 · Swiss Index (Numbered grotesk ledger with inverted selection)
   if (leftDirection === 'swiss-index') {
     return (
-      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-[#09090B] flex flex-col">
+      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-black/[0.06] flex flex-col">
         <div className="grid grid-cols-[36px_1fr_auto] items-center px-4 py-2.5 border-b border-[#09090B] bg-[#FAFAFB] text-[10px] font-mono font-bold uppercase tracking-widest text-[#71717A]">
           <span>No.</span>
           <span>Team / Event</span>
@@ -1003,7 +1007,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 11 · Seat-First Scan (Leads with the exact role needed to join the team)
   if (leftDirection === 'open-role-hero') {
     return (
-      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-[#09090B] p-4 sm:p-5 flex flex-col gap-3">
+      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-black/[0.06] p-4 sm:p-5 flex flex-col gap-3">
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#71717A]">
             Open Roles to Fill
@@ -1052,7 +1056,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 12 · Warm Zine Paper (Archival cream paper & vermilion stamps)
   if (leftDirection === 'warm-paper') {
     return (
-      <div className="lg:col-span-5 bg-[#FBF7EE] border-b lg:border-b-0 lg:border-r border-[#09090B] p-5 flex flex-col gap-3">
+      <div className="lg:col-span-5 bg-[#FBF7EE] border-b lg:border-b-0 lg:border-r border-black/[0.06] p-5 flex flex-col gap-3">
         <div className="flex items-center justify-between border-b-[1.5px] border-[#09090B] pb-2">
           <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#09090B]">
             Team Dispatch
@@ -1103,7 +1107,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   if (leftDirection === 'blueprint-grid') {
     return (
       <div
-        className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-[#09090B] p-4 sm:p-5 flex flex-col gap-3"
+        className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-black/[0.06] p-4 sm:p-5 flex flex-col gap-3"
         style={{
           backgroundColor: '#FAFCFF',
           backgroundImage:
@@ -1156,7 +1160,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 14 · Mission Hook (Team Space + Event + crisp 1-line what we're building)
   if (leftDirection === 'mission-snippets') {
     return (
-      <div className="lg:col-span-5 bg-[#FAFAFB] border-b lg:border-b-0 lg:border-r border-[#09090B] p-4 sm:p-5 flex flex-col gap-3">
+      <div className="lg:col-span-5 bg-[#FAFAFB] border-b lg:border-b-0 lg:border-r border-black/[0.06] p-4 sm:p-5 flex flex-col gap-3">
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#71717A]">
             What Teams Are Building
@@ -1208,7 +1212,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 15 · Stack Led (Tech stack + seats foregrounded for quick builder fit)
   if (leftDirection === 'stack-led') {
     return (
-      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-[#09090B] p-4 sm:p-5 flex flex-col gap-3">
+      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-black/[0.06] p-4 sm:p-5 flex flex-col gap-3">
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#71717A]">
             Teams by Stack ({teams.length})
@@ -1266,7 +1270,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 16 · Sprint Stubs (Perforated ticket pass cards with seat block + event)
   if (leftDirection === 'ticket-stubs') {
     return (
-      <div className="lg:col-span-5 bg-[#FAFAFB] border-b lg:border-b-0 lg:border-r border-[#09090B] p-4 sm:p-5 flex flex-col gap-3">
+      <div className="lg:col-span-5 bg-[#FAFAFB] border-b lg:border-b-0 lg:border-r border-black/[0.06] p-4 sm:p-5 flex flex-col gap-3">
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#71717A]">
             Sprint Passes ({teams.length})
@@ -1326,7 +1330,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 17 · Signal Bar (Bold left color edge anchors on flush white rows)
   if (leftDirection === 'signal-bar') {
     return (
-      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-[#09090B] flex flex-col">
+      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-black/[0.06] flex flex-col">
         <div className="px-5 py-3 border-b border-[#E4E4E7] flex items-center justify-between">
           <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#09090B]">
             {headerLabel}
@@ -1370,7 +1374,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 18 · Event Badges (Hackathon color chip + squad cluster)
   if (leftDirection === 'sticky-event-chips') {
     return (
-      <div className="lg:col-span-5 bg-[#FAFAFB] border-b lg:border-b-0 lg:border-r border-[#09090B] p-4 sm:p-5 flex flex-col gap-3">
+      <div className="lg:col-span-5 bg-[#FAFAFB] border-b lg:border-b-0 lg:border-r border-black/[0.06] p-4 sm:p-5 flex flex-col gap-3">
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#71717A]">
             Event Collaborations ({teams.length})
@@ -1423,7 +1427,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 19 · Minimal Quiet (Radical restraint: typography + airy lines)
   if (leftDirection === 'minimal-hairline') {
     return (
-      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-[#09090B] p-5 sm:p-6 flex flex-col gap-3">
+      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-black/[0.06] p-5 sm:p-6 flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-[#71717A]">{headerLabel}</span>
           {renderPostTrigger('text-[#71717A] hover:text-[#09090B]')}
@@ -1470,7 +1474,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
 
   // 20 · Poster Blocks (Rally Bento Sticker Colors + + List team footer)
   return (
-    <div className="lg:col-span-5 bg-[#FAFAFB] border-b lg:border-b-0 lg:border-r border-[#09090B] p-4 sm:p-5 flex flex-col justify-between gap-3">
+    <div className="lg:col-span-5 bg-[#FAFAFB] border-b lg:border-b-0 lg:border-r border-black/[0.06] p-4 sm:p-5 flex flex-col justify-between gap-3">
       <div className="space-y-2">
         <div className="flex items-center justify-between px-1">
           <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#09090B]">

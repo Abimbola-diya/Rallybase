@@ -110,7 +110,8 @@ const ARTICLE_CLASSES: Record<CardStyleId, string> = {
 const BENTO_BORDER_CLASSES: Record<CardBorderStyleId, string> = {
   thick_2px: 'bg-white rounded-2xl border-[2px] border-[#18181B]/85',
   hairline_1px: 'bg-white rounded-2xl border border-[#09090B]',
-  borderless: 'bg-white rounded-2xl border border-black/[0.04]',
+  borderless:
+    'bg-white rounded-2xl border-0 shadow-[0_2px_14px_rgba(9,9,11,0.06)]',
 };
 
 function applyCornerStyle(classes: string, cornerStyle: CardCornerStyleId): string {
@@ -199,7 +200,7 @@ export const OpportunityCard: React.FC<OpportunityCardProps> = ({
     (cardStyle === 'bento_ticket' && bentoVariant === 'offset_hard_shadow');
 
   const articleStyle: React.CSSProperties = {
-    boxShadow: hasHardShadow ? '4px 4px 0px #09090B' : 'none',
+    ...(hasHardShadow ? { boxShadow: '4px 4px 0px #09090B' } : {}),
     backgroundColor: 'var(--bg-card, #FFFFFF)',
   };
 

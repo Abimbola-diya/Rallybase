@@ -445,13 +445,13 @@ export const MATCHMAKER_BANNER_PALETTES: ReadonlyArray<MatchmakerBannerPaletteOp
   {
     id: 'ink-gold',
     num: '02',
-    label: 'Ink & Gold',
-    hint: 'High-contrast matte black #09090B syncing directly to the gold active roster.',
+    label: 'Black & White',
+    hint: 'Pure monochrome matte black #09090B banner with white outer ring and black center dot.',
     bgClass: 'bg-[#09090B]',
     textClass: 'text-white',
     ringClass: 'bg-white',
-    dotClass: 'bg-[#FACC15]',
-    actionClass: 'text-[#FACC15] hover:text-white',
+    dotClass: 'bg-[#09090B]',
+    actionClass: 'text-white hover:text-white/80',
     swatchHex: '#09090B',
   },
   {

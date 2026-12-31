@@ -35,7 +35,7 @@ function getVectorPathProps(color: string, isOutline: boolean): React.SVGProps<S
 const ClaudeBurstSvg: React.FC<VectorSvgProps> = ({
   color,
   isOutline,
-  className = 'w-[43px] h-[43px]',
+  className = 'w-[34.4px] h-[34.4px]',
 }) => (
   <svg
     viewBox="0 0 250 250"
@@ -54,7 +54,7 @@ const ClaudeBurstSvg: React.FC<VectorSvgProps> = ({
 const HandStarSvg: React.FC<VectorSvgProps> = ({
   color,
   isOutline,
-  className = 'w-[43px] h-[43px]',
+  className = 'w-[34.4px] h-[34.4px]',
 }) => (
   <svg
     viewBox="20 19 60 59"
@@ -73,7 +73,7 @@ const HandStarSvg: React.FC<VectorSvgProps> = ({
 const HalfSunburstSvg: React.FC<VectorSvgProps> = ({
   color,
   isOutline,
-  className = 'w-[52px] h-[31.5px]',
+  className = 'w-[41.6px] h-[25.2px]',
 }) => (
   <svg
     viewBox="92 47 51 31"
@@ -117,7 +117,7 @@ export const BentoCornerVector: React.FC<BentoCornerVectorProps> = ({
   return (
     <div
       aria-hidden="true"
-      className={`inline-flex items-center justify-end h-[43px] shrink-0 ${className}`}
+      className={`inline-flex items-center justify-end h-[34.4px] shrink-0 ${className}`}
     >
       {resolvedVariant === 'claude_burst' && (
         <ClaudeBurstSvg color={resolvedColor} isOutline={isOutline} />

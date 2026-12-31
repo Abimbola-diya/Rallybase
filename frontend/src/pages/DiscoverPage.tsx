@@ -154,6 +154,7 @@ export const DiscoverPage: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col w-full min-w-0">
+
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-3 sm:pt-5 space-y-8 sm:space-y-10 min-w-0">
         {/* Page Header & Controls (Shares 6-cursor initial viewport pool with Sidebar + Section 0) */}
         <div data-initial-swarm className="relative space-y-4">
@@ -325,7 +326,7 @@ export const DiscoverPage: React.FC = () => {
                       bentoVector="mix_alternating"
                       layoutRhythm="full_prize_rows"
                       heroStyle="rounded_inset"
-                      borderStyle="hairline_1px"
+                      borderStyle="borderless"
                       cornerStyle="square"
                       bentoVariant="flush_photo"
                       metaVariant="dark_chip"
@@ -363,20 +364,20 @@ export const DiscoverPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsSpacesCalendarOpen(true)}
-                className="group inline-flex items-center gap-2 rounded-xl py-0.5 pe-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A62C5]/40 cursor-pointer"
+                className="group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold text-[#7C3AED] hover:text-[#6D28D9] focus-visible:text-[#6D28D9] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 focus-visible:outline-none cursor-pointer"
               >
                 <span
                   aria-hidden="true"
                   className="inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-110"
                 >
-                  <Calendar className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-[#0A62C5] stroke-[2.15]" />
+                  <Calendar className="w-3.5 h-3.5 stroke-[2.15]" />
                 </span>
-                <span className="text-[14px] sm:text-[15px] font-semibold tracking-[-0.01em] text-[#0A62C5] group-hover:text-[#084D9C] group-hover:underline underline-offset-4 decoration-[#0A62C5]/50 whitespace-nowrap">
+                <span className="whitespace-nowrap">
                   Sync deadlines to calendar
                 </span>
                 <ArrowRight
                   aria-hidden="true"
-                  className="w-4 h-4 text-[#0A62C5] group-hover:text-[#084D9C] stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
+                  className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
                 />
               </button>
             </div>
@@ -387,22 +388,22 @@ export const DiscoverPage: React.FC = () => {
             onClose={() => setIsSpacesCalendarOpen(false)}
           />
 
-          <div className="flex items-center gap-2 self-start sm:self-auto">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-[304px] sm:max-w-none sm:w-[304px] lg:w-[324px] xl:w-[356px] self-start sm:self-auto shrink-0">
             <Link
               to="/recents"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-[1.75px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5] text-xs font-semibold min-h-[36px] transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full border-[2px] sm:border-[2.5px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5] text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors"
             >
-              <History className="w-3.5 h-3.5 text-[#09090B]" aria-hidden="true" />
+              <History className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#09090B] stroke-[2.25] shrink-0" aria-hidden="true" />
               <span>Recents</span>
             </Link>
             <Link
               to="/saved"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border-[1.75px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A] text-xs font-semibold min-h-[36px] transition-colors group/allspaces"
+              className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full border-[2px] sm:border-[2.5px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A] text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors group/allspaces"
             >
               <span>All spaces</span>
               <ArrowRight
                 aria-hidden="true"
-                className="w-3.5 h-3.5 text-white transition-transform duration-150 group-hover/allspaces:translate-x-0.5"
+                className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white stroke-[2.25] shrink-0 transition-transform duration-150 group-hover/allspaces:translate-x-0.5"
               />
             </Link>
           </div>
@@ -412,6 +413,9 @@ export const DiscoverPage: React.FC = () => {
           dockPlacement="none"
           direction="editorial-comic"
           borderWeight="thin"
+          cornerStyle="square"
+          solidBorderInk={false}
+          borderless
         />
       </div>
 

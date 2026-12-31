@@ -1,14 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { toast } from 'sonner';
 import { Opportunity, OpportunityType } from '../../types';
 import { useSequentialEyeSlot } from '../../lib/use-icon-animation';
 import { OpportunityCard } from './OpportunityCard';
 import {
   BentoCardVariantId,
   BentoVectorStyleId,
-  CATEGORY_PLAYFUL_PALETTE,
   CardAccentBarColorMode,
   CardBorderStyleId,
   CardCornerStyleId,
@@ -41,20 +40,6 @@ interface OpportunityCarouselProps {
   accentBarColorMode?: CardAccentBarColorMode;
   firstVectorColor?: string;
 }
-
-const CHEEKY_LOGIN_PROMPTS: Record<OpportunityType, string> = {
-  hackathon: 'Log in to ungate better picks',
-  event: 'Log in for sharper invites',
-  grant: 'Log in to unlock hidden funding',
-  venture_hub: 'Log in for the top cohorts',
-};
-
-const CTA_HOVER_COLORS: Record<OpportunityType, string> = {
-  hackathon: '#6D28D9',
-  event: '#A2370B',
-  grant: '#06553E',
-  venture_hub: '#332C8F',
-};
 
 interface ScrollState {
   activeIndex: number;
@@ -300,14 +285,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
 
   const resolvedCategoryType: OpportunityType =
     opportunities[0]?.type || 'hackathon';
-  const navPalette =
-    CATEGORY_PLAYFUL_PALETTE[resolvedCategoryType] ||
-    CATEGORY_PLAYFUL_PALETTE.hackathon;
-  const navAccentBg = navPalette.ctaSolidBg || navPalette.bentoBg;
-  const navArrowBg =
-    resolvedCategoryType === 'hackathon' ? '#09090B' : navAccentBg;
-  const loginPrompt =
-    CHEEKY_LOGIN_PROMPTS[resolvedCategoryType] || CHEEKY_LOGIN_PROMPTS.hackathon;
+  const navArrowBg = '#09090B';
 
   return (
     <div className="space-y-4">
@@ -326,7 +304,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
             scrollByCard(-1);
           }
         }}
-        className={`flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-5 sm:gap-6 pt-1 pb-3 px-1 no-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30 ${
+        className={`flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-5 sm:gap-6 pt-2 pb-5 px-2 no-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30 ${
           cornerStyle === 'square' ? 'rounded-none' : 'rounded-2xl'
         }`}
       >
@@ -368,31 +346,17 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
 
       {opportunities.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-          <a
-            href="#login"
-            data-carousel-login-link
-            onClick={(e) => {
-              e.preventDefault();
-              toast('Sign in coming soon', {
-                description:
-                  'Use Edit your recommendations above to tune your live feed right now.',
-              });
-            }}
-            style={
-              {
-                '--cta-color': navAccentBg,
-                '--cta-hover-color':
-                  CTA_HOVER_COLORS[resolvedCategoryType] || '#6D28D9',
-              } as React.CSSProperties
-            }
-            className="group/cta inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[var(--cta-color)] hover:text-[var(--cta-hover-color)] focus-visible:text-[var(--cta-hover-color)] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 cursor-pointer focus-visible:outline-none whitespace-nowrap"
+          <Link
+            to={`/discover?group=${resolvedCategoryType}`}
+            data-carousel-see-more-link
+            className="group/cta inline-flex items-center gap-1.5 text-xs sm:text-[13px] font-semibold text-[#7C3AED] hover:text-[#6D28D9] focus-visible:text-[#6D28D9] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 cursor-pointer focus-visible:outline-none whitespace-nowrap"
           >
-            <span>{loginPrompt}</span>
+            <span>See more here</span>
             <ArrowRight
               aria-hidden="true"
               className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover/cta:translate-x-0.5 rtl:-scale-x-100"
             />
-          </a>
+          </Link>
 
           <div className="flex items-center gap-3 shrink-0">
             <CarouselArrowButton

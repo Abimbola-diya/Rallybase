@@ -87,37 +87,6 @@ export const SPACES_HUB_DIRECTIONS: ReadonlyArray<{
   ];
 
 type SpaceScopeFilter = 'all' | 'solo' | 'team';
-type SpacesCornerStyle = 'rounded' | 'square';
-
-const SpacesCornerThumb: React.FC<{
-  variant: SpacesCornerStyle;
-  isActive: boolean;
-}> = ({ variant, isActive }) => {
-  const stroke = isActive ? '#09090B' : 'rgba(255,255,255,0.8)';
-  const fill = isActive ? 'rgba(9,9,11,0.08)' : 'rgba(255,255,255,0.08)';
-  const rx = variant === 'square' ? 0 : 3.5;
-
-  return (
-    <svg
-      viewBox="0 0 20 16"
-      fill="none"
-      aria-hidden="true"
-      className="w-[18px] h-[14px] shrink-0"
-    >
-      <rect
-        x="1.5"
-        y="1.5"
-        width="17"
-        height="13"
-        rx={rx}
-        fill={fill}
-        stroke={stroke}
-        strokeWidth="1.5"
-      />
-      <line x1="7.5" y1="1.5" x2="7.5" y2="14.5" stroke={stroke} strokeWidth="1.1" />
-    </svg>
-  );
-};
 
 /**
  * Clean minimal connected-node illustration modeled after the workspace empty-state flow,
@@ -254,11 +223,17 @@ export interface WorkspaceSpacesHubProps {
   direction?: SpacesHubDirection;
   onDirectionChange?: (dir: SpacesHubDirection) => void;
   borderWeight?: SpacesBorderWeight;
+  cornerStyle?: 'rounded' | 'square';
+  solidBorderInk?: boolean;
+  borderless?: boolean;
 }
 
 export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
   direction: controlledDirection,
   borderWeight = 'thin',
+  cornerStyle = 'rounded',
+  solidBorderInk = false,
+  borderless = false,
 }) => {
   const navigate = useNavigate();
   const allOpportunities = useAllOpportunities();
@@ -269,7 +244,6 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
   const direction: SpacesHubDirection = controlledDirection ?? 'editorial-comic';
   const [scopeFilter, setScopeFilter] = useState<SpaceScopeFilter>('all');
   const [bentoPalette, setBentoPalette] = useState<BentoPaletteId>('braun-hardware');
-  const [cornerStyle, setCornerStyle] = useState<SpacesCornerStyle>('rounded');
   const panelCornerClass = cornerStyle === 'square' ? 'rounded-none' : 'rounded-2xl';
 
   const spaceEntries = useMemo(() => {
@@ -413,11 +387,14 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
   };
 
   const isEditorial = direction === 'editorial-comic';
-  const resolvedBorderClass =
-    borderWeight === 'thick'
+  const resolvedBorderClass = borderless
+    ? 'border-0 shadow-[0_2px_14px_rgba(9,9,11,0.06)]'
+    : borderWeight === 'thick'
       ? 'border-2 border-[#09090B]'
       : borderWeight === 'thin'
-        ? 'border border-[#18181B]/45'
+        ? solidBorderInk
+          ? 'border border-[#09090B]'
+          : 'border border-[#18181B]/45'
         : isEditorial
           ? 'border border-[#D4D4D8]'
           : '';
@@ -975,9 +952,8 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
         })()}
       </div>
 
-      {/* Bottom: "My work >" link + Corners visual toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <span className="hidden sm:block sm:w-[190px]" aria-hidden="true" />
+      {/* Bottom: "My work >" link to dedicated My Work page */}
+      <div className="flex items-center justify-center pt-1">
         <Link
           to="/my-work"
           data-my-work-link
@@ -989,41 +965,6 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
             aria-hidden="true"
           />
         </Link>
-
-        <div
-          role="group"
-          aria-label="Spaces corners visual control"
-          className="inline-flex items-center gap-1 rounded-xl bg-[#09090B] border border-[#09090B] p-1 text-white shadow-sm shrink-0"
-        >
-          <span className="px-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-white/60 select-none">
-            Corners
-          </span>
-          {(
-            [
-              { id: 'rounded', label: 'Round', hint: 'Soft rounded panel corners' },
-              { id: 'square', label: 'Square', hint: 'Crisp 90° square panel corners' },
-            ] as const
-          ).map((opt) => {
-            const isActive = cornerStyle === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setCornerStyle(opt.id)}
-                aria-pressed={isActive}
-                title={opt.hint}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                  isActive
-                    ? 'bg-white text-[#09090B] shadow-xs'
-                    : 'bg-white/5 text-white/75 hover:bg-white/15 hover:text-white'
-                }`}
-              >
-                <SpacesCornerThumb variant={opt.id} isActive={isActive} />
-                <span>{opt.label}</span>
-              </button>
-            );
-          })}
-        </div>
       </div>
 
       {/* Create a Space Modal */}
