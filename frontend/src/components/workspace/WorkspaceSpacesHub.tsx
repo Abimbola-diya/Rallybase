@@ -952,21 +952,6 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
         })()}
       </div>
 
-      {/* Bottom: "My work >" link to dedicated My Work page */}
-      <div className="flex items-center justify-center pt-1">
-        <Link
-          to="/my-work"
-          data-my-work-link
-          className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#18181B] hover:text-[#52525B] transition-colors group"
-        >
-          <span>My work</span>
-          <ChevronRight
-            className="w-3.5 h-3.5 text-[#71717A] group-hover:translate-x-0.5 transition-transform"
-            aria-hidden="true"
-          />
-        </Link>
-      </div>
-
       {/* Create a Space Modal */}
       {createOpen && (
         <div

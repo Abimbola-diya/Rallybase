@@ -805,7 +805,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
           <button
             type="button"
             onClick={() => setIsRecommendationsOpen(true)}
-            className="group inline-flex items-center gap-2 rounded-xl py-0.5 pe-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0A62C5]/40"
+            className="group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold text-[#7C3AED] hover:text-[#6D28D9] focus-visible:text-[#6D28D9] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 focus-visible:outline-none cursor-pointer"
           >
             <span
               data-swarm-pop
@@ -814,14 +814,14 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
               className="inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-110"
             >
               <RecommendationSparklesIcon
-                className="w-[18px] h-[18px] sm:w-5 sm:h-5"
-                color="#0A62C5"
+                className="w-3.5 h-3.5"
+                color="currentColor"
               />
             </span>
             <span
               data-swarm-text
               data-swarm-beat={headerBeat + 0.29}
-              className="text-[14px] sm:text-[15px] font-semibold tracking-[-0.01em] text-[#0A62C5] group-hover:text-[#084D9C] group-hover:underline underline-offset-4 decoration-[#0A62C5]/50 whitespace-nowrap"
+              className="whitespace-nowrap"
             >
               Edit your recommendations
             </span>
@@ -829,7 +829,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
               data-swarm-quiet
               data-swarm-beat={headerBeat + 0.4}
               aria-hidden="true"
-              className="w-4 h-4 text-[#0A62C5] group-hover:text-[#084D9C] stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
+              className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
             />
           </button>
         </div>

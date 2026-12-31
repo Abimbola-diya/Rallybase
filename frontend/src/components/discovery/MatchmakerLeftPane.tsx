@@ -93,9 +93,8 @@ const SquadAvatarStack: React.FC<{
   ringClass?: string;
   darkOpenRing?: boolean;
   sizeClass?: string;
-}> = ({ team, ringClass = 'ring-2 ring-white', darkOpenRing = false, sizeClass = 'w-6 h-6 text-[9px]' }) => {
+}> = ({ team, ringClass = 'ring-2 ring-white', sizeClass = 'w-6 h-6 text-[9px]' }) => {
   const members = getSquadMembers(team).slice(0, 3);
-  const openCount = Math.max(1, team.seatsTotal - team.seatsFilled);
   return (
     <div className="inline-flex items-center -space-x-1.5 shrink-0">
       {members.map((m) => (
@@ -106,16 +105,6 @@ const SquadAvatarStack: React.FC<{
           ringClass={ringClass}
         />
       ))}
-      <span
-        title={`${openCount} open seat${openCount > 1 ? 's' : ''}`}
-        className={`inline-flex items-center justify-center rounded-full border border-dashed text-[9px] font-bold shrink-0 ${sizeClass} ${
-          darkOpenRing
-            ? 'border-white/45 bg-white/10 text-white'
-            : 'border-[#09090B]/45 bg-[#FAFAFB] text-[#09090B]'
-        }`}
-      >
-        +
-      </span>
     </div>
   );
 };
@@ -441,7 +430,6 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
           <div
             role="listbox"
             aria-label={`Select from ${headerLabel}`}
-            className="divide-y divide-[#E4E4E7]"
           >
             {teams.map((team, idx) => {
               const active = team.id === activeTeamId;
@@ -452,8 +440,10 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
                   role="option"
                   aria-selected={active}
                   onClick={() => onSelectTeam(team.id)}
-                  className={`w-full text-left py-3 px-1 flex items-center gap-3 transition-colors cursor-pointer group ${
-                    active ? 'border-b border-[#FACC15]' : 'hover:bg-[#FAFAFB]'
+                  className={`w-full text-left py-3 px-1 flex items-center gap-3 border-b transition-colors cursor-pointer group ${
+                    active
+                      ? 'border-[#FACC15]'
+                      : 'border-[#E4E4E7] last:border-b-transparent hover:border-[#FACC15] hover:bg-[#FAFAFB]'
                   }`}
                 >
                   <LedgerSeatTile

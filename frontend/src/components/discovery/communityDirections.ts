@@ -658,6 +658,170 @@ export const LEDGER_SEAT_BADGE_DIRECTIONS: ReadonlyArray<LedgerSeatBadgeOption> 
   },
 ];
 
+export type DossierMetaStyleId =
+  | 'editorial_rule'
+  | 'split_stamp'
+  | 'square_tags'
+  | 'mono_spec'
+  | 'ink_index'
+  | 'ink_lavender'
+  | 'underbar_ink'
+  | 'bracket_code'
+  | 'inverted_dot'
+  | 'quiet_byline';
+
+export interface DossierMetaStyleOption {
+  id: DossierMetaStyleId;
+  num: string;
+  label: string;
+  hint: string;
+}
+
+export const DOSSIER_META_DIRECTIONS: ReadonlyArray<DossierMetaStyleOption> = [
+  {
+    id: 'editorial_rule',
+    num: '01',
+    label: 'Editorial Rule',
+    hint: 'Zero pills or bubbles: pure ink typography separated by a crisp vertical hairline.',
+  },
+  {
+    id: 'split_stamp',
+    num: '02',
+    label: 'Split Stamp',
+    hint: 'Single sharp Swiss two-cell stamp: white build cell + solid black wins cell.',
+  },
+  {
+    id: 'square_tags',
+    num: '03',
+    label: 'Square Tags',
+    hint: 'Sharp 0px square monochrome chips matching Picks deadline badges.',
+  },
+  {
+    id: 'mono_spec',
+    num: '04',
+    label: 'Mono Spec',
+    hint: 'Developer-style monospace readout paired with a sharp bordered wins counter.',
+  },
+  {
+    id: 'ink_index',
+    num: '05',
+    label: 'Ink Spine',
+    hint: '2px black left ledger rule anchoring the active build and verified win count.',
+  },
+  {
+    id: 'ink_lavender',
+    num: '06',
+    label: 'Ink + Lavender',
+    hint: 'Harmonized with your card Save pill: black project block + #DECAFF wins tag.',
+  },
+  {
+    id: 'underbar_ink',
+    num: '07',
+    label: 'Underbar Spec',
+    hint: 'Underlined active build title paired with a compact 2W dark square stamp.',
+  },
+  {
+    id: 'bracket_code',
+    num: '08',
+    label: 'Bracket Index',
+    hint: 'Clean bracketed monospace project title alongside a thin monochrome award badge.',
+  },
+  {
+    id: 'inverted_dot',
+    num: '09',
+    label: 'Square Pip',
+    hint: 'Crisp black status square + unboxed project name + ink-outlined wins stamp.',
+  },
+  {
+    id: 'quiet_byline',
+    num: '10',
+    label: 'Quiet Byline',
+    hint: 'Minimal single-line subtitle below the team name — zero badges or clutter.',
+  },
+];
+
+export type DossierFooterVariantId =
+  | 'split_ledger'
+  | 'bracket_match'
+  | 'two_cell_stamp'
+  | 'stacked_columns'
+  | 'editorial_sentence'
+  | 'surface_bar'
+  | 'twin_chips'
+  | 'spine_event'
+  | 'mono_pair'
+  | 'compact_kv';
+
+export interface DossierFooterVariantOption {
+  id: DossierFooterVariantId;
+  num: string;
+  label: string;
+  hint: string;
+}
+
+export const DOSSIER_FOOTER_DIRECTIONS: ReadonlyArray<DossierFooterVariantOption> = [
+  {
+    id: 'split_ledger',
+    num: '01',
+    label: 'Split Ledger',
+    hint: 'Two labeled editorial columns: Role needed on the left, Sprint link on the right.',
+  },
+  {
+    id: 'bracket_match',
+    num: '02',
+    label: 'Bracket Match',
+    hint: 'Mirrors [ Project ] above: [ Role: ... ] paired cleanly with a purple sprint link.',
+  },
+  {
+    id: 'two_cell_stamp',
+    num: '03',
+    label: 'Two-Cell Stamp',
+    hint: 'Black/white sharp role stamp paired with a matching monochrome bordered sprint box.',
+  },
+  {
+    id: 'stacked_columns',
+    num: '04',
+    label: 'Stacked Labels',
+    hint: 'Box-free 2-column hierarchy: small uppercase labels above Role needed and Event.',
+  },
+  {
+    id: 'editorial_sentence',
+    num: '05',
+    label: 'Inline Phrase',
+    hint: 'Single natural editorial line: "Looking for ... · Sprint ->" with zero boxes.',
+  },
+  {
+    id: 'surface_bar',
+    num: '06',
+    label: 'Surface Strip',
+    hint: 'Soft #FAFAFB container tying the open role and sprint link into one unified footer.',
+  },
+  {
+    id: 'twin_chips',
+    num: '07',
+    label: 'Twin Chips',
+    hint: 'Matching sharp-cornered blocks: crisp outlined role chip + solid black event chip.',
+  },
+  {
+    id: 'spine_event',
+    num: '08',
+    label: 'Ink Spine',
+    hint: '2px black left rule anchoring Role needed opposite the purple sprint link.',
+  },
+  {
+    id: 'mono_pair',
+    num: '09',
+    label: 'Mono Ledger',
+    hint: 'Technical uppercase ROLE // ... readout aligned with a clean bordered event badge.',
+  },
+  {
+    id: 'compact_kv',
+    num: '10',
+    label: 'Compact Quiet',
+    hint: 'Minimal key-value row using #09090B ink throughout for calm monochrome balance.',
+  },
+];
+
 export interface CommunityBuilderPerson {
   id: string;
   teamId?: string;

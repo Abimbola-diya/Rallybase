@@ -347,8 +347,8 @@ export const DiscoverPage: React.FC = () => {
         id="home-spaces-hub"
         className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-12 pb-2 sm:pb-4 space-y-5 min-w-0"
       >
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="min-w-0">
+        <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center gap-x-4 gap-y-3.5">
+          <div className="min-w-0 sm:col-start-1 sm:row-start-1">
             <div className="inline-flex items-center gap-3.5 sm:gap-5">
               <h2 className="text-[40px] sm:text-[60px] lg:text-[62px] xl:text-[80px] font-extrabold tracking-[-0.035em] leading-[0.95] text-[#09090B]">
                 <span className="block whitespace-nowrap">Spaces</span>
@@ -360,27 +360,28 @@ export const DiscoverPage: React.FC = () => {
                 <SpacesMascotIllustration className="h-full w-auto max-w-none" />
               </span>
             </div>
-            <div className="mt-3.5 sm:mt-4">
-              <button
-                type="button"
-                onClick={() => setIsSpacesCalendarOpen(true)}
-                className="group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold text-[#7C3AED] hover:text-[#6D28D9] focus-visible:text-[#6D28D9] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 focus-visible:outline-none cursor-pointer"
+          </div>
+
+          <div className="sm:col-start-1 sm:row-start-2">
+            <button
+              type="button"
+              onClick={() => setIsSpacesCalendarOpen(true)}
+              className="group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold text-[#7C3AED] hover:text-[#6D28D9] focus-visible:text-[#6D28D9] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 focus-visible:outline-none cursor-pointer"
+            >
+              <span
+                aria-hidden="true"
+                className="inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-110"
               >
-                <span
-                  aria-hidden="true"
-                  className="inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-110"
-                >
-                  <Calendar className="w-3.5 h-3.5 stroke-[2.15]" />
-                </span>
-                <span className="whitespace-nowrap">
-                  Sync deadlines to calendar
-                </span>
-                <ArrowRight
-                  aria-hidden="true"
-                  className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
-                />
-              </button>
-            </div>
+                <Calendar className="w-3.5 h-3.5 stroke-[2.15]" />
+              </span>
+              <span className="whitespace-nowrap">
+                Sync deadlines to calendar
+              </span>
+              <ArrowRight
+                aria-hidden="true"
+                className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
+              />
+            </button>
           </div>
 
           <CalendarSyncModal
@@ -388,7 +389,7 @@ export const DiscoverPage: React.FC = () => {
             onClose={() => setIsSpacesCalendarOpen(false)}
           />
 
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-[304px] sm:max-w-none sm:w-[304px] lg:w-[324px] xl:w-[356px] self-start sm:self-auto shrink-0">
+          <div className="sm:col-start-2 sm:row-start-1 sm:self-center grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-[304px] sm:max-w-none sm:w-[304px] lg:w-[324px] xl:w-[356px] shrink-0">
             <Link
               to="/recents"
               className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full border-[2px] sm:border-[2.5px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5] text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors"

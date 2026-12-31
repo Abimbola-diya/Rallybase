@@ -21,14 +21,14 @@ import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspace
 import { CrewMemberVector } from './ExplainerTopCrewVector';
 import { Github, Linkedin, Twitter } from '../ui/BrandIcons';
 import {
-  COMMUNITY_DIRECTIONS,
   COMMUNITY_PEOPLE,
-  LEDGER_SEAT_BADGE_DIRECTIONS,
+  DOSSIER_FOOTER_DIRECTIONS,
   MATCHMAKER_BANNER_PALETTES,
   MATCHMAKER_HEADER_NAMES,
-  MATCHMAKER_LEFT_DIRECTIONS,
   type CommunityBuilderPerson,
   type CommunityDirectionId,
+  type DossierFooterVariantId,
+  type DossierMetaStyleId,
   type LedgerSeatBadgeId,
   type MatchmakerLeftDirectionId,
 } from './communityDirections';
@@ -99,6 +99,7 @@ interface JoinCtaButtonProps {
   onToggle: (person: CommunityBuilderPerson) => void;
   variant?: 'ink' | 'white' | 'cobalt' | 'link' | 'dark-coral';
   label?: string;
+  size?: 'sm' | 'lg';
 }
 
 const JoinCtaButton: React.FC<JoinCtaButtonProps> = ({
@@ -107,6 +108,7 @@ const JoinCtaButton: React.FC<JoinCtaButtonProps> = ({
   onToggle,
   variant = 'ink',
   label = 'Team up',
+  size = 'sm',
 }) => {
   if (variant === 'link') {
     return (
@@ -142,20 +144,26 @@ const JoinCtaButton: React.FC<JoinCtaButtonProps> = ({
           ? 'border border-[#EC563B] bg-[#EC563B] text-white hover:bg-[#D94329]'
           : 'border-[1.75px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A]';
 
+  const sizeClasses =
+    size === 'lg'
+      ? 'gap-2 px-5 sm:px-6 py-2.5 sm:py-3 text-[13.5px] sm:text-sm font-bold min-h-[44px] sm:min-h-[48px]'
+      : 'gap-1.5 px-3.5 py-1.5 text-[12px] font-semibold';
+  const iconSizeClass = size === 'lg' ? 'w-4 h-4' : 'w-3.5 h-3.5';
+
   return (
     <button
       type="button"
       onClick={() => onToggle(person)}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all cursor-pointer shrink-0 ${classesByVariant}`}
+      className={`inline-flex items-center justify-center rounded-full transition-all cursor-pointer shrink-0 ${sizeClasses} ${classesByVariant}`}
     >
       {requested ? (
         <>
-          <Check className="w-3.5 h-3.5 stroke-[2.4]" aria-hidden="true" />
+          <Check className={`${iconSizeClass} stroke-[2.4]`} aria-hidden="true" />
           <span>Requested</span>
         </>
       ) : (
         <>
-          <UserPlus className="w-3.5 h-3.5 stroke-[2]" aria-hidden="true" />
+          <UserPlus className={`${iconSizeClass} stroke-[2]`} aria-hidden="true" />
           <span>{label}</span>
         </>
       )}
@@ -166,15 +174,14 @@ const JoinCtaButton: React.FC<JoinCtaButtonProps> = ({
 export const DiscoverCommunitySection: React.FC = () => {
   const allOpportunities = useAllOpportunities();
   const userProfile = useWorkspaceStore((state) => state.userProfile);
-  const [direction, setDirection] = useState<CommunityDirectionId>('matchmaker-deck');
-  const [leftDirection, setLeftDirection] =
-    useState<MatchmakerLeftDirectionId>('chowdeck-ledger');
-  const [leftHeaderNameId, setLeftHeaderNameId] = useState<string>('teams-that-need-you');
-  const [bannerPaletteId, setBannerPaletteId] = useState<string>('ink-gold');
-  const [seatBadgeStyle, setSeatBadgeStyle] = useState<LedgerSeatBadgeId>('mono-ratio');
-  const [dockMode, setDockMode] = useState<'badges' | 'left' | 'names' | 'colors' | 'outer'>(
-    'badges'
-  );
+  const direction = 'matchmaker-deck' as CommunityDirectionId;
+  const leftDirection = 'chowdeck-ledger' as MatchmakerLeftDirectionId;
+  const leftHeaderNameId = 'teams-that-need-you';
+  const bannerPaletteId = 'ink-gold';
+  const seatBadgeStyle = 'mono-ratio' as LedgerSeatBadgeId;
+  const dossierMetaStyle = 'bracket_code' as DossierMetaStyleId;
+  const [footerLayoutVariant, setFooterLayoutVariant] =
+    useState<DossierFooterVariantId>('two_cell_stamp');
   const [requestedIds, setRequestedIds] = useState<Record<string, boolean>>({});
   const [postedSeats, setPostedSeats] = useState<CommunityBuilderPerson[]>([]);
   const [isPostOpen, setIsPostOpen] = useState(false);
@@ -183,6 +190,8 @@ export const DiscoverCommunitySection: React.FC = () => {
   const [postRole, setPostRole] = useState('Product Designer');
   const [postPitch, setPostPitch] = useState('');
   const [activePersonId, setActivePersonId] = useState<string>(COMMUNITY_PEOPLE[0].id);
+  const [selectedRosterKey, setSelectedRosterKey] = useState<string | null>(null);
+  const [hoveredRosterKey, setHoveredRosterKey] = useState<string | null>(null);
   const [craftFilter, setCraftFilter] = useState<'all' | 'design' | 'frontend' | 'systems'>('all');
   const [dockExpanded, setDockExpanded] = useState(true);
   const carouselRef = useRef<HTMLDivElement | null>(null);
@@ -308,54 +317,24 @@ export const DiscoverCommunitySection: React.FC = () => {
     }
   };
 
-  const activeDirIndex = COMMUNITY_DIRECTIONS.findIndex((d) => d.id === direction);
-  const activeDirMeta = COMMUNITY_DIRECTIONS[Math.max(0, activeDirIndex)];
-  const stepDirection = (delta: number) => {
-    const idx = (activeDirIndex + delta + COMMUNITY_DIRECTIONS.length) % COMMUNITY_DIRECTIONS.length;
-    setDirection(COMMUNITY_DIRECTIONS[idx].id);
-  };
-
-  const activeLeftIndex = MATCHMAKER_LEFT_DIRECTIONS.findIndex((d) => d.id === leftDirection);
-  const activeLeftMeta = MATCHMAKER_LEFT_DIRECTIONS[Math.max(0, activeLeftIndex)];
-  const stepLeftDirection = (delta: number) => {
-    const idx =
-      (activeLeftIndex + delta + MATCHMAKER_LEFT_DIRECTIONS.length) %
-      MATCHMAKER_LEFT_DIRECTIONS.length;
-    setLeftDirection(MATCHMAKER_LEFT_DIRECTIONS[idx].id);
-  };
-
   const activeNameIndex = MATCHMAKER_HEADER_NAMES.findIndex((n) => n.id === leftHeaderNameId);
   const activeNameMeta = MATCHMAKER_HEADER_NAMES[Math.max(0, activeNameIndex)];
-  const stepHeaderName = (delta: number) => {
-    const idx =
-      (activeNameIndex + delta + MATCHMAKER_HEADER_NAMES.length) %
-      MATCHMAKER_HEADER_NAMES.length;
-    setLeftHeaderNameId(MATCHMAKER_HEADER_NAMES[idx].id);
-  };
 
   const activePaletteIndex = MATCHMAKER_BANNER_PALETTES.findIndex(
     (p) => p.id === bannerPaletteId
   );
   const activePaletteMeta = MATCHMAKER_BANNER_PALETTES[Math.max(0, activePaletteIndex)];
-  const stepBannerPalette = (delta: number) => {
-    const idx =
-      (activePaletteIndex + delta + MATCHMAKER_BANNER_PALETTES.length) %
-      MATCHMAKER_BANNER_PALETTES.length;
-    setBannerPaletteId(MATCHMAKER_BANNER_PALETTES[idx].id);
-  };
 
-  const activeBadgeIndex = LEDGER_SEAT_BADGE_DIRECTIONS.findIndex(
-    (b) => b.id === seatBadgeStyle
+  const activeFooterIndex = DOSSIER_FOOTER_DIRECTIONS.findIndex(
+    (f) => f.id === footerLayoutVariant
   );
-  const activeBadgeMeta = LEDGER_SEAT_BADGE_DIRECTIONS[Math.max(0, activeBadgeIndex)];
-  const stepSeatBadge = (delta: number) => {
+  const activeFooterMeta = DOSSIER_FOOTER_DIRECTIONS[Math.max(0, activeFooterIndex)];
+  const stepFooterLayout = (delta: number) => {
     const idx =
-      (activeBadgeIndex + delta + LEDGER_SEAT_BADGE_DIRECTIONS.length) %
-      LEDGER_SEAT_BADGE_DIRECTIONS.length;
-    setSeatBadgeStyle(LEDGER_SEAT_BADGE_DIRECTIONS[idx].id);
+      (activeFooterIndex + delta + DOSSIER_FOOTER_DIRECTIONS.length) %
+      DOSSIER_FOOTER_DIRECTIONS.length;
+    setFooterLayoutVariant(DOSSIER_FOOTER_DIRECTIONS[idx].id);
   };
-
-  const activeDockGroup = direction === 'matchmaker-deck' ? dockMode : 'outer';
 
   const peopleFour = peopleList.slice(0, 4);
   const activeSpotlight =
@@ -380,8 +359,8 @@ export const DiscoverCommunitySection: React.FC = () => {
       }`}
     >
       {/* Unified Editorial Header harmonized with Picks & Spaces */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="min-w-0">
+      <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center gap-x-6 lg:gap-x-10 gap-y-3.5">
+        <div className="min-w-0 sm:col-start-1 sm:row-start-1">
           <div className="inline-flex items-center gap-3.5 sm:gap-5">
             <h2
               id="discover-community-heading"
@@ -389,22 +368,22 @@ export const DiscoverCommunitySection: React.FC = () => {
                 isDarkSurface ? 'text-white' : 'text-[#09090B]'
               }`}
             >
-              {headingTitle}
+              <span className="block whitespace-nowrap">{headingTitle}</span>
             </h2>
 
             {/* Bespoke Rally Vector Crew Cluster beside Title */}
             <div
-              className="flex items-center -space-x-2.5 sm:-space-x-3 pt-1"
+              className="flex items-center -space-x-2 sm:-space-x-2.5 pt-0.5"
               aria-hidden="true"
             >
               {[0, 1, 2, 4].map((vecIdx, i) => (
                 <div
                   key={vecIdx}
                   style={{ zIndex: 4 - i }}
-                  className={`rounded-full overflow-hidden ring-[3px] w-11 h-11 sm:w-14 sm:h-14 lg:w-16 lg:h-16 ${
+                  className={`rounded-full overflow-hidden ring-[2.5px] w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 ${
                     isDarkSurface
                       ? 'ring-[#09090B] border border-white/25'
-                      : 'ring-white border-[1.75px] border-[#09090B]'
+                      : 'ring-white border-[1.5px] border-[#09090B]'
                   }`}
                 >
                   <CrewMemberVector index={vecIdx} className="w-full h-full" />
@@ -412,58 +391,58 @@ export const DiscoverCommunitySection: React.FC = () => {
               ))}
             </div>
           </div>
-
-          <div className="mt-3.5 sm:mt-4">
-            <button
-              type="button"
-              onClick={() => setIsPostOpen(true)}
-              className={`group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none cursor-pointer ${
-                isDarkSurface
-                  ? 'text-[#EC563B] hover:text-white focus-visible:text-white'
-                  : 'text-[#7C3AED] hover:text-[#6D28D9] focus-visible:text-[#6D28D9] hover:underline focus-visible:underline underline-offset-4 decoration-2'
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className="inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-110"
-              >
-                <UserPlus className="w-3.5 h-3.5 stroke-[2.15]" />
-              </span>
-              <span className="sm:whitespace-nowrap">
-                Fill open seats or join a squad
-              </span>
-              <ArrowRight
-                aria-hidden="true"
-                className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
-              />
-            </button>
-          </div>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <Link
-            to="/winners"
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold min-h-[36px] transition-colors ${
+        <div className="sm:col-start-1 sm:row-start-2">
+          <button
+            type="button"
+            onClick={() => setIsPostOpen(true)}
+            className={`group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none cursor-pointer ${
               isDarkSurface
-                ? 'border border-white/25 bg-white/10 text-white hover:bg-white hover:text-[#09090B]'
-                : 'border-[1.75px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5]'
+                ? 'text-[#EC563B] hover:text-white focus-visible:text-white'
+                : 'text-[#7C3AED] hover:text-[#6D28D9] focus-visible:text-[#6D28D9] hover:underline focus-visible:underline underline-offset-4 decoration-2'
             }`}
           >
-            <Award className="w-3.5 h-3.5" aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="inline-flex items-center justify-center shrink-0 transition-transform duration-150 group-hover:scale-110"
+            >
+              <UserPlus className="w-3.5 h-3.5 stroke-[2.15]" />
+            </span>
+            <span className="sm:whitespace-nowrap">
+              Fill open seats or join a squad
+            </span>
+            <ArrowRight
+              aria-hidden="true"
+              className="w-3.5 h-3.5 stroke-[2.25] transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 shrink-0"
+            />
+          </button>
+        </div>
+
+        <div className="sm:col-start-2 sm:row-start-1 sm:self-center grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-[304px] sm:max-w-none sm:w-[304px] lg:w-[324px] xl:w-[356px] shrink-0">
+          <Link
+            to="/winners"
+            className={`inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors ${
+              isDarkSurface
+                ? 'border-[2px] sm:border-[2.5px] border-white/25 bg-white/10 text-white hover:bg-white hover:text-[#09090B]'
+                : 'border-[2px] sm:border-[2.5px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5]'
+            }`}
+          >
+            <Award className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2.25] shrink-0" aria-hidden="true" />
             <span>Winners ({MOCK_WINNERS.length})</span>
           </Link>
           <Link
             to="/saved"
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold min-h-[36px] transition-colors group/find ${
+            className={`inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors group/find ${
               isDarkSurface
-                ? 'bg-[#EC563B] border border-[#EC563B] text-white hover:bg-[#D94329]'
-                : 'border-[1.75px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A]'
+                ? 'bg-[#EC563B] border-[2px] sm:border-[2.5px] border-[#EC563B] text-white hover:bg-[#D94329]'
+                : 'border-[2px] sm:border-[2.5px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A]'
             }`}
           >
             <span>My squad</span>
             <ArrowRight
               aria-hidden="true"
-              className="w-3.5 h-3.5 transition-transform duration-150 group-hover/find:translate-x-0.5"
+              className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2.25] shrink-0 transition-transform duration-150 group-hover/find:translate-x-0.5"
             />
           </Link>
         </div>
@@ -874,27 +853,154 @@ export const DiscoverCommunitySection: React.FC = () => {
           />
 
           {/* Right big column: crisp Chowdeck-spaced member roster + open seat ledger */}
-          <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6 bg-white">
+          <div className="lg:col-span-7 p-5 sm:p-6 lg:px-8 lg:pt-6 lg:pb-8 flex flex-col justify-between gap-5 bg-white">
             {/* Compact Dossier Header */}
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="flex items-start gap-4 min-w-0">
+            <div className="flex flex-col items-start gap-2.5">
+              <div className="flex items-start gap-4 w-full min-w-0">
                 <PersonPhoto
                   src={activeSpotlight.avatarUrl}
                   name={activeSpotlight.name}
                   className="w-16 h-16 rounded-xl border-0 text-xl"
                 />
-                <div className="min-w-0 space-y-1">
-                  <div className="flex items-center gap-2 flex-wrap">
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex items-center gap-2.5 flex-wrap">
                     <h3 className="text-xl sm:text-2xl font-extrabold text-[#09090B] tracking-tight">
                       {activeSpotlight.teamName}
                     </h3>
-                    <span className="rounded-full bg-[#F4F4F6] text-[#09090B] px-2.5 py-0.5 text-[11px] font-semibold">
-                      Building {activeSpotlight.projectName}
-                    </span>
-                    <span className="rounded-full bg-[#EFF4FF] text-[#2755E0] px-2.5 py-0.5 text-[11px] font-bold">
-                      {activeSpotlight.verifiedWins} wins
-                    </span>
+
+                    {dossierMetaStyle === 'editorial_rule' && (
+                      <div className="inline-flex items-center gap-2.5 text-[14px] text-[#52525B] flex-wrap">
+                        <span>
+                          Building{' '}
+                          <span className="font-semibold text-[#09090B]">
+                            {activeSpotlight.projectName}
+                          </span>
+                        </span>
+                        <span aria-hidden="true" className="text-[#D4D4D8]">
+                          |
+                        </span>
+                        <Link
+                          to="/winners"
+                          aria-label={`View ${activeSpotlight.verifiedWins} verified wins on Winners`}
+                          className="inline-flex items-center gap-1.5 font-semibold text-[#09090B] hover:underline underline-offset-4 transition-colors cursor-pointer"
+                        >
+                          <Award
+                            className="w-4 h-4 text-[#09090B]"
+                            aria-hidden="true"
+                          />
+                          <span>{activeSpotlight.verifiedWins} wins</span>
+                        </Link>
+                      </div>
+                    )}
+
+                    {dossierMetaStyle === 'split_stamp' && (
+                      <div className="inline-flex items-stretch border-[1.5px] border-[#09090B] text-[13px] leading-none">
+                        <span className="px-3 py-1.5 bg-white text-[#09090B] font-semibold">
+                          {activeSpotlight.projectName}
+                        </span>
+                        <span className="px-2.5 py-1.5 bg-[#09090B] text-white font-mono font-bold uppercase tracking-wider inline-flex items-center">
+                          {activeSpotlight.verifiedWins} wins
+                        </span>
+                      </div>
+                    )}
+
+                    {dossierMetaStyle === 'square_tags' && (
+                      <div className="inline-flex items-center gap-3.5 sm:gap-4 flex-wrap">
+                        <span className="bg-[#F4F4F6] text-[#09090B] px-2.5 py-1.5 text-[13px] font-semibold leading-none">
+                          Building {activeSpotlight.projectName}
+                        </span>
+                        <span className="bg-[#09090B] text-white px-2.5 py-1.5 text-[13px] font-mono font-bold leading-none">
+                          {activeSpotlight.verifiedWins} wins
+                        </span>
+                      </div>
+                    )}
+
+                    {dossierMetaStyle === 'mono_spec' && (
+                      <div className="inline-flex items-center gap-3.5 sm:gap-4 flex-wrap font-mono text-[13px]">
+                        <span className="uppercase tracking-[0.06em] text-[#52525B]">
+                          Build // <strong className="text-[#09090B]">{activeSpotlight.projectName}</strong>
+                        </span>
+                        <span className="border-[1.5px] border-[#09090B] px-2 py-1 text-[12px] font-bold text-[#09090B] uppercase leading-none">
+                          {String(activeSpotlight.verifiedWins).padStart(2, '0')}× wins
+                        </span>
+                      </div>
+                    )}
+
+                    {dossierMetaStyle === 'ink_index' && (
+                      <div className="inline-flex items-center gap-2.5 border-l-2 border-[#09090B] pl-3 text-[14px]">
+                        <span className="font-bold text-[#09090B]">
+                          {activeSpotlight.projectName}
+                        </span>
+                        <span className="text-[#71717A] font-medium">
+                          · {activeSpotlight.verifiedWins} hackathon wins
+                        </span>
+                      </div>
+                    )}
+
+                    {dossierMetaStyle === 'ink_lavender' && (
+                      <div className="inline-flex items-center gap-3.5 sm:gap-4 flex-wrap">
+                        <span className="bg-[#09090B] text-white px-3 py-1.5 text-[13px] font-semibold leading-none">
+                          {activeSpotlight.projectName}
+                        </span>
+                        <span className="bg-[#DECAFF] text-[#18181B] px-3 py-1.5 text-[13px] font-bold leading-none">
+                          {activeSpotlight.verifiedWins} wins
+                        </span>
+                      </div>
+                    )}
+
+                    {dossierMetaStyle === 'underbar_ink' && (
+                      <div className="inline-flex items-center gap-3.5 sm:gap-4 flex-wrap">
+                        <span className="text-[14.5px] font-bold text-[#09090B] border-b-[1.5px] border-[#09090B] pb-0.5 leading-tight">
+                          {activeSpotlight.projectName}
+                        </span>
+                        <span className="bg-[#09090B] text-white px-2 py-1 text-[12px] font-mono font-bold leading-none">
+                          {activeSpotlight.verifiedWins}W
+                        </span>
+                      </div>
+                    )}
+
+                    {dossierMetaStyle === 'bracket_code' && (
+                      <div className="inline-flex items-center gap-4 sm:gap-5 flex-wrap">
+                        <span className="font-mono text-[13.5px] font-semibold text-[#09090B]">
+                          [ {activeSpotlight.projectName} ]
+                        </span>
+                        <Link
+                          to="/winners"
+                          aria-label={`View ${activeSpotlight.verifiedWins} verified wins on Winners`}
+                          className="inline-flex items-center gap-1.5 border-[1.5px] border-[#09090B]/30 hover:border-[#09090B] hover:bg-[#FAFAFB] px-2.5 py-1 text-[12.5px] font-semibold text-[#09090B] leading-none transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30"
+                        >
+                          <Award
+                            className="w-3.5 h-3.5 text-[#09090B]"
+                            aria-hidden="true"
+                          />
+                          <span>{activeSpotlight.verifiedWins} wins</span>
+                        </Link>
+                      </div>
+                    )}
+
+                    {dossierMetaStyle === 'inverted_dot' && (
+                      <div className="inline-flex items-center gap-3.5 sm:gap-4 flex-wrap text-[14px]">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#09090B]">
+                          <span aria-hidden="true" className="w-2 h-2 bg-[#09090B]" />
+                          <span>{activeSpotlight.projectName}</span>
+                        </span>
+                        <span className="border-[1.5px] border-[#09090B] px-2.5 py-1 text-[12.5px] font-bold text-[#09090B] leading-none">
+                          {activeSpotlight.verifiedWins} wins
+                        </span>
+                      </div>
+                    )}
                   </div>
+
+                  {dossierMetaStyle === 'quiet_byline' && (
+                    <p className="text-[13.5px] font-medium text-[#52525B]">
+                      Shipping{' '}
+                      <span className="font-semibold text-[#09090B]">
+                        {activeSpotlight.projectName}
+                      </span>{' '}
+                      · {activeSpotlight.verifiedWins} hackathon wins
+                    </p>
+                  )}
+
                   <p className="text-xs sm:text-[13px] text-[#52525B] line-clamp-2 max-w-xl leading-relaxed">
                     “{activeSpotlight.quote}”
                   </p>
@@ -906,154 +1012,330 @@ export const DiscoverCommunitySection: React.FC = () => {
                 requested={Boolean(requestedIds[activeSpotlight.id])}
                 onToggle={handleToggleRequest}
                 label="Ask to join"
+                size="lg"
               />
             </div>
 
             {/* Spaced Editorial Roster Rows (Femi | ANYWORK | [icons]) */}
-            <div className="border-t border-[#E4E4E7] divide-y divide-[#E4E4E7]">
-              {[
-                {
-                  key: activeSpotlight.id,
-                  displayName: activeSpotlight.name.split(' ')[0],
-                  craftLabel: activeSpotlight.role,
-                  isHighlighted: true,
-                  isOpenSeat: false,
-                  handle: activeSpotlight.handle,
-                },
-                ...activeSpotlight.coBuilders.map((c) => ({
-                  key: `${activeSpotlight.id}-${c.name}`,
-                  displayName: c.name.split(' ')[0],
-                  craftLabel: c.role,
-                  isHighlighted: false,
-                  isOpenSeat: false,
-                  handle: `@${c.name.toLowerCase().replace(/\s+/g, '')}`,
-                })),
-                {
-                  key: `${activeSpotlight.id}-open`,
-                  displayName: `+ ${activeSpotlight.lookingFor.split(' / ')[0]}`,
-                  craftLabel: `OPEN SEAT · ${activeSpotlight.seatsFilled}/${activeSpotlight.seatsTotal} FILLED`,
-                  isHighlighted: false,
-                  isOpenSeat: true,
-                  handle: '',
-                },
-              ].map((row) => (
-                <div
-                  key={row.key}
-                  className={`group/row py-4 sm:py-5 grid grid-cols-[minmax(0,1fr)_auto_auto] sm:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)_auto] items-center gap-3 sm:gap-5 transition-colors ${
-                    row.isHighlighted ? 'border-b border-[#FACC15]' : 'hover:border-[#09090B]/40'
-                  }`}
-                >
-                  <span
-                    className={`text-[21px] sm:text-[26px] font-medium tracking-[-0.025em] truncate transition-colors ${
-                      row.isHighlighted
-                        ? 'text-[#EAB308]'
-                        : row.isOpenSeat
-                          ? 'text-[#2755E0]'
-                          : 'text-[#09090B] group-hover/row:text-[#EAB308]'
-                    }`}
-                  >
-                    {row.displayName}
-                  </span>
+            <div className="border-t border-[#E4E4E7]">
+              {(() => {
+                const rosterRows = [
+                  {
+                    key: activeSpotlight.id,
+                    displayName: activeSpotlight.name.split(' ')[0],
+                    craftLabel: activeSpotlight.role,
+                    isOpenSeat: false,
+                    handle: activeSpotlight.handle,
+                  },
+                  ...activeSpotlight.coBuilders.map((c) => ({
+                    key: `${activeSpotlight.id}-${c.name}`,
+                    displayName: c.name.split(' ')[0],
+                    craftLabel: c.role,
+                    isOpenSeat: false,
+                    handle: `@${c.name.toLowerCase().replace(/\s+/g, '')}`,
+                  })),
+                  {
+                    key: `${activeSpotlight.id}-open`,
+                    displayName: '+ You',
+                    craftLabel: `OPEN SEAT · ${activeSpotlight.seatsFilled}/${activeSpotlight.seatsTotal} FILLED`,
+                    isOpenSeat: true,
+                    handle: '',
+                  },
+                ];
+                const memberRows = rosterRows.filter((r) => !r.isOpenSeat);
+                const resolvedSelectedKey =
+                  selectedRosterKey && memberRows.some((r) => r.key === selectedRosterKey)
+                    ? selectedRosterKey
+                    : null;
+                const activeRosterKey = hoveredRosterKey ?? resolvedSelectedKey;
 
-                  <span
-                    className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] truncate ${
-                      row.isHighlighted
-                        ? 'text-[#EAB308]'
-                        : 'text-[#18181B] group-hover/row:text-[#EAB308]'
-                    }`}
-                  >
-                    {row.craftLabel}
-                  </span>
-
-                  {row.isOpenSeat ? (
-                    <button
-                      type="button"
-                      onClick={() => handleToggleRequest(activeSpotlight)}
-                      aria-label={`Request open seat for ${activeSpotlight.teamName}`}
-                      className={`h-9 px-3 rounded-lg inline-flex items-center justify-center gap-1.5 text-[11px] font-bold border transition-all cursor-pointer shrink-0 ${
-                        requestedIds[activeSpotlight.id]
-                          ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
-                          : 'bg-white border-[#E4E4E7] hover:border-[#09090B] hover:bg-[#09090B] hover:text-white text-[#09090B]'
+                return rosterRows.map((row) => {
+                  const isHighlighted = !row.isOpenSeat && row.key === activeRosterKey;
+                  return (
+                    <div
+                      key={row.key}
+                      onMouseEnter={() => {
+                        if (!row.isOpenSeat) setHoveredRosterKey(row.key);
+                      }}
+                      onMouseLeave={() => {
+                        if (!row.isOpenSeat) {
+                          setHoveredRosterKey((prev) => (prev === row.key ? null : prev));
+                        }
+                      }}
+                      onClick={() => {
+                        if (!row.isOpenSeat) setSelectedRosterKey(row.key);
+                      }}
+                      className={`py-4 sm:py-5 grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)_88px] sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_124px] items-center gap-3 sm:gap-5 border-b transition-colors ${
+                        !row.isOpenSeat ? 'cursor-pointer' : ''
+                      } ${
+                        isHighlighted
+                          ? 'border-[#FACC15]'
+                          : 'border-[#E4E4E7] last:border-b-0 hover:border-[#09090B]/40'
                       }`}
                     >
-                      {requestedIds[activeSpotlight.id] ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Sent</span>
-                        </>
+                      {row.isOpenSeat ? (
+                        <button
+                          type="button"
+                          onClick={() => handleToggleRequest(activeSpotlight)}
+                          aria-label={`Request open seat for ${activeSpotlight.teamName}`}
+                          className="text-left text-[21px] sm:text-[26px] font-medium tracking-[-0.025em] truncate text-[#2755E0] hover:underline underline-offset-4 decoration-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2755E0]/40 rounded-sm"
+                        >
+                          {row.displayName}
+                        </button>
                       ) : (
-                        <>
-                          <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Claim</span>
-                        </>
+                        <a
+                          href={`https://x.com/${row.handle.replace(/^@/, '')}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={() => setSelectedRosterKey(row.key)}
+                          aria-label={`Open ${row.displayName} profile (${row.handle})`}
+                          className={`text-[21px] sm:text-[26px] font-medium tracking-[-0.025em] truncate hover:underline underline-offset-4 decoration-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30 rounded-sm ${
+                            isHighlighted ? 'text-[#EAB308]' : 'text-[#09090B]'
+                          }`}
+                        >
+                          {row.displayName}
+                        </a>
                       )}
-                    </button>
-                  ) : (
-                    <div className="flex items-center gap-2 shrink-0">
-                      <a
-                        href={`https://x.com/${row.handle.replace(/^@/, '')}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${row.displayName} X profile`}
-                        className={`w-9 h-9 rounded-lg inline-flex items-center justify-center border transition-colors ${
-                          row.isHighlighted
-                            ? 'bg-[#FACC15] border-[#FACC15] text-[#09090B] hover:bg-[#EAB308]'
-                            : 'bg-white border-[#E4E4E7] text-[#09090B] group-hover/row:bg-[#FACC15] group-hover/row:border-[#FACC15]'
+
+                      <span
+                        className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] truncate transition-colors ${
+                          isHighlighted ? 'text-[#EAB308]' : 'text-[#18181B]'
                         }`}
                       >
-                        <Twitter size={14} />
-                      </a>
-                      <a
-                        href="https://github.com"
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${row.displayName} GitHub`}
-                        className={`w-9 h-9 rounded-lg inline-flex items-center justify-center border transition-colors ${
-                          row.isHighlighted
-                            ? 'bg-[#FACC15] border-[#FACC15] text-[#09090B] hover:bg-[#EAB308]'
-                            : 'bg-white border-[#E4E4E7] text-[#09090B] group-hover/row:bg-[#FACC15] group-hover/row:border-[#FACC15]'
-                        }`}
-                      >
-                        <Github size={14} />
-                      </a>
-                      <a
-                        href="https://linkedin.com"
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`${row.displayName} LinkedIn`}
-                        className={`hidden sm:inline-flex w-9 h-9 rounded-lg items-center justify-center border transition-colors ${
-                          row.isHighlighted
-                            ? 'bg-[#FACC15] border-[#FACC15] text-[#09090B] hover:bg-[#EAB308]'
-                            : 'bg-white border-[#E4E4E7] text-[#09090B] group-hover/row:bg-[#FACC15] group-hover/row:border-[#FACC15]'
-                        }`}
-                      >
-                        <Linkedin size={14} />
-                      </a>
+                        {row.craftLabel}
+                      </span>
+
+                      {row.isOpenSeat ? (
+                        <button
+                          type="button"
+                          onClick={() => handleToggleRequest(activeSpotlight)}
+                          aria-label={`Request open seat for ${activeSpotlight.teamName}`}
+                          className={`justify-self-end h-9 px-3 rounded-lg inline-flex items-center justify-center gap-1.5 text-[11px] font-bold border transition-all cursor-pointer shrink-0 ${
+                            requestedIds[activeSpotlight.id]
+                              ? 'bg-[#ECFDF5] border-[#059669] text-[#065F46]'
+                              : 'bg-white border-[#E4E4E7] hover:border-[#09090B] hover:bg-[#09090B] hover:text-white text-[#09090B]'
+                          }`}
+                        >
+                          {requestedIds[activeSpotlight.id] ? (
+                            <>
+                              <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Sent</span>
+                            </>
+                          ) : (
+                            <>
+                              <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Claim</span>
+                            </>
+                          )}
+                        </button>
+                      ) : (
+                        <div className="justify-self-end flex items-center gap-2 shrink-0">
+                          <a
+                            href={`https://x.com/${row.handle.replace(/^@/, '')}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={() => setSelectedRosterKey(row.key)}
+                            aria-label={`${row.displayName} X profile`}
+                            className={`w-9 h-9 rounded-lg inline-flex items-center justify-center border transition-colors ${
+                              isHighlighted
+                                ? 'bg-[#FACC15] border-[#FACC15] text-[#09090B] hover:bg-[#EAB308]'
+                                : 'bg-white border-[#E4E4E7] text-[#09090B]'
+                            }`}
+                          >
+                            <Twitter size={14} />
+                          </a>
+                          <a
+                            href="https://github.com"
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={() => setSelectedRosterKey(row.key)}
+                            aria-label={`${row.displayName} GitHub`}
+                            className={`w-9 h-9 rounded-lg inline-flex items-center justify-center border transition-colors ${
+                              isHighlighted
+                                ? 'bg-[#FACC15] border-[#FACC15] text-[#09090B] hover:bg-[#EAB308]'
+                                : 'bg-white border-[#E4E4E7] text-[#09090B]'
+                            }`}
+                          >
+                            <Github size={14} />
+                          </a>
+                          <a
+                            href="https://linkedin.com"
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={() => setSelectedRosterKey(row.key)}
+                            aria-label={`${row.displayName} LinkedIn`}
+                            className={`hidden sm:inline-flex w-9 h-9 rounded-lg items-center justify-center border transition-colors ${
+                              isHighlighted
+                                ? 'bg-[#FACC15] border-[#FACC15] text-[#09090B] hover:bg-[#EAB308]'
+                                : 'bg-white border-[#E4E4E7] text-[#09090B]'
+                            }`}
+                          >
+                            <Linkedin size={14} />
+                          </a>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              ))}
+                  );
+                });
+              })()}
             </div>
 
-            {/* Clean Footer Metadata */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {activeSpotlight.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="rounded-full border border-[#E4E4E7] px-2.5 py-0.5 text-[11px] font-semibold text-[#09090B]"
-                  >
-                    {tech}
+            {/* Clean Footer Metadata: Role above the dividing line, Sprint link beneath */}
+            <div className="space-y-3">
+              {/* Role section above the separating line */}
+              <div className="border-b border-[#E4E4E7] pb-3.5">
+                {footerLayoutVariant === 'split_ledger' && (
+                  <div className="inline-flex items-center gap-2.5 flex-wrap">
+                    <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#71717A]">
+                      Role needed
+                    </span>
+                    <span className="text-[13px] font-bold text-[#09090B]">
+                      {activeSpotlight.lookingFor}
+                    </span>
+                  </div>
+                )}
+
+                {footerLayoutVariant === 'bracket_match' && (
+                  <span className="inline-block font-mono text-[12.5px] font-semibold text-[#09090B]">
+                    [ Role: {activeSpotlight.lookingFor} ]
                   </span>
-                ))}
+                )}
+
+                {footerLayoutVariant === 'two_cell_stamp' && (
+                  <div className="w-full flex items-stretch border-[1.5px] border-[#09090B] text-[12px] sm:text-[12.5px] leading-none">
+                    <span className="px-3.5 py-2.5 bg-[#09090B] text-white font-mono font-bold uppercase tracking-wider shrink-0 flex items-center">
+                      Role needed
+                    </span>
+                    <span className="flex-1 px-3.5 py-2.5 bg-white text-[#09090B] font-semibold flex items-center justify-center text-center">
+                      {activeSpotlight.lookingFor}
+                    </span>
+                  </div>
+                )}
+
+                {footerLayoutVariant === 'stacked_columns' && (
+                  <div className="space-y-0.5 min-w-0">
+                    <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#71717A]">
+                      Role needed
+                    </span>
+                    <span className="block text-[13.5px] font-bold text-[#09090B] truncate">
+                      {activeSpotlight.lookingFor}
+                    </span>
+                  </div>
+                )}
+
+                {footerLayoutVariant === 'editorial_sentence' && (
+                  <p className="text-[13px] text-[#52525B]">
+                    Seeking{' '}
+                    <strong className="font-bold text-[#09090B]">
+                      {activeSpotlight.lookingFor}
+                    </strong>
+                  </p>
+                )}
+
+                {footerLayoutVariant === 'surface_bar' && (
+                  <div className="bg-[#FAFAFB] border border-[#E4E4E7] px-3.5 py-2 inline-flex items-center gap-2 text-[12.5px]">
+                    <span aria-hidden="true" className="w-1.5 h-1.5 bg-[#09090B]" />
+                    <span className="text-[#52525B] font-medium">Needs:</span>
+                    <span className="font-bold text-[#09090B]">{activeSpotlight.lookingFor}</span>
+                  </div>
+                )}
+
+                {footerLayoutVariant === 'twin_chips' && (
+                  <span className="inline-block bg-white border-[1.5px] border-[#09090B]/25 px-3 py-1.5 text-[12px] font-semibold text-[#09090B] leading-none">
+                    Need · {activeSpotlight.lookingFor}
+                  </span>
+                )}
+
+                {footerLayoutVariant === 'spine_event' && (
+                  <div className="border-l-2 border-[#09090B] pl-2.5 flex flex-col gap-0.5">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#71717A]">
+                      Role needed
+                    </span>
+                    <span className="text-[13px] font-bold text-[#09090B]">
+                      {activeSpotlight.lookingFor}
+                    </span>
+                  </div>
+                )}
+
+                {footerLayoutVariant === 'mono_pair' && (
+                  <span className="block font-mono text-[11.5px] uppercase tracking-[0.06em] text-[#52525B]">
+                    Role //{' '}
+                    <strong className="font-bold text-[#09090B]">
+                      {activeSpotlight.lookingFor}
+                    </strong>
+                  </span>
+                )}
+
+                {footerLayoutVariant === 'compact_kv' && (
+                  <span className="block text-[12.5px] text-[#52525B]">
+                    Seeking <span className="font-bold text-[#09090B]">{activeSpotlight.lookingFor}</span>
+                  </span>
+                )}
               </div>
-              <Link
-                to={`/opportunities/${activeSpotlight.opportunitySlug}`}
-                className="inline-flex items-center gap-1 text-xs font-bold text-[#2755E0] hover:underline underline-offset-4"
+
+              {/* Event / Sprint link beneath the separating line */}
+              <div
+                className={`flex flex-wrap items-center gap-3 ${
+                  footerLayoutVariant === 'split_ledger' ||
+                  footerLayoutVariant === 'stacked_columns'
+                    ? 'justify-between'
+                    : footerLayoutVariant === 'two_cell_stamp'
+                      ? 'justify-center'
+                      : 'justify-end'
+                }`}
               >
-                <span>{activeSpotlight.opportunityTitle}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </Link>
+                {(footerLayoutVariant === 'split_ledger' ||
+                  footerLayoutVariant === 'stacked_columns') && (
+                  <span className="font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#71717A]">
+                    {footerLayoutVariant === 'split_ledger' ? 'Sprint' : 'Event'}
+                  </span>
+                )}
+
+                {footerLayoutVariant === 'two_cell_stamp' ? (
+                  <Link
+                    to={`/opportunities/${activeSpotlight.opportunitySlug}`}
+                    className="group/event inline-flex items-center justify-center gap-2 text-[19px] sm:text-[22px] font-bold tracking-tight text-[#2755E0] hover:text-[#1D4ED8] hover:underline underline-offset-4 decoration-2 transition-colors"
+                  >
+                    <span>{activeSpotlight.opportunityTitle}</span>
+                    <ArrowUpRight
+                      className="w-5 h-5 stroke-[2.25] shrink-0 transition-transform duration-150 group-hover/event:translate-x-0.5 group-hover/event:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                ) : footerLayoutVariant === 'mono_pair' ? (
+                  <Link
+                    to={`/opportunities/${activeSpotlight.opportunitySlug}`}
+                    className="inline-flex items-center gap-1.5 border-[1.5px] border-[#09090B]/30 hover:border-[#09090B] hover:bg-[#FAFAFB] px-2.5 py-1.5 text-[12px] font-semibold text-[#09090B] leading-none transition-colors"
+                  >
+                    <span>{activeSpotlight.opportunityTitle}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                ) : footerLayoutVariant === 'twin_chips' ? (
+                  <Link
+                    to={`/opportunities/${activeSpotlight.opportunitySlug}`}
+                    className="inline-flex items-center gap-1.5 bg-[#09090B] hover:bg-[#27272A] text-white px-3 py-1.5 text-[12px] font-semibold leading-none transition-colors"
+                  >
+                    <span>{activeSpotlight.opportunityTitle}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                ) : footerLayoutVariant === 'compact_kv' ? (
+                  <Link
+                    to={`/opportunities/${activeSpotlight.opportunitySlug}`}
+                    className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-[#09090B] hover:underline underline-offset-4 decoration-2"
+                  >
+                    <span>{activeSpotlight.opportunityTitle}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                ) : (
+                  <Link
+                    to={`/opportunities/${activeSpotlight.opportunitySlug}`}
+                    className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#7C3AED] hover:text-[#6D28D9] hover:underline underline-offset-4 decoration-2"
+                  >
+                    <span>{activeSpotlight.opportunityTitle}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -1841,7 +2123,7 @@ export const DiscoverCommunitySection: React.FC = () => {
         document.body
       )}
 
-      {/* Movable Bottom Visual Control Dock for all 20 Directions */}
+      {/* Movable Bottom Visual Control Dock for Footer Layout Directions */}
       {typeof document !== 'undefined' &&
         !isPostOpen &&
         createPortal(
@@ -1854,7 +2136,7 @@ export const DiscoverCommunitySection: React.FC = () => {
               zIndex: 9999,
             }}
             role="region"
-            aria-label="Community visual direction explorer"
+            aria-label="Footer layout visual direction explorer"
             className="flex flex-col gap-2 rounded-2xl bg-[#09090B]/95 backdrop-blur-md border border-white/15 px-3.5 py-2.5 shadow-[0_18px_48px_rgba(9,9,11,0.42)] w-fit max-w-[95vw] text-white select-none"
           >
             {/* Top Bar: Drag handle + Prev/Next + Active rationale + Toggle Grid */}
@@ -1874,248 +2156,67 @@ export const DiscoverCommunitySection: React.FC = () => {
                   className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.08em] text-white/60 cursor-grab active:cursor-grabbing shrink-0"
                 >
                   <GripVertical className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>
-                    {activeDockGroup === 'badges'
-                      ? `Seat Tiles (${activeBadgeMeta.num}/10)`
-                      : activeDockGroup === 'left'
-                        ? `Left Pane (${activeLeftMeta.num}/20)`
-                        : activeDockGroup === 'names'
-                          ? `Header Name (${activeNameMeta.num}/10)`
-                          : activeDockGroup === 'colors'
-                            ? `Banner Colors (${activePaletteMeta.num}/12)`
-                            : `Squads (${activeDirMeta.num}/20)`}
-                  </span>
+                  <span>Footer Layout ({activeFooterMeta.num}/10)</span>
                 </span>
 
                 <div className="inline-flex items-center gap-1 rounded-xl bg-white/10 p-0.5 shrink-0">
                   <button
                     type="button"
-                    aria-label={
-                      activeDockGroup === 'badges'
-                        ? 'Previous seat tile style'
-                        : activeDockGroup === 'left'
-                          ? 'Previous left pane direction'
-                          : activeDockGroup === 'names'
-                            ? 'Previous header name option'
-                            : activeDockGroup === 'colors'
-                              ? 'Previous banner palette'
-                              : 'Previous design direction'
-                    }
-                    onClick={() =>
-                      activeDockGroup === 'badges'
-                        ? stepSeatBadge(-1)
-                        : activeDockGroup === 'left'
-                          ? stepLeftDirection(-1)
-                          : activeDockGroup === 'names'
-                            ? stepHeaderName(-1)
-                            : activeDockGroup === 'colors'
-                              ? stepBannerPalette(-1)
-                              : stepDirection(-1)
-                    }
+                    aria-label="Previous footer layout direction"
+                    onClick={() => stepFooterLayout(-1)}
                     className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
                   <span className="px-2 text-[11.5px] font-bold whitespace-nowrap">
-                    {activeDockGroup === 'badges'
-                      ? activeBadgeMeta.label
-                      : activeDockGroup === 'left'
-                        ? activeLeftMeta.label
-                        : activeDockGroup === 'names'
-                          ? activeNameMeta.label
-                          : activeDockGroup === 'colors'
-                            ? activePaletteMeta.label
-                            : activeDirMeta.label}
+                    {activeFooterMeta.label}
                   </span>
                   <button
                     type="button"
-                    aria-label={
-                      activeDockGroup === 'badges'
-                        ? 'Next seat tile style'
-                        : activeDockGroup === 'left'
-                          ? 'Next left pane direction'
-                          : activeDockGroup === 'names'
-                            ? 'Next header name option'
-                            : activeDockGroup === 'colors'
-                              ? 'Next banner palette'
-                              : 'Next design direction'
-                    }
-                    onClick={() =>
-                      activeDockGroup === 'badges'
-                        ? stepSeatBadge(1)
-                        : activeDockGroup === 'left'
-                          ? stepLeftDirection(1)
-                          : activeDockGroup === 'names'
-                            ? stepHeaderName(1)
-                            : activeDockGroup === 'colors'
-                              ? stepBannerPalette(1)
-                              : stepDirection(1)
-                    }
+                    aria-label="Next footer layout direction"
+                    onClick={() => stepFooterLayout(1)}
                     className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
-                <span className="hidden lg:inline text-[11px] text-white/65 truncate max-w-[260px]">
-                  {activeDockGroup === 'badges'
-                    ? activeBadgeMeta.hint
-                    : activeDockGroup === 'left'
-                      ? activeLeftMeta.hint
-                      : activeDockGroup === 'names'
-                        ? activeNameMeta.hint
-                        : activeDockGroup === 'colors'
-                          ? activePaletteMeta.hint
-                          : activeDirMeta.hint}
+                <span className="hidden lg:inline text-[11px] text-white/65 truncate max-w-[300px]">
+                  {activeFooterMeta.hint}
                 </span>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0">
-                {direction === 'matchmaker-deck' && (
-                  <div className="inline-flex items-center rounded-lg bg-white/10 p-0.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDockMode('badges');
-                        setDockExpanded(true);
-                      }}
-                      className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold cursor-pointer ${
-                        dockMode === 'badges' ? 'bg-[#B5F267] text-[#09090B]' : 'text-white/75 hover:text-white'
-                      }`}
-                    >
-                      Seats 10
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDockMode('colors');
-                        setDockExpanded(true);
-                      }}
-                      className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold cursor-pointer ${
-                        dockMode === 'colors' ? 'bg-white text-[#09090B]' : 'text-white/75 hover:text-white'
-                      }`}
-                    >
-                      Colors 12
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDockMode('names');
-                        setDockExpanded(true);
-                      }}
-                      className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold cursor-pointer ${
-                        dockMode === 'names' ? 'bg-[#FACC15] text-[#09090B]' : 'text-white/75 hover:text-white'
-                      }`}
-                    >
-                      Names 10
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDockMode('left');
-                        setDockExpanded(true);
-                      }}
-                      className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold cursor-pointer ${
-                        dockMode === 'left' ? 'bg-white text-[#09090B]' : 'text-white/75 hover:text-white'
-                      }`}
-                    >
-                      Left 20
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDockMode('outer');
-                        setDockExpanded(true);
-                      }}
-                      className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold cursor-pointer ${
-                        dockMode === 'outer' ? 'bg-white text-[#09090B]' : 'text-white/75 hover:text-white'
-                      }`}
-                    >
-                      Squads 20
-                    </button>
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => setDockExpanded((v) => !v)}
-                  className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10.5px] font-semibold cursor-pointer shrink-0"
-                >
-                  {dockExpanded ? 'Hide' : 'Explore'}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setDockExpanded((v) => !v)}
+                className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10.5px] font-semibold cursor-pointer shrink-0"
+              >
+                {dockExpanded ? 'Hide' : 'Compare 10'}
+              </button>
             </div>
 
-            {/* Visual Direction / Naming / Palette / Seat Badge Buttons */}
+            {/* Footer Layout Direction Buttons */}
             {dockExpanded && (
               <div className="flex flex-wrap items-center gap-1 pt-1.5 border-t border-white/10 max-w-[920px]">
-                {activeDockGroup === 'colors'
-                  ? MATCHMAKER_BANNER_PALETTES.map((pal) => {
-                      const active = bannerPaletteId === pal.id;
-                      return (
-                        <button
-                          key={pal.id}
-                          type="button"
-                          title={`${pal.num} · ${pal.label}: ${pal.hint}`}
-                          onClick={() => setBannerPaletteId(pal.id)}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                            active
-                              ? 'bg-white text-[#09090B] shadow-xs'
-                              : 'bg-white/5 text-white/80 hover:bg-white/15 hover:text-white'
-                          }`}
-                        >
-                          <span
-                            className="w-2.5 h-2.5 rounded-full border border-white/30 shrink-0"
-                            style={{ backgroundColor: pal.swatchHex }}
-                            aria-hidden="true"
-                          />
-                          {pal.label}
-                        </button>
-                      );
-                    })
-                  : (activeDockGroup === 'badges'
-                      ? LEDGER_SEAT_BADGE_DIRECTIONS
-                      : activeDockGroup === 'left'
-                        ? MATCHMAKER_LEFT_DIRECTIONS
-                        : activeDockGroup === 'names'
-                          ? MATCHMAKER_HEADER_NAMES
-                          : COMMUNITY_DIRECTIONS
-                    ).map((opt) => {
-                      const active =
-                        activeDockGroup === 'badges'
-                          ? seatBadgeStyle === opt.id
-                          : activeDockGroup === 'left'
-                            ? leftDirection === opt.id
-                            : activeDockGroup === 'names'
-                              ? leftHeaderNameId === opt.id
-                              : direction === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          title={`${opt.num} · ${opt.label}: ${opt.hint}`}
-                          onClick={() => {
-                            if (activeDockGroup === 'badges') {
-                              setSeatBadgeStyle(opt.id as LedgerSeatBadgeId);
-                            } else if (activeDockGroup === 'left') {
-                              setLeftDirection(opt.id as MatchmakerLeftDirectionId);
-                            } else if (activeDockGroup === 'names') {
-                              setLeftHeaderNameId(opt.id);
-                            } else {
-                              setDirection(opt.id as CommunityDirectionId);
-                            }
-                          }}
-                          className={`px-2 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                            active
-                              ? 'bg-white text-[#09090B] shadow-xs'
-                              : 'bg-white/5 text-white/75 hover:bg-white/15 hover:text-white'
-                          }`}
-                        >
-                          <span className="opacity-55 mr-1 font-mono">{opt.num}</span>
-                          {opt.label}
-                        </button>
-                      );
-                    })}
+                {DOSSIER_FOOTER_DIRECTIONS.map((opt) => {
+                  const active = footerLayoutVariant === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      title={`${opt.num} · ${opt.label}: ${opt.hint}`}
+                      onClick={() => setFooterLayoutVariant(opt.id)}
+                      className={`px-2 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'bg-white text-[#09090B] shadow-xs'
+                          : 'bg-white/5 text-white/75 hover:bg-white/15 hover:text-white'
+                      }`}
+                    >
+                      <span className="opacity-55 mr-1 font-mono">{opt.num}</span>
+                      {opt.label}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>,
