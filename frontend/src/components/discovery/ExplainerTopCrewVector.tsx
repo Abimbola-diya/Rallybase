@@ -783,18 +783,21 @@ const InteractiveMarqueeSectors: React.FC<{
   sizeSpec: MarqueeSizeSpec;
   hoverVariant: MarqueeHoverVariant;
   borderCol: string;
-  borderWeight?: 'thick' | 'thin' | 'soft';
+  borderWeight?: 'thick' | 'thin' | 'soft' | 'borderless';
   isDarkSurface: boolean;
 }> = ({ sizeSpec, hoverVariant, borderCol, borderWeight = 'thick', isDarkSurface }) => {
   const isThin = borderWeight === 'thin';
   const isSoft = borderWeight === 'soft';
-  const activeRingWidth = isThin || isSoft ? 'ring-[1px]' : 'ring-[1.5px]';
-  const activeBorderWidth = isThin || isSoft ? 'border' : 'border-[1.5px]';
+  const isBorderless = borderWeight === 'borderless';
+  const activeRingWidth = isThin || isSoft || isBorderless ? 'ring-[1px]' : 'ring-[1.5px]';
+  const activeBorderWidth = isThin || isSoft || isBorderless ? 'border' : 'border-[1.5px]';
   const ringCol = isDarkSurface
     ? 'ring-white/80'
     : isSoft
       ? 'ring-[#71717A]/60'
-      : 'ring-[#09090B]';
+      : isBorderless
+        ? 'ring-[#09090B]/15'
+        : 'ring-[#09090B]';
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const shouldReduceMotion = useReducedMotion();
   const [vbX, vbY, vbW, vbH] = sizeSpec.viewBox.split(' ').map(Number);
@@ -808,9 +811,9 @@ const InteractiveMarqueeSectors: React.FC<{
       data-swarm-beat={9.88}
       data-marquee-hover={hoverVariant}
       onMouseLeave={() => setHoveredIdx(null)}
-      className={`relative flex ${aspectUtility} rounded-xl border ${borderCol} ${
-        clipsToStrip ? 'overflow-hidden' : 'overflow-visible'
-      } select-none`}
+      className={`relative flex ${aspectUtility} rounded-xl ${
+        isBorderless ? '' : `border ${borderCol}`
+      } ${clipsToStrip ? 'overflow-hidden' : 'overflow-visible'} select-none`}
     >
       {CREW_PANELS.map((panel, idx) => {
         const isHovered = hoveredIdx === panel.index;
@@ -988,7 +991,7 @@ export const ExplainerTopBorderArtwork: React.FC<{
   placement: 'outside-top' | 'inside-top';
   marqueeSize?: MarqueeBoxSizeVariant;
   marqueeHover?: MarqueeHoverVariant;
-  borderWeight?: 'thick' | 'thin' | 'soft';
+  borderWeight?: 'thick' | 'thin' | 'soft' | 'borderless';
   isDarkSurface?: boolean;
 }> = ({
   variant,
@@ -1000,12 +1003,19 @@ export const ExplainerTopBorderArtwork: React.FC<{
 }) => {
   const borderCol = isDarkSurface
     ? 'border-white/25'
-    : borderWeight === 'thin'
-      ? 'border-[#18181B]/45'
-      : borderWeight === 'soft'
-        ? 'border-[#D4D4D8]'
-        : 'border-[#09090B]';
-  const trayBorderWidth = borderWeight === 'thick' ? 'border-[1.5px]' : 'border';
+    : borderWeight === 'borderless'
+      ? 'border-transparent'
+      : borderWeight === 'thin'
+        ? 'border-[#18181B]/45'
+        : borderWeight === 'soft'
+          ? 'border-[#D4D4D8]'
+          : 'border-[#09090B]';
+  const trayBorderWidth =
+    borderWeight === 'borderless'
+      ? 'border-0'
+      : borderWeight === 'thick'
+        ? 'border-[1.5px]'
+        : 'border';
 
   if (variant === 'off') return null;
 
@@ -1110,11 +1120,13 @@ export const ExplainerTopBorderArtwork: React.FC<{
           className={`mx-auto ${sizeSpec.maxWidthClass} rounded-2xl ${trayBorderWidth} ${borderCol} transition-[max-width] duration-200 ${
             isDarkSurface
               ? 'bg-[#1C1C21] shadow-[0_4px_0_rgba(255,255,255,0.2)]'
-              : borderWeight === 'thick'
-                ? 'bg-white shadow-[0_4px_0_#09090B]'
-                : borderWeight === 'thin'
-                  ? 'bg-white'
-                  : 'bg-white shadow-[0_2px_8px_rgba(9,9,11,0.06)]'
+              : borderWeight === 'borderless'
+                ? 'bg-white shadow-[0_6px_20px_rgba(9,9,11,0.06)]'
+                : borderWeight === 'thick'
+                  ? 'bg-white shadow-[0_4px_0_#09090B]'
+                  : borderWeight === 'thin'
+                    ? 'bg-white'
+                    : 'bg-white shadow-[0_2px_8px_rgba(9,9,11,0.06)]'
           } p-1.5 sm:p-2`}
         >
           <InteractiveMarqueeSectors
@@ -1123,9 +1135,11 @@ export const ExplainerTopBorderArtwork: React.FC<{
             borderCol={
               isDarkSurface
                 ? 'border-white/25'
-                : borderWeight === 'soft'
-                  ? 'border-[#D4D4D8]'
-                  : 'border-[#09090B]'
+                : borderWeight === 'borderless'
+                  ? 'border-white/40'
+                  : borderWeight === 'soft'
+                    ? 'border-[#D4D4D8]'
+                    : 'border-[#09090B]'
             }
             borderWeight={borderWeight}
             isDarkSurface={isDarkSurface}

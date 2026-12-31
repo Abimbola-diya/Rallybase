@@ -430,7 +430,7 @@ export const DiscoverPage: React.FC = () => {
         <DiscoverToolsSection
           headerPositionVariant="flush"
           sectionBreakVariant="none"
-          connectorVariant="spin-hub"
+          connectorVariant="none"
           asteriskPlacement="off"
           asteriskColor="orange"
           puzzleVariant="flat-black"
@@ -445,7 +445,7 @@ export const DiscoverPage: React.FC = () => {
           marqueeHover="accordion"
           explainerHighlightsStyle="pills"
           explainerTheme="blush-plum"
-          borderWeight="thin"
+          borderWeight="borderless"
         />
       </div>
 

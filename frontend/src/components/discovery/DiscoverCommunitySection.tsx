@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
@@ -8,7 +8,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  GripVertical,
   MapPin,
   Sparkles,
   UserPlus,
@@ -22,7 +21,6 @@ import { CrewMemberVector } from './ExplainerTopCrewVector';
 import { Github, Linkedin, Twitter } from '../ui/BrandIcons';
 import {
   COMMUNITY_PEOPLE,
-  DOSSIER_FOOTER_DIRECTIONS,
   MATCHMAKER_BANNER_PALETTES,
   MATCHMAKER_HEADER_NAMES,
   type CommunityBuilderPerson,
@@ -180,8 +178,7 @@ export const DiscoverCommunitySection: React.FC = () => {
   const bannerPaletteId = 'ink-gold';
   const seatBadgeStyle = 'mono-ratio' as LedgerSeatBadgeId;
   const dossierMetaStyle = 'bracket_code' as DossierMetaStyleId;
-  const [footerLayoutVariant, setFooterLayoutVariant] =
-    useState<DossierFooterVariantId>('two_cell_stamp');
+  const footerLayoutVariant = 'two_cell_stamp' as DossierFooterVariantId;
   const [requestedIds, setRequestedIds] = useState<Record<string, boolean>>({});
   const [postedSeats, setPostedSeats] = useState<CommunityBuilderPerson[]>([]);
   const [isPostOpen, setIsPostOpen] = useState(false);
@@ -193,49 +190,7 @@ export const DiscoverCommunitySection: React.FC = () => {
   const [selectedRosterKey, setSelectedRosterKey] = useState<string | null>(null);
   const [hoveredRosterKey, setHoveredRosterKey] = useState<string | null>(null);
   const [craftFilter, setCraftFilter] = useState<'all' | 'design' | 'frontend' | 'systems'>('all');
-  const [dockExpanded, setDockExpanded] = useState(true);
   const carouselRef = useRef<HTMLDivElement | null>(null);
-
-  // Draggable dock state
-  const [dockOffset, setDockOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const dragRef = useRef<{
-    startX: number;
-    startY: number;
-    origX: number;
-    origY: number;
-  } | null>(null);
-
-  useEffect(() => {
-    const onMove = (e: PointerEvent) => {
-      const d = dragRef.current;
-      if (!d) return;
-      const maxX = Math.max(120, window.innerWidth * 0.42);
-      const minY = -(window.innerHeight - 140);
-      setDockOffset({
-        x: Math.max(-maxX, Math.min(maxX, d.origX + (e.clientX - d.startX))),
-        y: Math.max(minY, Math.min(0, d.origY + (e.clientY - d.startY))),
-      });
-    };
-    const onUp = () => {
-      dragRef.current = null;
-    };
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-  }, []);
-
-  const clampedDock = useMemo(() => {
-    if (typeof window === 'undefined') return dockOffset;
-    const maxX = Math.max(120, window.innerWidth * 0.42);
-    const minY = -(window.innerHeight - 140);
-    return {
-      x: Math.max(-maxX, Math.min(maxX, dockOffset.x)),
-      y: Math.max(minY, Math.min(0, dockOffset.y)),
-    };
-  }, [dockOffset]);
 
   const peopleList = useMemo(
     () => [...postedSeats, ...COMMUNITY_PEOPLE],
@@ -324,17 +279,6 @@ export const DiscoverCommunitySection: React.FC = () => {
     (p) => p.id === bannerPaletteId
   );
   const activePaletteMeta = MATCHMAKER_BANNER_PALETTES[Math.max(0, activePaletteIndex)];
-
-  const activeFooterIndex = DOSSIER_FOOTER_DIRECTIONS.findIndex(
-    (f) => f.id === footerLayoutVariant
-  );
-  const activeFooterMeta = DOSSIER_FOOTER_DIRECTIONS[Math.max(0, activeFooterIndex)];
-  const stepFooterLayout = (delta: number) => {
-    const idx =
-      (activeFooterIndex + delta + DOSSIER_FOOTER_DIRECTIONS.length) %
-      DOSSIER_FOOTER_DIRECTIONS.length;
-    setFooterLayoutVariant(DOSSIER_FOOTER_DIRECTIONS[idx].id);
-  };
 
   const peopleFour = peopleList.slice(0, 4);
   const activeSpotlight =
@@ -2122,106 +2066,6 @@ export const DiscoverCommunitySection: React.FC = () => {
         </div>,
         document.body
       )}
-
-      {/* Movable Bottom Visual Control Dock for Footer Layout Directions */}
-      {typeof document !== 'undefined' &&
-        !isPostOpen &&
-        createPortal(
-          <div
-            style={{
-              position: 'fixed',
-              bottom: 14,
-              left: '50%',
-              transform: `translate(calc(-50% + ${clampedDock.x}px), ${clampedDock.y}px)`,
-              zIndex: 9999,
-            }}
-            role="region"
-            aria-label="Footer layout visual direction explorer"
-            className="flex flex-col gap-2 rounded-2xl bg-[#09090B]/95 backdrop-blur-md border border-white/15 px-3.5 py-2.5 shadow-[0_18px_48px_rgba(9,9,11,0.42)] w-fit max-w-[95vw] text-white select-none"
-          >
-            {/* Top Bar: Drag handle + Prev/Next + Active rationale + Toggle Grid */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 min-w-0 flex-wrap">
-                <span
-                  onPointerDown={(e) => {
-                    e.preventDefault();
-                    dragRef.current = {
-                      startX: e.clientX,
-                      startY: e.clientY,
-                      origX: clampedDock.x,
-                      origY: clampedDock.y,
-                    };
-                  }}
-                  title="Drag to move"
-                  className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.08em] text-white/60 cursor-grab active:cursor-grabbing shrink-0"
-                >
-                  <GripVertical className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Footer Layout ({activeFooterMeta.num}/10)</span>
-                </span>
-
-                <div className="inline-flex items-center gap-1 rounded-xl bg-white/10 p-0.5 shrink-0">
-                  <button
-                    type="button"
-                    aria-label="Previous footer layout direction"
-                    onClick={() => stepFooterLayout(-1)}
-                    className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="px-2 text-[11.5px] font-bold whitespace-nowrap">
-                    {activeFooterMeta.label}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Next footer layout direction"
-                    onClick={() => stepFooterLayout(1)}
-                    className="p-1 rounded-lg hover:bg-white/15 cursor-pointer"
-                  >
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                <span className="hidden lg:inline text-[11px] text-white/65 truncate max-w-[300px]">
-                  {activeFooterMeta.hint}
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setDockExpanded((v) => !v)}
-                className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10.5px] font-semibold cursor-pointer shrink-0"
-              >
-                {dockExpanded ? 'Hide' : 'Compare 10'}
-              </button>
-            </div>
-
-            {/* Footer Layout Direction Buttons */}
-            {dockExpanded && (
-              <div className="flex flex-wrap items-center gap-1 pt-1.5 border-t border-white/10 max-w-[920px]">
-                {DOSSIER_FOOTER_DIRECTIONS.map((opt) => {
-                  const active = footerLayoutVariant === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      title={`${opt.num} · ${opt.label}: ${opt.hint}`}
-                      onClick={() => setFooterLayoutVariant(opt.id)}
-                      className={`px-2 py-1 rounded-lg text-[10.5px] font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                        active
-                          ? 'bg-white text-[#09090B] shadow-xs'
-                          : 'bg-white/5 text-white/75 hover:bg-white/15 hover:text-white'
-                      }`}
-                    >
-                      <span className="opacity-55 mr-1 font-mono">{opt.num}</span>
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>,
-          document.body
-        )}
     </section>
   );
 };
