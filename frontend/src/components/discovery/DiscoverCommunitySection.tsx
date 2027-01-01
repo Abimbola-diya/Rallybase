@@ -319,12 +319,12 @@ export const DiscoverCommunitySection: React.FC = () => {
       }`}
     >
       {/* Unified Editorial Header harmonized with Picks & Spaces */}
-      <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center gap-x-6 lg:gap-x-10 gap-y-3.5">
-        <div className="min-w-0 sm:col-start-1 sm:row-start-1">
-          <div className="inline-flex items-center gap-3.5 sm:gap-5">
+      <div className="cq-editorial-header">
+        <div className="min-w-0 cq-header-title-cell">
+          <div className="inline-flex items-center gap-3 sm:gap-4">
             <h2
               id="discover-community-heading"
-              className={`text-[40px] sm:text-[60px] lg:text-[62px] xl:text-[80px] font-extrabold tracking-[-0.035em] leading-[0.95] ${
+              className={`cq-section-title font-extrabold tracking-[-0.035em] ${
                 isDarkSurface ? 'text-white' : 'text-[#09090B]'
               }`}
             >
@@ -342,7 +342,7 @@ export const DiscoverCommunitySection: React.FC = () => {
                   data-swarm-pop
                   data-swarm-beat={0.18 + i * 0.06}
                   style={{ zIndex: 4 - i }}
-                  className={`rounded-full overflow-hidden ring-[2.5px] w-9 h-9 sm:w-10 sm:h-10 lg:w-11 lg:h-11 ${
+                  className={`cq-squads-crew-avatar rounded-full overflow-hidden ring-[2.5px] ${
                     isDarkSurface
                       ? 'ring-[#09090B] border border-white/25'
                       : 'ring-white border-[1.5px] border-[#09090B]'
@@ -355,7 +355,7 @@ export const DiscoverCommunitySection: React.FC = () => {
           </div>
         </div>
 
-        <div className="sm:col-start-1 sm:row-start-2">
+        <div className="cq-header-sub-cell">
           <button
             type="button"
             onClick={() => setIsPostOpen(true)}
@@ -385,18 +385,18 @@ export const DiscoverCommunitySection: React.FC = () => {
           </button>
         </div>
 
-        <div className="sm:col-start-2 sm:row-start-1 sm:self-center grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-[304px] sm:max-w-none sm:w-[304px] lg:w-[324px] xl:w-[356px] shrink-0">
+        <div className="cq-header-pills grid grid-cols-2 shrink-0">
           <Link
             to="/winners"
             data-swarm-box="btn"
             data-swarm-beat={0.16}
-            className={`inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors ${
+            className={`cq-header-pill inline-flex items-center justify-center gap-2 rounded-full font-bold whitespace-nowrap transition-colors ${
               isDarkSurface
-                ? 'border-[2px] sm:border-[2.5px] border-white/25 bg-white/10 text-white hover:bg-white hover:text-[#09090B]'
-                : 'border-[2px] sm:border-[2.5px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5]'
+                ? 'border-white/25 bg-white/10 text-white hover:bg-white hover:text-[#09090B]'
+                : 'border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5]'
             }`}
           >
-            <Award data-swarm-quiet data-swarm-beat={0.26} className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2.25] shrink-0" aria-hidden="true" />
+            <Award data-swarm-quiet data-swarm-beat={0.26} className="cq-header-pill-icon stroke-[2.25] shrink-0" aria-hidden="true" />
             <span data-swarm-text data-swarm-beat={0.3}>Winners ({MOCK_WINNERS.length})</span>
           </Link>
           <Link
@@ -404,10 +404,10 @@ export const DiscoverCommunitySection: React.FC = () => {
             data-swarm-box="btn"
             data-swarm-shade="#27272A"
             data-swarm-beat={0.24}
-            className={`inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors group/find ${
+            className={`cq-header-pill inline-flex items-center justify-center gap-2 rounded-full font-bold whitespace-nowrap transition-colors group/find ${
               isDarkSurface
-                ? 'bg-[#EC563B] border-[2px] sm:border-[2.5px] border-[#EC563B] text-white hover:bg-[#D94329]'
-                : 'border-[2px] sm:border-[2.5px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A]'
+                ? 'bg-[#EC563B] border-[#EC563B] text-white hover:bg-[#D94329]'
+                : 'border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A]'
             }`}
           >
             <span data-swarm-text data-swarm-beat={0.36}>My squad</span>
@@ -415,7 +415,7 @@ export const DiscoverCommunitySection: React.FC = () => {
               data-swarm-quiet
               data-swarm-beat={0.45}
               aria-hidden="true"
-              className="w-4 h-4 sm:w-[18px] sm:h-[18px] stroke-[2.25] shrink-0 transition-transform duration-150 group-hover/find:translate-x-0.5"
+              className="cq-header-pill-icon stroke-[2.25] shrink-0 transition-transform duration-150 group-hover/find:translate-x-0.5"
             />
           </Link>
         </div>
@@ -816,7 +816,7 @@ export const DiscoverCommunitySection: React.FC = () => {
         <div
           data-swarm-box="card"
           data-swarm-beat={0.45}
-          className="rounded-none border-0 shadow-[0_2px_14px_rgba(9,9,11,0.06)] bg-white grid grid-cols-1 lg:grid-cols-12 overflow-hidden"
+          className="cq-matchmaker-grid rounded-none border-0 shadow-[0_2px_14px_rgba(9,9,11,0.06)] bg-white overflow-hidden"
         >
           <MatchmakerLeftPane
             leftDirection={leftDirection}
@@ -830,7 +830,7 @@ export const DiscoverCommunitySection: React.FC = () => {
           />
 
           {/* Right big column: crisp Chowdeck-spaced member roster + open seat ledger */}
-          <div className="lg:col-span-7 p-5 sm:p-6 lg:px-8 lg:pt-6 lg:pb-8 flex flex-col justify-between gap-5 bg-white">
+          <div className="cq-matchmaker-right p-5 sm:p-6 lg:px-8 lg:pt-6 lg:pb-8 flex flex-col justify-between gap-5 bg-white">
             {/* Compact Dossier Header */}
             <div className="flex flex-col items-start gap-2.5">
               <div className="flex items-start gap-4 w-full min-w-0">
@@ -1062,7 +1062,7 @@ export const DiscoverCommunitySection: React.FC = () => {
                           type="button"
                           onClick={() => handleToggleRequest(activeSpotlight)}
                           aria-label={`Request open seat for ${activeSpotlight.teamName}`}
-                          className="text-left text-[21px] sm:text-[26px] font-medium tracking-[-0.025em] truncate text-[#2755E0] hover:underline underline-offset-4 decoration-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2755E0]/40 rounded-sm"
+                          className="cq-matchmaker-roster-name text-left font-medium tracking-[-0.025em] truncate text-[#2755E0] hover:underline underline-offset-4 decoration-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2755E0]/40 rounded-sm"
                         >
                           <span data-swarm-text data-swarm-beat={rowBeat}>{row.displayName}</span>
                         </button>
@@ -1073,7 +1073,7 @@ export const DiscoverCommunitySection: React.FC = () => {
                           rel="noreferrer"
                           onClick={() => setSelectedRosterKey(row.key)}
                           aria-label={`Open ${row.displayName} profile (${row.handle})`}
-                          className={`text-[21px] sm:text-[26px] font-medium tracking-[-0.025em] truncate hover:underline underline-offset-4 decoration-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30 rounded-sm ${
+                          className={`cq-matchmaker-roster-name font-medium tracking-[-0.025em] truncate hover:underline underline-offset-4 decoration-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30 rounded-sm ${
                             isHighlighted ? 'text-[#EAB308]' : 'text-[#09090B]'
                           }`}
                         >
@@ -1124,7 +1124,7 @@ export const DiscoverCommunitySection: React.FC = () => {
                             rel="noreferrer"
                             onClick={() => setSelectedRosterKey(row.key)}
                             aria-label={`${row.displayName} X profile`}
-                            className={`w-9 h-9 rounded-lg inline-flex items-center justify-center border transition-colors ${
+                            className={`cq-matchmaker-social-btn rounded-lg inline-flex items-center justify-center border transition-colors ${
                               isHighlighted
                                 ? 'bg-[#FACC15] border-[#FACC15] text-[#09090B] hover:bg-[#EAB308]'
                                 : 'bg-white border-[#E4E4E7] text-[#09090B]'
@@ -1138,7 +1138,7 @@ export const DiscoverCommunitySection: React.FC = () => {
                             rel="noreferrer"
                             onClick={() => setSelectedRosterKey(row.key)}
                             aria-label={`${row.displayName} GitHub`}
-                            className={`w-9 h-9 rounded-lg inline-flex items-center justify-center border transition-colors ${
+                            className={`cq-matchmaker-social-btn rounded-lg inline-flex items-center justify-center border transition-colors ${
                               isHighlighted
                                 ? 'bg-[#FACC15] border-[#FACC15] text-[#09090B] hover:bg-[#EAB308]'
                                 : 'bg-white border-[#E4E4E7] text-[#09090B]'
@@ -1152,7 +1152,7 @@ export const DiscoverCommunitySection: React.FC = () => {
                             rel="noreferrer"
                             onClick={() => setSelectedRosterKey(row.key)}
                             aria-label={`${row.displayName} LinkedIn`}
-                            className={`hidden sm:inline-flex w-9 h-9 rounded-lg items-center justify-center border transition-colors ${
+                            className={`hidden sm:inline-flex cq-matchmaker-social-btn rounded-lg items-center justify-center border transition-colors ${
                               isHighlighted
                                 ? 'bg-[#FACC15] border-[#FACC15] text-[#09090B] hover:bg-[#EAB308]'
                                 : 'bg-white border-[#E4E4E7] text-[#09090B]'

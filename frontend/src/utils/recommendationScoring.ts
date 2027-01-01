@@ -2,12 +2,16 @@ import { ALL_INTEREST_TAGS, Opportunity, OpportunityFormat, OpportunityType } fr
 
 export type RecommendationFormatFilter = 'any' | OpportunityFormat;
 export type RecommendationPriority = 'best_match' | 'closing_soon' | 'top_rewards';
+export type RewardMixFilter = 'cash' | 'grant' | 'compute' | 'equity';
+export type ReadinessFilter = 'light_apply' | 'code_demo' | 'video_pitch' | 'fast_sprint';
 
 export interface RecommendationPreferences {
   interests: string[];
   format: RecommendationFormatFilter;
   priority: RecommendationPriority;
   types: OpportunityType[];
+  rewards?: RewardMixFilter[];
+  readiness?: ReadinessFilter[];
 }
 
 export interface ScoredOpportunity {
@@ -39,6 +43,42 @@ export function parsePrizeValue(prizePool: string | undefined): number {
   return total;
 }
 
+export function matchesRewardFilter(opp: Opportunity, reward: RewardMixFilter): boolean {
+  const prize = (opp.prizePool ?? '').toLowerCase();
+  switch (reward) {
+    case 'cash':
+      return prize.includes('usd') || prize.includes('usdc') || prize.includes('prize');
+    case 'grant':
+      return opp.type === 'grant' || prize.includes('grant') || prize.includes('fellowship');
+    case 'compute':
+      return prize.includes('compute') || prize.includes('gpu') || prize.includes('credit');
+    case 'equity':
+      return (
+        opp.type === 'venture_hub' ||
+        prize.includes('investment') ||
+        prize.includes('equity') ||
+        prize.includes('syndicate') ||
+        prize.includes('pilot')
+      );
+  }
+}
+
+export function matchesReadinessFilter(opp: Opportunity, filter: ReadinessFilter): boolean {
+  const reqTypes = opp.requirements?.map((r) => r.type) ?? [];
+  switch (filter) {
+    case 'light_apply':
+      return !reqTypes.includes('pitch_deck');
+    case 'code_demo':
+      return reqTypes.includes('repo_link') || reqTypes.includes('live_url');
+    case 'video_pitch':
+      return reqTypes.includes('demo_video');
+    case 'fast_sprint': {
+      const daysLeft = (new Date(opp.applicationDeadline).getTime() - Date.now()) / 86_400_000;
+      return Boolean(opp.buildClockHours && opp.buildClockHours <= 72) || (daysLeft > 0 && daysLeft <= 7);
+    }
+  }
+}
+
 export function scoreOpportunity(
   opp: Opportunity,
   prefs: RecommendationPreferences
@@ -46,6 +86,8 @@ export function scoreOpportunity(
   const interests = Array.isArray(prefs?.interests) ? prefs.interests : [];
   const format = prefs?.format ?? 'any';
   const types = Array.isArray(prefs?.types) ? prefs.types : [];
+  const rewards = Array.isArray(prefs?.rewards) ? prefs.rewards : [];
+  const readiness = Array.isArray(prefs?.readiness) ? prefs.readiness : [];
 
   const matchedTags =
     interests.length > 0
@@ -54,6 +96,9 @@ export function scoreOpportunity(
 
   const matchesFormat = format === 'any' || opp.format === format;
   const matchesType = types.length === 0 || types.includes(opp.type);
+  const matchesRewards = rewards.length === 0 || rewards.some((r) => matchesRewardFilter(opp, r));
+  const matchesReadiness =
+    readiness.length === 0 || readiness.some((r) => matchesReadinessFilter(opp, r));
 
   let score = 0;
   if (interests.length > 0) {
@@ -63,6 +108,12 @@ export function scoreOpportunity(
     score += 3;
   }
   if (types.length > 0 && matchesType) {
+    score += 3;
+  }
+  if (rewards.length > 0 && matchesRewards) {
+    score += 3;
+  }
+  if (readiness.length > 0 && matchesReadiness) {
     score += 3;
   }
 
@@ -91,11 +142,15 @@ export function hasActiveRecommendationPrefs(prefs: RecommendationPreferences): 
   const format = prefs?.format ?? 'any';
   const priority = prefs?.priority ?? 'best_match';
   const types = Array.isArray(prefs?.types) ? prefs.types : [];
+  const rewards = Array.isArray(prefs?.rewards) ? prefs.rewards : [];
+  const readiness = Array.isArray(prefs?.readiness) ? prefs.readiness : [];
   return (
     interests.length > 0 ||
     format !== 'any' ||
     priority !== 'best_match' ||
-    types.length > 0
+    types.length > 0 ||
+    rewards.length > 0 ||
+    readiness.length > 0
   );
 }
 
@@ -109,10 +164,16 @@ export function rankOpportunitiesWithScores(
     format: prefs?.format ?? 'any',
     priority: prefs?.priority ?? 'best_match',
     types: Array.isArray(prefs?.types) ? prefs.types : [],
+    rewards: Array.isArray(prefs?.rewards) ? prefs.rewards : [],
+    readiness: Array.isArray(prefs?.readiness) ? prefs.readiness : [],
   };
   const scored = items.map((opp) => scoreOpportunity(opp, safePrefs));
   const hasFilterCriteria =
-    safePrefs.interests.length > 0 || safePrefs.format !== 'any' || safePrefs.types.length > 0;
+    safePrefs.interests.length > 0 ||
+    safePrefs.format !== 'any' ||
+    safePrefs.types.length > 0 ||
+    (safePrefs.rewards?.length ?? 0) > 0 ||
+    (safePrefs.readiness?.length ?? 0) > 0;
 
   return scored.sort((a, b) => {
     const aHasFit = !hasFilterCriteria || a.score > 0;

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { ReadinessFilter, RewardMixFilter } from '../utils/recommendationScoring';
 
 const SIDEBAR_STORAGE_KEY = 'hackworkspace_sidebar_collapsed';
 
@@ -21,15 +22,23 @@ function writeCollapsed(collapsed: boolean) {
 interface LayoutShellStore {
   sidebarCollapsed: boolean;
   recommendationsPanelOpen: boolean;
+  rewardFilters: RewardMixFilter[];
+  readinessFilters: ReadinessFilter[];
   setSidebarCollapsed: (collapsed: boolean) => void;
   toggleSidebarCollapsed: () => void;
   openRecommendationsPanel: () => void;
+  toggleRecommendationsPanel: () => void;
   closeRecommendationsPanel: () => void;
+  toggleRewardFilter: (filter: RewardMixFilter) => void;
+  toggleReadinessFilter: (filter: ReadinessFilter) => void;
+  clearExplorerMixFilters: () => void;
 }
 
 export const useLayoutShellStore = create<LayoutShellStore>((set) => ({
   sidebarCollapsed: readInitialCollapsed(),
   recommendationsPanelOpen: false,
+  rewardFilters: [],
+  readinessFilters: [],
 
   setSidebarCollapsed: (collapsed) => {
     writeCollapsed(collapsed);
@@ -55,5 +64,35 @@ export const useLayoutShellStore = create<LayoutShellStore>((set) => ({
       };
     }),
 
+  toggleRecommendationsPanel: () =>
+    set((state) => {
+      if (state.recommendationsPanelOpen) {
+        return { recommendationsPanelOpen: false };
+      }
+      if (!state.sidebarCollapsed) {
+        writeCollapsed(true);
+      }
+      return {
+        sidebarCollapsed: true,
+        recommendationsPanelOpen: true,
+      };
+    }),
+
   closeRecommendationsPanel: () => set({ recommendationsPanelOpen: false }),
+
+  toggleRewardFilter: (filter) =>
+    set((state) => ({
+      rewardFilters: state.rewardFilters.includes(filter)
+        ? state.rewardFilters.filter((f) => f !== filter)
+        : [...state.rewardFilters, filter],
+    })),
+
+  toggleReadinessFilter: (filter) =>
+    set((state) => ({
+      readinessFilters: state.readinessFilters.includes(filter)
+        ? state.readinessFilters.filter((f) => f !== filter)
+        : [...state.readinessFilters, filter],
+    })),
+
+  clearExplorerMixFilters: () => set({ rewardFilters: [], readinessFilters: [] }),
 }));

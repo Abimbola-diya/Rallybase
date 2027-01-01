@@ -123,7 +123,7 @@ const CarouselArrowButton: React.FC<CarouselArrowButtonProps> = ({
       disabled={disabled}
       aria-label={label}
       style={{ backgroundColor: bgColor, color: iconColor }}
-      className="group/nav relative w-14 h-14 sm:w-[60px] sm:h-[60px] rounded-full overflow-hidden disabled:opacity-35 disabled:pointer-events-none transition-[transform,opacity,filter] duration-150 hover:scale-[1.05] hover:brightness-105 active:scale-[0.94] inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B] focus-visible:ring-offset-2"
+      className="cq-carousel-nav group/nav relative rounded-full overflow-hidden disabled:opacity-35 disabled:pointer-events-none transition-[transform,opacity,filter] duration-150 hover:scale-[1.05] hover:brightness-105 active:scale-[0.94] inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B] focus-visible:ring-offset-2"
     >
       <span
         aria-hidden="true"
@@ -142,7 +142,7 @@ const CarouselArrowButton: React.FC<CarouselArrowButtonProps> = ({
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="absolute inset-0 inline-flex items-center justify-center"
           >
-            <Icon className="w-6 h-6 stroke-[2.75] rtl:-scale-x-100" />
+            <Icon className="cq-carousel-nav-icon stroke-[2.75] rtl:-scale-x-100" />
           </motion.span>
         </AnimatePresence>
       </span>
@@ -256,7 +256,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
       <motion.div
         layout
         data-cursor-grid
-        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6"
+        className="cq-carousel-grid gap-5 sm:gap-6"
       >
         {opportunities.map((opportunity, cardIdx) => {
           const isMatched =
@@ -324,7 +324,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
           return (
             <div
               key={opportunity.id}
-              className="w-full md:w-[calc(50%-10px)] xl:w-[calc(33.3333%-13.34px)] shrink-0 snap-start"
+              className="cq-carousel-slide shrink-0 snap-start"
             >
               <OpportunityCard
                 opportunity={opportunity}

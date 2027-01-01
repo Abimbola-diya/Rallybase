@@ -407,7 +407,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
   // 01 · Chowdeck Ledger (Adjustable palette banner + bullseye dot + synced editorial ledger rules)
   if (leftDirection === 'chowdeck-ledger') {
     return (
-      <div className="lg:col-span-5 bg-white border-b lg:border-b-0 lg:border-r border-black/[0.06] flex flex-col">
+      <div className="cq-matchmaker-left bg-white flex flex-col">
         {/* Chowdeck-style Top Banner */}
         <div
           data-swarm-box="tray"
@@ -426,7 +426,7 @@ export const MatchmakerLeftPane: React.FC<MatchmakerLeftPaneProps> = ({
           <h4
             data-swarm-text
             data-swarm-beat={0.72}
-            className={`text-2xl sm:text-[26px] xl:text-[28px] font-semibold tracking-[-0.03em] leading-[1.28] ${bannerPalette.textClass} truncate`}
+            className={`cq-matchmaker-banner-title font-semibold tracking-[-0.03em] leading-[1.28] ${bannerPalette.textClass} truncate`}
           >
             {headerLabel}
           </h4>

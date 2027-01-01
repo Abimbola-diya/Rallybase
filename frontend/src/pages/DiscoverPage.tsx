@@ -25,6 +25,7 @@ import { WorkspaceSpacesHub } from '../components/workspace/WorkspaceSpacesHub';
 import { pickDiscoverGreeting } from '../utils/discoverGreetings';
 import { rankOpportunities } from '../utils/recommendationScoring';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
+import { useLayoutShellStore } from '../store/useLayoutShellStore';
 
 interface SectionConfig {
   type: OpportunityType;
@@ -68,6 +69,8 @@ export const DiscoverPage: React.FC = () => {
   const recommendationPriority = useWorkspaceStore((state) => state.recommendationPriority);
   const recommendationTypes = useWorkspaceStore((state) => state.recommendationTypes);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
+  const rewardFilters = useLayoutShellStore((state) => state.rewardFilters);
+  const readinessFilters = useLayoutShellStore((state) => state.readinessFilters);
   const sectionPadClass = 'px-4 sm:px-6 lg:px-8';
   const allOpportunities = useAllOpportunities();
 
@@ -96,6 +99,8 @@ export const DiscoverPage: React.FC = () => {
         format: recommendationFormat,
         priority: recommendationPriority,
         types: recommendationTypes,
+        rewards: rewardFilters,
+        readiness: readinessFilters,
       },
       customIds
     );
@@ -233,7 +238,13 @@ export const DiscoverPage: React.FC = () => {
                   const activeCategoryType: OpportunityType = isFeaturedSection
                     ? featuredPlanar
                     : section.type;
-                  const rawItems = opportunitiesByType[activeCategoryType] || [];
+                  const isFundingGroup = isFeaturedSection && activeCategoryType === 'grant';
+                  const rawItems = isFundingGroup
+                    ? [
+                        ...(opportunitiesByType.grant || []),
+                        ...(opportunitiesByType.venture_hub || []),
+                      ]
+                    : opportunitiesByType[activeCategoryType] || [];
                   const sortedItems = sortSectionOpportunities(rawItems);
                   const isCarouselMode = activeGroup === 'all' && !trimmedQuery;
                   const theme = CATEGORY_THEMES[section.type];
@@ -326,7 +337,11 @@ export const DiscoverPage: React.FC = () => {
                         opportunities={sortedItems}
                         selectedInterests={selectedInterests}
                         cardBaseBeat={cardBaseBeat}
-                        categoryLabel={categoryLabelMap[activeCategoryType]}
+                        categoryLabel={
+                          isFundingGroup
+                            ? 'Funding'
+                            : categoryLabelMap[activeCategoryType]
+                        }
                         mode={isCarouselMode ? 'carousel' : 'grid'}
                         cardStyle="bento_ticket"
                         colorSyncMode="match_bento"
@@ -354,24 +369,24 @@ export const DiscoverPage: React.FC = () => {
       <div className="w-full bg-white py-12 sm:py-16 min-w-0">
         <div id="home-spaces-hub" className={`w-full max-w-7xl mx-auto ${sectionPadClass} min-w-0`}>
           <CursorRevealSection className="space-y-5 min-w-0">
-            <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center gap-x-4 gap-y-3.5">
-              <div className="min-w-0 sm:col-start-1 sm:row-start-1">
-                <div className="inline-flex items-center gap-3.5 sm:gap-5">
-                  <h2 className="text-[40px] sm:text-[60px] lg:text-[62px] xl:text-[80px] font-extrabold tracking-[-0.035em] leading-[0.95] text-[#09090B]">
+            <div className="cq-editorial-header">
+              <div className="min-w-0 cq-header-title-cell">
+                <div className="inline-flex items-center gap-3 sm:gap-4">
+                  <h2 className="cq-section-title font-extrabold tracking-[-0.035em] text-[#09090B]">
                     <span data-swarm-text data-swarm-beat={0.08} className="block whitespace-nowrap">Spaces</span>
                   </h2>
                   <span
                     data-swarm-media
                     data-swarm-beat={0.22}
                     aria-hidden="true"
-                    className="inline-flex items-center justify-center w-auto shrink-0 h-[82px] sm:h-[104px] lg:h-[112px] xl:h-[124px] -my-2 sm:-my-4"
+                    className="cq-spaces-mascot inline-flex items-center justify-center w-auto shrink-0"
                   >
                     <SpacesMascotIllustration className="h-full w-auto max-w-none" />
                   </span>
                 </div>
               </div>
 
-              <div className="sm:col-start-1 sm:row-start-2">
+              <div className="cq-header-sub-cell">
                 <button
                   type="button"
                   onClick={() => setIsSpacesCalendarOpen(true)}
@@ -402,14 +417,14 @@ export const DiscoverPage: React.FC = () => {
                 onClose={() => setIsSpacesCalendarOpen(false)}
               />
 
-              <div className="sm:col-start-2 sm:row-start-1 sm:self-center grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-[304px] sm:max-w-none sm:w-[304px] lg:w-[324px] xl:w-[356px] shrink-0">
+              <div className="cq-header-pills grid grid-cols-2 shrink-0">
                 <Link
                   to="/recents"
                   data-swarm-box="btn"
                   data-swarm-beat={0.16}
-                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full border-[2px] sm:border-[2.5px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5] text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors"
+                  className="cq-header-pill inline-flex items-center justify-center gap-2 rounded-full border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5] font-bold whitespace-nowrap transition-colors"
                 >
-                  <History data-swarm-quiet data-swarm-beat={0.26} className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#09090B] stroke-[2.25] shrink-0" aria-hidden="true" />
+                  <History data-swarm-quiet data-swarm-beat={0.26} className="cq-header-pill-icon text-[#09090B] stroke-[2.25] shrink-0" aria-hidden="true" />
                   <span data-swarm-text data-swarm-beat={0.3}>Recents</span>
                 </Link>
                 <Link
@@ -417,14 +432,14 @@ export const DiscoverPage: React.FC = () => {
                   data-swarm-box="btn"
                   data-swarm-shade="#27272A"
                   data-swarm-beat={0.24}
-                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full border-[2px] sm:border-[2.5px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A] text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors group/allspaces"
+                  className="cq-header-pill inline-flex items-center justify-center gap-2 rounded-full border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A] font-bold whitespace-nowrap transition-colors group/allspaces"
                 >
                   <span data-swarm-text data-swarm-beat={0.36}>All spaces</span>
                   <ArrowRight
                     data-swarm-quiet
                     data-swarm-beat={0.45}
                     aria-hidden="true"
-                    className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white stroke-[2.25] shrink-0 transition-transform duration-150 group-hover/allspaces:translate-x-0.5"
+                    className="cq-header-pill-icon text-white stroke-[2.25] shrink-0 transition-transform duration-150 group-hover/allspaces:translate-x-0.5"
                   />
                 </Link>
               </div>

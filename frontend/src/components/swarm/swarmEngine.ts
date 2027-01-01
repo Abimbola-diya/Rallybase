@@ -225,12 +225,14 @@ function getLiveBox(el: HTMLElement, overlayEl: HTMLElement): LiveBox {
  */
 function isTaskInViewport(task: TaskSpec): boolean {
   const r = task.el.getBoundingClientRect();
-  if (r.width < 1 || r.height < 1) return false;
+  const effectiveW =
+    task.kind === 'line' ? Math.max(r.width, task.el.offsetWidth || task.w) : r.width;
+  if (effectiveW < 1 || r.height < 1) return false;
 
   const vh = window.innerHeight || 800;
   const vw = window.innerWidth || 1200;
 
-  if (r.right <= 4 || r.left >= vw - 4) return false;
+  if (r.left + effectiveW <= 4 || r.left >= vw - 4) return false;
 
   const bottomMargin = task.kind === 'box' && task.boxStyle === 'card' ? 36 : task.kind === 'media' ? 20 : 10;
   const visibleTop = Math.max(r.top, 0);
@@ -1885,7 +1887,8 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
             () => {
               if (!task.el.isConnected) return { x: cursor.x, y: cursor.y };
               const b = getLiveBox(task.el, overlayEl);
-              return { x: b.x + b.w, y: b.y + b.h * 0.5 };
+              const lineW = Math.max(b.w, task.el.offsetWidth || task.w);
+              return { x: b.x + lineW, y: b.y + b.h * 0.5 };
             },
             () => rt.culled,
             undefined,

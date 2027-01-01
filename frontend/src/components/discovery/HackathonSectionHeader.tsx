@@ -497,7 +497,7 @@ interface PlanarStop {
 const PLANAR_STOPS: PlanarStop[] = [
   { id: 'hackathon', label: 'Hackathons', shape: 'dot' },
   { id: 'event', label: 'Events', shape: 'center-pill' },
-  { id: 'grant', label: 'Grants', shape: 'dot' },
+  { id: 'grant', label: 'Funding', shape: 'dot' },
 ];
 
 /**
@@ -600,7 +600,7 @@ const MoovePlanarCapsule: React.FC<{
         role="tablist"
         aria-label="Opportunity track controller"
         onKeyDown={handleKeyDown}
-        className="relative grid grid-cols-3 items-center w-[264px] h-[74px] sm:w-[304px] sm:h-[84px] lg:w-[324px] lg:h-[90px] xl:w-[356px] xl:h-[98px] p-[6px] sm:p-[7px] xl:p-[8px] rounded-full border-[6.5px] sm:border-[7.5px] xl:border-[8.5px] border-[#09090B] bg-[#FFFFFF] shadow-[0_2px_0_rgba(9,9,11,0.08),0_14px_30px_-16px_rgba(9,9,11,0.18)]"
+        className="cq-planar-ring relative grid grid-cols-3 items-center rounded-full border-[#09090B] bg-[#FFFFFF] shadow-[0_2px_0_rgba(9,9,11,0.08),0_14px_30px_-16px_rgba(9,9,11,0.18)]"
       >
         {PLANAR_STOPS.map((stop) => {
           const isActive = stop.id === activePlanar;
@@ -632,15 +632,15 @@ const MoovePlanarCapsule: React.FC<{
                 {isCenterPill ? (
                   <span
                     className={`block rounded-full transition-all duration-200 ${isActive
-                      ? 'w-[28px] h-[12px] sm:w-[32px] sm:h-[14px] xl:w-[36px] xl:h-[16px] bg-[#FFFFFF]'
-                      : 'w-[10px] h-[24px] sm:w-[12px] sm:h-[26px] xl:w-[13px] xl:h-[30px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-105'
+                      ? 'cq-planar-dot-pill-active bg-[#FFFFFF]'
+                      : 'cq-planar-dot-pill-idle bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-105'
                       }`}
                   />
                 ) : (
                   <span
                     className={`block rounded-full transition-all duration-200 ${isActive
-                      ? 'w-[22px] h-[22px] sm:w-[26px] sm:h-[26px] xl:w-[28px] xl:h-[28px] bg-[#FFFFFF] scale-105'
-                      : 'w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] xl:w-[24px] xl:h-[24px] bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-110'
+                      ? 'cq-planar-dot-round-active bg-[#FFFFFF] scale-105'
+                      : 'cq-planar-dot-round-idle bg-[#09090B]/25 group-hover:bg-[#09090B]/60 group-hover:scale-110'
                       }`}
                   />
                 )}
@@ -651,7 +651,7 @@ const MoovePlanarCapsule: React.FC<{
       </div>
 
       {/* Larger interactive category labels with custom hand-drawn SVG mark on the active stop */}
-      <div className="grid grid-cols-3 items-center w-[264px] sm:w-[304px] lg:w-[324px] xl:w-[356px] py-2">
+      <div className="cq-planar-labels grid grid-cols-3 items-center py-2">
         {PLANAR_STOPS.map((stop) => {
           const isActive = stop.id === activePlanar;
 
@@ -660,7 +660,7 @@ const MoovePlanarCapsule: React.FC<{
               key={stop.id}
               type="button"
               onClick={() => onSelect(stop.id)}
-              className={`relative flex items-center justify-center py-2 text-[13.5px] sm:text-[15px] lg:text-[16px] xl:text-[17.5px] font-bold tracking-tight whitespace-nowrap transition-colors duration-150 cursor-pointer ${isActive ? 'text-[#09090B]' : 'text-[#71717A] hover:text-[#18181B]'
+              className={`cq-planar-label relative flex items-center justify-center py-2 font-bold tracking-tight whitespace-nowrap transition-colors duration-150 cursor-pointer ${isActive ? 'text-[#09090B]' : 'text-[#71717A] hover:text-[#18181B]'
                 }`}
             >
               {stop.id === 'hackathon' && (
@@ -750,7 +750,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
   headerPositionVariant = 'flush',
 }) => {
   const [internalPlanar, setInternalPlanar] = useState<PlanarCategory>('hackathon');
-  const openRecommendationsPanel = useLayoutShellStore((s) => s.openRecommendationsPanel);
+  const toggleRecommendationsPanel = useLayoutShellStore((s) => s.toggleRecommendationsPanel);
   const recommendationsPanelOpen = useLayoutShellStore((s) => s.recommendationsPanelOpen);
   const currentPlanar = activePlanar ?? internalPlanar;
 
@@ -763,11 +763,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
     <div
       data-cursor-header
       data-position-variant={headerPositionVariant}
-      className={`flex flex-col lg:flex-row lg:items-center justify-between gap-7 pt-5 pb-4 sm:pt-7 sm:pb-6 ${
-        headerPositionVariant === 'wide-left'
-          ? 'lg:gap-14 xl:gap-24'
-          : 'lg:gap-8 xl:gap-12'
-      }`}
+      className="cq-picks-header pt-5 pb-4 sm:pt-7 sm:pb-6"
     >
       <div
         data-cursor-header-title
@@ -777,7 +773,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
             : 'shrink-0'
         }
       >
-        <h2 className="text-[40px] sm:text-[60px] lg:text-[62px] xl:text-[80px] font-extrabold tracking-[-0.035em] leading-[0.95] text-[#09090B]">
+        <h2 className="cq-section-title font-extrabold tracking-[-0.035em] text-[#09090B]">
           <span
             data-cursor-line1
             className="inline-flex items-center whitespace-nowrap"
@@ -793,7 +789,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
               aria-hidden="true"
               data-swarm-media
               data-swarm-beat={headerBeat + 0.22}
-              className="inline-block ms-3.5 sm:ms-5 w-[78px] h-[47px] sm:w-[116px] sm:h-[70px] lg:w-[118px] lg:h-[71px] xl:w-[148px] xl:h-[90px] shrink-0"
+              className="cq-picks-binoculars inline-block shrink-0"
             >
               <BinocularsIllustration className="w-full h-full" />
             </span>
@@ -803,7 +799,7 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
         <div className="mt-3 sm:mt-3.5">
           <button
             type="button"
-            onClick={openRecommendationsPanel}
+            onClick={toggleRecommendationsPanel}
             aria-expanded={recommendationsPanelOpen}
             className="group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold text-[#09090B] hover:text-[#52525B] focus-visible:text-[#52525B] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 focus-visible:outline-none cursor-pointer"
           >

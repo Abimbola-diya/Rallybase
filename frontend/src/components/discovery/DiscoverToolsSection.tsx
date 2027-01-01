@@ -979,15 +979,15 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
     return () => window.removeEventListener('pointerdown', handleOutside);
   }, [tryToolMenuOpen]);
 
-  const secondaryPillClass = `inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors cursor-pointer ${
+  const secondaryPillClass = `cq-header-pill inline-flex items-center justify-center gap-2 rounded-full font-bold whitespace-nowrap transition-colors cursor-pointer ${
     isDarkSurface
-      ? 'border-[2px] sm:border-[2.5px] border-white/25 bg-white/10 text-white hover:bg-white hover:text-[#09090B]'
-      : 'border-[2px] sm:border-[2.5px] border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5]'
+      ? 'border-white/25 bg-white/10 text-white hover:bg-white hover:text-[#09090B]'
+      : 'border-[#09090B] bg-white text-[#09090B] hover:bg-[#F4F4F5]'
   }`;
-  const primaryPillClass = `inline-flex items-center justify-center gap-2 px-4 sm:px-5 rounded-full text-[13.5px] sm:text-[15px] xl:text-base font-bold min-h-[52px] sm:min-h-[60px] lg:min-h-[64px] xl:min-h-[68px] whitespace-nowrap transition-colors cursor-pointer group/cta ${
+  const primaryPillClass = `cq-header-pill inline-flex items-center justify-center gap-2 rounded-full font-bold whitespace-nowrap transition-colors cursor-pointer group/cta ${
     isDarkSurface
-      ? 'bg-[#EC563B] border-[2px] sm:border-[2.5px] border-[#EC563B] text-white hover:bg-[#D94329]'
-      : 'border-[2px] sm:border-[2.5px] border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A]'
+      ? 'bg-[#EC563B] border-[#EC563B] text-white hover:bg-[#D94329]'
+      : 'border-[#09090B] bg-[#09090B] text-white hover:bg-[#27272A]'
   }`;
 
   const launchTool = (tool: ToolItem) => {
@@ -1057,18 +1057,18 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
           data-tools-header-row
           data-position-variant={headerPositionVariant}
           data-connector-variant={connectorVariant}
-          className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center gap-x-6 lg:gap-x-10 gap-y-3.5"
+          className="cq-editorial-header"
         >
           <div
             data-asterisk-placement={asteriskPlacement}
-            className={`min-w-0 sm:col-start-1 sm:row-start-1 ${headerPositionVariant === 'flush'
+            className={`min-w-0 cq-header-title-cell ${headerPositionVariant === 'flush'
               ? ''
               : 'lg:-ms-4 xl:-ms-7'
               } ${asteriskPlacement === 'right-title' ? 'flex items-center gap-3.5 sm:gap-4' : ''}`}
           >
             <h2
               id="discover-tools-heading"
-              className={`text-[40px] sm:text-[60px] lg:text-[62px] xl:text-[80px] font-extrabold tracking-[-0.035em] leading-[0.95] ${
+              className={`cq-section-title font-extrabold tracking-[-0.035em] ${
                 isDarkSurface ? 'text-white' : 'text-[#09090B]'
               }`}
             >
@@ -1083,7 +1083,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                 <span
                   data-swarm-media
                   data-swarm-beat={0.22}
-                  className="inline-flex items-center justify-center shrink-0 select-none align-middle rounded-xl ms-3.5 sm:ms-5 w-[34px] h-[34px] sm:w-[46px] sm:h-[46px] lg:w-[48px] lg:h-[48px] xl:w-[58px] xl:h-[58px]"
+                  className="cq-tools-asterisk inline-flex items-center justify-center shrink-0 select-none align-middle rounded-xl"
                   aria-hidden="true"
                 >
                   <RollingAsterisk
@@ -1103,7 +1103,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             )}
           </div>
 
-          <div className="sm:col-start-1 sm:row-start-2 flex flex-wrap items-center gap-3">
+          <div className="cq-header-sub-cell flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => launchTool(selectedExplainerTool)}
@@ -1135,7 +1135,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
 
           <div
             ref={tryToolRef}
-            className="relative sm:col-start-2 sm:row-start-1 sm:self-center shrink-0 grid grid-cols-2 gap-2.5 sm:gap-3 w-full max-w-[304px] sm:max-w-none sm:w-[304px] lg:w-[324px] xl:w-[356px]"
+            className="cq-header-pills relative shrink-0 grid grid-cols-2"
           >
             <Link
               to="/my-work"
@@ -1160,7 +1160,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                 data-swarm-quiet
                 data-swarm-beat={0.45}
                 aria-hidden="true"
-                className={`w-4 h-4 stroke-[2.25] shrink-0 transition-transform duration-150 ${
+                className={`cq-header-pill-icon stroke-[2.25] shrink-0 transition-transform duration-150 ${
                   tryToolMenuOpen ? 'rotate-180' : ''
                 }`}
               />
@@ -1436,11 +1436,11 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                 );
 
                 return (
-                  <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.15fr)] gap-7 lg:gap-0 items-stretch">
+                  <div className="cq-tools-explainer-grid">
                     {/* Left column: Selectable Tools list */}
-                    <div className="min-w-0 lg:pe-8 lg:border-r lg:border-[#E4E4E7]">
+                    <div className="cq-tools-left-col min-w-0">
                       <h3
-                        className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] leading-none ${headingClass}`}
+                        className={`cq-tools-subhead font-extrabold tracking-[-0.035em] leading-none ${headingClass}`}
                       >
                         <span data-swarm-text data-swarm-beat={0.85} className="inline-block">
                           Tools.
@@ -1542,9 +1542,9 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                     </div>
 
                     {/* Right column: Selected tool explanation */}
-                    <div className="min-w-0 flex flex-col lg:ps-8">
+                    <div className="cq-tools-right-col min-w-0 flex flex-col">
                       <h3
-                        className={`text-[30px] sm:text-[38px] font-extrabold tracking-[-0.035em] leading-none ${headingClass}`}
+                        className={`cq-tools-subhead font-extrabold tracking-[-0.035em] leading-none ${headingClass}`}
                       >
                         <span data-swarm-text data-swarm-beat={0.9} className="inline-block">
                           What it does.

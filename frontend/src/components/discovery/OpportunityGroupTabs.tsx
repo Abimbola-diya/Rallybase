@@ -103,7 +103,7 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
         {/* 2x2 Editorial Stage Category Bento Cards */}
         <nav
           aria-label="Explore opportunity categories"
-          className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"
+          className="cq-bento-grid gap-3.5 sm:gap-4"
         >
           {GROUP_CARDS.map((card, idx) => {
             const Icon = card.icon;
@@ -189,14 +189,14 @@ export const OpportunityGroupTabs: React.FC<OpportunityGroupTabsProps> = ({
                 <div
                   data-swarm-pop
                   data-swarm-beat={beat + 0.18}
-                  className="relative z-10 w-[86px] sm:w-[100px] -mb-4 sm:-mb-5 me-5 sm:me-6 flex-shrink-0 flex items-end justify-center select-none"
+                  className="cq-bento-avatar relative z-10 flex-shrink-0 flex items-end justify-center select-none"
                 >
                   {card.avatarSrc ? (
                     <img
                       src={card.avatarSrc}
                       alt=""
                       aria-hidden="true"
-                      className="w-full h-[106px] sm:h-[118px] object-contain object-bottom origin-bottom pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.09] group-hover:-translate-y-1 group-hover:-rotate-2"
+                      className="cq-bento-avatar-img w-full object-contain object-bottom origin-bottom pointer-events-none transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-[1.09] group-hover:-translate-y-1 group-hover:-rotate-2"
                     />
                   ) : (
                     <div className="mb-4 sm:mb-5 w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center transition-transform duration-200 group-hover:scale-105">

@@ -1943,14 +1943,14 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
         ? 'w-[84px] h-[84px]'
         : isTall || bentoGeometry === 'roomy-dial-7-5'
           ? 'w-[108px] h-[108px]'
-          : 'w-[96px] h-[96px]';
+          : 'cq-focus-dial-box';
     const dialCountText = isCompact
       ? 'text-[17px]'
       : bentoGeometry === 'wide-hero-9-3'
         ? 'text-[19px]'
         : isTall || bentoGeometry === 'roomy-dial-7-5'
           ? 'text-[24px]'
-          : 'text-[22px]';
+          : 'cq-focus-dial-count';
 
     const pagerMeta =
       BENTO_PAGER_OPTIONS.find((p) => p.id === bentoPagerStyle) ?? BENTO_PAGER_OPTIONS[0];
@@ -2224,7 +2224,7 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
         data-swarm-box="card"
         data-swarm-shade={isPhotoHero ? '#27272A' : '#E6E7EC'}
         data-swarm-beat={0.68}
-        className={`${colClass} relative overflow-hidden ${isCompact ? 'p-4 sm:p-5 gap-2' : isTall ? 'p-6 sm:p-7 gap-4' : 'p-5 sm:p-6 gap-3'
+        className={`${colClass} relative overflow-hidden ${isCompact ? 'p-4 sm:p-5 gap-2' : isTall ? 'p-6 sm:p-7 gap-4' : 'cq-focus-cell-pad gap-3'
           } flex flex-col justify-between min-w-0 ${cellShapeClass} ${isGapped ? '' : flushBorderClass
           } ${isPhotoHero ? 'bg-[#18181B] text-white' : 'bg-[#FAECC4]/70'}`}
       >
@@ -2277,7 +2277,7 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
               ? 'text-[18px] sm:text-[20px]'
               : isTall
                 ? 'text-[22px] sm:text-[25px]'
-                : 'text-[20px] sm:text-[23px]'
+                : 'cq-focus-hero-title'
               } font-extrabold tracking-[-0.02em] leading-[1.15] ${isPhotoHero
                 ? 'text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]'
                 : 'text-[#18181B]'
@@ -2332,7 +2332,7 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
         data-swarm-box="card"
         data-swarm-beat={0.78}
         style={isPhotoHero ? { backgroundColor: bPalette.deadlineBg } : undefined}
-        className={`${colClass} ${isCompact ? 'p-3 sm:p-3.5 gap-1.5' : isTall ? 'p-5 sm:p-6 gap-3' : 'p-4 sm:p-5 gap-2'
+        className={`${colClass} ${isCompact ? 'p-3 sm:p-3.5 gap-1.5' : isTall ? 'p-5 sm:p-6 gap-3' : 'cq-focus-cell-pad gap-2'
           } flex flex-col justify-between items-center transition-colors duration-200 ${cellShapeClass} ${isGapped ? '' : flushBorderClass
           } ${isPhotoHero ? '' : 'bg-[#9EC6E7]/50'}`}
       >
@@ -2399,7 +2399,7 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
         data-swarm-beat={0.86}
         onClick={() => navigate(`/workspaces/${opportunity.id}?tab=tasks_deadlines`)}
         style={isPhotoHero ? { backgroundColor: bPalette.nextBg } : undefined}
-        className={`${colClass} text-start ${isCompact ? 'px-4 py-2.5' : isTall ? 'px-6 py-5' : 'px-5 sm:px-6 py-4'
+        className={`${colClass} text-start ${isCompact ? 'px-4 py-2.5' : isTall ? 'px-6 py-5' : 'cq-focus-bar-pad'
           } transition-colors cursor-pointer flex items-center justify-between gap-3 min-w-0 ${tileRadiusNext} ${isGapped ? '' : flushBorderClass
           } ${isPhotoHero ? 'hover:brightness-[0.97]' : 'bg-[#92D0A9]/40 hover:bg-[#92D0A9]/60'}`}
       >
@@ -2434,7 +2434,7 @@ export const SpacesFocusCard: React.FC<SpacesFocusCardProps> = ({
         data-swarm-shade="#27272A"
         data-swarm-beat={0.96}
         onClick={() => navigate(`/workspaces/${opportunity.id}`)}
-        className={`group/cta relative overflow-hidden ${colClass} ${isCompact ? 'px-5 py-2.5' : isTall ? 'px-6 py-5' : 'px-6 py-4'
+        className={`group/cta relative overflow-hidden ${colClass} ${isCompact ? 'px-5 py-2.5' : isTall ? 'px-6 py-5' : 'cq-focus-bar-pad'
           } flex items-center justify-center transition-colors cursor-pointer ${tileRadiusCta} ${isGapped ? '' : flushBorderClass
           } ${isPhotoHero ? bPalette.ctaClass : 'bg-[#09090B] hover:bg-[#27272A] text-white'
           }`}

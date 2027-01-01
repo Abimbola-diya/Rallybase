@@ -462,7 +462,7 @@ export const WorkspaceSpacesHub: React.FC<WorkspaceSpacesHubProps> = ({
       className="space-y-5"
     >
       {/* Top Two-Column Hub */}
-      <div className="grid grid-cols-1 lg:grid-cols-[276px_minmax(0,1fr)] gap-4 sm:gap-5 items-stretch">
+      <div className="cq-spaces-hub-grid gap-4 sm:gap-5 items-stretch">
         {/* LEFT PANEL */}
         <div
           data-spaces-corner-style={cornerStyle}
