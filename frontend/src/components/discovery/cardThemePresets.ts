@@ -87,6 +87,7 @@ export function resolvePlanarColors(
 }
 
 export type BentoVectorStyleId =
+  | 'none'
   | 'claude_burst'
   | 'hand_star'
   | 'half_sunburst'
@@ -99,6 +100,7 @@ export interface BentoVectorOption {
 }
 
 export const BENTO_VECTOR_OPTIONS: BentoVectorOption[] = [
+  { id: 'none', label: '0 · None', shortDesc: 'No corner vector mark' },
   { id: 'hand_star', label: '1 · Star', shortDesc: 'Irregular 5-point hand-cut star' },
   { id: 'claude_burst', label: '2 · Burst', shortDesc: 'Organic multi-ray starburst' },
   { id: 'half_sunburst', label: '3 · Sunburst', shortDesc: 'Rising Chowdeck fan sunburst' },

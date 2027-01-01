@@ -14,9 +14,21 @@ export const SWARM_CURSOR_PALETTE: readonly SwarmCursorToken[] = [
   { fill: '#0EA5E9', stroke: '#FFFFFF' }, // Cyan
   { fill: '#F59E0B', stroke: '#FFFFFF' }, // Amber Gold
   { fill: '#6366F1', stroke: '#FFFFFF' }, // Indigo
+  { fill: '#14B8A6', stroke: '#FFFFFF' }, // Teal
+  { fill: '#E11D48', stroke: '#FFFFFF' }, // Crimson Rose
 ] as const;
 
-type MarqueeTone = 'blue' | 'orange' | 'emerald' | 'purple' | 'pink' | 'cyan' | 'amber' | 'indigo';
+type MarqueeTone =
+  | 'blue'
+  | 'orange'
+  | 'emerald'
+  | 'purple'
+  | 'pink'
+  | 'cyan'
+  | 'amber'
+  | 'indigo'
+  | 'teal'
+  | 'rose';
 
 const MARQUEE_TONES: Record<MarqueeTone, { border: string; bg: string; glow: string }> = {
   blue: {
@@ -59,9 +71,30 @@ const MARQUEE_TONES: Record<MarqueeTone, { border: string; bg: string; glow: str
     bg: 'rgba(99, 102, 241, 0.10)',
     glow: '0 0 0 1px rgba(99, 102, 241, 0.14)',
   },
+  teal: {
+    border: 'rgba(20, 184, 166, 0.72)',
+    bg: 'rgba(20, 184, 166, 0.10)',
+    glow: '0 0 0 1px rgba(20, 184, 166, 0.14)',
+  },
+  rose: {
+    border: 'rgba(225, 29, 72, 0.72)',
+    bg: 'rgba(225, 29, 72, 0.10)',
+    glow: '0 0 0 1px rgba(225, 29, 72, 0.14)',
+  },
 };
 
-const TONE_LIST: MarqueeTone[] = ['blue', 'emerald', 'purple', 'orange', 'pink', 'cyan', 'amber', 'indigo'];
+const TONE_LIST: MarqueeTone[] = [
+  'blue',
+  'emerald',
+  'purple',
+  'orange',
+  'pink',
+  'cyan',
+  'amber',
+  'indigo',
+  'teal',
+  'rose',
+];
 
 export type SwarmPhase = 'idle' | 'animating' | 'done';
 
@@ -89,6 +122,7 @@ interface CursorState {
   hasEntered: boolean;
   lastUseEnd: number;
   hasExitedInWave?: boolean;
+  exitedEarly?: boolean;
 }
 
 interface TaskSpec {
@@ -131,7 +165,9 @@ interface TaskRuntime {
   nodes: HTMLElement[];
   /** Proxy objects the wave timeline tweens on behalf of the task. */
   proxies: object[];
+  cursor?: CursorState | null;
   culled: boolean;
+  completed: boolean;
 }
 
 /** Where a pointer should pop in (relative to its target) if it was never put on stage. */
@@ -348,7 +384,8 @@ function addCurvedGlide(
   isRelativeDrift = false,
   getLiveTarget?: () => { x: number; y: number },
   isSkipped?: () => boolean,
-  heal?: GlideHeal
+  heal?: GlideHeal,
+  getLiveOrigin?: () => { x: number; y: number }
 ) {
   let fromX = cursor.x;
   let fromY = cursor.y;
@@ -375,15 +412,21 @@ function addCurvedGlide(
     proxy,
     {
       u: 1,
-      duration: Math.max(0.14, dur),
+      duration: heal ? Math.max(0.06, dur) : Math.max(0.14, dur),
       ease: 'power3.inOut',
       onStart: () => {
         inert = Boolean(isSkipped?.());
         if (inert) return;
+        cursor.exitedEarly = false;
         const liveX = Number(gsap.getProperty(cursor.el, 'x'));
         const liveY = Number(gsap.getProperty(cursor.el, 'y'));
         fromX = Number.isFinite(liveX) ? liveX : cursor.x;
         fromY = Number.isFinite(liveY) ? liveY : cursor.y;
+        if (getLiveOrigin) {
+          const orig = getLiveOrigin();
+          fromX = orig.x;
+          fromY = orig.y;
+        }
         if (getLiveTarget) {
           const t = getLiveTarget();
           endX = t.x;
@@ -425,8 +468,19 @@ function addCurvedGlide(
           return;
         }
         if (getLiveTarget) {
-          // Keep chasing the element's live position so scrolling mid-glide never strands the pointer
+          // Keep chasing the element's live position so scrolling mid-glide shifts the curve cleanly with it
           const t = getLiveTarget();
+          const shiftX = t.x - endX;
+          const shiftY = t.y - endY;
+          if (getLiveOrigin) {
+            fromX += shiftX;
+            fromY += shiftY;
+            cx += shiftX;
+            cy += shiftY;
+          } else {
+            cx += shiftX * 0.5;
+            cy += shiftY * 0.5;
+          }
           endX = t.x;
           endY = t.y;
         }
@@ -471,14 +525,15 @@ function moveCursorTo(
     offY: ((seed % 3) - 1) * 14 - 20,
   };
   if (!cursor.hasEntered) {
-    const enterT = Math.max(0, arriveAt - 0.28);
+    const enterT = Math.max(0, arriveAt - 0.22);
+    const entryDur = clamp(arriveAt - enterT, 0.06, 0.22);
     addCurvedGlide(
       tl,
       cursor,
       targetX,
       targetY,
       enterT,
-      Math.max(0.22, arriveAt - enterT),
+      entryDur,
       bulgeSign,
       false,
       getLiveTarget,
@@ -489,9 +544,9 @@ function moveCursorTo(
     return;
   }
 
-  const availGap = Math.max(0.24, arriveAt - cursor.freeAt);
+  const availGap = Math.max(0.16, arriveAt - cursor.freeAt);
   const dist = Math.hypot(targetX - cursor.x, targetY - cursor.y);
-  const preferredDur = clamp(0.28 + dist / 1350, 0.28, 0.58);
+  const preferredDur = clamp(0.16 + dist / 2200, 0.16, 0.34);
   const glideDur = Math.min(preferredDur, availGap);
   const glideStart = Math.max(cursor.freeAt, arriveAt - glideDur);
   addCurvedGlide(
@@ -660,7 +715,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     scopeRoots,
     beatStep = 0.28,
     startDelay = 0.14,
-    maxCursors = 8,
+    maxCursors = 10,
     onComplete,
   } = options;
 
@@ -817,8 +872,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
 
   validTargets.sort((a, b) => a.beat - b.beat);
 
-  // Initialize every target in its blank-canvas state right away
-  validTargets.forEach((t) => {
+  const resetTaskToBlank = (t: TaskSpec) => {
     if (t.kind === 'line') {
       gsap.set(t.el, { opacity: 1, scaleX: 0, transformOrigin: 'left center' });
     } else if (t.kind === 'media') {
@@ -828,11 +882,18 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     } else if (t.kind === 'quiet') {
       gsap.set(t.el, { opacity: 0, y: 4 });
     } else if (t.kind === 'box') {
-      // Every box (card, button, well tray, tag chip) builds cleanly through Soft Grey / custom shade
       gsap.set(t.el, { opacity: 0, backgroundColor: t.shadeBg });
     } else {
       gsap.set(t.el, { opacity: 0 });
     }
+    if (t.rowIconEl && t.rowIconEl.isConnected) {
+      gsap.set(t.rowIconEl, { opacity: 0, scale: 0.82 });
+    }
+  };
+
+  // Initialize every target in its blank-canvas state right away
+  validTargets.forEach((t) => {
+    resetTaskToBlank(t);
   });
   rowIconEls.forEach((iconEl) => {
     gsap.set(iconEl, { opacity: 0, scale: 0.82 });
@@ -853,17 +914,12 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
   let observer: IntersectionObserver | null = null;
   let domObserver: MutationObserver | null = null;
   let allDoneFired = false;
-  let lastViewportEventAt = 0;
+  let lastScrollEventAt = 0;
+  let hasScrollOccurred = false;
   let smoothedScrollSpeed = 0;
-  let settleRaf = 0;
   let activeGuardFn: (() => void) | null = null;
   let interruptActiveWave: (() => void) | null = null;
-  let waveStartScrollTop = 0;
   const scrollPosByTarget = new WeakMap<EventTarget, { pos: number; t: number }>();
-  const mainScrollEl =
-    rootEl.querySelector<HTMLElement>('[data-main-surface]') ??
-    rootEl.closest<HTMLElement>('[data-main-surface]');
-  const getScrollOffset = () => (mainScrollEl ? mainScrollEl.scrollTop : window.scrollY);
 
   const restoreElementProps = (t: TaskSpec) => {
     gsap.set(t.el, { clearProps: 'opacity,filter,transform,backgroundColor' });
@@ -899,75 +955,99 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     }
   };
 
-  /** True while the user is flinging the page: new waves wait for the scroll to settle. */
-  const isViewportInMotion = () =>
-    performance.now() - lastViewportEventAt < 140 && smoothedScrollSpeed > 1.6;
+  /** True while the user is actively scrolling: waits briefly for fast motion to settle without lagging revisits. */
+  const isViewportInMotion = () => {
+    const now = performance.now();
+    if (now - lastScrollEventAt < 55) return true;
+    return now - lastScrollEventAt < 120 && smoothedScrollSpeed > 0.45;
+  };
 
   const trackScrollMotion = (ev?: Event) => {
     const now = performance.now();
-    lastViewportEventAt = now;
     const target = ev?.target;
     if (!ev || ev.type !== 'scroll' || !target) {
       smoothedScrollSpeed *= 0.5;
       return;
     }
+    hasScrollOccurred = true;
+    lastScrollEventAt = now;
     const pos = target instanceof HTMLElement ? target.scrollTop : window.scrollY;
     const prev = scrollPosByTarget.get(target);
     scrollPosByTarget.set(target, { pos, t: now });
-    if (!prev) return;
-    const speed = Math.abs(pos - prev.pos) / Math.max(1, now - prev.t);
-    smoothedScrollSpeed = smoothedScrollSpeed * 0.45 + speed * 0.55;
-  };
-
-  /**
-   * Anything the user has already scrolled past (without it ever being drawn) is snapped straight to its
-   * final state, so scrolling back never reveals blank, half-built content.
-   */
-  const settlePassedTargets = (skipFinishCheck = false) => {
-    if (cancelled) return;
-    const cache = new Map<Element, DOMRect>();
-    let changed = false;
-    for (const t of validTargets) {
-      if (startedTargets.has(t) || !t.el.isConnected) continue;
-      if (classifyOffscreen(t.el, cache) !== 'above') continue;
-      startedTargets.add(t);
-      observer?.unobserve(t.el);
-      restoreElementProps(t);
-      if (t.rowIconEl) gsap.set(t.rowIconEl, { clearProps: 'opacity,transform' });
-      if (t.kind === 'box') {
-        readyGateEls.add(t.el);
-        if (t.boxStyle === 'card') resolvedCardEls.add(t.el);
-      }
-      changed = true;
+    if (!prev) {
+      smoothedScrollSpeed = 0;
+      return;
     }
-    if (changed && !skipFinishCheck) finishIfAllDone();
+    const dt = now - prev.t;
+    const speed = Math.abs(pos - prev.pos) / Math.max(1, dt);
+    smoothedScrollSpeed = dt > 120 ? speed : smoothedScrollSpeed * 0.45 + speed * 0.55;
   };
 
-  const scheduleSettlePass = () => {
-    if (settleRaf || cancelled) return;
-    settleRaf = window.requestAnimationFrame(() => {
-      settleRaf = 0;
-      settlePassedTargets();
+  const isTaskEligible = (t: TaskSpec) => {
+    if (startedTargets.has(t)) return false;
+    if (!isTaskInViewport(t)) return false;
+    if (t.parentGateEl && !readyGateEls.has(t.parentGateEl)) {
+      const parentTask = validTargets.find((p) => p.el === t.parentGateEl);
+      if (parentTask && !isTaskInViewport(parentTask)) return false;
+    }
+    return true;
+  };
+
+  const exitStrayCursors = () => {
+    if (cancelled || activeExitTl?.isActive()) return;
+    const visibleCursors: Array<{ el: HTMLDivElement; x: number; y: number; index: number }> = [];
+    cursorEls.forEach((el, index) => {
+      if (!el) return;
+      const op = Number(gsap.getProperty(el, 'opacity'));
+      if (Number.isFinite(op) && op > 0.04) {
+        const curX = Number(gsap.getProperty(el, 'x'));
+        const curY = Number(gsap.getProperty(el, 'y'));
+        visibleCursors.push({
+          el,
+          x: Number.isFinite(curX) ? curX : 0,
+          y: Number.isFinite(curY) ? curY : 0,
+          index,
+        });
+      }
+    });
+    if (visibleCursors.length === 0) {
+      finishIfAllDone();
+      return;
+    }
+    const sweepTl = gsap.timeline({
+      onComplete: () => {
+        if (activeExitTl === sweepTl) activeExitTl = null;
+        finishIfAllDone();
+      },
+    });
+    activeExitTl = sweepTl;
+    activeTimelines.push(sweepTl);
+    const vh = window.innerHeight || 800;
+    visibleCursors.forEach(({ el, x, y, index }) => {
+      const driftY = y > vh * 0.5 ? 28 : -28;
+      sweepTl.to(
+        el,
+        {
+          x: x + (index % 2 === 0 ? -1 : 1) * 18,
+          y: y + driftY,
+          opacity: 0,
+          scale: 0.84,
+          duration: 0.2,
+          ease: 'power2.in',
+        },
+        0
+      );
     });
   };
 
   const runVisibleWave = () => {
     if (cancelled || isActionBusy) return;
     pruneDisconnectedTargets();
-    settlePassedTargets(true);
 
-    const waveTargets = validTargets.filter((t) => {
-      if (startedTargets.has(t)) return false;
-      if (!isTaskInViewport(t)) return false;
-      if (t.parentGateEl && !readyGateEls.has(t.parentGateEl)) {
-        const parentTask = validTargets.find((p) => p.el === t.parentGateEl);
-        if (parentTask && !isTaskInViewport(parentTask)) return false;
-      }
-      return true;
-    });
+    const waveTargets = validTargets.filter(isTaskEligible);
 
     if (waveTargets.length === 0) {
-      finishIfAllDone();
+      exitStrayCursors();
       return;
     }
 
@@ -978,7 +1058,6 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     }
 
     isActionBusy = true;
-    waveStartScrollTop = getScrollOffset();
     const isFirstWave = waveCount === 0;
     waveCount += 1;
 
@@ -986,7 +1065,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     waveTargets.sort((a, b) => a.beat - b.beat);
 
     const minBeat = waveTargets[0].beat;
-    const waveDelay = isFirstWave ? startDelay : 0.08;
+    const waveDelay = isFirstWave && !hasScrollOccurred ? startDelay : 0.04;
 
     waveTargets.forEach((task) => {
       const b = getLiveBox(task.el, overlayEl);
@@ -1004,9 +1083,9 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
 
     const availableCursors = cursorEls.filter(Boolean).length;
     const poolSize = clamp(
-      Math.min(maxCursors, availableCursors, Math.max(6, Math.ceil(activeTasks.length / 1.25))),
+      Math.min(maxCursors, availableCursors, Math.max(8, Math.ceil(activeTasks.length / 1.1))),
       1,
-      Math.min(8, availableCursors)
+      Math.min(10, availableCursors)
     );
 
     const cursors: CursorState[] = [];
@@ -1073,9 +1152,9 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
 
       for (const c of cursors) {
         const dist = c.hasEntered ? Math.hypot(task.x - c.x, task.y - c.y) : 95;
-        const travelNeed = c.hasEntered ? clamp(0.28 + dist / 1350, 0.28, 0.58) + 0.1 : 0.08;
+        const travelNeed = c.hasEntered ? clamp(0.16 + dist / 2200, 0.16, 0.34) + 0.04 : 0.06;
         const wait = Math.max(0, c.freeAt + travelNeed - targetTime);
-        // Encourage dispersing all 6 cursors across parallel cards/elements instead of reusing 1 cursor
+        // Encourage dispersing all 10 cursors across parallel cards/elements instead of reusing 1 cursor
         const freshBonus = c.hasEntered ? 0 : -65;
         const dispersion = ((task.seed + c.index * 19) % 29);
         const score = wait * 1000 + dist * 0.45 + freshBonus + dispersion;
@@ -1090,6 +1169,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     const waveNodes: HTMLElement[] = [];
     const parentSurfaceReadyT = new Map<HTMLElement, number>();
     const cardMaxChildEndT = new Map<HTMLElement, number>();
+    const cardFadeEndByEl = new Map<HTMLElement, number>();
     const scheduledActiveTimes: Array<{ beat: number; endT: number }> = [];
 
     const recordChildEnd = (gateEl: HTMLElement | null | undefined, endT: number) => {
@@ -1098,7 +1178,40 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
       if (endT > cur) cardMaxChildEndT.set(gateEl, endT);
     };
 
+    const getEdgeExitPt = (c: CursorState) => {
+      const oRect = overlayEl.getBoundingClientRect();
+      const oW = Math.min(oRect.width || 1200, window.innerWidth || 1200);
+      const oH = Math.min(oRect.height || 800, window.innerHeight || 800);
+      const cx = Number.isFinite(Number(gsap.getProperty(c.el, 'x')))
+        ? Number(gsap.getProperty(c.el, 'x'))
+        : c.x;
+      const cy = Number.isFinite(Number(gsap.getProperty(c.el, 'y')))
+        ? Number(gsap.getProperty(c.el, 'y'))
+        : c.y;
+      const dLeft = cx;
+      const dRight = oW - cx;
+      const dTop = cy;
+      const dBottom = oH - cy;
+      const minD = Math.min(dLeft, dRight, dTop, dBottom);
+      const offset = ((c.index % 3) - 1) * 20;
+      if (minD === dLeft) return { x: -34, y: clamp(cy + offset, 12, oH - 12) };
+      if (minD === dRight) return { x: oW + 34, y: clamp(cy + offset, 12, oH - 12) };
+      if (minD === dTop) return { x: clamp(cx + offset, 12, oW - 12), y: -34 };
+      return { x: clamp(cx + offset, 12, oW - 12), y: oH + 34 };
+    };
+
     const runtimes = new Map<TaskSpec, TaskRuntime>();
+    const activeRuntimesByCursor = new Map<CursorState, Set<TaskRuntime>>();
+    const registerRuntimeCursor = (rt: TaskRuntime, cursor: CursorState | null) => {
+      rt.cursor = cursor;
+      if (!cursor) return;
+      let set = activeRuntimesByCursor.get(cursor);
+      if (!set) {
+        set = new Set<TaskRuntime>();
+        activeRuntimesByCursor.set(cursor, set);
+      }
+      set.add(rt);
+    };
     let waveEnded = false;
 
     const tl = gsap.timeline({
@@ -1120,10 +1233,9 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
 
         isActionBusy = false;
         if (cancelled) return;
-        settlePassedTargets(true);
 
-        // Check immediately if more items entered the viewport while this wave ran
-        const hasMoreVisible = validTargets.some((t) => !startedTargets.has(t) && isTaskInViewport(t));
+        // Check immediately if more eligible items are ready in the viewport while this wave ran
+        const hasMoreVisible = validTargets.some(isTaskEligible);
         if (hasMoreVisible) {
           scheduleViewportCheck(30);
           return;
@@ -1138,72 +1250,40 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           return getOffViewportStagingPoint(target.el, overlayEl);
         };
 
-        const getEdgeExitPt = (c: CursorState) => {
-          const oRect = overlayEl.getBoundingClientRect();
-          const oW = Math.min(oRect.width || 1200, window.innerWidth || 1200);
-          const oH = Math.min(oRect.height || 800, window.innerHeight || 800);
-          const cx = Number.isFinite(Number(gsap.getProperty(c.el, 'x')))
-            ? Number(gsap.getProperty(c.el, 'x'))
-            : c.x;
-          const cy = Number.isFinite(Number(gsap.getProperty(c.el, 'y')))
-            ? Number(gsap.getProperty(c.el, 'y'))
-            : c.y;
-          const dLeft = cx;
-          const dRight = oW - cx;
-          const dTop = cy;
-          const dBottom = oH - cy;
-          const minD = Math.min(dLeft, dRight, dTop, dBottom);
-          const offset = ((c.index % 3) - 1) * 20;
-          if (minD === dLeft) return { x: -34, y: clamp(cy + offset, 12, oH - 12) };
-          if (minD === dRight) return { x: oW + 34, y: clamp(cy + offset, 12, oH - 12) };
-          if (minD === dTop) return { x: clamp(cx + offset, 12, oW - 12), y: -34 };
-          return { x: clamp(cx + offset, 12, oW - 12), y: oH + 34 };
-        };
-
-        if (remainingUnstarted.length > 0) {
-          // More targets exist below/off-screen: move assigned cursors visibly to wait at their next planned position (no fade-out)
-          const parkTl = gsap.timeline({
-            onComplete: () => {
-              if (activeExitTl === parkTl) activeExitTl = null;
-            },
-          });
-          activeExitTl = parkTl;
-          activeTimelines.push(parkTl);
-
-          cursors.forEach((c) => {
-            if (!c.hasEntered || c.hasExitedInWave || !isCursorShown(c)) return;
-            const stagger = (c.index % 3) * 0.05;
-            if (c.index < remainingUnstarted.length) {
-              const pt = getWaitingTargetPt(c.index);
-              addCurvedGlide(parkTl, c, pt.x, pt.y, 0.18 + stagger, 0.5, c.index % 2 === 0 ? 1 : -1, false, () =>
-                getWaitingTargetPt(c.index)
-              );
-              gsap.set(c.el, { opacity: 1, scale: 1 });
-            } else {
-              const outPt = getEdgeExitPt(c);
-              addCurvedGlide(parkTl, c, outPt.x, outPt.y, 0.22 + stagger, 0.48, c.index % 2 === 0 ? 1 : -1);
-              parkTl.set(c.el, { opacity: 0 }, 0.72 + stagger);
+        // Sweep any cursors still visible at timeline end (most already exited immediately via step 4)
+        const pendingExit = cursors.filter((c) => c.hasEntered && !c.hasExitedInWave && isCursorShown(c));
+        if (pendingExit.length === 0) {
+          cursorEls.forEach((el) => {
+            if (el && Number(gsap.getProperty(el, 'opacity')) > 0.02) {
+              gsap.to(el, { opacity: 0, duration: 0.14 });
             }
           });
+          finishIfAllDone();
           return;
         }
 
-        // All targets done: physically glide cursors off the canvas edge at full opacity (never fade out in place)
         const exitTl = gsap.timeline({
           onComplete: () => {
             if (activeExitTl === exitTl) activeExitTl = null;
+            cursorEls.forEach((el) => {
+              if (el && Number(gsap.getProperty(el, 'opacity')) > 0.02) {
+                gsap.set(el, { opacity: 0 });
+              }
+            });
             finishIfAllDone();
           },
         });
         activeExitTl = exitTl;
         activeTimelines.push(exitTl);
 
-        cursors.forEach((c) => {
-          if (!c.hasEntered || c.hasExitedInWave || !isCursorShown(c)) return;
-          const exitT = 0.22 + (c.index % 3) * 0.06;
-          const outPt = getEdgeExitPt(c);
-          addCurvedGlide(exitTl, c, outPt.x, outPt.y, exitT, 0.5, c.index % 2 === 0 ? 1 : -1);
-          exitTl.set(c.el, { opacity: 0 }, exitT + 0.5);
+        pendingExit.forEach((c) => {
+          const exitT = 0.04 + (c.index % 3) * 0.03;
+          const outPt =
+            remainingUnstarted.length > 0 && c.index < remainingUnstarted.length
+              ? getWaitingTargetPt(c.index)
+              : getEdgeExitPt(c);
+          addCurvedGlide(exitTl, c, outPt.x, outPt.y, exitT, 0.28, c.index % 2 === 0 ? 1 : -1);
+          exitTl.to(c.el, { opacity: 0, duration: 0.14, ease: 'power1.in' }, exitT + 0.14);
         });
       },
     });
@@ -1222,11 +1302,11 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
       if (cursor) {
         if (cursor.hasEntered) {
           const dist = Math.hypot(task.x - cursor.x, task.y - cursor.y);
-          const travelDur = clamp(0.28 + dist / 1350, 0.28, 0.58);
-          const settlePause = 0.1 + (task.seed % 4) * 0.015;
+          const travelDur = clamp(0.16 + dist / 2200, 0.16, 0.34);
+          const settlePause = 0.04 + (task.seed % 4) * 0.01;
           actualStart = Math.max(earliestForTask, cursor.freeAt + settlePause + travelDur);
         } else {
-          actualStart = Math.max(earliestForTask, cursor.freeAt + 0.1);
+          actualStart = Math.max(earliestForTask, cursor.freeAt + (hasScrollOccurred ? 0.04 : 0.08));
         }
       }
 
@@ -1259,8 +1339,10 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           nodes: [marquee],
           proxies: [],
           culled: false,
+          completed: false,
         };
         runtimes.set(task, rt);
+        registerRuntimeCursor(rt, cursor);
 
         let liveX = task.x;
         let liveY = task.y;
@@ -1310,6 +1392,8 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
                 const b = getLiveBox(task.el, overlayEl);
                 liveX = b.x;
                 liveY = b.y;
+                marquee.style.left = `${liveX}px`;
+                marquee.style.top = `${liveY}px`;
                 const u = dragProxy.u;
                 const arc = Math.sin(u * Math.PI) * Math.min(7, liveH * 0.06) * wristSign;
                 gsap.set(cursor.el, {
@@ -1327,7 +1411,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
             },
             actualStart
           );
-          const holdCorner = task.boxStyle === 'btn' || task.boxStyle === 'chip' ? 0.1 : 0.16;
+          const holdCorner = task.boxStyle === 'btn' || task.boxStyle === 'chip' ? 0.05 : 0.08;
           cursor.x = task.x + task.w;
           cursor.y = task.y + task.h;
           cursor.freeAt = actualStart + task.dur + holdCorner;
@@ -1429,8 +1513,10 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           nodes: [ghost],
           proxies: [],
           culled: false,
+          completed: false,
         };
         runtimes.set(task, rt);
+        registerRuntimeCursor(rt, cursor);
 
         let liveX = task.x;
         let liveY = task.y;
@@ -1481,6 +1567,8 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
                 const b = getLiveBox(task.el, overlayEl);
                 liveX = b.x + (b.w - liveW) * 0.5;
                 liveY = b.y + (b.h - liveH) * 0.5;
+                ghost.style.left = `${liveX}px`;
+                ghost.style.top = `${liveY}px`;
                 const u = dragProxy.u;
                 const arc = Math.sin(u * Math.PI) * Math.min(7, liveH * 0.06) * wristSign;
                 gsap.set(cursor.el, {
@@ -1500,7 +1588,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           );
           cursor.x = task.x + task.w;
           cursor.y = task.y + task.h;
-          cursor.freeAt = actualStart + drawDur + 0.14;
+          cursor.freeAt = actualStart + drawDur + 0.07;
           cursor.lastUseEnd = actualStart + drawDur;
         } else {
           tl.set(ghost, { opacity: 1, scaleX: 0.05, scaleY: 0.05 }, actualStart);
@@ -1621,8 +1709,10 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           nodes: [mirror],
           proxies: [],
           culled: false,
+          completed: false,
         };
         runtimes.set(task, rt);
+        registerRuntimeCursor(rt, cursor);
 
         if (cursor) {
           moveCursorTo(
@@ -1664,6 +1754,8 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         let liveVisibleLimit = initialLimit;
         let lastTrackedX = startX;
         let lastTrackedY = startY;
+        let prevLiveX = startX;
+        let prevLiveY = startY;
         const typeProxy = { progress: 0 };
         rt.proxies.push(typeProxy);
 
@@ -1678,12 +1770,20 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
               if (rt.culled || !task.el.isConnected) return;
               const setup = computeLiveTextSetup();
               liveVisibleLimit = setup.limit;
+              prevLiveX = setup.live.x;
+              prevLiveY = setup.live.y;
               lastTrackedX = setup.live.x + setup.inlineIndent;
               lastTrackedY = setup.live.y + Math.min(14, setup.live.h * 0.42);
             },
             onUpdate: () => {
               if (rt.culled || !task.el.isConnected) return;
               const live = getLiveBox(task.el, overlayEl);
+              const scrollDx = live.x - prevLiveX;
+              const scrollDy = live.y - prevLiveY;
+              prevLiveX = live.x;
+              prevLiveY = live.y;
+              lastTrackedX += scrollDx;
+              lastTrackedY += scrollDy;
               mirror.style.left = `${live.x}px`;
               mirror.style.top = `${live.y}px`;
 
@@ -1739,7 +1839,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           actualStart
         );
 
-        const settleHold = 0.13 + (task.seed % 4) * 0.018;
+        const settleHold = 0.06 + (task.seed % 4) * 0.01;
         if (cursor) {
           cursor.freeAt = actualStart + streamDur + settleHold;
           cursor.lastUseEnd = actualStart + streamDur;
@@ -1754,8 +1854,10 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           nodes: [],
           proxies: [],
           culled: false,
+          completed: false,
         };
         runtimes.set(task, rt);
+        registerRuntimeCursor(rt, cursor);
         if (cursor) {
           moveCursorTo(
             tl,
@@ -1785,9 +1887,15 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
               const b = getLiveBox(task.el, overlayEl);
               return { x: b.x + b.w, y: b.y + b.h * 0.5 };
             },
-            () => rt.culled
+            () => rt.culled,
+            undefined,
+            () => {
+              if (!task.el.isConnected) return { x: cursor.x, y: cursor.y };
+              const b = getLiveBox(task.el, overlayEl);
+              return { x: b.x, y: b.y + b.h * 0.5 };
+            }
           );
-          cursor.freeAt = actualStart + task.dur + 0.14;
+          cursor.freeAt = actualStart + task.dur + 0.06;
           cursor.lastUseEnd = actualStart + task.dur;
         }
         tl.to(task.el, { scaleX: 1, duration: task.dur, ease: 'power2.out' }, actualStart);
@@ -1803,8 +1911,10 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           nodes: [],
           proxies: [],
           culled: false,
+          completed: false,
         };
         runtimes.set(task, rt);
+        registerRuntimeCursor(rt, cursor);
         if (cursor) {
           moveCursorTo(
             tl,
@@ -1834,7 +1944,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
             [],
             actualStart
           );
-          cursor.freeAt = actualStart + task.dur + 0.14;
+          cursor.freeAt = actualStart + task.dur + 0.06;
           cursor.lastUseEnd = actualStart + task.dur;
         }
         tl.to(task.el, { opacity: 1, scale: 1, duration: task.dur, ease: 'back.out(1.6)' }, actualStart);
@@ -1844,6 +1954,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
     });
 
     // 2. Schedule quiet secondary items in this visible wave
+    const quietEndByTask = new Map<TaskSpec, number>();
     quietTasks.forEach((task) => {
       const gateT =
         task.parentGateEl && !readyGateEls.has(task.parentGateEl)
@@ -1856,12 +1967,24 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         }
       }
       const qStart = Math.max(task.startT, gateT, beatCursorFloor);
+      quietEndByTask.set(task, qStart + task.dur * 0.85);
       tl.to(
         task.el,
         { opacity: 1, y: 0, duration: task.dur, ease: 'power2.out' },
         qStart
       );
       recordChildEnd(task.parentGateEl, qStart + task.dur * 0.7);
+    });
+
+    // Mark active runtimes completed once their reveal finishes cleanly on screen
+    runtimes.forEach((rt) => {
+      tl.call(
+        () => {
+          rt.completed = true;
+        },
+        [],
+        Math.max(0.01, rt.endT - 0.05)
+      );
     });
 
     // 3. Resolve white/light cards cleanly after their staging shade holds & children finish
@@ -1872,6 +1995,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           (parentSurfaceReadyT.get(task.el) ?? task.startT) + task.shadeHold,
           (cardMaxChildEndT.get(task.el) ?? task.startT + 0.65) + extraChildHold
         );
+        cardFadeEndByEl.set(task.el, finishT + 0.3);
         tl.to(
           task.el,
           {
@@ -1886,27 +2010,81 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
       }
     });
 
-    // 4. Move any early-finishing cursor directly toward its next planned upcoming target (gliding cleanly past the edge if off-screen so cursors never accumulate on visible UI)
-    const waveTotal = tl.duration();
+    // 4. Exit each cursor smoothly as soon as its own last assigned task ends (never leave finished cursors sitting idle)
     const upcomingNonQuiet = validTargets.filter((t) => !startedTargets.has(t) && t.kind !== 'quiet');
     cursors.forEach((c) => {
       if (!c.hasEntered) return;
-      if (c.lastUseEnd === 0 || waveTotal - c.lastUseEnd > 0.42) {
-        const moveT = c.lastUseEnd === 0 ? 0.14 : c.lastUseEnd + 0.22;
-        if (upcomingNonQuiet.length > 0 && c.index < upcomingNonQuiet.length) {
-          const getUpcomingPt = () => {
-            const nextT = upcomingNonQuiet[c.index];
-            if (!nextT.el.isConnected) return { x: c.x, y: c.y };
-            return getOffViewportStagingPoint(nextT.el, overlayEl);
-          };
-          const initPt = getUpcomingPt();
-          addCurvedGlide(tl, c, initPt.x, initPt.y, moveT, 0.5, c.index % 2 === 0 ? 1 : -1, false, getUpcomingPt);
-          c.hasExitedInWave = true;
-        }
+      if (c.lastUseEnd === 0) {
+        tl.set(c.el, { opacity: 0, scale: 1, rotation: 0 }, 0);
+        c.hasExitedInWave = true;
+        return;
       }
+      const exitStart = c.lastUseEnd + 0.08;
+      const getOutPt = () => {
+        if (
+          upcomingNonQuiet.length > 0 &&
+          c.index < upcomingNonQuiet.length &&
+          upcomingNonQuiet[c.index].el.isConnected
+        ) {
+          return getOffViewportStagingPoint(upcomingNonQuiet[c.index].el, overlayEl);
+        }
+        return getEdgeExitPt(c);
+      };
+      const initPt = getOutPt();
+      addCurvedGlide(
+        tl,
+        c,
+        initPt.x,
+        initPt.y,
+        exitStart,
+        0.32,
+        c.index % 2 === 0 ? 1 : -1,
+        false,
+        getOutPt,
+        () => Boolean(c.exitedEarly) || Number(gsap.getProperty(c.el, 'opacity')) < 0.08
+      );
+      tl.to(c.el, { opacity: 0, scale: 0.88, duration: 0.16, ease: 'power1.in' }, exitStart + 0.16);
+      c.hasExitedInWave = true;
     });
 
-    // 5. Continuously guard active tasks against fast scroll: follow live boxes/clips and snap culled items immediately
+    // 5. Continuously guard active tasks against scroll: keep in-view waves locked, cull offscreen items,
+    //    tuck idle/culled cursors away right away, and stop background timelines once live work finishes
+    const isTaskFinished = (rt: TaskRuntime) => rt.completed || tl.time() >= rt.endT - 0.05;
+
+    const retireCursorIfIdle = (cur: CursorState, nowT: number) => {
+      if (cur.exitedEarly || !isCursorShown(cur)) return;
+      const set = activeRuntimesByCursor.get(cur);
+      let liveActiveOrImminent = false;
+      let latestLiveEnd = 0;
+      set?.forEach((r) => {
+        if (r.culled) return;
+        if (!isTaskFinished(r)) {
+          if (r.startT <= nowT + 0.32) liveActiveOrImminent = true;
+        } else if (r.endT > latestLiveEnd) {
+          latestLiveEnd = r.endT;
+        }
+      });
+      if (!liveActiveOrImminent && nowT >= latestLiveEnd + 0.1) {
+        cur.exitedEarly = true;
+        gsap.killTweensOf(cur.el, 'opacity,scale,x,y,rotation');
+        const outPt = getEdgeExitPt(cur);
+        const cxNow = Number(gsap.getProperty(cur.el, 'x'));
+        const cyNow = Number(gsap.getProperty(cur.el, 'y'));
+        const baseX = Number.isFinite(cxNow) ? cxNow : cur.x;
+        const baseY = Number.isFinite(cyNow) ? cyNow : cur.y;
+        const dx = clamp(outPt.x - baseX, -32, 32);
+        const dy = clamp(outPt.y - baseY, -32, 32);
+        gsap.to(cur.el, {
+          x: baseX + dx,
+          y: baseY + dy,
+          opacity: 0,
+          scale: 0.86,
+          duration: 0.18,
+          ease: 'power1.in',
+        });
+      }
+    };
+
     const cullRuntime = (rt: TaskRuntime) => {
       if (rt.culled) return;
       rt.culled = true;
@@ -1915,6 +2093,23 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         gsap.killTweensOf(n);
         n.remove();
       });
+      if (rt.cursor) {
+        const cur = rt.cursor;
+        activeRuntimesByCursor.get(cur)?.delete(rt);
+        retireCursorIfIdle(cur, tl.time());
+      }
+      const finished = isTaskFinished(rt);
+      if (!finished && rt.task.el.isConnected) {
+        // User scrolled away before this element finished swarming: defer it so returning plays its swarm
+        startedTargets.delete(rt.task);
+        if (rt.task.kind === 'box') {
+          readyGateEls.delete(rt.task.el);
+          resolvedCardEls.delete(rt.task.el);
+        }
+        resetTaskToBlank(rt.task);
+        observer?.observe(rt.task.el);
+        return;
+      }
       if (rt.task.el.isConnected) {
         restoreElementProps(rt.task);
         if (rt.task.rowIconEl) gsap.set(rt.task.rowIconEl, { clearProps: 'opacity,transform' });
@@ -1935,9 +2130,10 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
       if (cancelled || waveEnded) return;
       const rectCache = new Map<Element, DOMRect>();
       const oRect = overlayEl.getBoundingClientRect();
-      settlePassedTargets(true);
+      const nowT = tl.time();
 
       let anyActiveRemaining = false;
+      let maxLiveDeadline = 0;
       runtimes.forEach((rt) => {
         if (rt.culled) return;
         if (!rt.task.el.isConnected || classifyOffscreen(rt.task.el, rectCache) !== null) {
@@ -1945,31 +2141,44 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
           return;
         }
         anyActiveRemaining = true;
-        if (rt.nodes.length > 0 && tl.time() >= rt.startT - 0.02 && tl.time() <= rt.endT + 0.35) {
+        const cardEnd = cardFadeEndByEl.get(rt.task.el) ?? 0;
+        maxLiveDeadline = Math.max(maxLiveDeadline, rt.endT + 0.36, cardEnd);
+        if (rt.nodes.length > 0 && nowT >= rt.startT - 0.02) {
           syncNodesToLiveBox(rt, oRect, rectCache);
         }
       });
 
+      cursors.forEach((c) => retireCursorIfIdle(c, nowT));
+
       for (const qt of quietTasks) {
         if (qt.el.isConnected && classifyOffscreen(qt.el, rectCache) !== null) {
-          restoreElementProps(qt);
+          const qDone = nowT >= (quietEndByTask.get(qt) ?? 0);
+          if (!qDone) {
+            startedTargets.delete(qt);
+            resetTaskToBlank(qt);
+            observer?.observe(qt.el);
+          } else {
+            restoreElementProps(qt);
+          }
+        } else if (qt.el.isConnected) {
+          maxLiveDeadline = Math.max(maxLiveDeadline, quietEndByTask.get(qt) ?? 0);
         }
       }
 
-      if (!anyActiveRemaining && runtimes.size > 0) {
-        waveTargets.forEach((t) => {
-          if (t.el.isConnected) {
-            restoreElementProps(t);
-            if (t.rowIconEl) gsap.set(t.rowIconEl, { clearProps: 'opacity,transform' });
-          }
-        });
-        tl.totalProgress(1);
+      if (
+        (!anyActiveRemaining && runtimes.size > 0) ||
+        (anyActiveRemaining && maxLiveDeadline > 0 && nowT > maxLiveDeadline + 0.06)
+      ) {
+        if (interruptActiveWave) {
+          interruptActiveWave();
+        }
       }
     };
     gsap.ticker.add(activeGuardFn);
 
     interruptActiveWave = () => {
       if (waveEnded || cancelled) return;
+      const curTime = tl.time();
       waveEnded = true;
       interruptActiveWave = null;
       if (activeGuardFn) {
@@ -1985,48 +2194,126 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
         gsap.killTweensOf(n);
         n.remove();
       });
-      cursorEls.forEach((el) => {
+      if (activeExitTl) {
+        activeExitTl.kill();
+        activeExitTl = null;
+      }
+      const exitCursors: Array<{ el: HTMLDivElement; x: number; y: number; index: number }> = [];
+      cursorEls.forEach((el, index) => {
         if (el) {
           gsap.killTweensOf(el);
           const op = Number(gsap.getProperty(el, 'opacity'));
-          gsap.set(el, {
-            opacity: op > 0.05 ? 1 : 0,
-            scale: op > 0.05 ? 1 : 0.78,
-            rotation: 0,
-          });
+          const curX = Number(gsap.getProperty(el, 'x'));
+          const curY = Number(gsap.getProperty(el, 'y'));
+          if (op > 0.05) {
+            gsap.set(el, { opacity: 1, scale: 1, rotation: 0 });
+            exitCursors.push({
+              el,
+              x: Number.isFinite(curX) ? curX : 0,
+              y: Number.isFinite(curY) ? curY : 0,
+              index,
+            });
+          } else {
+            gsap.set(el, { opacity: 0, scale: 0.78, rotation: 0 });
+          }
         }
       });
       waveTargets.forEach((t) => {
+        if (!t.el.isConnected) return;
+        const rt = runtimes.get(t);
+        const done = rt
+          ? rt.completed || curTime >= rt.endT - 0.05
+          : curTime >= (quietEndByTask.get(t) ?? 0);
+        if (!done) {
+          startedTargets.delete(t);
+          if (t.kind === 'box') {
+            readyGateEls.delete(t.el);
+            resolvedCardEls.delete(t.el);
+          }
+          resetTaskToBlank(t);
+          observer?.observe(t.el);
+          return;
+        }
         if (t.kind === 'box') readyGateEls.add(t.el);
         if (t.kind === 'box' && t.boxStyle === 'card') resolvedCardEls.add(t.el);
-        if (t.el.isConnected) restoreElementProps(t);
+        restoreElementProps(t);
         if (t.rowIconEl && t.rowIconEl.isConnected) {
           gsap.set(t.rowIconEl, { clearProps: 'opacity,transform' });
         }
       });
-      settlePassedTargets(true);
       isActionBusy = false;
+
+      if (validTargets.some(isTaskEligible)) {
+        if (exitCursors.length > 0) {
+          const abortExitTl = gsap.timeline({
+            onComplete: () => {
+              if (activeExitTl === abortExitTl) activeExitTl = null;
+            },
+          });
+          activeExitTl = abortExitTl;
+          activeTimelines.push(abortExitTl);
+          const vh = window.innerHeight || 800;
+          exitCursors.forEach(({ el, x, y, index }) => {
+            const driftY = y > vh * 0.5 ? 24 : -24;
+            abortExitTl.to(
+              el,
+              {
+                x: x + (index % 2 === 0 ? -1 : 1) * 14,
+                y: y + driftY,
+                opacity: 0,
+                scale: 0.84,
+                duration: 0.18,
+                ease: 'power2.in',
+              },
+              0
+            );
+          });
+        }
+        scheduleViewportCheck(25);
+        return;
+      }
+
+      if (exitCursors.length > 0) {
+        const abortExitTl = gsap.timeline({
+          onComplete: () => {
+            if (activeExitTl === abortExitTl) activeExitTl = null;
+            finishIfAllDone();
+          },
+        });
+        activeExitTl = abortExitTl;
+        activeTimelines.push(abortExitTl);
+        const vh = window.innerHeight || 800;
+        exitCursors.forEach(({ el, x, y, index }) => {
+          const driftY = y > vh * 0.5 ? 24 : -24;
+          abortExitTl.to(
+            el,
+            {
+              x: x + (index % 2 === 0 ? -1 : 1) * 14,
+              y: y + driftY,
+              opacity: 0,
+              scale: 0.84,
+              duration: 0.18,
+              ease: 'power2.in',
+            },
+            0
+          );
+        });
+      } else {
+        finishIfAllDone();
+      }
     };
   };
 
-  const scheduleViewportCheck = (delayMs = 110) => {
+  const scheduleViewportCheck = (delayMs = 65) => {
     if (cancelled) return;
     if (settleTimer) clearTimeout(settleTimer);
     settleTimer = setTimeout(() => {
       if (cancelled) return;
       if (isViewportInMotion()) {
-        scheduleViewportCheck(85);
+        scheduleViewportCheck(48);
         return;
       }
       if (isActionBusy) {
-        const scrolledAway = Math.abs(getScrollOffset() - waveStartScrollTop) > 100;
-        const hasNewVisible =
-          scrolledAway &&
-          validTargets.some((t) => !startedTargets.has(t) && isTaskInViewport(t));
-        if (hasNewVisible && interruptActiveWave) {
-          interruptActiveWave();
-          runVisibleWave();
-        }
         return;
       }
       runVisibleWave();
@@ -2035,18 +2322,16 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
 
   const handleViewportChange = (ev?: Event) => {
     trackScrollMotion(ev);
-    scheduleSettlePass();
-    scheduleViewportCheck(isViewportInMotion() ? 140 : 100);
+    if (isActionBusy) {
+      activeGuardFn?.();
+    }
+    scheduleViewportCheck(65);
   };
 
   const cleanupListeners = () => {
     if (settleTimer) {
       clearTimeout(settleTimer);
       settleTimer = null;
-    }
-    if (settleRaf) {
-      window.cancelAnimationFrame(settleRaf);
-      settleRaf = 0;
     }
     if (activeGuardFn) {
       gsap.ticker.remove(activeGuardFn);
@@ -2063,7 +2348,7 @@ export function runSwarmChoreography(options: SwarmRunOptions): () => void {
   observer = new IntersectionObserver(
     (entries) => {
       if (entries.some((e) => e.isIntersecting)) {
-        scheduleViewportCheck(110);
+        scheduleViewportCheck(65);
       }
     },
     { threshold: [0.01, 0.2, 0.5, 0.85] }

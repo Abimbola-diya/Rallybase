@@ -26,6 +26,8 @@ interface AccessibleModalProps {
   headerRight?: React.ReactNode;
   footer?: React.ReactNode;
   closeLabel?: string;
+  panelClassName?: string;
+  bodyClassName?: string;
   children: React.ReactNode;
 }
 
@@ -50,6 +52,8 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
   headerRight,
   footer,
   closeLabel = 'Close dialog',
+  panelClassName,
+  bodyClassName,
   children,
 }) => {
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -241,7 +245,10 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
                   : { opacity: 0, scale: 0.97, y: 4, transition: exitTransition }
               }
               style={{ transformOrigin: isMobileSheet ? 'bottom center' : 'center' }}
-              className="w-full bg-white rounded-t-[24px] sm:rounded-3xl relative max-h-[90dvh] sm:max-h-[92dvh] flex flex-col overflow-hidden focus-visible:outline-none"
+              className={
+                panelClassName ??
+                'w-full bg-white rounded-t-[24px] sm:rounded-3xl relative max-h-[90dvh] sm:max-h-[92dvh] flex flex-col overflow-hidden focus-visible:outline-none'
+              }
             >
               {/* Drag Grabber + Pinned Sheet Header */}
               <div
@@ -311,13 +318,16 @@ export const AccessibleModal: React.FC<AccessibleModalProps> = ({
 
               {/* Scrollable Sheet Body */}
               <div
-                className={`flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-4 sm:px-6 ${
-                  title ? 'pt-1 sm:pt-1' : 'pt-0 sm:pt-6'
-                } ${
-                  footer
-                    ? 'pb-5 sm:pb-6'
-                    : 'pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-6'
-                }`}
+                className={
+                  bodyClassName ??
+                  `flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-4 sm:px-6 ${
+                    title ? 'pt-1 sm:pt-1' : 'pt-0 sm:pt-6'
+                  } ${
+                    footer
+                      ? 'pb-5 sm:pb-6'
+                      : 'pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-6'
+                  }`
+                }
               >
                 {children}
               </div>

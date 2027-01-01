@@ -13,6 +13,7 @@ import {
   PlatformRole,
   BannerThemeId,
   Opportunity,
+  OpportunityType,
   OrganizerSubmission,
   SubmissionReviewStatus,
 } from '../types';
@@ -58,6 +59,12 @@ export const DEFAULT_USER_PROFILE: UserProfile = {
   avatarUrl: '/avatars/profile-avatar.png',
 };
 
+import type {
+  RecommendationFormatFilter,
+  RecommendationPreferences,
+  RecommendationPriority,
+} from '../utils/recommendationScoring';
+
 interface WorkspaceStore {
   activeRole: PlatformRole;
   userProfile: UserProfile;
@@ -65,6 +72,9 @@ interface WorkspaceStore {
   notificationsReadAt: string | null;
   savedWorkspaces: Record<string, WorkspaceRecord>;
   selectedInterests: string[];
+  recommendationFormat: RecommendationFormatFilter;
+  recommendationPriority: RecommendationPriority;
+  recommendationTypes: OpportunityType[];
   vaultItems: VaultItem[];
   customOpportunities: Opportunity[];
   opportunityBannerOverrides: Record<string, { bannerUrl?: string; bannerTheme?: BannerThemeId }>;
@@ -139,6 +149,7 @@ interface WorkspaceStore {
   // Interest Filter Actions
   toggleInterest: (tag: string) => void;
   clearInterests: () => void;
+  setRecommendationPrefs: (prefs: RecommendationPreferences) => void;
 
   // Profile, Invites & Notifications Actions
   updateUserProfile: (updates: Partial<UserProfile>) => void;
@@ -759,6 +770,9 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
       invitedEmails: [],
       notificationsReadAt: null,
       selectedInterests: [],
+      recommendationFormat: 'any',
+      recommendationPriority: 'best_match',
+      recommendationTypes: [],
       vaultItems: DEFAULT_VAULT_ITEMS,
       customOpportunities: SEED_CUSTOM_OPPORTUNITIES,
       opportunityBannerOverrides: {},
@@ -1431,7 +1445,21 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
       },
 
       clearInterests: () => {
-        set({ selectedInterests: [] });
+        set({
+          selectedInterests: [],
+          recommendationFormat: 'any',
+          recommendationPriority: 'best_match',
+          recommendationTypes: [],
+        });
+      },
+
+      setRecommendationPrefs: (prefs: RecommendationPreferences) => {
+        set({
+          selectedInterests: [...prefs.interests],
+          recommendationFormat: prefs.format,
+          recommendationPriority: prefs.priority,
+          recommendationTypes: [...prefs.types],
+        });
       },
 
       updateUserProfile: (updates: Partial<UserProfile>) => {
@@ -1461,7 +1489,7 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
     }),
     {
       name: 'hackathon-workspace-storage',
-      version: 4,
+      version: 5,
       migrate: (persistedState: unknown, version: number) => {
         let nextState = (persistedState ?? {}) as Partial<WorkspaceStore>;
         if (version < 2) {
@@ -1526,6 +1554,19 @@ export const useWorkspaceStore = create<WorkspaceStore>()(
                 ? { ...opp, bannerUrl: seededBannerById.get(opp.id) }
                 : opp
             ),
+          };
+        }
+        if (version < 5) {
+          nextState = {
+            ...nextState,
+            selectedInterests: Array.isArray(nextState.selectedInterests)
+              ? nextState.selectedInterests
+              : [],
+            recommendationFormat: nextState.recommendationFormat ?? 'any',
+            recommendationPriority: nextState.recommendationPriority ?? 'best_match',
+            recommendationTypes: Array.isArray(nextState.recommendationTypes)
+              ? nextState.recommendationTypes
+              : [],
           };
         }
         return nextState;

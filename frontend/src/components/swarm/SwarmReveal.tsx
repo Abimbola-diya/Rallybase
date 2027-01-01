@@ -12,7 +12,7 @@ export const SwarmCursorLayer: React.FC<{
   cursorRefs: React.MutableRefObject<Array<HTMLDivElement | null>>;
   overlayRef: React.MutableRefObject<HTMLDivElement | null>;
   count?: number;
-}> = ({ cursorRefs, overlayRef, count = 8 }) => {
+}> = ({ cursorRefs, overlayRef, count = 10 }) => {
   const palette = SWARM_CURSOR_PALETTE.slice(0, count);
 
   return (
@@ -100,7 +100,7 @@ export const ChromeSwarmContainer: React.FC<ChromeSwarmContainerProps> = ({
       scopeRoots: scopes,
       beatStep: 0.28,
       startDelay: 0.14,
-      maxCursors: 8,
+      maxCursors: 10,
       onComplete: () => {
         if (!cancelled) {
           completedRef.current = true;
@@ -127,7 +127,7 @@ export const ChromeSwarmContainer: React.FC<ChromeSwarmContainerProps> = ({
       >
         {children}
         {effectivePhase !== 'done' && (
-          <SwarmCursorLayer cursorRefs={cursorRefs} overlayRef={overlayRef} count={8} />
+          <SwarmCursorLayer cursorRefs={cursorRefs} overlayRef={overlayRef} count={10} />
         )}
       </div>
     </InitialSwarmPhaseContext.Provider>

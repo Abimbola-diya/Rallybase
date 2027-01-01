@@ -1,10 +1,8 @@
 import React, { useId, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import {
-  RecommendationsModal,
-  RecommendationSparklesIcon,
-} from './RecommendationsModal';
+import { RecommendationSparklesIcon } from './RecommendationsModal';
+import { useLayoutShellStore } from '../../store/useLayoutShellStore';
 import { HackathonColorSyncMode, resolvePlanarColors } from './cardThemePresets';
 
 export type PlanarCategory = 'hackathon' | 'event' | 'grant';
@@ -752,7 +750,8 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
   headerPositionVariant = 'flush',
 }) => {
   const [internalPlanar, setInternalPlanar] = useState<PlanarCategory>('hackathon');
-  const [isRecommendationsOpen, setIsRecommendationsOpen] = useState(false);
+  const openRecommendationsPanel = useLayoutShellStore((s) => s.openRecommendationsPanel);
+  const recommendationsPanelOpen = useLayoutShellStore((s) => s.recommendationsPanelOpen);
   const currentPlanar = activePlanar ?? internalPlanar;
 
   const handleSelect = (category: PlanarCategory) => {
@@ -804,7 +803,8 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
         <div className="mt-3 sm:mt-3.5">
           <button
             type="button"
-            onClick={() => setIsRecommendationsOpen(true)}
+            onClick={openRecommendationsPanel}
+            aria-expanded={recommendationsPanelOpen}
             className="group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold text-[#09090B] hover:text-[#52525B] focus-visible:text-[#52525B] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 focus-visible:outline-none cursor-pointer"
           >
             <span
@@ -842,11 +842,6 @@ export const HackathonSectionHeader: React.FC<HackathonSectionHeaderProps> = ({
       >
         <MoovePlanarCapsule activePlanar={currentPlanar} onSelect={handleSelect} colorSyncMode={colorSyncMode} />
       </div>
-
-      <RecommendationsModal
-        isOpen={isRecommendationsOpen}
-        onClose={() => setIsRecommendationsOpen(false)}
-      />
     </div>
   );
 };

@@ -16,7 +16,10 @@ import { Sidebar } from './Sidebar';
 import { CalendarSyncModal } from '../calendar/CalendarSyncModal';
 import { ReusableVaultModal } from '../vault/ReusableVaultModal';
 import { CreateOpportunityModal } from '../organizer/CreateOpportunityModal';
+import { RecommendationsModal } from '../discovery/RecommendationsModal';
+import { RecommendationsSidePanel } from '../discovery/RecommendationsSidePanel';
 import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
+import { useLayoutShellStore } from '../../store/useLayoutShellStore';
 import { PlatformRole } from '../../types';
 import { BrandBadgeMark } from '../intro/BrandBallLogo';
 import { ChromeSwarmContainer } from '../swarm/SwarmReveal';
@@ -27,8 +30,21 @@ export const AppShell: React.FC = () => {
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
   const [vaultModalOpen, setVaultModalOpen] = useState(false);
   const [createEventModalOpen, setCreateEventModalOpen] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  );
   const location = useLocation();
   const navigate = useNavigate();
+  const recommendationsPanelOpen = useLayoutShellStore((s) => s.recommendationsPanelOpen);
+  const closeRecommendationsPanel = useLayoutShellStore((s) => s.closeRecommendationsPanel);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobileViewport(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const allOpportunities = useAllOpportunities();
   const activeRole = useWorkspaceStore((state) => state.activeRole);
@@ -158,11 +174,7 @@ export const AppShell: React.FC = () => {
         Skip to main content
       </a>
 
-      <ChromeSwarmContainer
-        scopeSelector="[data-initial-swarm]"
-        ready={location.pathname !== '/'}
-        className="min-h-[100dvh] md:h-[100dvh] md:overflow-hidden bg-white md:bg-[#F5F5F5] text-[#18181B] flex flex-col md:flex-row md:p-2 md:gap-2 antialiased"
-      >
+      <div className="min-h-[100dvh] md:h-[100dvh] md:overflow-hidden bg-white md:bg-[#F5F5F5] text-[#18181B] flex flex-col md:flex-row md:p-2 md:gap-2 antialiased">
         {/* Desktop & Tablet Sidebar (>= 768px) */}
         <Sidebar
           onOpenCalendar={() => setCalendarModalOpen(true)}
@@ -174,11 +186,16 @@ export const AppShell: React.FC = () => {
           data-main-surface
           className="flex-1 flex flex-col min-w-0 min-h-[100dvh] md:min-h-0 md:h-full bg-white md:rounded-2xl md:overflow-y-auto md:overflow-x-hidden"
         >
-          {/* Mobile Top Header (< 768px) - Reflows safely down to 320px and clears safe-area notch */}
-          <header
-            data-initial-swarm
-            className="md:hidden flex items-center justify-between gap-1.5 min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top)] ps-[max(0.625rem,env(safe-area-inset-left))] pe-[max(0.625rem,env(safe-area-inset-right))] bg-white/95 backdrop-blur-xl sticky top-0 z-30"
+          <ChromeSwarmContainer
+            scopeSelector="[data-initial-swarm]"
+            ready={location.pathname !== '/'}
+            className="flex-1 flex flex-col w-full min-w-0"
           >
+            {/* Mobile Top Header (< 768px) - Reflows safely down to 320px and clears safe-area notch */}
+            <header
+              data-initial-swarm
+              className="md:hidden flex items-center justify-between gap-1.5 min-h-[calc(3.5rem+env(safe-area-inset-top,0px))] pt-[env(safe-area-inset-top)] ps-[max(0.625rem,env(safe-area-inset-left))] pe-[max(0.625rem,env(safe-area-inset-right))] bg-white/95 backdrop-blur-xl sticky top-0 z-30"
+            >
             <NavLink
               to={activeRole === 'organizer' ? '/organizer' : '/discover'}
               className="flex items-center gap-1.5 min-w-0 rounded-lg py-1 active:scale-[0.96] transition-transform duration-150"
@@ -262,25 +279,26 @@ export const AppShell: React.FC = () => {
             onOpenCalendar={() => setCalendarModalOpen(true)}
           />
 
-          {/* Primary Page Canvas */}
-          <main
-            id="main"
-            tabIndex={-1}
-            className={
-              location.pathname === '/discover'
-                ? 'flex-1 flex flex-col w-full min-w-0 focus-visible:outline-none'
-                : 'flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-3 sm:pt-5 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12 focus-visible:outline-none'
-            }
-          >
-            <Outlet />
-          </main>
+            {/* Primary Page Canvas */}
+            <main
+              id="main"
+              tabIndex={-1}
+              className={
+                location.pathname === '/discover'
+                  ? 'flex-1 flex flex-col w-full min-w-0 focus-visible:outline-none'
+                  : 'flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 pt-3 sm:pt-5 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-12 focus-visible:outline-none'
+              }
+            >
+              <Outlet />
+            </main>
+          </ChromeSwarmContainer>
         </div>
+
+        {/* Desktop & Tablet Right Recommendations Customize Panel (>= 768px) */}
+        <RecommendationsSidePanel />
 
         {/* Mobile Fixed Bottom Nav (< 768px) - 4 even flex slots fit cleanly at 320px */}
         <nav
-          data-initial-swarm
-          data-swarm-quiet
-          data-swarm-beat="2.0"
           aria-label="Primary mobile navigation"
           className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl ps-[max(0.375rem,env(safe-area-inset-left))] pe-[max(0.375rem,env(safe-area-inset-right))] pt-1.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center justify-between gap-1"
         >
@@ -337,7 +355,7 @@ export const AppShell: React.FC = () => {
             );
           })}
         </nav>
-      </ChromeSwarmContainer>
+      </div>
 
       <CalendarSyncModal
         isOpen={calendarModalOpen}
@@ -352,6 +370,11 @@ export const AppShell: React.FC = () => {
       <CreateOpportunityModal
         isOpen={createEventModalOpen}
         onClose={() => setCreateEventModalOpen(false)}
+      />
+
+      <RecommendationsModal
+        isOpen={isMobileViewport && recommendationsPanelOpen}
+        onClose={closeRecommendationsPanel}
       />
     </>
   );

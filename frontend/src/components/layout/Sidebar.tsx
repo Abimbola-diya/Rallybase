@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
@@ -21,11 +21,13 @@ import {
   Megaphone,
 } from 'lucide-react';
 import { useAllOpportunities, useWorkspaceStore } from '../../store/useWorkspaceStore';
+import { useLayoutShellStore } from '../../store/useLayoutShellStore';
 import { getUserTimezone, getTimezoneAbbreviation } from '../../utils/dateUtils';
 import { CATEGORY_THEMES } from '../../utils/categoryTheme';
 import { PlatformRole } from '../../types';
 import { BrandBadgeMark } from '../intro/BrandBallLogo';
 import { HomeNavIcon } from './HomeNavIcon';
+import { CursorRevealSection } from '../discovery/CursorRevealSection';
 
 interface SidebarProps {
   onOpenCalendar: () => void;
@@ -54,23 +56,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const organizerSubmissions = useWorkspaceStore((state) => state.organizerSubmissions);
   const shouldReduceMotion = useReducedMotion();
 
-  const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem('hackworkspace_sidebar_collapsed') === 'true';
-    } catch {
-      return false;
-    }
-  });
-
+  const isCollapsed = useLayoutShellStore((state) => state.sidebarCollapsed);
+  const setIsCollapsed = useLayoutShellStore((state) => state.setSidebarCollapsed);
   const [pinnedExpanded, setPinnedExpanded] = useState<boolean>(true);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem('hackworkspace_sidebar_collapsed', String(isCollapsed));
-    } catch {
-      // Ignore storage errors
-    }
-  }, [isCollapsed]);
 
   const pendingSubmissionsCount = organizerSubmissions.filter(
     (s) => s.status === 'pending'
@@ -199,14 +187,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <aside
-      data-initial-swarm
       aria-label="Primary Sidebar Navigation"
       style={{
         fontFamily:
           '"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
       }}
-      className={`hidden md:flex md:flex-col flex-shrink-0 select-none transition-[width,background-color] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] z-20 md:overflow-y-auto md:h-full bg-white md:rounded-2xl ${isCollapsed ? 'w-14' : 'w-[228px]'}`}
+      className={`hidden md:flex md:flex-col flex-shrink-0 select-none transition-colors duration-150 z-20 md:overflow-y-auto md:h-full bg-white md:rounded-2xl ${isCollapsed ? 'w-14' : 'w-[228px]'}`}
     >
+      <CursorRevealSection as="div" className="flex flex-col flex-1 min-h-full min-w-0">
       {/* 1. Brand Header */}
       <div className="h-14 px-3.5 flex items-center justify-between">
         {!isCollapsed ? (
@@ -570,6 +558,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         )}
       </div>
+      </CursorRevealSection>
     </aside>
   );
 };

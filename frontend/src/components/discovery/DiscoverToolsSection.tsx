@@ -438,7 +438,7 @@ const SECTION_CONTAINER_CLASSES: Record<ToolsBreakVariant, string> = {
   'dot-grid':
     'mt-4 rounded-3xl bg-[#FCFCFE] border border-[#E4E4E7]/85 px-6 sm:px-10 lg:px-12 py-8 sm:py-10 space-y-6 sm:space-y-7',
   'dark-studio':
-    'mt-4 rounded-3xl bg-[#111113] border border-white/10 px-6 sm:px-10 lg:px-12 py-9 sm:py-11 space-y-6 sm:space-y-7 text-white',
+    'pt-2 space-y-6 sm:space-y-7 text-white',
   'hairline-pill':
     'mt-4 pt-9 sm:pt-11 border-t border-[#E4E4E7] space-y-6 sm:space-y-7',
   'editorial-wash':
@@ -1068,8 +1068,9 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
           >
             <h2
               id="discover-tools-heading"
-              className={`text-[40px] sm:text-[60px] lg:text-[62px] xl:text-[80px] font-extrabold tracking-[-0.035em] leading-[0.95] ${isDarkSurface ? 'text-white' : 'text-[#09090B]'
-                }`}
+              className={`text-[40px] sm:text-[60px] lg:text-[62px] xl:text-[80px] font-extrabold tracking-[-0.035em] leading-[0.95] ${
+                isDarkSurface ? 'text-white' : 'text-[#09090B]'
+              }`}
             >
               <span className="inline-flex items-center whitespace-nowrap">
                 <span
@@ -1298,15 +1299,13 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
             data-swarm-hold="0.45"
             data-swarm-beat={0.55}
             className={`flow-root rounded-none ${
-              isDarkSurface
-                ? 'border-[1.5px] bg-[#141417] border-white/15 text-[#F4F4F5]'
-                : borderWeight === 'borderless'
-                  ? 'border-0 bg-white text-[#18181B] drop-shadow-[0_8px_24px_rgba(9,9,11,0.06)]'
-                  : borderWeight === 'thick'
-                    ? 'border-2 bg-white border-[#09090B] text-[#18181B] shadow-[0_10px_30px_rgba(9,9,11,0.06)]'
-                    : borderWeight === 'thin'
-                      ? 'border bg-white border-[#18181B]/45 text-[#18181B] shadow-[0_8px_24px_rgba(9,9,11,0.04)]'
-                      : 'border bg-white border-[#E4E4E7] text-[#18181B] shadow-[0_6px_20px_rgba(9,9,11,0.03)]'
+              borderWeight === 'borderless'
+                ? 'border-0 bg-white text-[#18181B] drop-shadow-[0_8px_24px_rgba(9,9,11,0.06)]'
+                : borderWeight === 'thick'
+                  ? 'border-2 bg-white border-[#09090B] text-[#18181B] shadow-[0_10px_30px_rgba(9,9,11,0.06)]'
+                  : borderWeight === 'thin'
+                    ? 'border bg-white border-[#18181B]/45 text-[#18181B] shadow-[0_8px_24px_rgba(9,9,11,0.04)]'
+                    : 'border bg-white border-[#E4E4E7] text-[#18181B] shadow-[0_6px_20px_rgba(9,9,11,0.03)]'
             }`}
           >
             <ExplainerTopBorderArtwork
@@ -1316,11 +1315,11 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
               marqueeHover={marqueeHover}
               borderWeight={borderWeight}
               cornerStyle="rounded"
-              isDarkSurface={isDarkSurface}
+              isDarkSurface={false}
             />
             <div className="p-5 sm:p-8 lg:p-9">
               {(() => {
-                const headingClass = isDarkSurface ? 'text-white' : 'text-[#09090B]';
+                const headingClass = 'text-[#09090B]';
                 const detailAccentColor = selectedExplainerTool.pastelColor;
 
                 const renderDetailCard = () => (
@@ -1457,7 +1456,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
                           const isSelected = tool.id === selectedExplainerTool.id;
                           const isInitialVisibleRow = rowIdx < 6;
                           const rowBeat = 0.95 + rowIdx * 0.09;
-                          const appearance = resolveToolTileAppearance(tool, 'pastel', isDarkSurface);
+                          const appearance = resolveToolTileAppearance(tool, 'pastel', false);
                           const selectedAccent = TOOL_SELECTED_VECTOR_ACCENTS[tool.id] ?? '#FFFFFF';
 
                           return (

@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import { Toaster } from 'sonner';
 import { AppShell } from './components/layout/AppShell';
 import { DiscoverPage } from './pages/DiscoverPage';
+import { RecommendationsPage } from './pages/RecommendationsPage';
 import { SectionRailPage } from './pages/SectionRailPage';
 import { OpportunityDetailPage } from './pages/OpportunityDetailPage';
 import { RecentsPage } from './pages/RecentsPage';
@@ -46,6 +47,7 @@ export function WorkspaceApp() {
           <Route path="/" element={<AppShell />}>
             <Route index element={<Navigate to="/discover" replace />} />
             <Route path="discover" element={<DiscoverPage />} />
+            <Route path="discover/recommendations" element={<RecommendationsPage />} />
             <Route path="discover/:sectionType" element={<SectionRailPage />} />
             <Route path="opportunities/:slug" element={<OpportunityDetailPage />} />
             <Route path="recents" element={<RecentsPage />} />

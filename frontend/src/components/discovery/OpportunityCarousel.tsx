@@ -193,7 +193,15 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
   const syncMetrics = useCallback(() => {
     const track = trackRef.current;
     if (!track || mode !== 'carousel') return;
-    setScrollState(measureTrackState(track, opportunities.length));
+    const next = measureTrackState(track, opportunities.length);
+    setScrollState((prev) =>
+      prev.activeIndex === next.activeIndex &&
+      prev.visibleCount === next.visibleCount &&
+      prev.canPrev === next.canPrev &&
+      prev.canNext === next.canNext
+        ? prev
+        : next
+    );
   }, [mode, opportunities.length]);
 
   const slotCount =
@@ -304,7 +312,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
             scrollByCard(-1);
           }
         }}
-        className={`flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-5 sm:gap-6 pt-2 pb-5 px-2 no-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30 ${
+        className={`flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-4 sm:gap-5 pt-2 pb-5 px-0 no-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B]/30 ${
           cornerStyle === 'square' ? 'rounded-none' : 'rounded-2xl'
         }`}
       >
@@ -316,7 +324,7 @@ export const OpportunityCarousel: React.FC<OpportunityCarouselProps> = ({
           return (
             <div
               key={opportunity.id}
-              className="w-full md:w-[calc(50%-12px)] xl:w-[calc(33.333%-16px)] shrink-0 snap-start"
+              className="w-full md:w-[calc(50%-10px)] xl:w-[calc(33.3333%-13.34px)] shrink-0 snap-start"
             >
               <OpportunityCard
                 opportunity={opportunity}

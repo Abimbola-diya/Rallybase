@@ -106,6 +106,8 @@ export const BentoCornerVector: React.FC<BentoCornerVectorProps> = ({
   renderMode = 'colored',
   className = '',
 }) => {
+  if (variant === 'none') return null;
+
   const resolvedVariant =
     variant === 'mix_alternating'
       ? ALTERNATING_SHAPES[cardIndex % ALTERNATING_SHAPES.length]

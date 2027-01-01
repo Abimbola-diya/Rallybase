@@ -9,6 +9,7 @@ import {
   OpportunityGroupTab,
 } from '../utils/opportunityGroups';
 import { useAllOpportunities, useWorkspaceStore } from '../store/useWorkspaceStore';
+import { rankOpportunities } from '../utils/recommendationScoring';
 import { useSequentialEyeSlot } from '../lib/use-icon-animation';
 import { OpportunityType } from '../types';
 
@@ -35,6 +36,9 @@ export const SectionRailPage: React.FC = () => {
   const { sectionType } = useParams<{ sectionType: string }>();
   const navigate = useNavigate();
   const selectedInterests = useWorkspaceStore((state) => state.selectedInterests);
+  const recommendationFormat = useWorkspaceStore((state) => state.recommendationFormat);
+  const recommendationPriority = useWorkspaceStore((state) => state.recommendationPriority);
+  const recommendationTypes = useWorkspaceStore((state) => state.recommendationTypes);
   const allOpportunities = useAllOpportunities();
 
   const activeGroup: OpportunityGroupTab =
@@ -62,14 +66,11 @@ export const SectionRailPage: React.FC = () => {
     (opp) => opp.type === (sectionType as OpportunityType)
   );
 
-  const sortedItems = [...rawItems].sort((a, b) => {
-    if (selectedInterests.length > 0) {
-      const aMatches = a.tags.some((tag) => selectedInterests.includes(tag));
-      const bMatches = b.tags.some((tag) => selectedInterests.includes(tag));
-      if (aMatches && !bMatches) return -1;
-      if (!aMatches && bMatches) return 1;
-    }
-    return new Date(a.applicationDeadline).getTime() - new Date(b.applicationDeadline).getTime();
+  const sortedItems = rankOpportunities(rawItems, {
+    interests: selectedInterests,
+    format: recommendationFormat,
+    priority: recommendationPriority,
+    types: recommendationTypes,
   });
 
   const activeEyeSlot = useSequentialEyeSlot(sortedItems.length, sortedItems.length > 0);
@@ -129,8 +130,9 @@ export const SectionRailPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 sm:gap-6">
           {sortedItems.map((opp, cardIdx) => {
             const isMatched =
-              selectedInterests.length > 0 &&
-              opp.tags.some((tag) => selectedInterests.includes(tag));
+              (selectedInterests.length > 0 &&
+                opp.tags.some((tag) => selectedInterests.includes(tag))) ||
+              (recommendationFormat !== 'any' && opp.format === recommendationFormat);
             return (
               <OpportunityCard
                 key={opp.id}
