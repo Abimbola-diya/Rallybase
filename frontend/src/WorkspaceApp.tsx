@@ -11,6 +11,7 @@ import { MyWorkPage } from './pages/MyWorkPage';
 import { SavedQueuePage } from './pages/SavedQueuePage';
 import { WorkspacePage } from './pages/WorkspacePage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { CalendarPage } from './pages/CalendarPage';
 import { WinnersLeaderboardPage } from './pages/WinnersLeaderboardPage';
 import { OrganizerDashboardPage } from './pages/OrganizerDashboardPage';
 import { OrganizerEventsPage } from './pages/OrganizerEventsPage';
@@ -55,6 +56,7 @@ export function WorkspaceApp() {
             <Route path="saved" element={<SavedQueuePage />} />
             <Route path="workspaces/:workspaceId" element={<WorkspacePage />} />
             <Route path="notifications" element={<NotificationsPage />} />
+            <Route path="calendar" element={<CalendarPage />} />
             <Route path="winners" element={<WinnersLeaderboardPage />} />
             <Route path="organizer" element={<OrganizerDashboardPage />} />
             <Route path="organizer/events" element={<OrganizerEventsPage />} />

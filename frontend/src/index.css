@@ -782,7 +782,7 @@
   }
 }
 
-@container main-canvas (min-width: 600px) {
+@container main-canvas (min-width: 650px) {
   .cq-carousel-slide {
     width: calc(50% - 10px);
   }
@@ -1174,5 +1174,93 @@
 
   .cq-matchmaker-banner-title {
     font-size: 28px;
+  }
+}
+
+@container main-canvas (min-width: 1140px) {
+  .cq-editorial-header {
+    column-gap: 2.5rem;
+  }
+
+  .cq-section-title {
+    font-size: 100px;
+  }
+
+  .cq-spaces-mascot {
+    height: 152px;
+    margin-block: -1.25rem;
+  }
+
+  .cq-squads-crew-avatar {
+    width: 52px;
+    height: 52px;
+  }
+
+  .cq-tools-asterisk {
+    width: 70px;
+    height: 70px;
+    margin-inline-start: 1.5rem;
+  }
+
+  .cq-header-pills {
+    width: 428px;
+    gap: 0.875rem;
+  }
+
+  .cq-header-pill {
+    min-height: 78px;
+    padding-inline: 1.5rem;
+    font-size: 18px;
+    border-width: 2.5px;
+  }
+
+  .cq-header-pill-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .cq-picks-header {
+    gap: 3.5rem;
+  }
+
+  .cq-picks-binoculars {
+    width: 182px;
+    height: 110px;
+    margin-inline-start: 1.5rem;
+  }
+
+  .cq-planar-ring {
+    width: 428px;
+    height: 112px;
+    padding: 9px;
+    border-width: 9.5px;
+  }
+
+  .cq-planar-labels {
+    width: 428px;
+  }
+
+  .cq-planar-label {
+    font-size: 19px;
+  }
+
+  .cq-planar-dot-pill-active {
+    width: 42px;
+    height: 18px;
+  }
+
+  .cq-planar-dot-pill-idle {
+    width: 15px;
+    height: 34px;
+  }
+
+  .cq-planar-dot-round-active {
+    width: 32px;
+    height: 32px;
+  }
+
+  .cq-planar-dot-round-idle {
+    width: 26px;
+    height: 26px;
   }
 }

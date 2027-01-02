@@ -102,7 +102,7 @@ export const DiscoverOrganizerBanner: React.FC = () => {
           <button
             type="button"
             onClick={handlePostOpportunity}
-            className="group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold text-[#09090B] hover:text-[#52525B] focus-visible:text-[#52525B] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 focus-visible:outline-none cursor-pointer"
+            className="group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold text-[#DC2626] hover:text-[#991B1B] focus-visible:text-[#991B1B] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 focus-visible:outline-none cursor-pointer"
           >
             <span
               data-swarm-pop

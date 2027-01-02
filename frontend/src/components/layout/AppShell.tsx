@@ -14,6 +14,7 @@ import {
 import { TimezoneIndicator } from './TimezoneIndicator';
 import { Sidebar } from './Sidebar';
 import { CalendarSyncModal } from '../calendar/CalendarSyncModal';
+import { CalendarSyncSidePanel } from '../calendar/CalendarSyncSidePanel';
 import { ReusableVaultModal } from '../vault/ReusableVaultModal';
 import { CreateOpportunityModal } from '../organizer/CreateOpportunityModal';
 import { RecommendationsModal } from '../discovery/RecommendationsModal';
@@ -37,6 +38,15 @@ export const AppShell: React.FC = () => {
   const navigate = useNavigate();
   const recommendationsPanelOpen = useLayoutShellStore((s) => s.recommendationsPanelOpen);
   const closeRecommendationsPanel = useLayoutShellStore((s) => s.closeRecommendationsPanel);
+  const toggleCalendarPanel = useLayoutShellStore((s) => s.toggleCalendarPanel);
+
+  const handleOpenCalendarSync = () => {
+    if (isMobileViewport) {
+      setCalendarModalOpen(true);
+    } else {
+      toggleCalendarPanel();
+    }
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -87,6 +97,8 @@ export const AppShell: React.FC = () => {
       pageTitle = opp ? `${opp.title} · Workspace · HackWorkspace` : 'Workspace · HackWorkspace';
     } else if (path === '/notifications') {
       pageTitle = 'Reminders · HackWorkspace';
+    } else if (path === '/calendar') {
+      pageTitle = 'Calendar · HackWorkspace';
     } else if (path === '/winners') {
       pageTitle = 'Winners & Talent · HackWorkspace';
     } else if (path === '/organizer') {
@@ -162,7 +174,7 @@ export const AppShell: React.FC = () => {
         },
         {
           label: 'Calendar',
-          onClick: () => setCalendarModalOpen(true),
+          path: '/calendar',
           icon: Calendar,
           exact: true,
         },
@@ -177,7 +189,7 @@ export const AppShell: React.FC = () => {
       <div className="min-h-[100dvh] md:h-[100dvh] md:overflow-hidden bg-white md:bg-[#F5F5F5] text-[#18181B] flex flex-col md:flex-row md:p-2 md:gap-2 antialiased">
         {/* Desktop & Tablet Sidebar (>= 768px) */}
         <Sidebar
-          onOpenCalendar={() => setCalendarModalOpen(true)}
+          onOpenCalendar={handleOpenCalendarSync}
           onOpenCreateEvent={() => setCreateEventModalOpen(true)}
         />
 
@@ -276,7 +288,7 @@ export const AppShell: React.FC = () => {
           {/* Top Right Utility Bar (Profile, Invite, Settings, Notifications, Avatar) */}
           <TopUtilityBar
             onOpenVault={() => setVaultModalOpen(true)}
-            onOpenCalendar={() => setCalendarModalOpen(true)}
+            onOpenCalendar={handleOpenCalendarSync}
           />
 
             {/* Primary Page Canvas */}
@@ -294,8 +306,9 @@ export const AppShell: React.FC = () => {
           </ChromeSwarmContainer>
         </div>
 
-        {/* Desktop & Tablet Right Recommendations Customize Panel (>= 768px) */}
+        {/* Desktop & Tablet Right Recommendations & Calendar Sync Sidebars (>= 768px) */}
         <RecommendationsSidePanel />
+        <CalendarSyncSidePanel />
 
         {/* Mobile Fixed Bottom Nav (< 768px) - 4 even flex slots fit cleanly at 320px */}
         <nav

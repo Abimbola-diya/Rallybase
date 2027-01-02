@@ -1110,7 +1110,7 @@ export const DiscoverToolsSection: React.FC<DiscoverToolsSectionProps> = ({
               className={`group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none cursor-pointer ${
                 isDarkSurface
                   ? 'text-[#EC563B] hover:text-white focus-visible:text-white'
-                  : 'text-[#09090B] hover:text-[#52525B] focus-visible:text-[#52525B] hover:underline focus-visible:underline underline-offset-4 decoration-2'
+                  : 'text-[#DC2626] hover:text-[#991B1B] focus-visible:text-[#991B1B] hover:underline focus-visible:underline underline-offset-4 decoration-2'
               }`}
             >
               <span

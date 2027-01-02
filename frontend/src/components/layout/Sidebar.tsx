@@ -130,7 +130,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         },
         {
           label: 'Calendar',
-          onClick: onOpenCalendar,
+          path: '/calendar',
           icon: Calendar,
           exact: true,
         },

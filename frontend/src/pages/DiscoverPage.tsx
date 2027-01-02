@@ -69,8 +69,14 @@ export const DiscoverPage: React.FC = () => {
   const recommendationPriority = useWorkspaceStore((state) => state.recommendationPriority);
   const recommendationTypes = useWorkspaceStore((state) => state.recommendationTypes);
   const customOpportunities = useWorkspaceStore((state) => state.customOpportunities);
+  const formatFilters = useLayoutShellStore((state) => state.formatFilters);
   const rewardFilters = useLayoutShellStore((state) => state.rewardFilters);
   const readinessFilters = useLayoutShellStore((state) => state.readinessFilters);
+  const roleFilters = useLayoutShellStore((state) => state.roleFilters);
+  const teamSetupFilters = useLayoutShellStore((state) => state.teamSetupFilters);
+  const regionFilters = useLayoutShellStore((state) => state.regionFilters);
+  const calendarPanelOpen = useLayoutShellStore((state) => state.calendarPanelOpen);
+  const toggleCalendarPanel = useLayoutShellStore((state) => state.toggleCalendarPanel);
   const sectionPadClass = 'px-4 sm:px-6 lg:px-8';
   const allOpportunities = useAllOpportunities();
 
@@ -97,10 +103,14 @@ export const DiscoverPage: React.FC = () => {
       {
         interests: selectedInterests,
         format: recommendationFormat,
+        formats: formatFilters,
         priority: recommendationPriority,
         types: recommendationTypes,
         rewards: rewardFilters,
         readiness: readinessFilters,
+        roles: roleFilters,
+        teamSetups: teamSetupFilters,
+        regions: regionFilters,
       },
       customIds
     );
@@ -241,9 +251,9 @@ export const DiscoverPage: React.FC = () => {
                   const isFundingGroup = isFeaturedSection && activeCategoryType === 'grant';
                   const rawItems = isFundingGroup
                     ? [
-                        ...(opportunitiesByType.grant || []),
-                        ...(opportunitiesByType.venture_hub || []),
-                      ]
+                      ...(opportunitiesByType.grant || []),
+                      ...(opportunitiesByType.venture_hub || []),
+                    ]
                     : opportunitiesByType[activeCategoryType] || [];
                   const sortedItems = sortSectionOpportunities(rawItems);
                   const isCarouselMode = activeGroup === 'all' && !trimmedQuery;
@@ -389,8 +399,15 @@ export const DiscoverPage: React.FC = () => {
               <div className="cq-header-sub-cell">
                 <button
                   type="button"
-                  onClick={() => setIsSpacesCalendarOpen(true)}
-                  className="group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold text-[#09090B] hover:text-[#52525B] focus-visible:text-[#52525B] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 focus-visible:outline-none cursor-pointer"
+                  aria-expanded={calendarPanelOpen}
+                  onClick={() => {
+                    if (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches) {
+                      toggleCalendarPanel();
+                    } else {
+                      setIsSpacesCalendarOpen(true);
+                    }
+                  }}
+                  className="group inline-flex items-center gap-1.5 py-0.5 pe-1.5 text-left text-xs sm:text-[13px] font-semibold text-[#DC2626] hover:text-[#991B1B] focus-visible:text-[#991B1B] hover:underline focus-visible:underline underline-offset-4 decoration-2 transition-colors duration-150 focus-visible:outline-none cursor-pointer"
                 >
                   <span
                     data-swarm-pop
